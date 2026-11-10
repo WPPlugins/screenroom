@@ -4,15 +4,19 @@ Tags: youtube, video gallery, video slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.1
+Stable tag: 2.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Fast, privacy-friendly video sliders for YouTube. Show the newest videos of a channel or playlist automatically – no API key, no slowdown.
+GDPR-friendly YouTube video gallery and slider: a channel’s newest videos, playlists and Shorts. No API key, nothing from Google before the click.
 
 == Description ==
 
 Screenroom shows YouTube videos as a slider, a player with playlist, a grid, a Shorts wall, a list or a single video – without slowing down your website and without connecting your visitors to Google before they click play.
+
+Use it as a YouTube channel feed on your homepage, a video gallery for your portfolio, courses or products, a Shorts wall, or a playlist player – instead of embedding videos one by one, and without the API key other YouTube feed plugins ask for.
+
+**Try it first:** click **Live Preview** above. The studio opens in your browser with four demo galleries of the Blender open movies – nothing to install.
 
 **Three ways to pick videos**
 
@@ -108,9 +112,13 @@ Visitors watch in YouTube’s own player, so YouTube can count the views. Which 
 
 YouTube needs to know on which website its player runs. The plugin asks the browser to tell it, but some security plugins or servers forbid that for the whole site (rule “Referrer-Policy: no-referrer”). Set this rule to “strict-origin-when-cross-origin” in the security plugin or ask your host. Screenroom → Help & status shows the rule your site sends.
 
-= Is it GDPR compliant? =
+= Is it GDPR compliant (DSGVO)? =
 
 The plugin is built to avoid data transfers to Google until a visitor actively clicks play, and it can show a notice before playing. Whether this is sufficient for your website depends on your situation – please check with your privacy advisor and mention YouTube in your privacy policy.
+
+= How is it different from other YouTube feed plugins? =
+
+Most of them need a YouTube API key, a Google account or a connection to YouTube as soon as the page opens. Screenroom reads YouTube's public feeds on your server, keeps the thumbnails on your website and connects visitors to YouTube only when they click play. You design each gallery in a full-screen studio with the real gallery in the middle.
 
 = Does it work with my cookie banner? =
 
@@ -173,14 +181,18 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Screenshots ==
 
-1. Slider layout: the newest videos of a channel, with view counts, a “New” badge and a subscribe button.
+1. Slider: swipe, arrows and page dots – the thumbnails come from your own website.
 2. Player with playlist: one large player with a soft ambient glow, the other videos beside it.
-3. The studio: the real gallery in the middle, its videos on the left and its design on the right – click a part of the gallery to change it.
-4. Design: start from a style, pick any color and adjust shapes, play button and effects – the preview updates right away.
-5. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
-6. All galleries at a glance, with layout, source and where each gallery is used.
+3. Grid with a large lead video; videos open in a lightbox that grows from the card.
+4. The studio: the real gallery in the middle, its videos on the left and its design on the right.
+5. Six layouts – slider, player with playlist, grid, Shorts wall, compact list and single video – switch with one click.
+6. The overview: your galleries, how many videos they show, where they are used and what needs attention.
+7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.3.2 =
+* A new icon: the video in front, the ones before and after it beside it.
 
 = 2.3.1 =
 * The plugin now shows its full name, “Screenroom – Video Gallery & Slider for YouTube”. Nothing else changes.
@@ -228,6 +240,9 @@ Google Privacy Policy: https://policies.google.com/privacy
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.3.2 =
+A new icon. Nothing else changes.
 
 = 2.3.1 =
 The full plugin name. Nothing else changes.

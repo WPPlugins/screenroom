@@ -195,7 +195,7 @@ trait Devenzi_Video_Admin_Studio {
 			<?php if ( ! $embed ) : ?>
 				<a class="vsfs-back" href="<?php echo esc_url( self::url( 'galleries' ) ); ?>" title="<?php esc_attr_e( 'All galleries', 'screenroom' ); ?>"><?php self::the_icon( 'back' ); ?><span class="screen-reader-text"><?php esc_html_e( 'All galleries', 'screenroom' ); ?></span></a>
 			<?php endif; ?>
-			<span class="vsfya-logo" aria-hidden="true"><svg viewBox="0 0 26 26"><rect x="3" y="6" width="20" height="14" rx="3.5" fill="#3d5bb0"/><circle cx="13" cy="13" r="4.6" fill="#ffb84d"/><path d="M11.6 10.8 L15.4 13 L11.6 15.2 Z" fill="#14161f"/></svg></span>
+			<span class="vsfya-logo" aria-hidden="true"><img src="<?php echo esc_url( DEVENZI_VIDEO_URL . 'assets/img/screenroom.svg' ); ?>" alt="" width="42" height="42"></span>
 			<label class="screen-reader-text" for="vsfy-name"><?php esc_html_e( 'Name', 'screenroom' ); ?></label>
 			<input id="vsfy-name" class="vsfs-name" type="text" name="<?php echo esc_attr( $n ); ?>[name]" value="<?php echo esc_attr( $g['name'] ); ?>" placeholder="<?php esc_attr_e( 'Name of the gallery, e.g. Home page', 'screenroom' ); ?>">
 			<span class="vsfya-state" data-vsfy-state><i></i><span><?php echo $slug ? esc_html__( 'All changes saved', 'screenroom' ) : esc_html__( 'Saved as soon as videos are found', 'screenroom' ); ?></span></span>

@@ -363,7 +363,7 @@ final class Devenzi_Video_Admin {
 		<div class="wrap vsfy-admin">
 			<h1 class="screen-reader-text"><?php esc_html_e( 'Screenroom', 'screenroom' ); ?></h1>
 			<header class="vsfya-head">
-				<span class="vsfya-logo" aria-hidden="true"><svg viewBox="0 0 26 26"><rect x="3" y="6" width="20" height="14" rx="3.5" fill="#3d5bb0"/><circle cx="13" cy="13" r="4.6" fill="#ffb84d"/><path d="M11.6 10.8 L15.4 13 L11.6 15.2 Z" fill="#14161f"/></svg></span>
+				<span class="vsfya-logo" aria-hidden="true"><img src="<?php echo esc_url( DEVENZI_VIDEO_URL . 'assets/img/screenroom.svg' ); ?>" alt="" width="42" height="42"></span>
 				<div>
 					<p class="vsfya-head-title"><?php esc_html_e( 'Screenroom', 'screenroom' ); ?></p>
 					<p class="vsfya-head-sub"><?php esc_html_e( 'Beautiful video galleries – fast and privacy-friendly', 'screenroom' ); ?></p>
@@ -387,7 +387,7 @@ final class Devenzi_Video_Admin {
 			<?php $links = ob_get_clean(); ?>
 			<?php // While the page scrolls, a slim bar keeps the app and the tabs at hand (admin.js shows it once the tab bar has left the screen); the wrapper takes no room. ?>
 			<div class="vsfya-stickybar-wrap"><div class="vsfya-stickybar" data-vsfy-stickybar inert>
-				<span class="vsfya-logo" aria-hidden="true"><svg viewBox="0 0 26 26"><rect x="3" y="6" width="20" height="14" rx="3.5" fill="#3d5bb0"/><circle cx="13" cy="13" r="4.6" fill="#ffb84d"/><path d="M11.6 10.8 L15.4 13 L11.6 15.2 Z" fill="#14161f"/></svg></span>
+				<span class="vsfya-logo" aria-hidden="true"><img src="<?php echo esc_url( DEVENZI_VIDEO_URL . 'assets/img/screenroom.svg' ); ?>" alt="" width="42" height="42"></span>
 				<strong><?php esc_html_e( 'Screenroom', 'screenroom' ); ?></strong>
 				<nav class="vsfya-nav" aria-label="<?php esc_attr_e( 'Sections', 'screenroom' ); ?>"><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above, escaped there. ?></nav>
 				<a class="vsfya-new" href="<?php echo esc_url( self::studio_url( '' ) ); ?>"><span class="vsfya-new-plus"><?php self::the_icon( 'plus' ); ?></span><span class="vsfya-new-text"><?php esc_html_e( 'New gallery', 'screenroom' ); ?></span></a>
