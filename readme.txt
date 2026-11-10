@@ -1,10 +1,10 @@
-=== Screenroom ===
+=== Screenroom – Video Gallery & Slider for YouTube ===
 Contributors: devenzi
 Tags: youtube, video gallery, video slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,7 +182,12 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 2.3.1 =
+* The plugin now shows its full name, “Screenroom – Video Gallery & Slider for YouTube”. Nothing else changes.
+
 = 2.3.0 =
+* Only one video plays at a time: with several galleries on one page, starting a video now pauses the videos of the other galleries too – never two playing at once.
+* New: lines in “Video links” that are not a YouTube video are named right below the field, instead of being left out silently.
 * New name: Video Slider for YouTube is now Screenroom. Galleries, settings, blocks and shortcodes stay as they are; blocks saved with the old name move over by themselves.
 * Changed: “Follow the cookie banner” is on for existing websites too. Where a banner has not allowed YouTube, visitors now see the notice before a video plays, even with “Play right away”.
 * New: the studio. Each gallery is edited full screen with the real gallery in the middle – videos on the left, design on the right, device and a light or dark website below. Click a part of the gallery to change it or “Try it” as a visitor; undo and redo, keyboard shortcuts, panels you can widen. The block opens it right over the block editor.
@@ -223,6 +228,9 @@ Google Privacy Policy: https://policies.google.com/privacy
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.3.1 =
+The full plugin name. Nothing else changes.
 
 = 2.3.0 =
 The new full-screen studio, a style per gallery, more layouts and playback options. Thumbnails load when you save, page caches follow your galleries. Video Slider for YouTube is now called Screenroom. Your galleries stay as they are.
