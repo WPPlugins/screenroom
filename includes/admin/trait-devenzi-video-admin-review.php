@@ -1,9 +1,6 @@
 <?php
 /**
- * Admin: the "please rate us" card on the overview, and the "★ Rate" link in the plugin list.
- * Only once the plugin has really helped: a gallery on a published page, noticed at least 7 days ago. Only on the
- * overview – no admin notice, nothing on other screens (WordPress.org guideline 11). Nothing in exchange.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: review prompt (overview only, never an admin notice: WordPress.org guideline 11) and "Rate" row link.
  *
  * @package Screenroom
  */
@@ -11,17 +8,13 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Admin: the "please rate us" card.
+ * Admin: the review prompt.
  */
 trait Devenzi_Video_Admin_Review {
-	/*
-	 * ---------- Asking for a review ----------
-	 */
-
 	/**
-	 * The prompt's state: when a gallery on a published page was first noticed, and the person's choice.
+	 * Returns the stored prompt state; state is '', 'later' or 'done'.
 	 *
-	 * @return array{first_seen:int,state:string,later_until:int} state: '' | 'later' | 'done'.
+	 * @return array{first_seen:int,state:string,later_until:int}
 	 */
 	public static function review_state() {
 		$s = get_option( self::REVIEW_KEY, array() );
@@ -34,9 +27,9 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * Whether a gallery that exists and is set up is on a published post or page.
+	 * Whether a configured gallery is embedded in a published post.
 	 *
-	 * @param array $usage usage(): [ slug => [ [ id, title ], … ] ].
+	 * @param array $usage Result of usage().
 	 * @return bool
 	 */
 	public static function review_embedded( array $usage ) {
@@ -55,7 +48,7 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * The rule alone: embedded, noticed 7 days ago or more, not "done", and not inside "Maybe later".
+	 * Pure due check: embedded for at least REVIEW_WAIT, not done, not snoozed.
 	 *
 	 * @param array $state    review_state().
 	 * @param bool  $embedded review_embedded().
@@ -73,9 +66,9 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * Whether the overview shows the card now. Notes the first time it sees a gallery on a published page.
+	 * Whether to show the card now; records when an embedded gallery is first seen.
 	 *
-	 * @param array|null $usage usage(), if the caller has it already.
+	 * @param array|null $usage Result of usage(), if already available.
 	 * @return bool
 	 */
 	public static function review_show( $usage = null ) {
@@ -89,10 +82,10 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * Saves the person's choice: rated or "Already done" for good, "Maybe later" for 30 days.
+	 * Stores the choice; "later" snoozes for REVIEW_LATER, anything else is final.
 	 *
 	 * @param string $choice rate|done|later.
-	 * @return bool Whether it was a known choice.
+	 * @return bool False for an unknown choice.
 	 */
 	public static function review_choose( $choice ) {
 		if ( ! in_array( $choice, array( 'rate', 'done', 'later' ), true ) ) {
@@ -110,7 +103,7 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * REST: the card's buttons save the choice without leaving the page (admin.js).
+	 * Registers the REST route used by the card buttons.
 	 */
 	public static function review_rest() {
 		register_rest_route(
@@ -134,7 +127,7 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * REST: saves the choice.
+	 * REST: stores the choice.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
@@ -145,7 +138,7 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * Without JavaScript the buttons are links here: saves the choice, then on to WordPress.org (rate) or back.
+	 * No-JS fallback: stores the choice, then redirects to WordPress.org or back.
 	 */
 	public static function review_action() {
 		if ( ! current_user_can( self::cap() ) ) {
@@ -170,7 +163,7 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * The link for one choice through admin-post (the way without JavaScript).
+	 * Returns the nonce-protected admin-post link for a choice.
 	 *
 	 * @param string $choice rate|done|later.
 	 * @return string
@@ -189,7 +182,7 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * The card on the overview. The way to the support forum is as visible as the way to the review.
+	 * Renders the review card, with the support link as prominent as the review link.
 	 */
 	private static function review_card() {
 		?>
@@ -199,7 +192,7 @@ trait Devenzi_Video_Admin_Review {
 				<h3 class="vsfya-block-h"><?php esc_html_e( 'Enjoying Screenroom?', 'screenroom' ); ?></h3>
 				<p><?php esc_html_e( 'A short review on WordPress.org helps other website owners find it – and helps us keep improving it. It takes a minute.', 'screenroom' ); ?></p>
 				<div class="vsfya-review-actions">
-					<?php // admin.js points the link straight at WordPress.org and saves "done" on the side. ?>
+					<?php // admin.js swaps in the direct WordPress.org URL and stores "done" via REST. ?>
 					<a class="vsfya-btn vsfya-btn--primary" href="<?php echo esc_url( self::review_link( 'rate' ) ); ?>" target="_blank" rel="noopener" data-vsfy-review="rate" data-vsfy-review-url="<?php echo esc_url( self::REVIEW_URL ); ?>"><?php self::the_icon( 'star' ); ?><?php esc_html_e( 'Rate on WordPress.org', 'screenroom' ); ?></a>
 					<a class="vsfya-btn" href="<?php echo esc_url( self::review_link( 'later' ) ); ?>" data-vsfy-review="later"><?php esc_html_e( 'Maybe later', 'screenroom' ); ?></a>
 					<a class="vsfya-review-done" href="<?php echo esc_url( self::review_link( 'done' ) ); ?>" data-vsfy-review="done"><?php esc_html_e( 'Already done', 'screenroom' ); ?></a>
@@ -211,7 +204,7 @@ trait Devenzi_Video_Admin_Review {
 	}
 
 	/**
-	 * "★ Rate" in the plugin list, in the free version's row only.
+	 * Adds the "Rate" link to the free plugin's row meta.
 	 *
 	 * @param array  $links Row meta links.
 	 * @param string $file  Plugin file of the row.

@@ -1,9 +1,9 @@
 <?php
 /**
- * Removing Screenroom. What only runs or waits (schedules, locks, caches of the admin) always goes.
- * Galleries, settings, Pro's statistics and the stored thumbnails go only when "Remove all galleries and settings"
- * is on (Privacy tab) – by default they stay, so deleting the free version to install Pro, or deleting by mistake,
- * loses nothing. Used by uninstall.php in the free version and by Freemius' "after_uninstall" in Pro.
+ * Uninstall cleanup shared by the free uninstall.php and Pro's Freemius after_uninstall hook.
+ *
+ * Schedules and transients always go. User data is kept unless the "remove" setting is on, so switching
+ * from free to Pro loses nothing.
  *
  * @package Screenroom
  */
@@ -64,17 +64,16 @@ function devenzi_video_cleanup() {
 	foreach ( $options as $option ) {
 		delete_option( $option );
 	}
-	// The per-person "ask before deleting" – user meta is shared by all sites of a network, so only on a single site.
+	// User meta is network-wide; deleting it from one site would affect the others.
 	if ( ! is_multisite() ) {
 		delete_metadata( 'user', 0, 'devenzi_video_confirm_delete', '', true );
 		delete_metadata( 'user', 0, 'devenzi_video_trial_notice', '', true );
 	}
 
 	global $wpdb;
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Removes the plugin's own statistics table (Pro).
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drops the plugin's own stats table.
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'devenzi_video_stats' ) );
 
-	// Local thumbnail copies.
 	$uploads = wp_upload_dir( null, false );
 	$dir     = trailingslashit( $uploads['basedir'] ) . 'vsfy-thumbs';
 	global $wp_filesystem;
@@ -86,7 +85,7 @@ function devenzi_video_cleanup() {
 }
 
 /**
- * Cleans up every site of a network (each decides with its own switch), or the one site.
+ * Cleans up the site, or every site of a network (each honours its own "remove" setting).
  */
 function devenzi_video_cleanup_all() {
 	if ( ! is_multisite() ) {

@@ -23,11 +23,10 @@
 		} catch ( e ) {}
 	}
 
-	/* ---------- Cookie banners ---------- */
-	// Asked at the moment of the click, so a choice made in the banner a second earlier counts. Each answers
-	// true (YouTube allowed), false (not allowed, or no choice yet) or null (not on this page, or YouTube not set
-	// up there). The service is "youtube" in each of them, as their own YouTube templates name it.
-	var ucServices = null; // Usercentrics 3 answers only asynchronously; its event keeps a copy.
+	// Cookie banners
+	// Checked at click time, so a choice made a moment earlier counts. Each check returns true or false (false also
+	// before any choice), or null when its banner is absent or has no YouTube service, which they all call "youtube".
+	var ucServices = null; // Usercentrics 3 only answers asynchronously; keep the copy from its event.
 	window.addEventListener( 'UC_CONSENT', function ( e ) {
 		if ( e.detail && e.detail.services ) {
 			ucServices = e.detail.services;
@@ -46,7 +45,7 @@
 	}
 
 	var BANNERS = [
-		function () { // Your own: window.devenziVideoConsent = function () { return true; }.
+		function () { // custom: window.devenziVideoConsent = function () { return true; }
 			return typeof window.devenziVideoConsent === 'function' ? window.devenziVideoConsent() : null;
 		},
 		function () { // Borlabs Cookie 3 and 2.
@@ -70,11 +69,11 @@
 			var r = api && typeof api.consentSync === 'function' ? api.consentSync( 'youtube' ) : null;
 			return r && r.cookie ? !! r.cookieOptIn : null;
 		},
-		function () { // CookieYes: by category; YouTube's cookies count as advertisement there.
+		function () { // CookieYes: YouTube's cookies fall under advertisement there.
 			var c = typeof window.getCkyConsent === 'function' ? window.getCkyConsent() : null;
 			return c && c.categories ? !! c.categories.advertisement : null;
 		},
-		function () { // Cookiebot: by category, YouTube is marketing.
+		function () { // Cookiebot: YouTube falls under marketing.
 			var c = window.Cookiebot;
 			return c && c.consent && typeof c.consent === 'object' ? !! c.consent.marketing : null;
 		},
@@ -108,14 +107,12 @@
 		return '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="' + path + '"/></svg>';
 	}
 
-	/* ---------- Motion ---------- */
 	var EASE = 'cubic-bezier(.2, .7, .2, 1)';
 
 	function calm() {
 		return !! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
 	}
 
-	// Web Animations, skipped when the visitor asked for less motion. Returns the animation or null.
 	function animate( el, frames, opts ) {
 		if ( ! el || typeof el.animate !== 'function' || calm() ) {
 			return null;
@@ -138,12 +135,11 @@
 		}
 	}
 
-	// A changed text comes in softly (titles below the player and in the lightbox).
 	function freshen( el ) {
 		animate( el, [ { opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' } ], { duration: 360, easing: EASE } );
 	}
 
-	// The YouTube player fades in once it has loaded, over the thumbnail – no black flash in between.
+	// Fades the player in over the thumbnail once loaded, so there is no black flash.
 	function whenReady( iframe, done ) {
 		var fired = false;
 		var ready = function () {
@@ -157,7 +153,7 @@
 			}
 		};
 		iframe.addEventListener( 'load', ready );
-		setTimeout( ready, 4000 ); // Some blockers swallow the load event; never leave the thumbnail hanging.
+		setTimeout( ready, 4000 ); // some blockers swallow the load event
 	}
 
 	function pauseFrame( iframe ) {
@@ -166,8 +162,7 @@
 		}
 	}
 
-	// A horizontal swipe on touch screens: fn( 1 ) for the next, fn( -1 ) for the previous. A running player keeps
-	// its own gestures (touches inside the iframe never reach the page).
+	// fn( 1 ) next, fn( -1 ) previous. Touches inside a playing iframe never reach the page, so the player keeps them.
 	function swipe( el, fn ) {
 		var x = 0;
 		var y = 0;
@@ -184,7 +179,7 @@
 		}, { passive: true } );
 	}
 
-	// A description as text with clickable web addresses (like Devenzi_Video_Render::linkify()).
+	// Mirrors Devenzi_Video_Render::linkify().
 	function linkify( el, text ) {
 		el.textContent = '';
 		String( text || '' ).split( /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/ ).forEach( function ( part, i ) {
@@ -201,7 +196,6 @@
 		} );
 	}
 
-	// "More" under a description: only when the text is longer than its two lines.
 	function setupDesc( box ) {
 		var p = box.querySelector( 'p' );
 		var more = box.querySelector( '.vsfy-desc-more' );
@@ -230,7 +224,7 @@
 		return img ? ( img.currentSrc || img.getAttribute( 'src' ) || '' ) : '';
 	}
 
-	/* ---------- Player end detection (YouTube postMessage API, no extra script) ---------- */
+	// Player state arrives via YouTube's postMessage API, so the IFrame API script is not needed.
 	window.addEventListener( 'message', function ( e ) {
 		if ( e.origin !== YT_ORIGIN || typeof e.data !== 'string' ) {
 			return;
@@ -257,7 +251,6 @@
 		var origin = encodeURIComponent( window.location.origin );
 		var extra = start > 0 ? '&start=' + Math.floor( start ) : '';
 		if ( root && root.getAttribute( 'data-captions' ) === '1' ) {
-			// Subtitles on, in the language of the page where YouTube has it.
 			extra += '&cc_load_policy=1&cc_lang_pref=' + encodeURIComponent( ( document.documentElement.lang || 'en' ).split( '-' )[ 0 ] );
 		}
 		if ( root && root.getAttribute( 'data-muted' ) === '1' ) {
@@ -293,7 +286,7 @@
 			facades.set( media, facade );
 		}
 		var id = media.getAttribute( 'data-video' );
-		// A one-off start (a chapter clicked before the video ran) wins over the video's own start (own lists, "t=").
+		// A one-off start (a chapter clicked before playback) beats the video's own start time.
 		var start = +media.getAttribute( 'data-start-once' ) || +media.getAttribute( 'data-start' ) || 0;
 		media.removeAttribute( 'data-start-once' );
 		var iframe = makeIframe( id, media.getAttribute( 'data-title' ), function () {
@@ -309,7 +302,7 @@
 		media.appendChild( iframe );
 		whenReady( iframe, function () {
 			media.classList.remove( 'is-loading' );
-			// The thumbnail under the player has done its job; it must not stay focusable behind the video.
+			// The thumbnail must not stay focusable behind the player.
 			setTimeout( function () {
 				if ( facades && facade && facade.parentNode === media && iframe.parentNode === media ) {
 					media.removeChild( facade );
@@ -320,9 +313,8 @@
 		emit( root, media.getAttribute( 'data-video' ), 'inline', media );
 	}
 
-	// Tells extensions that a video ended: root.addEventListener( 'vsfy:end', e => … ). e.detail: id, host (where the
-	// video plays), replay() and next() (null without a next video). e.preventDefault() keeps the plugin from going on
-	// by itself (e.g. to show an end card instead). Returns whether the plugin may go on.
+	// Fires 'vsfy:end' on root, detail { id, host, replay(), next() }; next is null on the last video. preventDefault()
+	// stops the plugin from moving on, e.g. to show an end card. Returns whether it may move on.
 	function ended( root, id, host, replay, next ) {
 		if ( typeof CustomEvent !== 'function' ) {
 			return true;
@@ -332,7 +324,6 @@
 		return ! e.defaultPrevented;
 	}
 
-	// "Up next" over a video that has ended: the next one starts after a short countdown, unless cancelled.
 	function upNext( root, host, next, go ) {
 		var old = host.querySelector( '.vsfy-next' );
 		detach( old );
@@ -355,7 +346,7 @@
 		}
 
 		var timer = setTimeout( function () {
-			// Only if nothing else was chosen meanwhile (the card left with its video).
+			// Skip if something else was picked meanwhile (the card left with its video).
 			if ( document.contains( card ) && ! card.closest( '.vsfy-leaving, .is-leaving' ) ) {
 				detach( card );
 				go();
@@ -381,7 +372,7 @@
 		host.appendChild( card );
 	}
 
-	// Tells extensions that a video started: root.addEventListener( 'vsfy:play', e => e.detail.id ).
+	// Fires 'vsfy:play' on root: root.addEventListener( 'vsfy:play', e => e.detail.id ).
 	function emit( root, id, mode, media ) {
 		if ( typeof CustomEvent !== 'function' ) {
 			return;
@@ -389,7 +380,6 @@
 		root.dispatchEvent( new CustomEvent( 'vsfy:play', { bubbles: true, detail: { id: id, mode: mode, media: media || null } } ) );
 	}
 
-	// Puts the thumbnail back (stops the video).
 	function reset( media ) {
 		if ( ! media.classList.contains( 'is-playing' ) && ! media.querySelector( '.vsfy-consent' ) ) {
 			return;
@@ -419,7 +409,7 @@
 		ok.textContent = root.getAttribute( 'data-consent-button' ) || 'Play';
 		wrap.appendChild( ok );
 
-		// With a cookie banner, the lasting choice belongs there; the notice only lets this video play.
+		// With a cookie banner the lasting choice belongs there; the notice only unlocks this video.
 		var rememberLabel = bannerConsent() === null ? root.getAttribute( 'data-consent-remember' ) : '';
 		var check = null;
 		if ( rememberLabel ) {
@@ -471,9 +461,9 @@
 		}
 	}
 
-	/* ---------- Lightbox ---------- */
+	// Lightbox
 
-	// Moves an element from the place of another one (a card) to where it is now, or back (FLIP).
+	// FLIP: animates el from another element's box (a card) to its own, or back.
 	function flight( el, from, back ) {
 		if ( ! from || ! from.width || calm() ) {
 			return null;
@@ -484,7 +474,7 @@
 		}
 		var sx = from.width / to.width;
 		var sy = from.height / to.height;
-		// Different shapes (a Shorts card into the 16:9 frame) would stretch: then scale evenly and fade.
+		// Different aspect ratios (a Shorts card into the 16:9 frame) would distort, so scale evenly and fade instead.
 		var even = Math.abs( sx / sy - 1 ) > 0.15;
 		if ( even ) {
 			sx = sy = Math.min( sx, sy );
@@ -506,8 +496,8 @@
 		return r.width && r.bottom > 0 && r.top < h && r.right > 0 && r.left < w ? r : null;
 	}
 
-	// opts (all optional): portrait (upright frame), className, onShow( index, box ), onEnd( index, api ) instead of
-	// "Up next", onClose(). Extensions open it through DevenziVideo.lightbox() and get { show, close, box } back.
+	// opts (all optional): portrait, className, onShow( index, box ), onEnd( index, api ) instead of "Up next",
+	// onClose(). Public as DevenziVideo.lightbox(); returns { show, close, box }.
 	function openLightbox( root, list, start, opts ) {
 		opts = opts || {};
 		var index = start;
@@ -613,7 +603,6 @@
 			}
 			closing = true;
 			document.removeEventListener( 'keydown', onKey );
-			// Stop the video first: the thumbnail flies back to its card.
 			Array.prototype.forEach.call( frame.querySelectorAll( 'iframe, .vsfy-consent, .vsfy-next' ), detach );
 			var home = onScreen( list[ index ].home );
 			var fly = flight( frame, home, true ) ||
@@ -639,7 +628,6 @@
 			} else if ( e.key === 'ArrowLeft' && list.length > 1 ) {
 				show( index - 1, -1 );
 			} else if ( e.key === 'Tab' ) {
-				// Keep the focus inside the dialog.
 				var items = box.querySelectorAll( 'button, input, iframe' );
 				var first = items[ 0 ];
 				var last = items[ items.length - 1 ];
@@ -673,7 +661,6 @@
 		document.body.appendChild( box );
 		document.documentElement.classList.add( 'vsfy-lb-open' );
 		show( index, 0 );
-		// The frame grows out of the card that was clicked.
 		if ( flight( frame, onScreen( list[ index ].home ), false ) ) {
 			frame.classList.add( 'is-flying' );
 		}
@@ -681,7 +668,6 @@
 		return api;
 	}
 
-	// Videos for the lightbox: id, title, thumbnail (already on the page) and the element they come from.
 	function lightboxList( root, stage ) {
 		var nodes = root.querySelectorAll( '[data-vsfy-item], [data-vsfy-card] [data-vsfy-player]' );
 		return Array.prototype.map.call( nodes, function ( el ) {
@@ -695,7 +681,7 @@
 		} );
 	}
 
-	/* ---------- Slider ---------- */
+	// Slider
 	function setupSlider( root ) {
 		var track = root.querySelector( '[data-vsfy-track]' );
 		var prev = root.querySelector( '[data-vsfy-prev]' );
@@ -736,23 +722,46 @@
 				b.setAttribute( 'data-page', i );
 				dots.appendChild( b );
 			}
+			// Alternative progress displays ("2 / 8" and a bar); the gallery's class decides which one shows.
+			var num = document.createElement( 'span' );
+			num.className = 'vsfy-count';
+			dots.appendChild( num );
+			var bar = document.createElement( 'span' );
+			bar.className = 'vsfy-bar';
+			bar.appendChild( document.createElement( 'i' ) );
+			dots.appendChild( bar );
+		}
+
+		function arrowHeight() {
+			var media = track.querySelector( '.vsfy-media, .vsfy-thumb, img' );
+			if ( ! media || ! root.classList.contains( 'vsfy--nav-sides' ) ) {
+				return;
+			}
+			var r = root.getBoundingClientRect();
+			var m = media.getBoundingClientRect();
+			root.style.setProperty( '--vsfy-arrow-y', Math.round( m.top - r.top + m.height / 2 ) + 'px' );
 		}
 
 		function update() {
 			var max = track.scrollWidth - track.clientWidth;
 			var isStatic = max <= 2;
 			root.classList.toggle( 'is-static', isStatic );
-			// Endless: at the end "next" goes back to the first video, at the start "previous" to the last.
 			buildDots();
 			if ( dots ) {
 				var current = track.scrollLeft >= max - 2 ? pages - 1 : Math.round( track.scrollLeft / ( step() * perView() ) );
 				if ( ! isFinite( current ) || current < 0 ) {
 					current = 0;
 				}
-				Array.prototype.forEach.call( dots.children, function ( d, i ) {
+				Array.prototype.forEach.call( dots.querySelectorAll( 'button' ), function ( d, i ) {
 					d.classList.toggle( 'is-active', i === current );
 				} );
+				var num = dots.querySelector( '.vsfy-count' );
+				if ( num ) {
+					num.innerHTML = '<b>' + ( current + 1 ) + '</b> / ' + pages;
+				}
+				root.style.setProperty( '--vsfy-progress', Math.round( ( ( current + 1 ) / pages ) * 100 ) + '%' );
 			}
+			arrowHeight();
 		}
 
 		function page( dir ) {
@@ -812,8 +821,8 @@
 		}
 		update();
 
-		// Auto-advance: one card every 4 seconds, paused on hover, focus, playback or when off screen – and stopped
-		// with its own button, which phones and screen readers need (WCAG 2.2.2).
+		// Auto-advance every 4 s, paused on hover, focus, playback or off screen. The explicit stop button is
+		// required for phones and screen readers (WCAG 2.2.2).
 		if ( root.getAttribute( 'data-autoplay' ) === '1' && ! window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
 			var paused = false;
 			var stopped = false;
@@ -828,7 +837,7 @@
 					toggle.querySelector( 'path' ).setAttribute( 'd', stopped ? 'M7 5l8 5-8 5z' : 'M7.5 5v10M12.5 5v10' );
 				} );
 			}
-			// The clock stops while paused instead of skipping, and a ring around the pause button shows it running.
+			// Pausing freezes the remaining time instead of restarting it; the ring on the pause button shows it.
 			var DELAY = 4000;
 			var left = DELAY;
 			var since = 0;
@@ -860,7 +869,7 @@
 				var max = track.scrollWidth - track.clientWidth;
 				track.scrollTo( { left: track.scrollLeft >= max - 2 ? 0 : track.scrollLeft + step(), behavior: 'smooth' } );
 				if ( ring ) {
-					// Start the ring again from empty.
+					// Reflow so the ring animation restarts from empty.
 					ring.style.animation = 'none';
 					void ring.getBoundingClientRect();
 					ring.style.animation = '';
@@ -884,16 +893,15 @@
 					sync();
 				} ).observe( root );
 			}
-			setInterval( sync, 1000 ); // Notices a video that was stopped from outside (tabs, mini player).
+			setInterval( sync, 1000 ); // catches videos stopped from outside (tabs, mini player)
 			sync();
 		}
 	}
 
-	/* ---------- Cards: one video plays at a time, or the lightbox opens ---------- */
 	function setupCards( root ) {
 		var medias = Array.prototype.slice.call( root.querySelectorAll( '[data-vsfy-player]' ) );
 		var lightbox = root.getAttribute( 'data-open' ) === 'lightbox';
-		// In the compact list a video opens in its row (a picture of 150 px is too small to watch).
+		// The compact list opens videos in place: a 150 px thumbnail is too small to watch.
 		var open = root.getAttribute( 'data-open' );
 		var stage = open === 'stage' || ( root.getAttribute( 'data-vsfy' ) === 'list' && open !== 'lightbox' ) ? setupStage( root ) : null;
 		setupSort( root, stage );
@@ -919,7 +927,6 @@
 		} );
 	}
 
-	/* ---------- Compact list: newest or oldest first ---------- */
 	function setupSort( root, stage ) {
 		var rows = root.querySelector( '.vsfy-rows' );
 		var buttons = Array.prototype.slice.call( root.querySelectorAll( '[data-vsfy-sort]' ) );
@@ -948,7 +955,7 @@
 		} );
 	}
 
-	/* ---------- Grid: the video opens large below its row, the others move down ---------- */
+	// Grid stage: the video opens large below its row
 	function setupStage( root ) {
 		var grid = root.querySelector( '.vsfy-grid, .vsfy-shorts, .vsfy-rows' );
 		if ( ! grid ) {
@@ -960,7 +967,7 @@
 			return Array.prototype.filter.call( grid.querySelectorAll( ':scope > [data-vsfy-card]' ), function ( c ) { return ! c.hidden; } );
 		}
 
-		// The last card of the row the given one is in (a card spanning two rows takes both).
+		// Last card in the given card's row; a card spanning two rows covers both.
 		function rowEnd( card ) {
 			var bottom = card.offsetTop + card.offsetHeight;
 			var end = card;
@@ -1010,7 +1017,6 @@
 			return { el: el, media: media, card: null };
 		}
 
-		// Fills the stage with a card's video (its thumbnail first, the player after the click that brought us here).
 		function fill( card ) {
 			var src = card.querySelector( '[data-vsfy-player]' );
 			var id = src.getAttribute( 'data-video' );
@@ -1054,7 +1060,6 @@
 			}
 		}
 
-		// The stage unfolds below the row, and the picture flies over from the card.
 		function reveal( card ) {
 			var h = box.el.offsetHeight;
 			animate( box.el, [ { height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 } ], { duration: 420, easing: EASE } );
@@ -1068,7 +1073,7 @@
 		}
 
 		function open( card ) {
-			// A row to swipe through (Shorts on phones) has no room below: play in place there.
+			// Horizontally scrolling rows (Shorts on phones) have no room below: play in place.
 			if ( ! card || getComputedStyle( grid ).gridAutoFlow.indexOf( 'column' ) !== -1 ) {
 				return false;
 			}
@@ -1080,7 +1085,7 @@
 			box = box || build();
 			fill( card );
 			place( card );
-			// A card of the same row (or block, next to a large lead video) keeps the stage where it is.
+			// A card in the same row (or block, beside a large lead video) keeps the stage where it is.
 			if ( fresh || Math.abs( box.el.offsetTop - was ) > 2 ) {
 				reveal( card );
 			}
@@ -1114,7 +1119,6 @@
 			}
 		}
 
-		// The row can change with the width: keep the stage below its card.
 		if ( typeof ResizeObserver === 'function' ) {
 			new ResizeObserver( function () {
 				if ( box && box.el.parentNode && box.card ) {
@@ -1125,7 +1129,7 @@
 		return { open: open, close: close };
 	}
 
-	/* ---------- Player with playlist ---------- */
+	// Playlist player
 	function setupPlayer( root ) {
 		var media = root.querySelector( '[data-vsfy-player]' );
 		var list = root.querySelector( '.vsfy-list' );
@@ -1156,7 +1160,6 @@
 			} );
 		}
 
-		// The next video right away (e.g. from an end card).
 		onEnd.next = items.length > 1 ? function () {
 			show( index + 1 );
 			play( root, media, onEnd );
@@ -1173,8 +1176,7 @@
 			play( root, media, onEnd );
 		} );
 
-		// Theater mode: the stage grows to the full width (it keeps playing – nothing is moved in the page), the list
-		// becomes a row below it.
+		// Theater mode is a class toggle only: moving the iframe in the DOM would reload it and stop playback.
 		var theater = root.querySelector( '[data-vsfy-theater]' );
 		var stageEl = root.querySelector( '.vsfy-stage' );
 		if ( theater && stageEl ) {
@@ -1229,7 +1231,6 @@
 			}
 		}
 
-		// Ambient glow: the new blurred picture fades in over the old one.
 		function glow( src ) {
 			var current = ambient && ambient.querySelector( 'img:last-child' );
 			if ( ! current || ! src || current.getAttribute( 'src' ) === src ) {
@@ -1265,7 +1266,7 @@
 			}
 		}
 
-		// Play button as rendered by the server (shape and icon follow the design settings).
+		// Cloned from the server-rendered button, so shape and icon follow the design settings.
 		var playTpl = root.querySelector( '.vsfy-play' );
 		playTpl = playTpl ? playTpl.cloneNode( true ) : null;
 
@@ -1284,7 +1285,6 @@
 				}
 			} );
 
-			// New facade from the list thumbnail (already loaded, no extra request).
 			var thumb = item.querySelector( '.vsfy-item-thumb img, .vsfy-item-thumb .vsfy-ph' );
 			var facade = document.createElement( 'button' );
 			facade.type = 'button';
@@ -1320,7 +1320,6 @@
 			}
 			media.classList.remove( 'is-playing', 'is-loading' );
 
-			// The old picture (or the running video) fades out under the new one.
 			var old = Array.prototype.slice.call( media.children );
 			media.appendChild( facade );
 			old.forEach( function ( el ) {
@@ -1357,8 +1356,7 @@
 			reveal( item );
 		}
 
-		// Shows a video on the stage without playing it, e.g. for a link to it: root.dispatchEvent( new CustomEvent(
-		// 'vsfy:select', { detail: { id: '…' } } ) ).
+		// Public: 'vsfy:select' with detail { id } shows a video without playing it, e.g. for a deep link.
 		root.addEventListener( 'vsfy:select', function ( e ) {
 			var id = e.detail && e.detail.id;
 			for ( var n = 0; n < items.length; n++ ) {
@@ -1418,15 +1416,14 @@
 		Array.prototype.forEach.call( ( scope || document ).querySelectorAll( '[data-vsfy]' ), setup );
 	}
 
-	// Stops every playing video inside a scope (e.g. a hidden tab) and shows the thumbnails again.
+	// Public: resets every playing video inside scope (e.g. a tab being hidden).
 	function stop( scope ) {
 		Array.prototype.forEach.call( ( scope || document ).querySelectorAll( '[data-vsfy-player].is-playing' ), reset );
 	}
 
 	window.DevenziVideo = { init: init, stop: stop, lightbox: openLightbox };
 
-	// One video plays at a time on the page: a video that starts pauses the others, in other galleries too (each
-	// gallery already resets its own). Paused, not reset – they go on from there with a click.
+	// One video per page: a starting video pauses (rather than resets) the others, across galleries too.
 	document.addEventListener( 'vsfy:play', function ( e ) {
 		var here = e.detail && e.detail.media;
 		Array.prototype.forEach.call( document.querySelectorAll( 'iframe.vsfy-frame' ), function ( iframe ) {
@@ -1436,7 +1433,7 @@
 		} );
 	} );
 
-	// Galleries inserted later (page builder previews, content loaded via AJAX) start up on their own.
+	// Galleries inserted later (page builder previews, AJAX content) start up on their own.
 	function watchNew() {
 		if ( typeof MutationObserver !== 'function' || ! document.body ) {
 			return;
@@ -1455,7 +1452,7 @@
 				queued = true;
 				requestAnimationFrame( function () {
 					queued = false;
-					window.DevenziVideo.init(); // Looked up now, so extensions that wrap init take part.
+					window.DevenziVideo.init(); // looked up now, so extensions that wrap init take part
 				} );
 			}
 		} ).observe( document.body, { childList: true, subtree: true } );

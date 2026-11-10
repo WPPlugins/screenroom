@@ -16,10 +16,10 @@
 	var ExternalLink = wp.components.ExternalLink;
 	var ServerSideRender = wp.serverSideRender;
 
-	// Provided by PHP: galleries, the settings URL and the studio.
+	// Set by PHP.
 	var data = window.devenziVideoBlockData || { galleries: [], adminUrl: '', studio: '' };
 
-	// The studio as a full-screen layer over the block editor; it reports "saved" and "close".
+	// Full-screen iframe over the editor; the studio posts "saved" and "close" back.
 	function openStudio( slug, onMessage ) {
 		var box = document.createElement( 'div' );
 		box.setAttribute( 'style', 'position:fixed;inset:0;z-index:100001;background:#eceef2' );
@@ -45,7 +45,6 @@
 		frame.focus();
 	}
 
-	// A gallery the studio saved: new ones join the list, renamed ones change their name.
 	function remember( msg ) {
 		if ( ! msg.slug ) {
 			return;
@@ -61,12 +60,11 @@
 	}
 
 	wp.blocks.registerBlockType( 'screenroom/videos', {
-		// The inserter shows the first gallery as it looks on the page.
 		example: data.galleries.length ? { attributes: { gallery: data.galleries[ 0 ].slug } } : undefined,
 		edit: function ( props ) {
 			var a = props.attributes;
 			var blockProps = useBlockProps();
-			// Counts up when the studio closes, so the gallery is drawn anew.
+			// Bumped when the studio closes so ServerSideRender fetches the gallery again.
 			var drawn = wp.element.useState( 0 );
 
 			function studio( slug ) {
@@ -84,7 +82,7 @@
 			var galleryOptions = data.galleries.map( function ( g ) {
 				return { label: g.name, value: g.slug };
 			} );
-			// A new block takes the first gallery when there is none called "default".
+			// A missing or deleted gallery falls back to the first one.
 			var known = galleryOptions.some( function ( o ) {
 				return o.value === a.gallery;
 			} );

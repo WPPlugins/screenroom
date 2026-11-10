@@ -15,7 +15,6 @@
 		return '<svg class="vsfya-icon" viewBox="0 0 20 20" aria-hidden="true">' + path + '</svg>';
 	}
 
-	/* ---------- Copy buttons ---------- */
 	function copyText( text, done ) {
 		if ( navigator.clipboard && window.isSecureContext ) {
 			navigator.clipboard.writeText( text ).then( done );
@@ -32,8 +31,7 @@
 		done();
 	}
 
-	// "Copy diagnostics" (Help & status): to the clipboard where the browser allows it, otherwise (a site without
-	// HTTPS) the text appears selected for Ctrl+C.
+	// The Clipboard API needs a secure context; without HTTPS the text is selected for Ctrl+C instead.
 	document.addEventListener( 'click', function ( e ) {
 		var btn = e.target.closest( '[data-vsfy-diag]' );
 		var area = $( '[data-vsfy-diag-text]' );
@@ -77,7 +75,7 @@
 			} );
 			return;
 		}
-		// Deleting asks first (unless the person said "Don't ask again"); the toast still brings it back.
+		// Asks first unless the user turned that off; the toast still offers undo.
 		var del = e.target.closest( '[data-vsfy-delete]' );
 		if ( del && cfg.restUrl ) {
 			e.preventDefault();
@@ -89,7 +87,7 @@
 		}
 	} );
 
-	/* ---------- Toast and REST ---------- */
+	// Toast and REST
 	function toast( text, undo, error ) {
 		$$( '.vsfya-toast' ).forEach( function ( t ) {
 			t.remove();
@@ -113,8 +111,8 @@
 			t.remove();
 		}, undo ? 7000 : 2600 );
 	}
-	// A request to the plugin's REST API with the REST nonce. The nonce runs out after a day at most; a tab left open
-	// overnight (the studio has no heartbeat) gets a fresh one from WordPress once and sends the request again.
+	// REST nonces expire after a day at most. A tab left open overnight (the studio has no heartbeat) fetches
+	// a fresh one once and retries.
 	var freshNonce = null;
 	function renewNonce() {
 		if ( ! freshNonce ) {
@@ -123,7 +121,7 @@
 			} ).then( function ( text ) {
 				freshNonce = null;
 				text = String( text ).trim();
-				// "0" or "-1": logged out – then a new nonce does not help.
+				// "0" or "-1" means logged out; a new nonce would not help.
 				if ( ! /^[0-9a-f]{10}$/.test( text ) ) {
 					throw new Error( 'no nonce' );
 				}
@@ -157,9 +155,8 @@
 			} );
 		} );
 	}
-	// The form fields as they are (PHP reads name[key] as arrays), sent to the plugin's REST API. The form's own
-	// nonce stays behind: WordPress would check it instead of the REST nonce in the header. "leaving": the page is
-	// closing, the browser sends it anyway (keepalive allows up to 64 KB).
+	// The settings API fields are dropped: with _wpnonce present WordPress checks it instead of the X-WP-Nonce header.
+	// keepalive lets a save survive page unload, but only up to 64 KB of body.
 	function send( path, method, form, leaving ) {
 		var body;
 		if ( form ) {
@@ -184,8 +181,6 @@
 		} );
 	}
 
-	// The question at the trash button: a small box, not a browser dialog. "Don't ask again" is stored for the person
-	// (Help & status → Your settings brings it back).
 	function askDelete( link ) {
 		$$( '.vsfya-ask' ).forEach( function ( el ) {
 			el.remove();
@@ -248,7 +243,6 @@
 		var editor = link.closest( '[data-vsfy-form]' );
 		send( 'galleries/' + slug, 'DELETE' ).then( function () {
 			if ( editor ) {
-				// From the editor back to the list, which offers "Undo".
 				location.href = cfg.listUrl + '&deleted=' + encodeURIComponent( slug );
 				return;
 			}
@@ -270,13 +264,12 @@
 			toast( err.message, null, true );
 		} );
 	}
-	// A success notice of the page becomes a toast; warnings stay where they are.
 	$$( '[data-vsfy-flash].is-ok' ).forEach( function ( el ) {
 		toast( el.textContent.trim() );
 		el.remove();
 	} );
 	( function () {
-		// A notice from the address is shown once; reloading the page does not show it again.
+		// Strip notice= so a reload does not show it again.
 		if ( /[?&]notice=/.test( location.search ) ) {
 			history.replaceState( null, '', location.href.replace( /&notice=[^&]*/, '' ) );
 		}
@@ -293,9 +286,8 @@
 		}
 	}() );
 
-	/* ---------- The review card on the overview ---------- */
-	// Without JavaScript the buttons are admin-post links. Here "Rate" opens WordPress.org straight away and saves
-	// "done" on the side; "Maybe later" and "Already done" save and take the card away without leaving the page.
+	// Review card. Without JavaScript the buttons are admin-post links; here they save over REST and remove
+	// the card in place.
 	( function () {
 		var card = $( '[data-vsfy-review-card]' );
 		if ( ! card || ! cfg.restUrl ) {
@@ -325,7 +317,7 @@
 				body: 'do=' + encodeURIComponent( choice )
 			} );
 			if ( 'rate' === choice ) {
-				gone(); // The link opens WordPress.org in a new tab by itself.
+				gone(); // the link opens WordPress.org in a new tab itself
 				return;
 			}
 			e.preventDefault();
@@ -335,12 +327,11 @@
 				}
 				gone();
 			} ).catch( function () {
-				location.href = btn.href; // The way without JavaScript.
+				location.href = btn.href; // fall back to the admin-post link
 			} );
 		} );
 	}() );
 
-	/* ---------- Design and privacy save themselves; "Undo" in the toast ---------- */
 	function state( f ) {
 		return new URLSearchParams( new FormData( f ) ).toString();
 	}
@@ -376,7 +367,7 @@
 					fill( f, before );
 					save( false );
 				} : null );
-				// The privacy check and the suggested text follow the settings.
+				// The privacy check and the suggested policy text depend on these settings, so re-read them from the page.
 				var aside = f.parentNode.querySelector( 'aside' );
 				if ( 'privacy' === group && aside ) {
 					fetch( location.href, { credentials: 'same-origin' } ).then( function ( r ) {
@@ -421,15 +412,12 @@
 		} );
 	} );
 
-	/* ---------- Busy state for slow actions ---------- */
 	$$( '[data-vsfy-busy]' ).forEach( function ( btn ) {
-		// A button waits for its form, a link for its click.
 		( btn.form || btn ).addEventListener( btn.form ? 'submit' : 'click', function () {
 			btn.classList.add( 'is-busy' );
 		} );
 	} );
 
-	/* ---------- FAQ search and topics ---------- */
 	var faqSearch = $( '[data-vsfy-faq-search]' );
 	var topicButtons = $$( '[data-vsfy-topic]' );
 	var topic = '';
@@ -462,7 +450,7 @@
 		} );
 	}
 
-	/* ---------- Fields that only matter for one choice, e.g. data-vsfy-show-if="name=value" ---------- */
+	// data-vsfy-show-if="name=value": the element shows only while that radio is checked.
 	$$( '[data-vsfy-show-if]' ).forEach( function ( el ) {
 		var rule = el.getAttribute( 'data-vsfy-show-if' ).split( '=' );
 		var radios = $$( 'input[name="' + rule[ 0 ] + '"]' );
@@ -478,9 +466,7 @@
 		sync();
 	} );
 
-	/* ---------- Upgrade page: the extras as a stage ---------- */
-	// Pick an extra on the left (mouse or arrow keys), its preview plays on the right. Pausing stops every
-	// animation; with "reduce motion" nothing moves.
+	// Upgrade page showcase. Pausing stops every animation; with reduced motion nothing moves at all.
 	( function () {
 		var box = $( '[data-vsfy-showcase]' );
 		if ( ! box ) {
@@ -587,10 +573,9 @@
 		} )[ 0 ] || tabs[ 0 ] );
 	} )();
 
-	/* ---------- The head of a tab: places to start ---------- */
 	function flash( el ) {
 		el.classList.remove( 'is-flash' );
-		void el.offsetWidth; // Restart the animation on a second click.
+		void el.offsetWidth; // forces a reflow so a repeated click restarts the animation
 		el.classList.add( 'is-flash' );
 		setTimeout( function () {
 			el.classList.remove( 'is-flash' );
@@ -606,7 +591,6 @@
 				flash( target );
 			}
 		} else if ( hit ) {
-			// A control further down does it (a filter, "Copy", "Refresh now"); its card lights up.
 			var control = $( hit.getAttribute( 'data-vsfy-click' ) );
 			if ( control ) {
 				var card = control.closest( '.vsfya-card' );
@@ -618,7 +602,6 @@
 			}
 		}
 	} );
-	// Privacy: the state in the head follows "Before playing".
 	( function () {
 		var state = $( '#vsfya-state-consent' );
 		if ( ! state ) {
@@ -635,7 +618,6 @@
 		} );
 	} )();
 
-	/* ---------- The slim bar on top: there while the tab bar is out of sight ---------- */
 	( function () {
 		var bar = $( '[data-vsfy-stickybar]' );
 		var tabbar = $( '[data-vsfy-tabbar]' );
@@ -650,8 +632,7 @@
 		}, { rootMargin: '-' + top + 'px 0px 0px 0px' } ).observe( tabbar );
 	} )();
 
-	/* ---------- Tab "Settings" ---------- */
-	// The number steppers outside the gallery editor (the editor has its own).
+	// Steppers outside the gallery editor, which binds its own below.
 	$$( '[data-vsfy-autosave] [data-vsfy-step]' ).forEach( function ( btn ) {
 		btn.addEventListener( 'click', function () {
 			var input = btn.parentNode.querySelector( 'input' );
@@ -662,7 +643,7 @@
 		} );
 	} );
 
-	// Import: read the file here, say what it brings (and what it replaces), then import on a click.
+	// Import: the file is read in the browser first to show what it contains and replaces.
 	( function () {
 		var box = $( '[data-vsfy-move]' );
 		if ( ! box ) {
@@ -736,8 +717,7 @@
 		} );
 	} )();
 
-	/* ---------- Tab "Videos": the library ---------- */
-	// Sends what the bar under the picked videos does (lists as ids[]=…).
+	// Video library
 	function libPost( what, params ) {
 		var body = new URLSearchParams();
 		Object.keys( params ).forEach( function ( k ) {
@@ -799,7 +779,6 @@
 			} );
 			$( '[data-vsfy-lib-none]', lib ).hidden = n > 0;
 		}
-		// The numbers in the chips follow what was added or hidden.
 		function count() {
 			var c = { all: tiles.length, used: 0, unused: 0, hidden: 0 };
 			tiles.forEach( function ( t ) {
@@ -855,7 +834,6 @@
 				}
 			}, fail );
 		}
-		// A video now in a gallery: its chip says so.
 		function markIn( list, name, url ) {
 			list.forEach( function ( t ) {
 				var box = $( '[data-vsfy-vid-in]', t );
@@ -877,7 +855,7 @@
 			} );
 			count();
 		}
-		// "Add to gallery": a small box with the galleries that take single videos ("Own selection").
+		// Only galleries with the "Own selection" source take single videos.
 		function pickTo( btn, list ) {
 			$$( '.vsfya-ask' ).forEach( function ( el ) {
 				el.remove();
@@ -967,7 +945,6 @@
 			if ( btn ) {
 				var t = btn.closest( '[data-vsfy-vid]' );
 				var on = ! t.classList.contains( 'is-picked' );
-				// Shift-click picks everything between the last click and this one.
 				if ( e.shiftKey && last && last !== t ) {
 					var shown = tiles.filter( function ( x ) {
 						return ! x.hidden;
@@ -1033,8 +1010,7 @@
 		} );
 	} )();
 
-	// "Video links": lines that are no YouTube video are left out when saving – the field says which, as they are
-	// typed (the same rule as Devenzi_Video_Feed::video_id()).
+	// Same rule as Devenzi_Video_Feed::video_id(): lines it rejects are dropped on save, so flag them while typing.
 	( function () {
 		var area = document.getElementById( 'vsfy-videos' );
 		var note = $( '[data-vsfy-badlinks]' );
@@ -1055,7 +1031,6 @@
 		check();
 	} )();
 
-	// In the editor ("Own selection"): pick from the library; a click adds or removes the video's link.
 	( function () {
 		var open = $( '[data-vsfy-libpick-open]' );
 		if ( ! open ) {
@@ -1171,8 +1146,8 @@
 		} );
 	} )();
 
-	// The gallery cards show the widget zoomed out: as large as the card is wide, and whole if it is not much
-	// smaller that way; otherwise from the top, cut off at the bottom.
+	// Scale the widget to the card: whole if that keeps at least 70% of the full-width scale, otherwise full width
+	// and cropped at the bottom.
 	( function () {
 		var minis = document.querySelectorAll( '[data-vsfy-mini]' );
 		if ( ! minis.length ) {
@@ -1211,9 +1186,7 @@
 		return;
 	}
 
-	/* ---------- Word lists as tags ---------- */
-	// Type a word and press Enter (or a comma) – it becomes a chip with ×. Backspace in the empty field removes the
-	// last one. The original field stays in the form, hidden, and carries the words comma-separated as before.
+	// The original input stays in the form, hidden, and still submits the words comma-separated.
 	$$( 'input[data-vsfy-tags]' ).forEach( function ( field ) {
 		var box = document.createElement( 'div' );
 		var typing = document.createElement( 'input' );
@@ -1262,7 +1235,7 @@
 			} );
 			typing.placeholder = words().length ? '' : ( field.placeholder || i18n.addWord || '' );
 		}
-		// Undo in the studio put an older list back.
+		// Fired when the studio's undo restores an older value.
 		field.addEventListener( 'vsfy-restore', draw );
 		function take() {
 			var add = typing.value.split( ',' ).map( function ( w ) {
@@ -1291,7 +1264,7 @@
 				save( list );
 			}
 		} );
-		// A comma that arrives without a key event (phone keyboards, pasting) also closes the word.
+		// Phone keyboards and pasting can insert a comma without a key event.
 		typing.addEventListener( 'input', function () {
 			if ( typing.value.indexOf( ',' ) > -1 ) {
 				take();
@@ -1309,10 +1282,9 @@
 	var preview = $( '[data-vsfy-preview]' );
 	var frame = $( '[data-vsfy-preview-frame]' );
 
-	/* ---------- The gallery saves itself (design and privacy too, above) ---------- */
-	// A change waits a moment (typing a little longer), then the gallery is saved; the state next to the name says
-	// where it stands. A new gallery is created only once the preview has found videos – no empty galleries from
-	// just looking. Ctrl+S saves at once; leaving while something is unsaved still warns.
+	// Gallery autosave
+	// A new gallery is only created once the preview has found videos, so just looking around leaves no empty
+	// galleries behind.
 	var stateBox = $( '[data-vsfy-state]', form );
 	var dirty = false;
 	var sourceOk = false;
@@ -1344,7 +1316,7 @@
 			var slug = form.getAttribute( 'data-slug' );
 			if ( ! slug && ! sourceOk ) {
 				showState( 'fresh' );
-				// Nothing to save yet – whoever waits for the save (the studio's "Done") need not wait.
+				// Nothing to save, but listeners such as the studio's "Done" still wait for this event.
 				form.dispatchEvent( new CustomEvent( 'vsfy-saved', { detail: { fresh: true } } ) );
 				return;
 			}
@@ -1359,7 +1331,7 @@
 				if ( ! slug ) {
 					adopt( res );
 				}
-				// Changed while it was saving: the next save is already planned.
+				// If the form changed during the request, it stays dirty; the next save is already scheduled.
 				if ( formState() === sent ) {
 					dirty = false;
 					form.removeAttribute( 'data-dirty' );
@@ -1384,20 +1356,20 @@
 				}
 			} );
 		};
-		// The form's values without the slug (a new gallery gets it from the first save).
+		// Without the slug, which a new gallery only gets from its first save.
 		var formState = function () {
 			var p = new URLSearchParams( new FormData( form ) );
 			p.delete( 'slug' );
 			return p.toString();
 		};
-		// A new gallery became a saved one: its address, its slug, and its block and shortcode – without a reload.
+		// Turns the new-gallery page into the saved gallery's page without a reload.
 		var adopt = function ( res ) {
 			form.setAttribute( 'data-slug', res.slug );
 			var hidden = $( 'input[name=slug]', form );
 			if ( hidden ) {
 				hidden.value = res.slug;
 			}
-			// In the block editor's layer the address keeps saying so.
+			// Keep embed=1 inside the block editor overlay.
 			history.replaceState( null, '', res.url + ( /[?&]embed=1/.test( window.location.search ) ? '&embed=1' : '' ) );
 			fetch( res.url, { credentials: 'same-origin' } ).then( function ( r ) {
 				return r.text();
@@ -1426,7 +1398,6 @@
 				saveGallery();
 			}
 		} );
-		// The page closes while a change still waits: save it on the way out.
 		window.addEventListener( 'pagehide', function () {
 			if ( autoTimer ) {
 				saveGallery( true );
@@ -1440,7 +1411,6 @@
 		}
 	} );
 
-	/* ---------- Source panels ---------- */
 	function updatePanels() {
 		var checked = $( '[data-vsfy-source]:checked', form );
 		if ( ! checked ) {
@@ -1452,7 +1422,6 @@
 	}
 	updatePanels();
 
-	/* ---------- An @name in the channel field: the way to the channel ID ---------- */
 	var handleHint = $( '[data-vsfy-handle-hint]', form );
 	function isHandle( value ) {
 		value = String( value || '' ).trim();
@@ -1483,7 +1452,6 @@
 		} );
 	}
 
-	/* ---------- Stepper ---------- */
 	$$( '[data-vsfy-step]', form ).forEach( function ( btn ) {
 		btn.addEventListener( 'click', function () {
 			var input = btn.parentNode.querySelector( 'input' );
@@ -1494,11 +1462,10 @@
 		} );
 	} );
 
-	/* ---------- Collect form values ---------- */
 	function collect( prefix ) {
 		var out = {};
 		new FormData( form ).forEach( function ( value, name ) {
-			// Two levels deeper, e.g. gallery[quotes][VIDEO-ID][name] (Pro testimonials).
+			// e.g. gallery[quotes][VIDEO-ID][name] (testimonials)
 			var deep = name.match( /^([a-z_]+)\[([a-z_]+)\]\[([A-Za-z0-9_-]+)\]\[([a-z_]+)\]$/ );
 			if ( deep && deep[ 1 ] === prefix ) {
 				out[ deep[ 2 ] ] = out[ deep[ 2 ] ] || {};
@@ -1506,7 +1473,7 @@
 				out[ deep[ 2 ] ][ deep[ 3 ] ][ deep[ 4 ] ] = value;
 				return;
 			}
-			// One level deeper, e.g. gallery[look][accent] (a gallery's own style).
+			// e.g. gallery[look][accent] (a gallery's own style)
 			var sub = name.match( /^([a-z_]+)\[([a-z_]+)\]\[([a-z_]+)\]$/ );
 			if ( sub && sub[ 1 ] === prefix ) {
 				out[ sub[ 2 ] ] = out[ sub[ 2 ] ] || {};
@@ -1526,14 +1493,13 @@
 		return out;
 	}
 
-	/* ---------- Live preview ---------- */
+	// Live preview
 	var timer = 0;
 	var controller = null;
 	var previewLayout = '';
 	var changed = '';
 
-	// A short glow shows that the preview picked up the change. Effects that
-	// normally need the mouse are played once on the first video.
+	// Hover-only effects play once on the first video, so the change is visible without the mouse.
 	function showChange() {
 		if ( ! changed ) {
 			return;
@@ -1555,8 +1521,6 @@
 		changed = '';
 	}
 
-	// The preview's own notes, as a small widget over placeholders in the shape of a gallery: while loading they
-	// shimmer; otherwise an icon, a title and the reason.
 	function message( text, kind ) {
 		kind = kind || 'info';
 		var box = document.createElement( 'div' );
@@ -1578,7 +1542,7 @@
 	}
 
 	function showSource( source ) {
-		// A new gallery may be saved now that its videos are found (every source, also "Own selection").
+		// A new gallery may be created now that its source returned videos.
 		if ( source && source.ok && ! sourceOk ) {
 			sourceOk = true;
 			if ( ! form.getAttribute( 'data-slug' ) ) {
@@ -1597,8 +1561,7 @@
 		box.hidden = false;
 		box.classList.toggle( 'is-warn', ! source.ok );
 		if ( ! source.ok ) {
-			// Why YouTube shows nothing, right under the field (a private playlist, a wrong link …). An @name has its
-			// steps in the field's own hint already.
+			// A channel @handle already gets its steps in the field hint.
 			box.hidden = ! source.error || ( handleHintShown() && checked && checked.value === 'channel' );
 			box.innerHTML = icon( '<circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14v.1"/>' ) + '<span></span>';
 			box.querySelector( 'span' ).textContent = source.error || '';
@@ -1732,7 +1695,6 @@
 		}
 	} );
 
-	/* ---------- Preview controls ---------- */
 	function pressOne( buttons, active ) {
 		buttons.forEach( function ( b ) {
 			b.classList.toggle( 'is-active', b === active );
@@ -1773,10 +1735,10 @@
 		} );
 	} );
 
-	/* ---------- Design fields (tab "Design", and a gallery's own style in the studio) ---------- */
+	// Design fields (the Design tab, and a gallery's own style in the studio)
 	var accent = $( '[data-vsfy-accent]', form );
 	if ( accent ) {
-		// devenzi_video_appearance, or devenzi_video_gallery[look].
+		// devenzi_video_appearance or devenzi_video_gallery[look]
 		var lookPrefix = accent.name.replace( /\[accent\]$/, '' );
 		var hex = $( '[data-vsfy-hex]', form );
 		var custom = $( '[data-vsfy-preset-custom]', form );

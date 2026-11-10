@@ -13,15 +13,13 @@ defined( 'ABSPATH' ) || exit;
 final class Devenzi_Video_Render {
 
 	/**
-	 * Play icon of the gallery being rendered.
+	 * Play icon of the gallery currently being rendered.
 	 *
 	 * @var string
 	 */
 	private static $play_icon = 'solid';
 
-	/**
-	 * Videos younger than this get the "New" badge.
-	 */
+	// Videos younger than this get the "New" badge.
 	const NEW_AGE = 7 * DAY_IN_SECONDS;
 
 	/**
@@ -32,7 +30,7 @@ final class Devenzi_Video_Render {
 	private static $instance = 0;
 
 	/**
-	 * Removes hashtags from video titles – on a website they are noise.
+	 * Strips hashtags from a title, keeping the original if nothing would remain.
 	 *
 	 * @param string $title Raw title.
 	 * @return string
@@ -43,7 +41,7 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
-	 * Date and view count of a video, as configured in the gallery.
+	 * Date and view count line, as enabled in the gallery.
 	 *
 	 * @param array $g    Gallery.
 	 * @param array $item Video.
@@ -73,7 +71,7 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
-	 * The second a video starts at (own lists with "t=" in the link), as an attribute.
+	 * The data-start attribute for manual videos linked with "t=".
 	 *
 	 * @param array $item Video.
 	 * @return string
@@ -83,7 +81,7 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
-	 * A description as safe HTML: escaped text, web addresses as links (opened in a new tab).
+	 * Escapes plain text and turns URLs into nofollow links.
 	 *
 	 * @param string $text Plain text.
 	 * @return string
@@ -130,7 +128,7 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
-	 * Image markup (or a placeholder when no local thumbnail exists yet).
+	 * Thumbnail markup, or a placeholder while no local copy exists.
 	 *
 	 * @param string $id           Video ID.
 	 * @param string $sizes        The sizes attribute.
@@ -174,12 +172,12 @@ final class Devenzi_Video_Render {
 		if ( self::is_new( $g, $item ) ) {
 			$out .= '<span class="vsfy-badge vsfy-badge--new">' . esc_html__( 'New', 'screenroom' ) . '</span>';
 		}
-		// On the Shorts wall every video is one; the badge would only repeat that.
+		// Redundant on the Shorts wall.
 		if ( ! empty( $item['short'] ) && 'shorts' !== $g['layout'] ) {
 			$out .= '<span class="vsfy-badge">' . esc_html__( 'Short', 'screenroom' ) . '</span>';
 		}
 		/**
-		 * Badges on a thumbnail (their markup, without the wrapper).
+		 * Filters the badge markup, without the wrapper.
 		 *
 		 * @param string $out  Markup.
 		 * @param array  $g    Gallery.
@@ -188,7 +186,7 @@ final class Devenzi_Video_Render {
 		$out = (string) apply_filters( 'devenzi_video_badges', $out, $g, $item );
 		$out = $out ? '<span class="vsfy-badges">' . $out . '</span>' : '';
 
-		// Length is only known for sources that provide it (e.g. the YouTube API in Pro).
+		// Only API sources (Pro) provide a duration.
 		if ( ! empty( $item['duration'] ) ) {
 			$out .= '<span class="vsfy-duration">' . esc_html( self::duration( (int) $item['duration'] ) ) . '</span>';
 		}
@@ -218,7 +216,7 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
-	 * Triangle of the play button (also used for the choice in the admin).
+	 * Play icon SVG; also used by the admin icon picker.
 	 *
 	 * @param string $icon One of Devenzi_Video_Settings::ICONS.
 	 * @return string
@@ -272,7 +270,7 @@ final class Devenzi_Video_Render {
 		$preview = ! empty( $opts['preview'] );
 
 		/**
-		 * The videos of a gallery right before it is drawn (e.g. a live stream put first). From caches only.
+		 * Filters the videos right before rendering. Runs on page views, so use cached data only.
 		 *
 		 * @param array $items Videos.
 		 * @param array $g     Gallery.
@@ -285,7 +283,7 @@ final class Devenzi_Video_Render {
 
 		self::$play_icon = $a['play_icon'];
 
-		// The Shorts wall is upright whatever image format the design uses.
+		// Shorts are always portrait.
 		if ( 'shorts' === $layout ) {
 			$a['ratio'] = '9x16';
 		}
@@ -301,7 +299,7 @@ final class Devenzi_Video_Render {
 			'vsfy--shape-' . $a['play_shape'],
 			'vsfy--icon-' . $a['play_icon'],
 			'vsfy--hover-' . $a['hover'],
-			'vsfy--cap-' . ( 'list' === $layout ? 'below' : $a['caption'] ), // A list row has its text beside the picture.
+			'vsfy--cap-' . ( 'list' === $layout ? 'below' : $a['caption'] ), // List rows always place text beside the image.
 			'vsfy--size-' . $a['card_size'],
 		);
 		if ( ! $a['shadow'] ) {
@@ -319,7 +317,13 @@ final class Devenzi_Video_Render {
 		if ( 'stage' === $g['open'] ) {
 			$classes[] = 'vsfy--open-stage';
 		}
-		// The list below the player: theater mode from the start (the button switches back).
+		// Navigation options as classes, so the studio preview can toggle them client-side.
+		if ( 'slider' === $layout ) {
+			foreach ( array( 'nav_place' => 'nav', 'nav_style' => 'arrows', 'nav_size' => 'arrows', 'nav_progress' => 'progress' ) as $key => $prefix ) {
+				$classes[] = 'vsfy--' . $prefix . '-' . ( isset( $g[ $key ] ) ? sanitize_html_class( $g[ $key ] ) : Devenzi_Video_Settings::gallery_defaults()[ $key ] );
+			}
+		}
+		// "List below" is theater mode from the start.
 		if ( 'playlist' === $layout && 'below' === $g['list'] ) {
 			$classes[] = 'is-theater';
 		}
@@ -379,7 +383,7 @@ final class Devenzi_Video_Render {
 		$allow_remote = $preview || ! $privacy['local_thumbs'];
 
 		/**
-		 * Lets extensions render their own layouts. Return null to use the built-in ones.
+		 * Short-circuits layout rendering; return null for the built-in layouts.
 		 *
 		 * @param string|null $inner        Markup inside the root element.
 		 * @param string      $layout       Layout.
@@ -440,12 +444,12 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
-	 * Slider, grid and Shorts wall: a row or grid of cards.
+	 * Card layouts: slider, grid, list and Shorts wall.
 	 *
 	 * @param array  $g            Gallery.
 	 * @param array  $items        Videos.
 	 * @param bool   $allow_remote Allow YouTube URLs.
-	 * @param string $layout       slider|grid|shorts.
+	 * @param string $layout       slider|grid|list|shorts.
 	 * @return string
 	 */
 	public static function layout_cards( array $g, array $items, $allow_remote, $layout ) {
@@ -462,7 +466,7 @@ final class Devenzi_Video_Render {
 			if ( $meta ) {
 				$body .= '<p class="vsfy-card-meta">' . esc_html( $meta ) . '</p>';
 			}
-			// The list always has room for the start of the description; the other cards when the gallery asks for it.
+			// The list layout always shows the description excerpt.
 			if ( ( 'list' === $layout || ! empty( $g['show_desc'] ) ) && ! empty( $item['desc'] ) ) {
 				$body .= '<p class="vsfy-card-desc">' . self::linkify( $item['desc'] ) . '</p>';
 			}
@@ -490,7 +494,7 @@ final class Devenzi_Video_Render {
 			return '<div class="vsfy-' . $layout . '">' . $cards . '</div>' . ( $subscribe ? '<div class="vsfy-footer">' . $subscribe . '</div>' : '' );
 		}
 		if ( 'list' === $layout ) {
-			// Newest or oldest first – only when every video has a date.
+			// Sorting only makes sense when every video has a date.
 			$dated = count( $items ) > 2 && ! in_array( 0, array_map( 'intval', wp_list_pluck( $items, 'published' ) ), true );
 			$sort  = $dated ? sprintf(
 				'<div class="vsfy-sort" role="group" aria-label="%1$s"><button type="button" data-vsfy-sort="new" aria-pressed="true">%2$s</button><button type="button" data-vsfy-sort="old" aria-pressed="false">%3$s</button></div>',
@@ -502,7 +506,7 @@ final class Devenzi_Video_Render {
 		}
 
 		$controls = sprintf(
-			'<div class="vsfy-controls"><button type="button" class="vsfy-arrow" data-vsfy-prev aria-label="%1$s"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M15 10H5M9 6l-4 4 4 4"/></svg></button><button type="button" class="vsfy-arrow" data-vsfy-next aria-label="%2$s"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 10h10M11 6l4 4-4 4"/></svg></button><div class="vsfy-dots" data-vsfy-dots aria-hidden="true"></div><button type="button" class="vsfy-arrow vsfy-autoplay" data-vsfy-autoplay aria-pressed="false" aria-label="%4$s" data-label-play="%5$s" data-label-pause="%4$s" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 5v10M12.5 5v10"/></svg></button>%3$s</div>',
+			'<div class="vsfy-controls"><div class="vsfy-nav"><button type="button" class="vsfy-arrow vsfy-arrow--prev" data-vsfy-prev aria-label="%1$s"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M15 10H5M9 6l-4 4 4 4"/></svg></button><div class="vsfy-dots" data-vsfy-dots aria-hidden="true"></div><button type="button" class="vsfy-arrow vsfy-arrow--next" data-vsfy-next aria-label="%2$s"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 10h10M11 6l4 4-4 4"/></svg></button><button type="button" class="vsfy-arrow vsfy-autoplay" data-vsfy-autoplay aria-pressed="false" aria-label="%4$s" data-label-play="%5$s" data-label-pause="%4$s" hidden><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 5v10M12.5 5v10"/></svg></button></div>%3$s</div>',
 			esc_attr__( 'Previous videos', 'screenroom' ),
 			esc_attr__( 'Next videos', 'screenroom' ),
 			$subscribe,
@@ -519,7 +523,7 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
-	 * Playlist and single: one large player, optionally with a list beside it.
+	 * Player layouts: playlist and single video.
 	 *
 	 * @param array $g            Gallery.
 	 * @param array $items        Videos.
@@ -563,7 +567,6 @@ final class Devenzi_Video_Render {
 				esc_attr__( 'Less', 'screenroom' )
 			);
 		}
-		// Theater mode (player with playlist): the player takes the whole width, the list moves below it.
 		$theater = $with_list ? sprintf(
 			'<button type="button" class="vsfy-theater" data-vsfy-theater aria-pressed="%2$s" aria-label="%1$s" title="%1$s"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="15" height="10" rx="1.6"/><path d="M6 8.5 4.8 10 6 11.5M14 8.5l1.2 1.5-1.2 1.5"/></svg></button>',
 			esc_attr__( 'Theater mode', 'screenroom' ),

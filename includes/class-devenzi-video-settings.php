@@ -15,14 +15,20 @@ final class Devenzi_Video_Settings {
 	const OPT_GALLERIES  = 'devenzi_video_galleries';
 	const OPT_APPEARANCE = 'devenzi_video_appearance';
 	const OPT_PRIVACY    = 'devenzi_video_privacy';
-	const OPT_GENERAL    = 'devenzi_video_general'; // Tab "Settings": refresh, new galleries, access, remove.
+	const OPT_GENERAL    = 'devenzi_video_general'; // Refresh interval, new-gallery defaults, access, uninstall.
 	const REFRESH        = array( 'hourly', 'twicedaily', 'daily' );
 
 	const SOURCES    = array( 'channel', 'playlist', 'manual' );
 	const CONTENTS   = array( 'videos', 'shorts', 'all' );
 	const LAYOUTS    = array( 'slider', 'playlist', 'grid', 'shorts', 'list', 'single' );
 	const OPEN_MODES = array( 'inline', 'stage', 'lightbox' );
-	const LIST_SIDES = array( 'side', 'below' ); // Where the list of "Player with playlist" sits.
+	const LIST_SIDES = array( 'side', 'below' ); // Playlist position in the player layout.
+
+	/* Slider navigation options. */
+	const NAV_PLACES   = array( 'left', 'center', 'right', 'split', 'sides' );
+	const NAV_STYLES   = array( 'ring', 'filled', 'glass', 'bare' );
+	const NAV_SIZES    = array( 's', 'm', 'l' );
+	const NAV_PROGRESS = array( 'lines', 'dots', 'count', 'bar', 'none' );
 	const ORDERS     = array( 'source', 'newest', 'oldest', 'title', 'views', 'random' );
 	const MAX_MANUAL = 50;
 
@@ -89,10 +95,10 @@ final class Devenzi_Video_Settings {
 			'playlist_input' => '',
 			'playlist_id'    => '',
 			'videos'         => array(),
-			'starts'         => array(), // Own list: video ID => second to start at (from "t=" in the link).
+			'starts'         => array(), // Video ID => start second, from "t=" in manual links.
 			'captions'       => 0,
-			'look_own'       => 0,       // 1: the gallery has a style of its own (studio), else the website's (tab "Design").
-			'look'           => array(), // Its style: the same keys as appearance().
+			'look_own'       => 0,       // 1: use 'look' instead of the site-wide appearance.
+			'look'           => array(), // Same keys as appearance().
 			'muted'          => 0,
 			'count'          => 6,
 			'layout'         => 'slider',
@@ -105,11 +111,15 @@ final class Devenzi_Video_Settings {
 			'open'           => 'inline',
 			'autonext'       => 1,
 			'list'           => 'side',
+			'nav_place'      => 'left',
+			'nav_style'      => 'ring',
+			'nav_size'       => 'm',
+			'nav_progress'   => 'lines',
 			'order'          => 'source',
 			'hidden'         => array(),
 			'include_words'  => '',
 			'exclude_words'  => '',
-			'modified'       => 0, // When it was saved last (the overview lists the galleries edited last).
+			'modified'       => 0, // Last save timestamp.
 		);
 	}
 
@@ -123,7 +133,7 @@ final class Devenzi_Video_Settings {
 		$out       = array();
 		foreach ( (array) $galleries as $slug => $g ) {
 			$out[ $slug ]         = wp_parse_args( (array) $g, self::gallery_defaults() );
-			$out[ $slug ]['slug'] = (string) $slug; // Lets extensions tell galleries apart in the output.
+			$out[ $slug ]['slug'] = (string) $slug; // Identifies the gallery for extensions at render time.
 		}
 		return $out;
 	}
@@ -200,7 +210,7 @@ final class Devenzi_Video_Settings {
 				$ok = '' !== trim( (string) $g['channel_input'] );
 				break;
 			default:
-				// A source that is not available (Pro after the trial): set up when its stand-in is.
+				// Unavailable source (Pro after the trial): configured if its stand-in is.
 				$shown = self::as_shown( $g );
 				$ok    = $shown['source'] !== $g['source'] && self::is_configured( $shown );
 		}
@@ -208,13 +218,12 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * The gallery as this site can show it. A source that is not available – one of Pro after a trial that ended
-	 * without buying – is shown with the free source closest to it instead of leaving a hole: several channels
-	 * show their first channel, a smart gallery its first channel or playlist, tabs their first gallery. Only for
-	 * showing: the saved gallery keeps everything, so with Pro back it is as it was.
+	 * Maps a Pro-only source to its closest free equivalent for display after the trial ends.
+	 *
+	 * The stored gallery is left untouched, so reactivating Pro restores it.
 	 *
 	 * @param array $g Gallery.
-	 * @return array The gallery itself, or its stand-in (without one: an empty own selection, which shows nothing).
+	 * @return array The gallery, its stand-in, or an empty manual gallery.
 	 */
 	public static function as_shown( array $g ) {
 		if ( in_array( $g['source'], self::sources(), true ) ) {
@@ -234,7 +243,7 @@ final class Devenzi_Video_Settings {
 				}
 				break;
 			case 'smart':
-				// Picked sources are feed keys of the library ("channel:ID|content", "playlist:ID"); none: all of them.
+				// Library feed keys ("channel:ID|content", "playlist:ID"); empty means all.
 				$from = empty( $g['smart_from'] ) ? array_keys( Devenzi_Video_Library::sources() ) : (array) $g['smart_from'];
 				foreach ( $from as $key ) {
 					if ( preg_match( '~^channel:([A-Za-z0-9_-]+)\|(videos|shorts|all)$~', (string) $key, $m ) ) {
@@ -275,7 +284,7 @@ final class Devenzi_Video_Settings {
 	public static function sanitize_gallery( array $in, array $old ) {
 		$g = wp_parse_args( $old, self::gallery_defaults() );
 
-		// A changed channel input must be resolved again.
+		// Force re-resolution when the channel input changed.
 		if ( isset( $in['channel_input'] ) && sanitize_text_field( $in['channel_input'] ) !== $g['channel_input'] ) {
 			$g['channel_id'] = '';
 		}
@@ -289,6 +298,10 @@ final class Devenzi_Video_Settings {
 		$g['layout']         = self::choice( $in, 'layout', self::layouts(), $g['layout'] );
 		$g['open']           = self::choice( $in, 'open', self::OPEN_MODES, $g['open'] );
 		$g['list']           = self::choice( $in, 'list', self::LIST_SIDES, $g['list'] );
+		$g['nav_place']      = self::choice( $in, 'nav_place', self::NAV_PLACES, $g['nav_place'] );
+		$g['nav_style']      = self::choice( $in, 'nav_style', self::NAV_STYLES, $g['nav_style'] );
+		$g['nav_size']       = self::choice( $in, 'nav_size', self::NAV_SIZES, $g['nav_size'] );
+		$g['nav_progress']   = self::choice( $in, 'nav_progress', self::NAV_PROGRESS, $g['nav_progress'] );
 		$g['order']          = self::choice( $in, 'order', self::ORDERS, $g['order'] );
 		$g['include_words']  = isset( $in['include_words'] ) ? sanitize_text_field( $in['include_words'] ) : $g['include_words'];
 		$g['exclude_words']  = isset( $in['exclude_words'] ) ? sanitize_text_field( $in['exclude_words'] ) : $g['exclude_words'];
@@ -299,7 +312,7 @@ final class Devenzi_Video_Settings {
 
 		$g['look_own'] = empty( $in['look_own'] ) ? 0 : 1;
 		if ( isset( $in['look'] ) && is_array( $in['look'] ) ) {
-			// The form sends every switch it has; one that is not sent is off.
+			// Unchecked boxes are not submitted, so treat missing toggles as off.
 			$g['look'] = self::sanitize_appearance( array_merge( $in['look'], array( '_toggles' => 1 ) ), self::appearance() );
 		}
 
@@ -353,7 +366,7 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * Start times in a list of links: "…?v=ID&t=90", "youtu.be/ID?t=1m30s", "…&start=90".
+	 * Start times from links ("t=90", "t=1m30s", "start=90").
 	 *
 	 * @param string|array $raw Links.
 	 * @return array Video ID => seconds (only those with a start).
@@ -396,8 +409,6 @@ final class Devenzi_Video_Settings {
 	public static function lower( $text ) {
 		return function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $text, 'UTF-8' ) : strtolower( (string) $text );
 	}
-
-	/* ------------------------------------------------------------------ */
 
 	/**
 	 * Default appearance ("Modern" preset).
@@ -464,7 +475,7 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * Appearance settings. Values saved by version 2.0 are mapped to the new options.
+	 * Appearance settings, with legacy option values mapped to current ones.
 	 *
 	 * @return array
 	 */
@@ -495,7 +506,7 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * The style a gallery is drawn with: its own (studio), else the website's.
+	 * Effective appearance of a gallery: its own look, else the site-wide one.
 	 *
 	 * @param array $g Gallery.
 	 * @return array Appearance.
@@ -544,7 +555,7 @@ final class Devenzi_Video_Settings {
 			$out['gap'] = max( 4, min( 40, absint( $in['gap'] ) ) );
 		}
 
-		// Checkboxes: only touched when the form says it contains them (unchecked boxes are not submitted).
+		// Unchecked boxes are not submitted; only reset toggles when the form declares them.
 		if ( ! empty( $in['_toggles'] ) || null !== $base ) {
 			foreach ( array( 'shadow', 'ambient', 'autoplay' ) as $flag ) {
 				if ( ! empty( $in['_toggles'] ) || isset( $in[ $flag ] ) ) {
@@ -592,11 +603,10 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * The referrer rule the site's pages send (header or meta tag) – a strict one ("no-referrer", "same-origin") is
-	 * the usual cause of YouTube's "Error 153". Asked once a day from the admin, by a request to the own home page.
+	 * Detects a strict Referrer-Policy on the home page, the usual cause of YouTube's "Error 153".
 	 *
-	 * @param bool $fresh Ask again instead of using the stored answer.
-	 * @return string The strict rule found, '' when the rule is fine, '?' when the page could not be read.
+	 * @param bool $fresh Bypass the daily cache.
+	 * @return string The strict rule, '' if none, '?' if the page could not be fetched.
 	 */
 	public static function strict_referrer( $fresh = false ) {
 		$cached = get_transient( 'devenzi_video_referrer' );
@@ -609,7 +619,7 @@ final class Devenzi_Video_Settings {
 			array(
 				'timeout'     => 5,
 				'redirection' => 2,
-				'sslverify'   => false, // Our own site, often with a local certificate.
+				'sslverify'   => false, // Loopback request; local certificates are often self-signed.
 			)
 		);
 		if ( ! is_wp_error( $response ) ) {
@@ -629,8 +639,7 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * The cookie banner plugin active on this site, by name – for the privacy tab only. The front end asks the
-	 * banner itself (frontend.js), so banners added without a plugin work too.
+	 * Name of an active known cookie banner plugin, for the admin only; the front end detects banners itself.
 	 *
 	 * @return string Name, or '' when none of the known ones is active.
 	 */
@@ -658,7 +667,7 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * Defaults of the tab "Settings". "remove" lived under privacy up to 7.1 – a site that switched it on keeps it.
+	 * General settings defaults; "remove" falls back to its former location in the privacy option.
 	 *
 	 * @return array
 	 */
@@ -677,7 +686,7 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * The settings of the tab "Settings".
+	 * General settings.
 	 *
 	 * @return array
 	 */
@@ -686,7 +695,7 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * Sanitizes the tab "Settings" (a switch not sent is off).
+	 * Sanitizes the general settings; missing checkboxes count as off.
 	 *
 	 * @param array $in Raw input.
 	 * @return array
@@ -707,7 +716,7 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
-	 * A new gallery: the defaults, with what the tab "Settings" says new galleries start with.
+	 * Defaults for a new gallery, including the configured new-gallery settings.
 	 *
 	 * @return array
 	 */

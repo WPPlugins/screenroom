@@ -1,7 +1,6 @@
 <?php
 /**
- * Admin: the studio – the gallery editor as a page of its own, full screen.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: the studio, a full-screen gallery editor.
  *
  * @package Screenroom
  */
@@ -9,15 +8,12 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The studio (docs/design-system.md, sections 2 and 6): its own HTML document without the WordPress admin around it.
- * The real gallery sits in the middle; "Videos" on the left, "Design" on the right with a rail of topics, devices and
- * the website background in a dark bar below. It saves itself (admin.js); Pro adds its fields through the same hooks
- * as before.
+ * Admin: the studio, rendered as a standalone HTML document outside the admin chrome.
  */
 trait Devenzi_Video_Admin_Studio {
 
 	/**
-	 * Address of the studio.
+	 * Returns the studio URL.
 	 *
 	 * @param string $slug Gallery ('' for a new one).
 	 * @return string
@@ -33,15 +29,14 @@ trait Devenzi_Video_Admin_Studio {
 	}
 
 	/**
-	 * Registers the studio as a page without a menu entry (WordPress lets nobody open unknown pages).
+	 * Registers the studio as a hidden admin page, since WordPress refuses unregistered pages.
 	 */
 	public static function studio_menu() {
 		add_submenu_page( 'options.php', __( 'Studio', 'screenroom' ), '', self::cap(), self::STUDIO, '__return_null' );
 	}
 
 	/**
-	 * Opens the studio: old editor links lead there, and the studio itself is printed before WordPress starts its admin
-	 * page (admin_init) – then nothing else is sent.
+	 * Redirects old editor links and prints the studio on admin_init, before any admin output.
 	 */
 	public static function studio_route() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only navigation parameters.
@@ -51,7 +46,7 @@ trait Devenzi_Video_Admin_Studio {
 		$page = sanitize_key( wp_unslash( $_GET['page'] ) );
 		$slug = isset( $_GET['gallery'] ) ? sanitize_key( wp_unslash( $_GET['gallery'] ) ) : null;
 		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-		// Opened as a layer over the block editor (the block's "Edit in the studio").
+		// Set when opened as an overlay from the block editor.
 		$embed = ! empty( $_GET['embed'] );
 		// phpcs:enable
 		if ( self::PAGE === $page && null !== $slug && ( '' === $tab || 'galleries' === $tab ) ) {
@@ -74,11 +69,11 @@ trait Devenzi_Video_Admin_Studio {
 	}
 
 	/**
-	 * Head of a studio section: large icon in the accent colour, title and what it is for.
+	 * Renders a studio section header.
 	 *
 	 * @param string $icon  Icon name.
 	 * @param string $title Title.
-	 * @param string $sub   One line.
+	 * @param string $sub   Subtitle.
 	 */
 	private static function studio_sh( $icon, $title, $sub ) {
 		?>
@@ -87,11 +82,11 @@ trait Devenzi_Video_Admin_Studio {
 	}
 
 	/**
-	 * The studio as its own document.
+	 * Prints the studio document.
 	 *
 	 * @param string $slug  Gallery slug ('' while new).
 	 * @param array  $g     Gallery.
-	 * @param bool   $embed As a layer over the block editor: "Done" instead of the way back, no embed popover.
+	 * @param bool   $embed Block editor overlay: "Done" button, no back link or embed popover.
 	 */
 	private static function studio_document( $slug, array $g, $embed = false ) {
 		$n     = 'devenzi_video_gallery';
@@ -102,7 +97,7 @@ trait Devenzi_Video_Admin_Studio {
 		wp_enqueue_style( 'devenzi-video-studio', DEVENZI_VIDEO_URL . 'assets/css/studio.css', array( 'devenzi-video-admin' ), DEVENZI_VIDEO_VERSION );
 		wp_enqueue_script( 'devenzi-video-studio', DEVENZI_VIDEO_URL . 'assets/js/studio.js', array( 'devenzi-video-admin' ), DEVENZI_VIDEO_VERSION, true );
 		/**
-		 * Extensions load what the studio needs (Pro: its front end for the preview).
+		 * Fires after the studio assets are enqueued.
 		 */
 		do_action( 'devenzi_video_studio_enqueue' );
 		$layout_names = array();
@@ -116,6 +111,26 @@ trait Devenzi_Video_Admin_Studio {
 				'designUrl' => self::url( 'appearance' ),
 				'embed'     => $embed,
 				'layouts'   => $layout_names,
+				'icons'     => array(
+					'gallery'   => self::icon( 'grid' ),
+					'video'     => self::icon( 'play' ),
+					'title'     => self::icon( 'type' ),
+					'meta'      => self::icon( 'date' ),
+					'badge'     => self::icon( 'sparkle' ),
+					'play'      => self::icon( 'play' ),
+					'controls'  => self::icon( 'next' ),
+					'subscribe' => self::icon( 'bell' ),
+				),
+				'subs'      => array(
+					'gallery'   => __( 'Layout, what is shown and what a click does', 'screenroom' ),
+					'video'     => __( 'This one video', 'screenroom' ),
+					'title'     => __( 'What the cards show', 'screenroom' ),
+					'meta'      => __( 'What the cards show', 'screenroom' ),
+					'badge'     => __( 'For videos younger than 7 days', 'screenroom' ),
+					'play'      => __( 'How it looks and what a click does', 'screenroom' ),
+					'controls'  => __( 'How visitors page through the slider', 'screenroom' ),
+					'subscribe' => __( 'A button to your YouTube channel', 'screenroom' ),
+				),
 				'l'         => array(
 					'gallery'    => __( 'Gallery', 'screenroom' ),
 					'video'      => __( 'Video', 'screenroom' ),
@@ -123,7 +138,12 @@ trait Devenzi_Video_Admin_Studio {
 					'meta'       => __( 'Date and views', 'screenroom' ),
 					'badge'      => __( 'Badge', 'screenroom' ),
 					'play'       => __( 'Play button', 'screenroom' ),
-					'controls'   => __( 'Arrows and dots', 'screenroom' ),
+					'controls'   => __( 'Arrows and progress', 'screenroom' ),
+					'navPlace'   => __( 'Where', 'screenroom' ),
+					'navStyle'   => __( 'Arrows', 'screenroom' ),
+					'navSize'    => __( 'Size', 'screenroom' ),
+					'navProgress' => __( 'Progress', 'screenroom' ),
+					'playIcon'   => __( 'Triangle', 'screenroom' ),
 					'subscribe'  => __( '“Subscribe” button', 'screenroom' ),
 					'layout'     => __( 'Layout', 'screenroom' ),
 					'onClick'    => __( 'On click', 'screenroom' ),
@@ -162,7 +182,6 @@ trait Devenzi_Video_Admin_Studio {
 			)
 		);
 
-		// The topics of the design panel, in this order; Pro sections join through the hooks inside them.
 		$topics = array(
 			'layout'   => array( 'grid', __( 'Layout', 'screenroom' ), __( 'How the videos are arranged', 'screenroom' ) ),
 			'look'     => array( 'palette', __( 'Colors and shapes', 'screenroom' ), __( 'Color, corners, play button, effects', 'screenroom' ) ),
@@ -227,7 +246,17 @@ trait Devenzi_Video_Admin_Studio {
 
 	<main class="vsfs-stage" aria-label="<?php esc_attr_e( 'Preview', 'screenroom' ); ?>">
 		<div class="vsfya-frame vsfs-page" data-vsfy-preview-frame>
+			<?php // Mock page around the preview for "Try it" mode. ?>
+			<div class="vsfs-site vsfs-site--top" aria-hidden="true">
+				<div class="vsfs-browser"><i></i><i></i><i></i><span><?php echo esc_html( wp_parse_url( home_url( '/videos/' ), PHP_URL_HOST ) . '/videos/' ); ?></span></div>
+				<div class="vsfs-site-head"><b class="vsfs-site-logo"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></b><span class="vsfs-site-nav"><i></i><i></i><i></i><i class="is-btn"></i></span></div>
+				<div class="vsfs-site-hero"><strong><?php esc_html_e( 'Our videos', 'screenroom' ); ?></strong><i></i><i class="is-short"></i></div>
+			</div>
 			<div class="vsfya-preview-inner" data-vsfy-preview aria-live="polite"></div>
+			<div class="vsfs-site vsfs-site--bottom" aria-hidden="true">
+				<div class="vsfs-site-cols"><span><b></b><i></i><i></i><i class="is-short"></i></span><span><b></b><i></i><i></i><i class="is-short"></i></span><span><b></b><i></i><i></i><i class="is-short"></i></span></div>
+				<div class="vsfs-site-foot"><b></b><i></i></div>
+			</div>
 		</div>
 	</main>
 

@@ -14,18 +14,14 @@ final class Devenzi_Video_Migration {
 
 	const OPT_DB_VERSION = 'devenzi_video_db_version';
 	const OPT_LEGACY     = 'devenzi_video_legacy_shortcodes'; // [ shortcode tag => gallery slug ].
-	const OPT_RENAMED    = 'devenzi_video_renamed';           // Moved from the old "vsfy" names (2.1 and before).
-	const OPT_OLD_TAG    = 'devenzi_video_old_shortcode';     // Keep [vsfy_videos] working on sites that used it.
-	const OPT_SCREENROOM = 'devenzi_video_screenroom';        // Blocks moved from "video-slider-for-youtube/videos" (2.3).
+	const OPT_RENAMED    = 'devenzi_video_renamed';           // Set once the "vsfy" prefix has been migrated.
+	const OPT_OLD_TAG    = 'devenzi_video_old_shortcode';     // Keeps [vsfy_videos] registered where it was used.
+	const OPT_SCREENROOM = 'devenzi_video_screenroom';        // Set once blocks are renamed to screenroom/videos.
 
-	/**
-	 * Block names of earlier versions, without "wp:" – up to 2.1 and up to 2.2 (then the plugin was "Video Slider for YouTube").
-	 */
+	// Former block names, without the "wp:" prefix.
 	const OLD_BLOCKS = array( 'vsfy/videos', 'video-slider-for-youtube/videos' );
 
-	/**
-	 * Settings up to 2.1 carried the prefix "vsfy"; [ name without prefix => autoload ].
-	 */
+	// Options formerly prefixed "vsfy_": [ name without prefix => autoload ].
 	const RENAMED_OPTIONS = array(
 		'galleries'         => true,
 		'appearance'        => true,
@@ -48,7 +44,7 @@ final class Devenzi_Video_Migration {
 	 * Runs once per plugin version.
 	 */
 	public static function maybe_run() {
-		// Before anything reads a setting: an older installation still has them under "vsfy_".
+		// Must run before any setting is read.
 		if ( ! get_option( self::OPT_RENAMED ) ) {
 			self::rename_from_vsfy();
 		}
@@ -64,9 +60,9 @@ final class Devenzi_Video_Migration {
 	}
 
 	/**
-	 * Moves everything from the old prefix "vsfy" (four characters, too short for WordPress.org) to "devenzi_video":
-	 * the settings, the schedules, the statistics table (Pro) and the blocks in posts and widgets. The shortcode
-	 * [vsfy_videos] keeps working where it was used. Runs once; nothing is lost if it meets a half-moved site.
+	 * Migrates options, schedules, the stats table and blocks from the "vsfy" prefix to "devenzi_video".
+	 *
+	 * Idempotent: a partially migrated site loses nothing.
 	 */
 	public static function rename_from_vsfy() {
 		global $wpdb;
@@ -83,10 +79,10 @@ final class Devenzi_Video_Migration {
 			$moved = true;
 		}
 		foreach ( array( 'vsfy_refresh', 'vsfy_refresh_soon', 'vsfy_refresh_retry' ) as $hook ) {
-			wp_clear_scheduled_hook( $hook ); // The new schedule is set up right after (Devenzi_Video_Plugin::ensure_cron()).
+			wp_clear_scheduled_hook( $hook ); // ensure_cron() schedules the new hooks.
 		}
 		delete_transient( 'vsfy_fallback_lock' );
-		delete_option( 'vsfy_bg_token' ); // The secret of the old background request, no longer needed.
+		delete_option( 'vsfy_bg_token' );
 		delete_transient( 'vsfy_usage' );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- One-time move of the plugin's own table and blocks.
@@ -107,9 +103,9 @@ final class Devenzi_Video_Migration {
 	}
 
 	/**
-	 * Gives the gallery blocks of an earlier block name the current one, in posts and in block widgets.
+	 * Renames a former block name in post content and block widgets.
 	 *
-	 * @param string $from The old block name without "wp:", one of OLD_BLOCKS.
+	 * @param string $from Former block name without "wp:", one of OLD_BLOCKS.
 	 * @return bool Whether something was changed.
 	 */
 	public static function move_block( $from ) {
@@ -144,7 +140,7 @@ final class Devenzi_Video_Migration {
 	}
 
 	/**
-	 * Whether [vsfy_videos] (the shortcode up to 2.1) is still served.
+	 * Whether the legacy [vsfy_videos] shortcode is still registered.
 	 *
 	 * @return bool
 	 */
@@ -168,7 +164,6 @@ final class Devenzi_Video_Migration {
 		$nr_videos   = get_option( 'nrvs_videos' );
 
 		if ( is_array( $nr_settings ) && ! empty( $nr_settings['channel_id'] ) ) {
-			// NR Video Slider with a channel.
 			$g['source']         = 'channel';
 			$g['channel_input']  = isset( $nr_settings['channel_input'] ) ? $nr_settings['channel_input'] : $nr_settings['channel_id'];
 			$g['channel_id']     = $nr_settings['channel_id'];
@@ -195,7 +190,7 @@ final class Devenzi_Video_Migration {
 			$legacy['nr_videos']      = 'default';
 			$legacy['Rich_Web_Video'] = 'default';
 
-			// Keep the look NR Video Slider had, so nothing changes visually.
+			// Match NR Video Slider's look so imported sites do not change visually.
 			if ( false === get_option( Devenzi_Video_Settings::OPT_APPEARANCE ) ) {
 				update_option(
 					Devenzi_Video_Settings::OPT_APPEARANCE,

@@ -1,7 +1,6 @@
 <?php
 /**
- * Admin: the live preview, saving and deleting (REST and the form handlers).
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: live preview, saving and deleting (REST and form handlers).
  *
  * @package Screenroom
  */
@@ -12,18 +11,14 @@ defined( 'ABSPATH' ) || exit;
  * Admin: the live preview, saving and deleting (REST and the form handlers).
  */
 trait Devenzi_Video_Admin_Actions {
-	/*
-	 * ---------- REST: live preview ----------
-	 */
-
 	/**
-	 * Registers the preview endpoint.
+	 * Registers the admin REST routes.
 	 */
 	public static function rest() {
 		$can = function () {
 			return current_user_can( self::cap() );
 		};
-		// Design and privacy save themselves while they change; "prefs" are the person's own (ask before deleting).
+		// Settings autosave; "prefs" are per-user options.
 		register_rest_route(
 			'devenzi-video/v1',
 			'/settings/(?P<group>appearance|privacy|general|prefs)',
@@ -33,7 +28,7 @@ trait Devenzi_Video_Admin_Actions {
 				'permission_callback' => $can,
 			)
 		);
-		// A gallery: save (new without a slug), delete, and bring a deleted one back.
+		// Without a slug, POST creates a new gallery.
 		register_rest_route(
 			'devenzi-video/v1',
 			'/galleries(?:/(?P<slug>[a-z0-9_-]+))?',
@@ -59,7 +54,7 @@ trait Devenzi_Video_Admin_Actions {
 				'permission_callback' => $can,
 			)
 		);
-		// Moving galleries to another site (export is a download: admin-post).
+		// Export is a file download and runs through admin-post instead.
 		register_rest_route(
 			'devenzi-video/v1',
 			'/import',
@@ -71,7 +66,6 @@ trait Devenzi_Video_Admin_Actions {
 				},
 			)
 		);
-		// The library: the list for the picker in the editor, and what the bar under picked videos does.
 		register_rest_route(
 			'devenzi-video/v1',
 			'/library',
@@ -140,7 +134,7 @@ trait Devenzi_Video_Admin_Actions {
 		if ( in_array( $layout, Devenzi_Video_Settings::layouts(), true ) ) {
 			$g['layout'] = $layout;
 		}
-		// As on the site: a Pro source after the trial shows its free stand-in.
+		// Match the front end: after the trial, Pro sources fall back to their free stand-in.
 		$g = Devenzi_Video_Settings::as_shown( $g );
 
 		$custom = apply_filters( 'devenzi_video_pre_render', null, $g, $opts );
@@ -168,7 +162,7 @@ trait Devenzi_Video_Admin_Actions {
 			);
 		}
 
-		// The preview may load data that is not cached yet – this runs in the admin only.
+		// Fetching an uncached feed synchronously is acceptable here, in the admin only.
 		$key = Devenzi_Video_Sources::feed_key( $g );
 		if ( $key && null === Devenzi_Video_Feed::cached( $key ) ) {
 			$result = Devenzi_Video_Feed::refresh( $key );
@@ -232,10 +226,6 @@ trait Devenzi_Video_Admin_Actions {
 		);
 	}
 
-	/*
-	 * ---------- Actions ----------
-	 */
-
 	/**
 	 * Saves a gallery.
 	 */
@@ -265,7 +255,7 @@ trait Devenzi_Video_Admin_Actions {
 	}
 
 	/**
-	 * Saves a gallery from form values – for the REST route and the form without JavaScript.
+	 * Saves a gallery from form values (REST route and no-JS form).
 	 *
 	 * @param string $slug Slug ('' for a new gallery).
 	 * @param array  $raw  Form values.
@@ -294,12 +284,11 @@ trait Devenzi_Video_Admin_Actions {
 		}
 		Devenzi_Video_Settings::save_gallery( $slug, $g );
 
-		// The videos the gallery shows first get their thumbnails now (a few seconds at most, and only once – later
-		// saves find them there), so visitors never wait for WP-Cron. Everything else loads in the background.
+		// Warm the first thumbnails now so visitors never wait for WP-Cron; the rest load in the background.
 		if ( 'saved' === $notice ) {
 			Devenzi_Video_Sources::warm( Devenzi_Video_Settings::gallery( $slug ), self::SAVE_BUDGET );
 		}
-		// Its pages leave the page caches (once at the end of the request).
+		// Page cache purge is deferred to the end of the request.
 		Devenzi_Video_Purge::galleries( array( $slug ) );
 		Devenzi_Video_Plugin::refresh_now();
 
@@ -319,7 +308,7 @@ trait Devenzi_Video_Admin_Actions {
 	public static function rest_settings( WP_REST_Request $request ) {
 		$group = $request['group'];
 		$raw   = (array) $request->get_param( 'devenzi_video_' . $group );
-		// Editors who may edit galleries change only their own settings.
+		// Gallery editors without the admin capability may only change their own prefs.
 		if ( 'prefs' !== $group && ! current_user_can( self::CAP ) ) {
 			return new WP_Error( 'rest_forbidden', __( 'You are not allowed to do this.', 'screenroom' ), array( 'status' => 403 ) );
 		}
@@ -357,7 +346,7 @@ trait Devenzi_Video_Admin_Actions {
 	}
 
 	/**
-	 * REST: deletes a gallery; it waits an hour for "Undo".
+	 * REST: deletes a gallery, keeping it restorable for an hour.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error

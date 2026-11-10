@@ -1,8 +1,6 @@
 <?php
 /**
- * Admin: the tab "Settings" – how often YouTube is asked, what new galleries start with, who may edit, moving
- * galleries to another site, what happens on deleting, and each person's own settings.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: the "Settings" tab, export and import.
  *
  * @package Screenroom
  */
@@ -10,16 +8,16 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Admin: the tab "Settings", export and import.
+ * Admin: the "Settings" tab, export and import.
  */
 trait Devenzi_Video_Admin_Settings {
 
 	/**
-	 * Tab "Settings". The look of the galleries is under "Design", what is loaded from YouTube under "Privacy".
+	 * Renders the "Settings" tab.
 	 */
 	private static function tab_settings() {
 		if ( ! current_user_can( self::CAP ) ) {
-			// Editors who may edit galleries see only their own settings.
+			// Gallery editors without the admin capability only get their own prefs.
 			echo '<div class="vsfya-settings-page">';
 			self::prefs_card();
 			echo '</div>';
@@ -169,11 +167,11 @@ trait Devenzi_Video_Admin_Settings {
 	}
 
 	/**
-	 * The head of a settings card: icon, title, one line.
+	 * Renders a settings card header.
 	 *
 	 * @param string $icon  Icon.
 	 * @param string $title Title.
-	 * @param string $text  One line below (may be empty).
+	 * @param string $text  Subtitle, may be empty.
 	 */
 	private static function settings_head( $icon, $title, $text ) {
 		?>
@@ -190,7 +188,7 @@ trait Devenzi_Video_Admin_Settings {
 	}
 
 	/**
-	 * "Your settings": what each person sets for themselves (stored per user, saved right away).
+	 * Renders the per-user preferences card.
 	 */
 	private static function prefs_card() {
 		?>
@@ -204,7 +202,7 @@ trait Devenzi_Video_Admin_Settings {
 	}
 
 	/**
-	 * Export: the galleries and the design as a JSON file.
+	 * Sends galleries and design as a JSON download.
 	 */
 	public static function export() {
 		if ( ! current_user_can( self::CAP ) ) {
@@ -232,9 +230,9 @@ trait Devenzi_Video_Admin_Settings {
 	}
 
 	/**
-	 * REST: imports an exported file. Galleries with the same shortcode are replaced, others are added.
+	 * REST: imports an export file; galleries with an existing slug are replaced.
 	 *
-	 * @param WP_REST_Request $request Request (data: the file's text, design: also take the design).
+	 * @param WP_REST_Request $request Request with "data" (file contents) and "design" (import the design too).
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function rest_import( WP_REST_Request $request ) {
@@ -252,7 +250,7 @@ trait Devenzi_Video_Admin_Settings {
 			}
 			$raw = map_deep( $raw, 'sanitize_textarea_field' );
 			$g   = Devenzi_Video_Settings::sanitize_gallery( $raw, array() );
-			// Resolved IDs come along, so the import needs no lookups on YouTube.
+			// Keep the resolved channel ID to skip a YouTube lookup.
 			if ( isset( $raw['channel_id'] ) && preg_match( '~^UC[A-Za-z0-9_-]{22}$~', $raw['channel_id'] ) ) {
 				$g['channel_id'] = $raw['channel_id'];
 			}

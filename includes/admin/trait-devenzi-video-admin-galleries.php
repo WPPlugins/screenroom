@@ -1,7 +1,6 @@
 <?php
 /**
- * Admin: the galleries tab: the list and the editor with its preview (the welcome: tab "Overview").
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: the galleries tab and the studio editor panels.
  *
  * @package Screenroom
  */
@@ -9,11 +8,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Admin: the galleries tab: the list, the first steps and the editor with its preview.
+ * Admin: the galleries tab and the studio editor panels.
  */
 trait Devenzi_Video_Admin_Galleries {
-
-	/* ---------- Galleries ---------- */
 
 	/**
 	 * Gallery list or editor.
@@ -22,7 +19,7 @@ trait Devenzi_Video_Admin_Galleries {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation parameter.
 		$edit = isset( $_GET['gallery'] ) ? sanitize_key( wp_unslash( $_GET['gallery'] ) ) : null;
 
-		// Editing happens in the studio (an old link lands there via studio_route(); this is the fallback).
+		// Fallback for old edit links; studio_route() normally redirects them.
 		if ( null !== $edit ) {
 			echo '<p><a class="vsfya-btn vsfya-btn--primary" href="' . esc_url( self::studio_url( $edit ) ) . '">' . esc_html__( 'Open in the studio', 'screenroom' ) . '</a></p>';
 			return;
@@ -31,7 +28,6 @@ trait Devenzi_Video_Admin_Galleries {
 		$galleries = Devenzi_Video_Settings::galleries();
 		$usage     = self::usage();
 		$layouts   = self::admin_layouts();
-		// The welcome lives on the tab "Overview"; what this tab is for says the head above.
 		?>
 		<div class="vsfya-galleries" id="vsfya-galleries">
 			<?php
@@ -70,7 +66,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * One gallery as a card: its picture, name, source, pages and state – on "Galleries" and on "Overview".
+	 * Renders a gallery card (used on "Galleries" and "Overview").
 	 *
 	 * @param string $slug    Slug.
 	 * @param array  $g       Gallery.
@@ -90,7 +86,7 @@ trait Devenzi_Video_Admin_Galleries {
 				),
 				'devenzi_video_delete_gallery_' . $slug
 			);
-			$shown      = Devenzi_Video_Settings::as_shown( $g ); // A Pro source after the trial: what the site shows.
+			$shown      = Devenzi_Video_Settings::as_shown( $g ); // Resolves expired Pro sources to what the site shows.
 			$items      = Devenzi_Video_Sources::items( $shown );
 			$key        = Devenzi_Video_Sources::feed_key( $shown );
 			$error      = $key && ! empty( $status[ $key ]['error'] ) ? $status[ $key ]['error'] : '';
@@ -118,7 +114,7 @@ trait Devenzi_Video_Admin_Galleries {
 					<?php else : ?>
 						<span class="vsfya-gal-empty"><?php self::the_icon( 'play' ); ?></span>
 					<?php endif; ?>
-					<?php $layout = $layouts + self::pro_layouts(); // A Pro layout while Pro is not active: its name, with a Pro tag. ?>
+					<?php $layout = $layouts + self::pro_layouts(); // Inactive Pro layouts still need a label. ?>
 					<span class="vsfya-gal-badge"><?php self::the_icon( self::layout_icon( $g['layout'] ) ); ?><?php self::the_label( isset( $layout[ $g['layout'] ] ) ? $layout[ $g['layout'] ][0] : $g['layout'] ); ?></span>
 					<?php if ( ! $mini && count( $thumbs ) > 1 ) : ?>
 						<span class="vsfya-gal-strip">
@@ -175,8 +171,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * The gallery as it shows on the site, for the card (zoomed out there, without autoplay). Empty when there is
-	 * nothing to show yet – the card then shows the first video.
+	 * Renders the gallery for the card preview, without autoplay. Empty when there is nothing to show.
 	 *
 	 * @param array      $g     Gallery.
 	 * @param array|null $items Its videos (null: not loaded yet).
@@ -201,7 +196,7 @@ trait Devenzi_Video_Admin_Galleries {
 	 * First-run welcome.
 	 *
 	 * @param string $slug  Gallery to set up first ('' for a new one).
-	 * @param bool   $again There are galleries already: the box speaks of the next one.
+	 * @param bool   $again Galleries already exist; word it as the next one.
 	 */
 	private static function welcome( $slug, $again = false ) {
 		?>
@@ -210,7 +205,7 @@ trait Devenzi_Video_Admin_Galleries {
 				<span class="vsfya-chip vsfya-chip--accent"><?php esc_html_e( 'Welcome', 'screenroom' ); ?></span>
 				<h2><?php echo $again ? esc_html__( 'Your next video gallery – in three easy steps.', 'screenroom' ) : esc_html__( 'Your first video gallery – in three easy steps.', 'screenroom' ); ?></h2>
 				<p><?php esc_html_e( 'No API key, no Google account – and a live preview for every change.', 'screenroom' ); ?></p>
-				<?php // The steps lead there: the gallery, the design, a new page for the block. ?>
+				<?php // Steps link to the studio, the Design tab and a new page. ?>
 				<ol class="vsfya-wsteps">
 					<li><a href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'play' ); ?><b>1</b></span><strong><?php esc_html_e( 'Pick videos', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Channel, playlist or favourites', 'screenroom' ); ?></span></a></li>
 					<li><a href="<?php echo esc_url( self::url( 'appearance' ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'palette' ); ?><b>2</b></span><strong><?php esc_html_e( 'Choose the look', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Slider, player, grid or single', 'screenroom' ); ?></span></a></li>
@@ -229,7 +224,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * Studio, panel "Videos": where the videos come from, how many, in which order, filters and hidden videos.
+	 * Studio "Videos" panel: source, count, order, filters and hidden videos.
 	 *
 	 * @param array  $g Gallery.
 	 * @param string $n Field name prefix.
@@ -239,7 +234,7 @@ trait Devenzi_Video_Admin_Galleries {
 					<div class="vsfya-tiles" role="radiogroup" aria-label="<?php esc_attr_e( 'Source', 'screenroom' ); ?>">
 						<?php
 						$sources = self::source_tiles();
-						// A Pro source kept while Pro is not active: shown and chosen, but its settings stay as they are.
+						// Keep an inactive Pro source selectable so its settings survive a save.
 						$locked = self::locked_source( $g ) ? $g['source'] : '';
 						if ( $locked ) {
 							$sources[ $locked ]    = self::pro_sources()[ $locked ];
@@ -264,7 +259,7 @@ trait Devenzi_Video_Admin_Galleries {
 						<input id="vsfy-channel" class="vsfya-input" type="text" name="<?php echo esc_attr( $n ); ?>[channel_input]" value="<?php echo esc_attr( $g['channel_input'] ); ?>" placeholder="UC…">
 						<p class="vsfya-hint"><a href="https://www.youtube.com/account_advanced" target="_blank" rel="noopener"><?php esc_html_e( 'Show my channel ID on YouTube', 'screenroom' ); ?> ↗</a></p>
 						<?php if ( ! Devenzi_Video_Feed::handles_resolvable() ) : ?>
-							<?php // An @name pasted into the field: the way to the ID right here (admin.js shows it while the field holds one). ?>
+							<?php // Toggled by admin.js while the field holds an @handle. ?>
 							<div class="vsfya-handle-hint" data-vsfy-handle-hint <?php echo Devenzi_Video_Feed::is_handle( $g['channel_input'] ) ? '' : 'hidden'; ?>>
 								<strong><?php esc_html_e( 'Please use the channel ID instead of the @name', 'screenroom' ); ?></strong>
 								<p><?php esc_html_e( 'Without a YouTube API key the @name cannot be looked up – the feed of a channel needs its ID, which starts with “UC”.', 'screenroom' ); ?></p>
@@ -302,9 +297,9 @@ trait Devenzi_Video_Admin_Galleries {
 						?>
 						</textarea>
 						<p class="vsfya-hint"><?php esc_html_e( 'One link per line, from any channel. Shorts links work too. A link with a start time (“&t=90s”) starts there.', 'screenroom' ); ?></p>
-						<?php // Lines that are no YouTube video are left out when saving – said here, as they are typed (admin.js). ?>
+						<?php // admin.js flags lines that are not YouTube links; saving drops them. ?>
 						<p class="vsfya-found is-warn" data-vsfy-badlinks hidden></p>
-						<?php // Or pick from the videos the other galleries have loaded (tab "Videos"). ?>
+						<?php // Picker for videos already loaded by other galleries. ?>
 						<button type="button" class="vsfya-btn vsfya-btn--sm vsfya-libpick-open" data-vsfy-libpick-open aria-expanded="false"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Pick from your videos', 'screenroom' ); ?></button>
 						<div class="vsfya-libpick" data-vsfy-libpick hidden>
 							<label class="vsfya-lib-search"><?php self::the_icon( 'search' ); ?><input type="search" data-vsfy-libpick-q placeholder="<?php esc_attr_e( 'Search your videos', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Search your videos', 'screenroom' ); ?>"></label>
@@ -313,7 +308,7 @@ trait Devenzi_Video_Admin_Galleries {
 					</div>
 					<?php
 					/**
-					 * Input fields of extra sources (wrap them in data-vsfy-panel="source-key").
+					 * Fires to add input fields for extra sources (wrap them in data-vsfy-panel="source-key").
 					 *
 					 * @param array  $g Gallery.
 					 * @param string $n Field name prefix.
@@ -385,7 +380,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * Studio: the layout tiles and the choices that belong to one layout.
+	 * Studio: layout tiles and layout-specific options.
 	 *
 	 * @param array  $g Gallery.
 	 * @param string $n Field name prefix.
@@ -410,6 +405,77 @@ trait Devenzi_Video_Admin_Galleries {
 							<?php self::the_locked_note( 'layout', in_array( $locked, Devenzi_Video_Settings::layouts(), true ) ); ?>
 						</div>
 					<?php endif; ?>
+					<div class="vsfya-navset" data-vsfy-show-if="<?php echo esc_attr( $n ); ?>[layout]=slider">
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'next' ); ?><?php esc_html_e( 'Arrows and progress', 'screenroom' ); ?></span>
+							<?php
+							self::pick_tiles(
+								$n . '[nav_place]',
+								array(
+									'left'   => __( 'Left', 'screenroom' ),
+									'center' => __( 'Center', 'screenroom' ),
+									'right'  => __( 'Right', 'screenroom' ),
+									'split'  => __( 'Far apart', 'screenroom' ),
+									'sides'  => __( 'On the pictures', 'screenroom' ),
+								),
+								$g['nav_place'],
+								__( 'Arrows and progress', 'screenroom' ),
+								'nav-place'
+							);
+							?>
+						</div>
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'cursor' ); ?><?php esc_html_e( 'Arrows', 'screenroom' ); ?></span>
+							<?php
+							self::pick_tiles(
+								$n . '[nav_style]',
+								array(
+									'ring'   => __( 'Ring', 'screenroom' ),
+									'filled' => __( 'Filled', 'screenroom' ),
+									'glass'  => __( 'Glass', 'screenroom' ),
+									'bare'   => __( 'Arrow only', 'screenroom' ),
+								),
+								$g['nav_style'],
+								__( 'Arrows', 'screenroom' ),
+								'nav-style'
+							);
+							?>
+						</div>
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Arrow size', 'screenroom' ); ?></span>
+							<?php
+							self::pick_tiles(
+								$n . '[nav_size]',
+								array(
+									's' => __( 'Small', 'screenroom' ),
+									'm' => __( 'Medium', 'screenroom' ),
+									'l' => __( 'Large', 'screenroom' ),
+								),
+								$g['nav_size'],
+								__( 'Arrow size', 'screenroom' ),
+								'nav-size'
+							);
+							?>
+						</div>
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'list' ); ?><?php esc_html_e( 'Progress', 'screenroom' ); ?></span>
+							<?php
+							self::pick_tiles(
+								$n . '[nav_progress]',
+								array(
+									'lines' => __( 'Lines', 'screenroom' ),
+									'dots'  => __( 'Dots', 'screenroom' ),
+									'count' => __( 'Number', 'screenroom' ),
+									'bar'   => __( 'Bar', 'screenroom' ),
+									'none'  => __( 'None', 'screenroom' ),
+								),
+								$g['nav_progress'],
+								__( 'Progress', 'screenroom' ),
+								'nav-progress'
+							);
+							?>
+						</div>
+					</div>
 					<div class="vsfya-setting vsfya-setting--first" data-vsfy-show-if="<?php echo esc_attr( $n ); ?>[layout]=playlist">
 						<span class="vsfya-set-ic"><?php self::the_icon( 'list' ); ?></span>
 						<div class="vsfya-setting-body">
@@ -433,7 +499,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * Studio: what is shown on the cards and below the player.
+	 * Studio: what the cards and the player show.
 	 *
 	 * @param array  $g Gallery.
 	 * @param string $n Field name prefix.
@@ -451,7 +517,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * Studio: what happens on a click and while a video plays (Pro adds its options through the hook).
+	 * Studio: click and playback options.
 	 *
 	 * @param array  $g Gallery.
 	 * @param string $n Field name prefix.
@@ -484,7 +550,7 @@ trait Devenzi_Video_Admin_Galleries {
 					self::toggle( $n . '[muted]', $g['muted'], __( 'Start muted', 'screenroom' ), __( 'Visitors turn the sound on in the player – e.g. for trade fairs or shop windows.', 'screenroom' ), 'ban' );
 
 					/**
-					 * Extra playback options in the "Finishing touches" step.
+					 * Fires to add playback options.
 					 *
 					 * @param array  $g Gallery.
 					 * @param string $n Field name prefix.
@@ -495,7 +561,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * Studio: extras (subscribe button; Pro adds search, links, call to action …).
+	 * Studio: extras such as the subscribe button.
 	 *
 	 * @param array  $g Gallery.
 	 * @param string $n Field name prefix.
@@ -507,7 +573,7 @@ trait Devenzi_Video_Admin_Galleries {
 					</div>
 					<?php
 					/**
-					 * Extra gallery options in the "Finishing touches" step.
+					 * Fires to add extra gallery options.
 					 *
 					 * @param array  $g Gallery.
 					 * @param string $n Field name prefix.
@@ -518,7 +584,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * Studio: how to put the gallery on a page, and where it is already.
+	 * Studio: embed instructions and the pages using the gallery.
 	 *
 	 * @param string $slug Gallery slug ('' while new).
 	 * @param array  $g    Gallery.
@@ -563,7 +629,7 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * Watch URL of a video ID (for the textarea).
+	 * Returns the watch URL for a video ID.
 	 *
 	 * @param string $id Video ID.
 	 * @return string
@@ -575,7 +641,7 @@ trait Devenzi_Video_Admin_Galleries {
 	/**
 	 * Live preview panel.
 	 *
-	 * @param bool $devices Show the device switcher (otherwise layout and background switchers).
+	 * @param bool $devices Device switcher; otherwise layout and background switchers.
 	 */
 	private static function preview_panel( $devices ) {
 		?>

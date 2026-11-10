@@ -1,7 +1,6 @@
 <?php
 /**
  * Admin: the design tab.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
  *
  * @package Screenroom
  */
@@ -13,8 +12,6 @@ defined( 'ABSPATH' ) || exit;
  */
 trait Devenzi_Video_Admin_Design {
 
-	/* ---------- Design ---------- */
-
 	/**
 	 * Appearance settings with preview.
 	 */
@@ -22,7 +19,7 @@ trait Devenzi_Video_Admin_Design {
 		$a   = Devenzi_Video_Settings::appearance();
 		$opt = Devenzi_Video_Settings::OPT_APPEARANCE;
 		?>
-		<?php // "Reset to defaults" is one of the places to start in the head; this button does the work. ?>
+		<?php // Triggered by "Reset to defaults" in the tab head. ?>
 		<button type="button" data-vsfy-reset hidden><?php esc_html_e( 'Reset to defaults', 'screenroom' ); ?></button>
 
 		<form class="vsfya-editor" method="post" action="options.php" data-vsfy-form="appearance" data-vsfy-autosave="appearance" data-defaults="<?php echo esc_attr( wp_json_encode( Devenzi_Video_Settings::appearance_defaults() ) ); ?>">
@@ -41,11 +38,11 @@ trait Devenzi_Video_Admin_Design {
 	}
 
 	/**
-	 * The design fields – on the tab "Design" (website style, as cards) and in the studio (a gallery's own style).
+	 * Design fields, shared by the Design tab (site-wide style) and the studio (per-gallery style).
 	 *
 	 * @param array  $a      Appearance.
 	 * @param string $opt    Field name prefix, e.g. devenzi_video_appearance or devenzi_video_gallery[look].
-	 * @param bool   $studio In the studio: groups instead of cards.
+	 * @param bool   $studio Render as studio groups instead of cards.
 	 */
 	public static function appearance_fields( array $a, $opt, $studio ) {
 		$presets  = array(
@@ -162,10 +159,10 @@ trait Devenzi_Video_Admin_Design {
 						);
 						?>
 					</div>
-					<div class="vsfya-row">
+					<div class="vsfya-row vsfya-row--tiles">
 						<span class="vsfya-row-label"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Play button', 'screenroom' ); ?></span>
 						<?php
-						self::segmented(
+						self::pick_tiles(
 							$opt . '[play_style]',
 							array(
 								'glass'  => __( 'Glass', 'screenroom' ),
@@ -173,14 +170,15 @@ trait Devenzi_Video_Admin_Design {
 								'accent' => __( 'Color', 'screenroom' ),
 							),
 							$a['play_style'],
-							__( 'Play button', 'screenroom' )
+							__( 'Play button', 'screenroom' ),
+							'play-style'
 						);
 						?>
 					</div>
-					<div class="vsfya-row">
+					<div class="vsfya-row vsfya-row--tiles">
 						<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Button shape', 'screenroom' ); ?></span>
 						<?php
-						self::play_choice(
+						self::pick_tiles(
 							$opt . '[play_shape]',
 							array(
 								'circle' => __( 'Circle', 'screenroom' ),
@@ -189,14 +187,15 @@ trait Devenzi_Video_Admin_Design {
 								'bare'   => __( 'Triangle only', 'screenroom' ),
 							),
 							$a['play_shape'],
-							__( 'Button shape', 'screenroom' )
+							__( 'Button shape', 'screenroom' ),
+							'play-shape'
 						);
 						?>
 					</div>
-					<div class="vsfya-row">
+					<div class="vsfya-row vsfya-row--tiles">
 						<span class="vsfya-row-label"><?php self::the_icon( 'next' ); ?><?php esc_html_e( 'Triangle', 'screenroom' ); ?></span>
 						<?php
-						self::play_choice(
+						self::pick_tiles(
 							$opt . '[play_icon]',
 							array(
 								'solid'   => __( 'Classic', 'screenroom' ),
@@ -205,7 +204,8 @@ trait Devenzi_Video_Admin_Design {
 								'outline' => __( 'Outline', 'screenroom' ),
 							),
 							$a['play_icon'],
-							__( 'Triangle', 'screenroom' )
+							__( 'Triangle', 'screenroom' ),
+							'play-icon'
 						);
 						?>
 					</div>
@@ -251,11 +251,11 @@ trait Devenzi_Video_Admin_Design {
 	}
 
 	/**
-	 * Start of a group of design fields: a card on the tab, a small head in the studio.
+	 * Opens a group of design fields: a card on the tab, a heading in the studio.
 	 *
 	 * @param string $title  Title.
 	 * @param bool   $studio In the studio.
-	 * @param string $id     Anchor on the tab (the places to start in its head link to it).
+	 * @param string $id     Anchor ID on the tab, targeted by the tab head links.
 	 */
 	private static function look_group( $title, $studio, $id = '' ) {
 		if ( $studio ) {
@@ -266,7 +266,7 @@ trait Devenzi_Video_Admin_Design {
 	}
 
 	/**
-	 * End of a group of design fields.
+	 * Closes a group of design fields.
 	 *
 	 * @param bool $studio In the studio.
 	 */

@@ -1,7 +1,6 @@
 <?php
 /**
  * Admin: the privacy tab.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
  *
  * @package Screenroom
  */
@@ -13,10 +12,8 @@ defined( 'ABSPATH' ) || exit;
  */
 trait Devenzi_Video_Admin_Privacy {
 
-	/* ---------- Privacy ---------- */
-
 	/**
-	 * Privacy settings with a short check.
+	 * Renders privacy settings, a privacy score and the suggested policy text.
 	 */
 	private static function tab_privacy() {
 		$p      = Devenzi_Video_Settings::privacy();
@@ -30,7 +27,6 @@ trait Devenzi_Video_Admin_Privacy {
 			3 => array( __( 'Very good', 'screenroom' ), __( 'Your settings are especially privacy-friendly.', 'screenroom' ), 100 ),
 		);
 		$level  = $levels[ $score ];
-		// The suggested text follows the current settings, sentence by sentence.
 		$policy = array(
 			__( 'Our website shows videos from YouTube, a service of Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland.', 'screenroom' ),
 			$p['local_thumbs'] ? __( 'The video thumbnails are served from our own server.', 'screenroom' ) : __( 'The video thumbnails are loaded from YouTube servers; your IP address is transferred to Google in the process.', 'screenroom' ),
@@ -40,7 +36,7 @@ trait Devenzi_Video_Admin_Privacy {
 			__( 'Only when you click play is the video loaded from youtube-nocookie.com (privacy-enhanced mode). Data such as your IP address is then transferred to Google, possibly also to the USA.', 'screenroom' ),
 		);
 		/**
-		 * Sentences of the suggested privacy policy text, before the legal basis (Pro adds the course mode).
+		 * Filters the suggested policy sentences, before the legal basis is appended.
 		 *
 		 * @param string[] $policy  Sentences; empty ones are left out.
 		 * @param array    $privacy The privacy settings.

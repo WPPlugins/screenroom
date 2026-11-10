@@ -1,6 +1,6 @@
 <?php
 /**
- * Turns a gallery configuration into a list of videos – from cache only.
+ * Turns a gallery configuration into a list of videos, from cache only.
  *
  * @package Screenroom
  */
@@ -36,7 +36,6 @@ final class Devenzi_Video_Sources {
 	 * @return array
 	 */
 	public static function filter( array $items, array $g ) {
-		// Hidden in this gallery, or in the library for every gallery.
 		$hidden  = array_flip( array_merge( (array) $g['hidden'], Devenzi_Video_Library::hidden() ) );
 		$include = Devenzi_Video_Settings::words( $g['include_words'] );
 		$exclude = Devenzi_Video_Settings::words( $g['exclude_words'] );
@@ -69,15 +68,14 @@ final class Devenzi_Video_Sources {
 	 * Items of a gallery. Never contacts YouTube.
 	 *
 	 * @param array $g        Gallery.
-	 * @param bool  $filtered Apply hidden videos, keyword filters and the count (false: the whole feed).
+	 * @param bool  $filtered Apply hiding, keyword filters, order and count; false returns the whole feed.
 	 * @return array|null Items, or null if the source has not been loaded yet.
 	 */
 	public static function items( array $g, $filtered = true ) {
-		// A source that is not available (Pro after the trial) shows the videos of its stand-in.
 		$g = Devenzi_Video_Settings::as_shown( $g );
 
 		/**
-		 * Lets extensions provide the videos of their own sources (from their cache, never remote).
+		 * Provides videos for custom sources. Runs on page views: cached data only.
 		 *
 		 * @param array|false|null $items null: not handled, false: not loaded yet, array: videos.
 		 * @param array            $g     Gallery.
@@ -108,7 +106,7 @@ final class Devenzi_Video_Sources {
 					'start'     => isset( $g['starts'][ $id ] ) ? (int) $g['starts'][ $id ] : 0,
 				);
 			}
-			// Manual lists show every listed video; "count" only limits channel and playlist feeds.
+			// "count" only limits feeds; manual lists show every video.
 			return $filtered ? self::order( $items, $g ) : $items;
 		}
 
@@ -125,8 +123,7 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
-	 * Puts the videos in the order the gallery asks for (before the number is cut, so "oldest first" means the
-	 * oldest of all loaded videos). "source" keeps the order of YouTube or of the own list.
+	 * Sorts videos by the gallery's order; called before the count is applied.
 	 *
 	 * @param array $items Videos.
 	 * @param array $g     Gallery.
@@ -134,7 +131,7 @@ final class Devenzi_Video_Sources {
 	 */
 	public static function order( array $items, array $g ) {
 		$order = isset( $g['order'] ) ? $g['order'] : 'source';
-		$pos   = array_flip( array_keys( $items ) ); // Equal values keep their place (sorting in PHP 7 is not stable).
+		$pos   = array_flip( array_keys( $items ) ); // usort() is not stable before PHP 8.
 		$cmp   = null;
 		switch ( $order ) {
 			case 'newest':
@@ -201,7 +198,7 @@ final class Devenzi_Video_Sources {
 		}
 
 		/**
-		 * Lets extensions resolve the input of their own sources.
+		 * Resolves the input of custom sources.
 		 *
 		 * @param array|WP_Error $g Gallery with IDs filled in, or an error.
 		 */
@@ -209,7 +206,7 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
-	 * Why a channel input gave no channel ID: an @name (without Pro's API key) gets the steps to the ID.
+	 * Error for an unresolvable channel input, with instructions for finding the ID.
 	 *
 	 * @param string $input Channel input.
 	 * @return WP_Error
@@ -222,7 +219,7 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
-	 * Background refresh of everything the galleries need: feeds, titles and thumbnails.
+	 * Background refresh of feeds, titles and thumbnails for all galleries.
 	 */
 	public static function refresh_all() {
 		$before    = Devenzi_Video_Purge::signatures();
@@ -241,30 +238,27 @@ final class Devenzi_Video_Sources {
 		Devenzi_Video_Feed::prune( $keys );
 
 		/**
-		 * Lets extensions refresh the data of their own sources (background, never during a page view).
+		 * Fires during the background refresh so custom sources can update their caches.
 		 *
 		 * @param array $galleries All galleries, including ad-hoc ones.
 		 */
 		do_action( 'devenzi_video_refresh_sources', $galleries );
 
-		// Thumbnails for the whole source, so a larger "count" in a shortcode needs no extra download. What a run
-		// does not manage, the catch-up loads a minute later, until every thumbnail is there.
+		// Fetch thumbnails for the whole source so a larger shortcode "count" works without another download.
 		$ids = self::video_ids( $galleries );
 		Devenzi_Video_Thumbs::download( $ids );
 		Devenzi_Video_Thumbs::prune( $ids );
 		Devenzi_Video_Plugin::schedule_thumbs( $ids );
 
-		// The library keeps every video seen, also after a feed has moved on.
 		Devenzi_Video_Library::remember();
 
 		update_option( 'devenzi_video_last_refresh', time(), false );
 
-		// Pages that show a gallery with new videos or its first thumbnails leave the page caches.
 		Devenzi_Video_Purge::changed( $before );
 	}
 
 	/**
-	 * Loads again only the feeds that failed and have no videos yet (quick retry after an error).
+	 * Refetches failed feeds that have no videos yet.
 	 */
 	public static function refresh_failed() {
 		$galleries = self::all_galleries();
@@ -283,7 +277,7 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
-	 * Catch-up: the next thumbnails still missing (background, a minute after a refresh that did not manage all).
+	 * Downloads the next batch of missing thumbnails.
 	 */
 	public static function catch_up_thumbs() {
 		$before = Devenzi_Video_Purge::signatures();
@@ -294,7 +288,7 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
-	 * Thumbnails still missing for all galleries (for the help page).
+	 * Number of thumbnails still missing.
 	 *
 	 * @return int
 	 */
@@ -303,9 +297,9 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
-	 * Right after saving: the videos the gallery shows first get their thumbnails now, within a few seconds, so the
-	 * page does not wait for the background (on quiet sites, or where the site cannot call its own WP-Cron).
-	 * A feed not loaded yet is loaded first (the preview has usually done so already).
+	 * Fetches the gallery's first thumbnails synchronously after saving, within a time budget.
+	 *
+	 * Avoids waiting on WP-Cron, which may be slow on quiet sites or blocked loopbacks.
 	 *
 	 * @param array $g      Gallery (resolved).
 	 * @param float $budget Seconds at most.
@@ -325,7 +319,7 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
-	 * Feeds that failed and have nothing to show yet.
+	 * Keys of failed feeds that have nothing to show yet.
 	 *
 	 * @param array|null $galleries Galleries (default: all).
 	 * @return string[]
@@ -342,8 +336,7 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
-	 * Saved galleries plus those used only via shortcode attributes – as shown, so the feed of a stand-in for a
-	 * source that is not available keeps loading.
+	 * Saved and ad-hoc galleries, mapped through as_shown() so stand-in feeds keep loading.
 	 *
 	 * @return array
 	 */
@@ -365,14 +358,14 @@ final class Devenzi_Video_Sources {
 			if ( $key ) {
 				$keys[] = $key;
 			}
-			// Extensions may build a gallery from several feeds (e.g. several channels).
+			// Extensions may combine several feeds in one gallery.
 			$keys = array_merge( $keys, (array) apply_filters( 'devenzi_video_gallery_feed_keys', array(), $g ) );
 		}
 		return array_values( array_unique( $keys ) );
 	}
 
 	/**
-	 * IDs of all videos the galleries can show – first those each gallery shows, then the rest of their sources.
+	 * All video IDs the galleries can show, visible ones first.
 	 *
 	 * @param array $galleries Galleries.
 	 * @return string[]

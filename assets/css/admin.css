@@ -1,5 +1,5 @@
-/* Screenroom – admin. */
-/* The Devenzi Design System tokens (docs/design-system.md); Screenroom sets only its accent (navy). */
+/* Screenroom admin styles. */
+/* Shared --dz-* tokens; only the accent is product-specific. */
 .vsfy-admin {
 	--dz-ink: #0f172a; --dz-ink-2: #475569; --dz-ink-3: #94a3b8;
 	--dz-page: #f1f2f4; --dz-surface: #fff; --dz-sunken: #f5f6f8; --dz-sunken-2: #eceef2;
@@ -12,7 +12,7 @@
 	--dz-knopf: 0 6px 16px -6px color-mix(in srgb, var(--dz-accent) 70%, transparent);
 	--dz-halo: 0 0 0 3px rgba(15, 23, 42, .14);
 	--dz-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-	/* The page's own names for them. Quiet text is #64748b: still 4.8:1 on white (#737a93 was 4.3:1). */
+	/* Local aliases. --a-muted is #64748b for 4.8:1 contrast on white. */
 	--a-bg: var(--dz-page);
 	--a-card: var(--dz-surface);
 	--a-ink: var(--dz-ink);
@@ -38,11 +38,10 @@
 }
 .vsfy-admin *, .vsfy-admin *::before, .vsfy-admin *::after { box-sizing: border-box; }
 .vsfy-admin a { color: var(--a-accent); }
-/* WordPress draws a ring on every clicked link and button. Only show it for keyboard users. */
+/* WordPress adds a focus ring on click; show focus styles to keyboard users only. */
 .vsfy-admin a:focus,
 .vsfy-admin button:focus,
 .vsfy-admin summary:focus { box-shadow: none; outline: 0; }
-/* Text links never get a frame; keyboard users see an underline instead. */
 .vsfy-admin a:focus-visible,
 .vsfy-admin summary:focus-visible { outline: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .vsfy-admin button:focus-visible { outline: 0; box-shadow: var(--dz-halo), var(--dz-tief); }
@@ -50,7 +49,7 @@
 .vsfya-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .vsfya-spacer { flex: 1; }
 
-/* ---------- Header and navigation ---------- */
+/* Header and navigation */
 .vsfya-head { display: flex; align-items: center; gap: 14px; margin: 18px 0 20px; }
 .vsfya-logo { width: 42px; height: 42px; flex: none; display: block; border-radius: 11px; box-shadow: 0 6px 16px -8px rgba(9, 11, 24, .55); }
 .vsfya-logo img { display: block; width: 100%; height: 100%; }
@@ -64,7 +63,7 @@
 .vsfya-nav a:focus-visible { box-shadow: none; outline: 0; text-decoration: none; background: #eef0f6; }
 .vsfy-admin > .notice { margin: 0 0 18px; border-radius: 10px; }
 
-/* ---------- Buttons ---------- */
+/* Buttons */
 .vsfy-admin .vsfya-btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 	min-height: 38px; padding: 8px 16px; border-radius: 10px;
@@ -85,7 +84,7 @@
 .vsfya-icon-btn:hover { background: #fdecee; color: #c0263c !important; }
 .vsfya-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
 
-/* ---------- Cards, chips, text ---------- */
+/* Cards, chips, text */
 .vsfya-card { background: var(--a-card); border: 0; box-shadow: var(--dz-hauch); border-radius: var(--a-radius); box-shadow: var(--a-shadow); }
 .vsfya-block { padding: 20px 22px; margin: 0 0 16px; }
 .vsfya-block-h { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 15px; font-weight: 700; }
@@ -107,7 +106,6 @@
 .vsfya-actions { margin: 4px 0 0; }
 .vsfya-legacy { color: var(--a-muted); }
 
-/* Help bubble */
 .vsfya-help { position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #eef0f6; color: var(--a-muted); font-size: 11px; font-weight: 700; cursor: help; flex: none; }
 .vsfya-help:hover::after, .vsfya-help:focus::after {
 	content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); z-index: 20;
@@ -115,7 +113,7 @@
 }
 .vsfya-help:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--a-ring); }
 
-/* ---------- Form controls ---------- */
+/* Form controls */
 .vsfy-admin .vsfya-input {
 	width: 100%; max-width: none; min-height: 40px; margin: 0; padding: 9px 12px;
 	border: 0; border-radius: var(--dz-r-m); background: var(--dz-sunken); color: var(--a-ink);
@@ -127,7 +125,6 @@
 .vsfy-admin .vsfya-name { width: 100%; margin: 0 0 16px; padding: 4px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; font-size: 22px; font-weight: 700; color: var(--a-ink); }
 .vsfy-admin .vsfya-name:focus { border-color: var(--a-accent); box-shadow: none; outline: 0; }
 
-/* Source tiles */
 .vsfya-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 4px; }
 .vsfya-tile { position: relative; cursor: pointer; }
 .vsfya-tile input { position: absolute; opacity: 0; inset: 0; margin: 0; }
@@ -139,7 +136,7 @@
 .vsfya-tile input:checked + span { background: var(--dz-surface); box-shadow: inset 0 0 0 2px var(--dz-ink); }
 .vsfya-tile input:checked + span .vsfya-icon { color: var(--a-accent); }
 .vsfya-tile input:focus-visible + span { outline: 0; box-shadow: var(--dz-halo), var(--dz-tief); }
-/* A Pro choice kept while Pro is not active: chosen, but locked – one line says what the site shows. */
+/* A Pro option still selected after Pro was deactivated: shown as locked. */
 .vsfya-tile.is-locked > span, .vsfya-layout.is-locked > span { opacity: .8; }
 .vsfya-locked { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--a-accent-soft); color: var(--a-ink-2); font-size: 12.5px; line-height: 1.45; }
 .vsfya-locked .vsfya-icon { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--a-accent); }
@@ -147,17 +144,16 @@
 [data-vsfy-panel][hidden] { display: none !important; }
 [data-vsfy-show-if][hidden] { display: none !important; }
 
-/* "Found" box */
 .vsfya-found { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--a-green-soft); color: #0f5c40; font-size: 13px; }
 .vsfya-found.is-warn { align-items: flex-start; background: var(--a-amber-soft); color: #7a4a00; line-height: 1.5; }
 .vsfya-found[hidden] { display: none; }
 .vsfya-found.is-warn .vsfya-icon { flex: 0 0 auto; margin-top: 1px; }
 .vsfya-found .vsfya-icon { width: 20px; height: 20px; }
 .vsfya-found strong { display: block; }
-/* Help & status: the diagnostics to copy by hand, where the browser does not let the page copy. */
+/* Diagnostics for manual copying where the browser blocks clipboard access. */
 .vsfy-admin .vsfya-diag { display: block; width: 100%; margin-top: 12px; white-space: pre; resize: vertical; }
 .vsfy-admin .vsfya-diag[hidden] { display: none; }
-/* An @name in the channel field: the steps to the channel ID. */
+/* Hint shown when the channel field holds an @handle instead of a channel ID. */
 .vsfya-handle-hint { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--a-amber-soft); color: #7a4a00; font-size: 13px; line-height: 1.5; }
 .vsfya-handle-hint[hidden] { display: none; }
 .vsfya-handle-hint p, .vsfya-handle-hint ol { margin: 6px 0 0; }
@@ -165,7 +161,6 @@
 .vsfya-handle-hint a { color: inherit; font-weight: 600; }
 .vsfya-handle-hint .vsfya-btn { margin: 6px 6px 0 0; }
 
-/* Rows, segmented controls, stepper */
 .vsfya-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .vsfya-row--first { margin-top: 4px; margin-bottom: 4px; }
 .vsfya-row-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
@@ -175,7 +170,6 @@
 .vsfya-seg span { display: block; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--a-ink-2); transition: background .15s, color .15s; }
 .vsfya-seg input:checked + span { background: #fff; color: var(--a-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .vsfya-seg input:focus-visible + span { outline: 0; box-shadow: var(--dz-halo), var(--dz-tief); }
-/* Play button choices drawn as tiny buttons. */
 .vsfya-seg--play > label > span { display: grid; place-items: center; width: 46px; height: 34px; padding: 0; }
 .vsfya-pp { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #3b4256; transition: transform .2s; }
 .vsfya-seg--play label:hover .vsfya-pp { transform: scale(1.08); }
@@ -193,7 +187,6 @@
 .vsfy-admin .vsfya-stepper input { width: 46px; min-height: 0; height: 34px; padding: 0; border: 0; box-shadow: none; text-align: center; font-weight: 700; -moz-appearance: textfield; }
 .vsfya-stepper input::-webkit-inner-spin-button, .vsfya-stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-/* Toggle switches (styled checkboxes) */
 .vsfya-toggle { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; cursor: pointer; }
 .vsfya-block > .vsfya-toggle:first-child, .vsfya-row + .vsfya-toggle { border-top: 0; }
 .vsfya-toggle-text { flex: 1; min-width: 0; }
@@ -213,7 +206,6 @@
 .vsfy-admin input.vsfya-switch:focus { outline: 0; box-shadow: none; }
 .vsfy-admin input.vsfya-switch:focus-visible { box-shadow: 0 0 0 3px var(--a-ring); }
 
-/* Collapsible extra section */
 .vsfya-more { margin-top: 16px; }
 .vsfya-card.vsfya-more { margin-top: 0; }
 .vsfya-more > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 0 2px; font-weight: 600; cursor: pointer; list-style: none; }
@@ -223,7 +215,6 @@
 .vsfya-more[open] > summary::after { transform: rotate(45deg); }
 .vsfya-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
 
-/* Hide single videos */
 .vsfya-hide-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .vsfya-hide-list > .vsfya-hint { grid-column: 1 / -1; margin: 0; }
 .vsfya-hide-item { position: relative; border-radius: 10px; overflow: hidden; background: #0e1014; cursor: pointer; }
@@ -235,7 +226,6 @@
 .vsfya-hide-item input:checked ~ b { background: #c0263c; }
 .vsfya-hide-item input:focus-visible ~ img { outline: 3px solid var(--a-accent); outline-offset: -3px; }
 
-/* Layout cards */
 .vsfya-layouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .vsfya-layout { position: relative; cursor: pointer; }
 .vsfya-layout input { position: absolute; opacity: 0; inset: 0; margin: 0; }
@@ -312,7 +302,6 @@
 .vsfya-tab-option input:focus-visible + span { outline: 0; box-shadow: var(--dz-halo), var(--dz-tief); }
 .vsfya-layout-art--single i:nth-child(n+2) { display: none; }
 
-/* Embed */
 .vsfya-embed { display: grid; gap: 10px; }
 .vsfya-embed-opt { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #f7f8fb; }
 .vsfya-embed-opt > div { flex: 1; min-width: 0; }
@@ -323,12 +312,10 @@
 .vsfya-uses { margin: 0; padding: 0; list-style: none; }
 .vsfya-uses li { margin: 0 0 6px; }
 
-/* ---------- Editor layout and preview ---------- */
+/* Editor layout and preview */
 .vsfya-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; color: var(--a-ink-2) !important; font-weight: 600; text-decoration: none; }
-/* The preview on the left, the settings on the right (Devenzi standard since 30.10.2026). */
 .vsfya-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 480px); gap: 24px; align-items: start; padding-bottom: 70px; }
-.vsfya-preview { position: sticky; top: calc(var(--wp-admin--admin-bar--height, 32px) + 62px); /* below the slim bar on top */ order: -1; overflow: hidden; }
-/* Narrow screens: the preview moves above the settings and stays in view while scrolling, kept compact. */
+.vsfya-preview { position: sticky; top: calc(var(--wp-admin--admin-bar--height, 32px) + 62px); /* below the sticky top bar */ order: -1; overflow: hidden; }
 @media (max-width: 1180px) {
 	.vsfya-editor { grid-template-columns: minmax(0, 1fr); }
 	.vsfya-preview { order: -1; top: calc(var(--wp-admin--admin-bar--height, 32px) + 62px); z-index: 20; box-shadow: var(--a-shadow-lg); }
@@ -346,10 +333,9 @@
 	.vsfya-preview-toggle .vsfya-icon { transition: transform .25s; }
 	.vsfya-preview.is-collapsed .vsfya-preview-toggle .vsfya-icon { transform: rotate(180deg); }
 }
-/* A short glow when the preview picks up a change. */
 .vsfya-frame.is-updated { animation: vsfya-glow .9s ease-out; }
 @keyframes vsfya-glow { 0% { box-shadow: var(--a-shadow), 0 0 0 0 var(--a-ring); } 35% { box-shadow: var(--a-shadow), 0 0 0 5px var(--a-ring); } 100% { box-shadow: var(--a-shadow), 0 0 0 0 transparent; } }
-/* Demonstrates the hover effect on the first video after "On hover" or "Play button" changed. */
+/* Demonstrates the hover effect after the hover or play button setting changes. */
 .vsfya-preview .vsfy--hover-zoom .is-demo .vsfy-facade img { transform: scale(1.06); }
 .vsfya-preview .vsfy--hover-lift .vsfy-card.is-demo { transform: translateY(-6px); }
 .vsfya-preview .vsfy.vsfy--hover-drift .is-demo .vsfy-facade img { transform: scale(1.1) translate(-2%, -1.5%); transition: transform 2.4s cubic-bezier(.3, .1, .3, 1); }
@@ -383,13 +369,11 @@
 .vsfya-preview-foot { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px; color: var(--a-muted); font-size: 12px; }
 .vsfya-preview-foot .vsfya-icon { color: var(--a-green); }
 
-/* Toast (bottom centre, dark) – with "Undo" where a step can be taken back. */
 .vsfya-toast { position: fixed; left: 50%; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 12px; background: #0f172a; color: #fff; font: 600 14px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 0 16px 40px -12px rgba(15, 23, 42, .45); transform: translateX(-50%); animation: vsfya-up .25s cubic-bezier(.2, .8, .2, 1); }
 .vsfya-toast:not(:has(button)) { padding-right: 18px; }
 .vsfya-toast button { padding: 6px 12px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .14); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
 .vsfya-toast button:hover { background: rgba(255, 255, 255, .24); }
 .vsfya-toast.is-error { background: #dc2626; }
-/* The gallery's state next to its button. */
 .vsfya-state { display: inline-flex; align-items: center; gap: 7px; margin-left: 14px; color: var(--a-muted); font-size: 13px; font-weight: 600; }
 .vsfya-state i { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
 .vsfya-state.is-dirty i { background: #f97316; }
@@ -397,14 +381,13 @@
 .vsfya-autosave-hint { margin-top: 18px; }
 @keyframes vsfya-up { from { transform: translate(-50%, 120%); } to { transform: translateX(-50%); } }
 
-/* ---------- Galleries list ---------- */
+/* Galleries list */
 .vsfya-galleries { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
 .vsfya-gal { display: flex; flex-direction: column; overflow: hidden; transition: transform .2s, box-shadow .2s; }
 .vsfya-gal:hover { transform: translateY(-3px); box-shadow: var(--a-shadow-lg); }
 .vsfya-gal-body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 16px; }
 .vsfya-gal-body h3 { margin: 0 0 10px; font-size: 16px; line-height: 1.3; }
 .vsfya-gal-body h3 a { color: var(--a-ink) !important; text-decoration: none; }
-/* Cover: first video large, a glass badge with the layout, a small film strip with more videos. */
 .vsfya-gal-cover { position: relative; display: block; aspect-ratio: 16 / 8.2; overflow: hidden; background: linear-gradient(135deg, #e9ecf6, #d9deee); color: #fff; }
 .vsfya-gal-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 12, 20, .28) 0%, transparent 34%, transparent 58%, rgba(10, 12, 20, .45) 100%); pointer-events: none; transition: background .25s; }
 .vsfya-gal-main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
@@ -422,7 +405,6 @@
 .vsfya-gal-hover .vsfya-icon { width: 16px; height: 16px; color: var(--a-accent); }
 .vsfya-gal:hover .vsfya-gal-hover { opacity: 1; transform: translate(-50%, -50%); }
 .vsfya-gal:hover .vsfya-gal-cover::after { background: rgba(10, 12, 20, .35); }
-/* Facts below the title, each with an icon. */
 .vsfya-gal-meta { margin: 0 0 16px; padding: 0; list-style: none; }
 .vsfya-gal-meta li { display: flex; align-items: center; gap: 9px; margin: 0 0 7px; color: var(--a-muted); font-size: 13px; min-width: 0; }
 .vsfya-gal-meta li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -440,7 +422,6 @@
 .vsfya-tip .vsfya-icon { width: 22px; height: 22px; color: #d98a0b; }
 .vsfya-tip p { margin: 0; color: var(--a-ink-2); }
 
-/* Welcome */
 .vsfya-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; margin-bottom: 28px; padding: 38px 40px; overflow: hidden; }
 .vsfya-hero::before { content: ""; position: absolute; right: -140px; top: -140px; width: 440px; height: 440px; border-radius: 50%; background: radial-gradient(circle, rgba(61, 91, 176, .16), transparent 70%); }
 .vsfya-hero h2 { margin: 14px 0 10px; font-size: 27px; line-height: 1.2; letter-spacing: -.5px; }
@@ -453,7 +434,6 @@
 .vsfya-trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 24px 0 0; padding: 0; list-style: none; color: var(--a-ink-2); font-size: 13px; }
 .vsfya-trust li { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
 .vsfya-trust .vsfya-icon { color: var(--a-green); stroke-width: 2.4; }
-/* Welcome: the three steps as small cards with icons. */
 .vsfya-wsteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 24px; padding: 0; list-style: none; }
 .vsfya-wsteps li { margin: 0; padding: 14px; border: 0; box-shadow: var(--dz-hauch); border-radius: 12px; background: #f8f9fc; transition: transform .2s, box-shadow .2s, border-color .2s; }
 .vsfya-wsteps li:hover { transform: translateY(-2px); box-shadow: var(--dz-tief); box-shadow: var(--a-shadow); background: #fff; }
@@ -473,7 +453,7 @@
 .vsfya-hero-art img { display: block; width: 100%; max-width: 520px; height: auto; }
 @media (max-width: 960px) { .vsfya-hero { grid-template-columns: 1fr; } .vsfya-hero-art { display: none; } }
 
-/* ---------- Design tab ---------- */
+/* Design tab */
 .vsfya-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .vsfy-admin input[data-vsfy-preset-custom] { display: none; }
 .vsfya-preset { position: relative; cursor: pointer; }
@@ -484,7 +464,6 @@
 .vsfya-preset input:focus-visible + span { outline: 0; box-shadow: var(--dz-halo), var(--dz-tief); }
 .vsfya-preset strong { display: block; margin-top: 8px; font-size: 13px; }
 .vsfya-preset small { font-size: 12px; color: var(--a-muted); }
-/* Style tiles: two tiny video cards in the look of the preset; hovering the tile plays its hover effect. */
 .vsfya-preset-art { --r: 7px; --sh: 0 6px 12px -6px rgba(14, 16, 20, .55); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 9px; background: #f3f4f8; }
 .vsfya-pa-card { position: relative; display: block; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
 .vsfya-pa-img { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; box-shadow: var(--sh); }
@@ -523,7 +502,7 @@
 .vsfya-range output { margin-left: auto; color: var(--a-muted); font-weight: 600; }
 .vsfya-range input[type=range] { width: 100%; accent-color: var(--a-accent); }
 
-/* ---------- Privacy ---------- */
+/* Privacy */
 .vsfya-privacy { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
 @media (max-width: 1080px) { .vsfya-privacy { grid-template-columns: 1fr; } }
 .vsfya-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; counter-reset: f; }
@@ -544,7 +523,6 @@
 .vsfya-flow-ic .vsfya-icon { width: 20px; height: 20px; }
 .vsfya-flow li:first-child .vsfya-flow-ic { color: var(--a-green); }
 
-/* Settings rows with an icon in front */
 .vsfya-set-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--a-accent-soft); color: var(--a-accent); }
 .vsfya-set-ic .vsfya-icon { width: 18px; height: 18px; }
 .vsfya-toggle--icon { align-items: center; }
@@ -571,7 +549,7 @@
 .vsfy-admin .vsfya-btn--block.vsfya-btn--sm { min-height: 38px; font-size: 13px; }
 .vsfya-policy-text { margin: 10px 0 0; padding: 12px 14px; border-radius: 10px; background: #f7f8fb; color: var(--a-ink-2); font-size: 12.5px; line-height: 1.55; }
 
-/* ---------- Help & status ---------- */
+/* Help & status */
 .vsfya-help-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
 @media (max-width: 1080px) { .vsfya-help-grid { grid-template-columns: 1fr; } }
 .vsfya-search { position: relative; margin: 14px 0 6px; }
@@ -586,7 +564,6 @@
 .vsfya-faq summary:hover .vsfya-faq-ic { transform: scale(1.08); }
 .vsfya-faq details[open] .vsfya-faq-ic { background: var(--a-accent); color: #fff; }
 .vsfya-faq details p { margin: -2px 4px 14px 46px; }
-/* Topic filter above the questions. */
 .vsfya-topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 2px; }
 .vsfya-topics button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; box-shadow: var(--dz-hauch); border-radius: 999px; background: #fff; color: var(--a-ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, border-color .15s, transform .15s; }
 .vsfya-topics button .vsfya-icon { width: 15px; height: 15px; }
@@ -608,12 +585,11 @@
 .vsfya-kv dt .vsfya-icon { width: 15px; height: 15px; color: var(--a-accent); }
 .vsfya-kv dd { margin: 0; font-weight: 600; text-align: right; }
 
-/* ---------- Hover and press feedback ---------- */
+/* Hover and press feedback */
 .vsfy-admin a { transition: color .15s; }
 .vsfy-admin a:not([class]):hover { color: var(--a-accent-2); }
 .vsfya-layout-art--coverflow i:nth-child(2) { position: relative; z-index: 1; }
 
-/* Links that look like text */
 .vsfya-back { transition: color .15s; }
 .vsfya-back .vsfya-icon { transition: transform .2s cubic-bezier(.2, .7, .2, 1); }
 .vsfya-back:hover { color: var(--a-accent) !important; }
@@ -621,7 +597,6 @@
 .vsfya-gal-body h3 a, .vsfya-top-text a { transition: color .15s; }
 .vsfya-gal-body h3 a:hover, .vsfya-top-text a:hover { color: var(--a-accent) !important; }
 
-/* Buttons */
 .vsfy-admin .vsfya-btn:hover { background: var(--dz-surface); box-shadow: var(--dz-tief); }
 .vsfy-admin .vsfya-btn--primary:hover { background: #0c2668; }
 .vsfy-admin .vsfya-btn--ghost:hover { border-color: transparent; background: var(--a-accent-soft); box-shadow: none; color: var(--a-accent); }
@@ -634,7 +609,6 @@
 .vsfya-devices button { transition: background .15s, color .15s; }
 .vsfya-devices button:hover:not(.is-active) { color: var(--a-ink); background: rgba(255, 255, 255, .6); }
 
-/* Choices */
 .vsfya-seg span { cursor: pointer; }
 .vsfya-seg label:hover input:not(:checked) + span { color: var(--a-ink); background: rgba(255, 255, 255, .6); }
 .vsfya-tile:hover input:not(:checked) + span { background: #fafbfd; }
@@ -650,14 +624,12 @@
 .vsfya-hide-item b { transition: background .15s; }
 .vsfya-hide-item:hover input:not(:checked) ~ b { background: rgba(0, 0, 0, .8); }
 
-/* Form fields and switches */
 .vsfy-admin .vsfya-input:hover:not(:focus) { background: var(--dz-sunken-2); }
 .vsfya-toggle:hover input.vsfya-switch:not(:checked) { background: #c5c9d8; }
 .vsfya-toggle:hover input.vsfya-switch:checked { background: #0c2668; }
 .vsfya-help { transition: background .15s, color .15s; }
 .vsfya-help:hover { background: var(--a-accent-soft); color: var(--a-accent); }
 
-/* Expandable rows */
 .vsfya-more > summary, .vsfya-faq summary { transition: color .15s; }
 .vsfya-more > summary:hover, .vsfya-faq summary:hover,
 .vsfya-more > summary:hover::after, .vsfya-faq summary:hover::after { color: var(--a-accent); }
@@ -673,7 +645,7 @@
 	.vsfy-admin *, .vsfy-admin *::before, .vsfy-admin *::after { transition: none !important; animation: none !important; }
 }
 
-/* ---------- Pro: upgrade page and active Pro ---------- */
+/* Pro: upgrade page */
 .vsfya-hero-pro { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 28px; align-items: center; margin: 0 0 34px; padding: 38px 40px; border-radius: 20px; overflow: hidden; color: #fff; background: radial-gradient(600px 300px at 85% 10%, rgba(255, 184, 77, .22), transparent 60%), radial-gradient(500px 340px at 10% 110%, rgba(61, 91, 176, .7), transparent 60%), linear-gradient(135deg, #0f2d7a, #0a1a4a 70%); box-shadow: var(--a-shadow-lg); }
 .vsfya-hero-pro--active { grid-template-columns: minmax(0, 1fr); padding: 30px 34px; background: radial-gradient(500px 260px at 90% 0%, rgba(43, 182, 115, .25), transparent 60%), linear-gradient(135deg, #0f2d7a, #0a1a4a 70%); }
 .vsfya-eyebrow { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
@@ -692,7 +664,6 @@
 .vsfya-hero-pro .vsfya-trust li { gap: 7px; color: rgba(255, 255, 255, .8); }
 .vsfya-hero-pro .vsfya-trust .vsfya-icon { width: 16px; height: 16px; color: #ffb84d; stroke-width: 1.7; }
 
-/* Hero illustration: three floating video cards with chips. */
 .vsfya-hero-pro-art { position: relative; height: 250px; perspective: 900px; }
 .vsfya-hpa-card { position: absolute; top: 50%; left: 50%; width: 58%; aspect-ratio: 16 / 9; border-radius: 14px; background: linear-gradient(135deg, #5b6fb5, #1f2a52); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .15); }
 .vsfya-hpa-card--c { z-index: 2; transform: translate(-50%, -50%); background: linear-gradient(135deg, #e0915c, #6a2f4a); }
@@ -712,7 +683,6 @@
 .vsfya-section-title--center { justify-content: center; text-align: center; margin-top: 8px; }
 .vsfya-section-title--center h2 { font-size: 21px; }
 
-/* Feature cards. */
 .vsfya-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 34px; }
 @media (max-width: 1100px) { .vsfya-features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .vsfya-features { grid-template-columns: minmax(0, 1fr); } }
@@ -726,14 +696,13 @@
 .vsfya-feature-where { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 14px; padding: 5px 10px; border-radius: 999px; background: var(--a-green-soft); color: var(--a-green); font-size: 12px; font-weight: 600; }
 .vsfya-feature-where .vsfya-icon { width: 13px; height: 13px; }
 
-/* Upgrade page on narrow screens. */
 @media (max-width: 1080px) {
 	.vsfya-hero-pro { grid-template-columns: minmax(0, 1fr); }
 	.vsfya-hero-pro-art { display: none; }
 }
 .vsfya-pro-faq details p { margin: 8px 0 4px; color: var(--a-muted); }
 
-/* Own notices instead of WordPress' .notice: a success becomes a toast (admin.js), a warning stays as a card. */
+/* Own notices instead of WordPress .notice: success becomes a toast (admin.js), warnings stay as cards. */
 .vsfya-flash { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 16px; border-radius: var(--dz-r-m); background: var(--dz-surface); box-shadow: var(--dz-hauch); font-weight: 600; }
 .vsfya-flash .vsfya-icon { width: 18px; height: 18px; flex: none; }
 .vsfya-flash.is-ok .vsfya-icon { color: var(--dz-good); }
@@ -742,7 +711,7 @@
 .vsfya-flash.is-bad { background: color-mix(in srgb, var(--dz-bad) 8%, #fff); }
 .vsfya-flash.is-bad .vsfya-icon { color: var(--dz-bad); }
 
-/* ---------- Upgrade page: the extras as a stage with previews (drawings, no Pro code) ---------- */
+/* Upgrade page: feature previews (illustrations only, no Pro code) */
 .vsfya-showcase { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; margin: 0 0 34px; }
 .vsfya-sc-list { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: var(--a-radius); background: var(--a-card); box-shadow: var(--dz-hauch); }
 .vsfy-admin .vsfya-sc-tab { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--a-ink-2); font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
@@ -767,7 +736,6 @@
 .vsfya-showcase.is-paused .vsfya-sc-pause .vsfya-icon + .vsfya-icon { display: block; }
 .vsfya-showcase.is-paused .vsfya-sc-scene * { animation-play-state: paused !important; }
 
-/* A video of a scene: the site's thumbnail, else a coloured placeholder. */
 .vsfya-sc-v { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #1f2a52; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .vsfya-sc-v img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .vsfya-sc-v b { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 5px; background: rgba(0, 0, 0, .75); color: #fff; font-size: 10.5px; font-weight: 600; }
@@ -778,7 +746,7 @@
 .vsfya-sc-v[class*="--ph"]::after { content: ""; position: absolute; left: 50%; top: 50%; border: 9px solid transparent; border-left: 14px solid rgba(255, 255, 255, .85); border-right: 0; transform: translate(-35%, -50%); }
 .vsfya-sc-scene strong, .vsfya-sc-scene small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Coverflow: the script moves the positions (data-p). */
+/* Coverflow: the script sets the positions via data-p. */
 .vsfya-sc-cf { position: absolute; inset: 0; perspective: 1000px; }
 .vsfya-sc-cf-i { position: absolute; left: 50%; top: 50%; width: 36%; opacity: 0; transform: translate(-50%, -50%) scale(.5); transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .8s; }
 .vsfya-sc-cf-i[data-p="0"] { z-index: 5; opacity: 1; transform: translate(-50%, -50%); }
@@ -787,7 +755,6 @@
 .vsfya-sc-cf-i[data-p="-2"] { z-index: 3; opacity: .35; transform: translate(-50%, -50%) translateX(-150%) rotateY(55deg) scale(.6); }
 .vsfya-sc-cf-i[data-p="2"] { z-index: 3; opacity: .35; transform: translate(-50%, -50%) translateX(150%) rotateY(-55deg) scale(.6); }
 
-/* Tabs: the script switches the topic. */
 .vsfya-sc-tabs { position: absolute; left: 50%; top: 50%; width: 78%; transform: translate(-50%, -46%); }
 .vsfya-sc-tabs-bar { display: flex; justify-content: center; gap: 6px; margin: 0 0 18px; }
 .vsfya-sc-tabs-bar span { padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .85); font-size: 12.5px; font-weight: 600; transition: background .4s, color .4s; }
@@ -796,7 +763,6 @@
 .vsfya-sc-tabs-grid.is-on { display: grid; animation: vsfya-sc-fade .5s both; }
 @keyframes vsfya-sc-fade { from { opacity: 0; transform: translateY(8px); } }
 
-/* Several channels: rows of both come in and line up by date. */
 .vsfya-sc-multi { position: absolute; left: 50%; top: 22px; width: 74%; transform: translateX(-50%); }
 .vsfya-sc-multi-src { display: flex; justify-content: center; gap: 10px; margin: 0 0 14px; }
 .vsfya-sc-multi-src span, .vsfya-sc-multi-row small { display: inline-flex; align-items: center; gap: 7px; }
@@ -811,7 +777,6 @@
 .vsfya-sc-multi-row small { color: rgba(255, 255, 255, .7); font-size: 11.5px; }
 @keyframes vsfya-sc-row { 0% { opacity: 0; transform: translateX(var(--from)); } 9%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-/* Up to 200 videos: the count goes up, the list rolls by. */
 .vsfya-sc-api { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 26px; align-items: center; padding: 0 30px; }
 .vsfya-sc-api-count strong { display: block; font-size: 64px; line-height: 1; letter-spacing: -.02em; }
 .vsfya-sc-api-count > span { display: block; margin: 4px 0 18px; color: rgba(255, 255, 255, .75); font-size: 14px; }
@@ -829,7 +794,6 @@
 @keyframes vsfya-sc-grow { from { width: 0; } }
 @keyframes vsfya-sc-roll { to { transform: translateY(calc(-50% - 4px)); } }
 
-/* A page in a browser: for the mini player. */
 .vsfya-sc-browser { position: absolute; left: 50%; top: 22px; width: 70%; height: 300px; transform: translateX(-50%); border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .7); }
 .vsfya-sc-browser-bar { display: flex; gap: 5px; padding: 9px 12px; background: #eceef2; }
 .vsfya-sc-browser-bar i { width: 8px; height: 8px; border-radius: 50%; background: #cbd0da; }
@@ -843,7 +807,6 @@
 @keyframes vsfya-sc-scroll { 0%, 12% { transform: translateY(0); } 55%, 92% { transform: translateY(-240px); } 100% { transform: translateY(0); } }
 @keyframes vsfya-sc-mini { 0%, 34% { opacity: 0; transform: translateY(12px) scale(.8); } 44%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-/* Call to action: the button comes up on the video, the pointer clicks it. */
 .vsfya-sc-cta { position: absolute; inset: 0; }
 .vsfya-sc-cta-video { position: absolute; left: 50%; top: 50%; width: 48%; transform: translate(-50%, -50%); }
 .vsfya-sc-playbtn { position: absolute; left: 50%; top: 44%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255, 255, 255, .3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -854,7 +817,6 @@
 @keyframes vsfya-sc-cta { 0%, 18% { opacity: 0; transform: translate(-50%, 14px); } 26%, 56% { opacity: 1; transform: translate(-50%, 0); } 60% { transform: translate(-50%, 0) scale(.94); } 64%, 92% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 @keyframes vsfya-sc-pointer { 0%, 28% { opacity: 0; transform: translate(90px, 60px); } 36% { opacity: 1; } 56%, 92% { opacity: 1; transform: none; } 60% { transform: scale(.85); } 100% { opacity: 0; } }
 
-/* Video SEO: a search result with the video. */
 .vsfya-sc-serp { position: absolute; left: 50%; top: 26px; width: 72%; transform: translateX(-50%); padding: 18px 20px; border-radius: 14px; background: #fff; color: #0f172a; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .7); }
 .vsfya-sc-serp-q { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 14px; border-radius: 999px; background: #f1f2f4; font-size: 13.5px; }
 .vsfya-sc-serp-q .vsfya-icon { flex: 0 0 auto; width: 16px; height: 16px; color: #64748b; }
@@ -869,7 +831,6 @@
 @keyframes vsfya-sc-type { 0% { max-width: 0; } 30%, 100% { max-width: 100%; } }
 @keyframes vsfya-sc-hit { 0%, 32% { opacity: 0; transform: translateY(10px); } 42%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-/* Statistics: the bars grow. */
 .vsfya-sc-stats { position: absolute; left: 50%; top: 22px; width: 74%; transform: translateX(-50%); padding: 16px 18px 10px; border-radius: 14px; background: #fff; color: #0f172a; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .7); }
 .vsfya-sc-stats-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; font-size: 13.5px; }
 .vsfya-sc-stats-h span { padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, #16a34a 12%, #fff); color: #15803d; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
@@ -879,7 +840,6 @@
 .vsfya-sc-stats-row i { display: block; width: var(--w); height: 7px; border-radius: 99px; background: #1e3a8a; animation: vsfya-sc-grow 1.2s calc(var(--n) * .12s) cubic-bezier(.2, .8, .2, 1) both; }
 .vsfya-sc-stats-row b { font-size: 13px; text-align: right; }
 
-/* Elementor and Divi: the widget is dragged onto the page. */
 .vsfya-sc-builder { position: absolute; left: 50%; top: 22px; display: grid; grid-template-columns: 34% minmax(0, 1fr); width: 76%; height: 290px; transform: translateX(-50%); border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .7); }
 .vsfya-sc-builder-side { display: flex; flex-direction: column; gap: 9px; padding: 14px; background: #1f2335; }
 .vsfya-sc-builder-chips { display: flex; gap: 5px; margin: 0 0 4px; }
@@ -910,7 +870,6 @@
 	.vsfya-sc-pause { display: none !important; }
 }
 
-/* Upgrade page: the free trial next to buying. */
 .vsfy-admin .vsfya-btn--glass { gap: 8px; border-color: transparent; background: rgba(255, 255, 255, .14); color: #fff; box-shadow: none; }
 .vsfy-admin .vsfya-btn--glass:hover { background: rgba(255, 255, 255, .24); color: #fff; }
 .vsfy-admin .vsfya-btn--glass .vsfya-icon { color: #ffcf85; }
@@ -918,7 +877,7 @@
 .vsfy-admin .vsfya-sc-try:hover { color: #fff; border-color: #fff; }
 .vsfya-sc-try .vsfya-icon { width: 13px; height: 13px; }
 
-/* ---------- Upgrade page: Free and Pro compared, and the price as a picture ---------- */
+/* Upgrade page: plan comparison and pricing */
 .vsfya-plans { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; margin: 0 0 34px; }
 .vsfya-cmp { padding: 10px 22px 18px; border-radius: 20px; background: var(--a-card); box-shadow: var(--dz-hauch); }
 .vsfya-cmp table { width: 100%; border-collapse: separate; border-spacing: 0; }
@@ -974,7 +933,6 @@
 	.vsfya-cmp tbody tr:not(.vsfya-cmp-group) th small, .vsfya-cmp-ic { display: none; }
 }
 
-/* ---------- Editors: the preview's own notes as a widget ---------- */
 .vsfya-empty { position: relative; display: grid; place-items: center; min-height: 260px; padding: 10px 0; }
 .vsfya-empty-ghost { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; }
 .vsfya-empty-ghost i { aspect-ratio: 16 / 9; border-radius: 12px; border: 2px dashed #d8dce6; }
@@ -989,7 +947,6 @@
 .vsfya-frame.is-dark .vsfya-empty-ghost i { border-color: #2a2f3d; }
 @media (prefers-reduced-motion: reduce) { .vsfya-empty.is-loading .vsfya-empty-ghost i { animation: none; } }
 
-/* ---------- Word lists as tags ---------- */
 .vsfya-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; padding: 5px 8px; border-radius: var(--dz-r-m); background: var(--dz-sunken); cursor: text; transition: background .15s, box-shadow .15s; }
 .vsfya-tags:hover { background: var(--dz-sunken-2); }
 .vsfya-tags:focus-within { background: var(--dz-surface); box-shadow: var(--dz-tief); }
@@ -1001,13 +958,10 @@
 .vsfy-admin .vsfya-tags-input { flex: 1 0 90px; min-width: 90px; height: 28px; padding: 0 4px; border: 0; background: transparent; box-shadow: none; font: inherit; font-size: 13px; }
 .vsfy-admin .vsfya-tags-input:focus { outline: 0; box-shadow: none; }
 
-/* ---------- Icons at labels and group headings ---------- */
 .vsfya-label > .vsfya-icon, .vsfya-row-label > .vsfya-icon { width: 15px; height: 15px; margin: 0 7px -3px 0; color: var(--a-muted); }
 .vsfya-group-h > .vsfya-icon { width: 13px; height: 13px; margin: 0 6px -2px 0; }
 
-/* "New …" in the head: a calm white button with a fine edge, the plus in the accent colour – no heavy filled
-   button, no round background (Devenzi standard since 30.10.2026). Hover: a little lift, the plus turns. On narrow
-   screens only the plus stays (the word stays for screen readers). */
+/* "New" button: on narrow screens only the plus icon shows; the label stays for screen readers. */
 .vsfy-admin .vsfya-new { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 13px; border-radius: 12px; background: #fff; color: var(--a-ink); font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 0 0 1px rgba(15, 23, 42, .1); transition: box-shadow .2s, transform .2s; }
 .vsfy-admin .vsfya-new:hover, .vsfy-admin .vsfya-new:focus { color: var(--a-ink); box-shadow: 0 6px 16px -8px rgba(15, 23, 42, .3), 0 0 0 1px rgba(15, 23, 42, .14); transform: translateY(-1px); }
 .vsfy-admin .vsfya-new:focus-visible { outline: 0; box-shadow: var(--dz-halo), 0 0 0 1px rgba(15, 23, 42, .14); }
@@ -1019,7 +973,7 @@
 	.vsfy-admin .vsfya-new-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
-/* ---------- Tab "Overview": the welcome, the numbers, edited last, needs attention ---------- */
+/* Overview tab */
 .vsfy-admin .vsfya-wsteps a { display: block; color: inherit; text-decoration: none; }
 .vsfya-wsteps li:has(a:focus-visible) { box-shadow: var(--dz-halo); }
 
@@ -1069,8 +1023,7 @@
 	.vsfya-kpis { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* The review card at the end of the overview: the star tile, the text, one main button, and the way to the
-   support forum as visible as the review (no gating). */
+/* Review card: the support forum link is as prominent as the review link (no review gating). */
 .vsfya-review { display: flex; align-items: flex-start; gap: 16px; }
 .vsfya-review-ic { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 12px; background: var(--a-accent-soft); color: var(--a-accent); }
 .vsfya-review-ic .vsfya-icon { width: 21px; height: 21px; }
@@ -1087,7 +1040,6 @@
 .vsfya-review.is-gone { opacity: 0; transform: translateY(4px); transition: opacity .18s cubic-bezier(.2, .8, .2, 1), transform .18s cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .vsfya-review.is-gone { transition: none; } }
 
-/* ---------- Gallery editor: saves itself, the state next to the name ---------- */
 .vsfya-name-row { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; }
 .vsfy-admin .vsfya-name-row .vsfya-name { flex: 1; min-width: 0; margin: 0; }
 .vsfya-name-row .vsfya-state { flex: none; margin: 0; padding: 6px 12px; border-radius: 999px; background: #fff; box-shadow: var(--dz-hauch); white-space: nowrap; }
@@ -1096,7 +1048,6 @@
 .vsfya-state.is-error i { background: #dc2626; }
 @keyframes vsfya-pulse { 50% { opacity: .3; } }
 
-/* ---------- Deleting asks first: a small box at the button ---------- */
 .vsfya-ask { position: fixed; z-index: 100000; width: 280px; padding: 16px; border-radius: 14px; background: #fff; box-shadow: var(--dz-schwebe); animation: vsfya-ask-in .16s ease-out; }
 .vsfya-ask strong { display: block; margin: 0 0 4px; font-size: 14px; }
 .vsfya-ask p { margin: 0 0 10px; color: var(--a-muted); font-size: 12.5px; line-height: 1.45; }
@@ -1106,15 +1057,12 @@
 .vsfy-admin .vsfya-btn--danger:hover, .vsfy-admin .vsfya-btn--danger:focus { background: #b91c1c; color: #fff; }
 @keyframes vsfya-ask-in { from { opacity: 0; transform: translateY(-4px); } }
 
-/* Tab "Settings": the person's own settings, one column. */
 .vsfya-settings-page { max-width: 640px; }
 
-/* The tabs in groups – your work | settings | help (and Pro) – with a short line between them (Devenzi standard
-   since 30.10.2026), so the bar reads as areas, not as one long row. */
+/* Divider between tab groups, so the bar reads as areas rather than one long row. */
 .vsfya-nav-sep { align-self: center; flex: none; width: 1px; height: 20px; margin: 0 6px; border-radius: 1px; background: rgba(15, 23, 42, .13); }
 
-/* The gallery card shows the widget itself, zoomed out (admin.js sets the scale): the format and the videos at a
-   glance. Without videos yet, the first video or an empty picture. */
+/* Gallery card: a scaled-down live widget (admin.js sets the scale). */
 .vsfya-gal-cover.has-mini { background: linear-gradient(180deg, #f7f8fc, #eceff7); }
 .vsfya-gal-cover.has-mini::after { background: linear-gradient(180deg, rgba(10, 12, 20, .18) 0%, transparent 26%, transparent 100%); }
 .vsfya-gal-mini { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -1124,7 +1072,7 @@
 .vsfya-gal-mini-in .vsfy { margin: 0; }
 .vsfya-gal-hit { position: absolute; inset: 0; z-index: 2; }
 
-/* ---------- Tab "Videos": the library – tiles to pick, a bar that makes a gallery of the picked ones ---------- */
+/* Videos tab */
 .vsfya-lib-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 18px; padding: 12px 14px; }
 .vsfya-lib-search { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; max-width: 340px; height: 38px; padding: 0 12px; border-radius: var(--dz-r-m); background: var(--dz-sunken); color: var(--a-muted); transition: background .15s, box-shadow .15s; }
 .vsfya-lib-search:focus-within { background: var(--dz-surface); box-shadow: var(--dz-tief); }
@@ -1187,7 +1135,6 @@
 .vsfya-pickto-list button:hover { background: var(--a-accent-soft); color: var(--a-accent); }
 .vsfya-pickto-list small { color: var(--a-muted); font-weight: 500; white-space: nowrap; }
 
-/* The picker in the editor ("Own selection"): the library as small tiles; a click adds or removes the link. */
 .vsfy-admin .vsfya-libpick-open { margin-top: 10px; }
 .vsfya-libpick { margin-top: 10px; padding: 12px; border-radius: var(--dz-r-m); background: var(--dz-sunken); }
 .vsfya-libpick .vsfya-lib-search { max-width: none; background: var(--dz-surface); }
@@ -1202,7 +1149,7 @@
 .vsfya-libpick-list span.vsfya-libpick-t { display: -webkit-box; margin-top: 5px; overflow: hidden; font-size: 11.5px; font-weight: 600; line-height: 1.3; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .vsfya-libpick-msg { grid-column: 1 / -1; padding: 16px 0; color: var(--a-muted); text-align: center; }
 
-/* ---------- Tab "Settings": two columns of cards – the site's settings, then moving and your own ---------- */
+/* Settings tab */
 .vsfya-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 18px; align-items: start; }
 .vsfya-settings-col { display: grid; gap: 18px; align-content: start; margin: 0; }
 .vsfya-settings-col > .vsfya-autosave-hint { margin: 0; }
@@ -1227,7 +1174,6 @@
 .vsfya-import p { margin: 0 0 10px; color: var(--a-ink); font-size: 13px; font-weight: 600; line-height: 1.45; }
 
 
-/* Chips to tick several things (e.g. the sources of a smart gallery): a ticked chip is filled. */
 .vsfya-checkchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .vsfya-checkchips label { position: relative; cursor: pointer; }
 .vsfya-checkchips input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -1236,11 +1182,10 @@
 .vsfya-checkchips label:hover span { background: #e6e9f2; }
 .vsfya-checkchips input:checked + span { background: var(--a-accent); color: #fff; }
 .vsfya-checkchips input:focus-visible + span { box-shadow: var(--dz-halo); }
-/* Showcase "Smart gallery": the rules as chips above the picked videos. */
 .vsfya-sc-smart .vsfya-sc-multi-src { flex-wrap: wrap; }
 .vsfya-sc-smart .vsfya-sc-multi-src .vsfya-icon { width: 14px; height: 14px; color: #ffb84d; }
 
-/* The slim bar that stays on top while the page scrolls: the app, the tabs, "+ New gallery" (Devenzi standard). */
+/* Sticky top bar */
 .vsfya-stickybar-wrap { position: sticky; top: var(--wp-admin--admin-bar--height, 32px); z-index: 60; height: 0; }
 .vsfya-stickybar { position: absolute; top: 0; left: -2px; right: -2px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 0 0 var(--a-radius) var(--a-radius); background: color-mix(in srgb, var(--a-card) 97%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 10px 30px -18px rgba(15, 23, 42, .45), 0 1px 0 rgba(15, 23, 42, .06); opacity: 0; pointer-events: none; transform: translateY(-10px); transition: opacity .2s, transform .25s cubic-bezier(.2, .8, .2, 1); }
 .vsfya-stickybar.is-on { opacity: 1; pointer-events: auto; transform: none; }
@@ -1253,8 +1198,7 @@
 @media (max-width: 782px) { .vsfya-stickybar-wrap { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vsfya-stickybar { transition: none; } }
 
-/* ---------- The head of a tab (Devenzi standard): one box with the tab bar – big icon over title and line,
-   the state on the right, places to start below; then a bigger gap before the content. ---------- */
+/* Tab head */
 .vsfya-headbox.has-head { margin: 0 0 26px; border-radius: var(--a-radius); background: var(--a-card); box-shadow: var(--dz-hauch); }
 .vsfya-headbox.has-head .vsfya-nav { width: auto; margin: 0; padding: 6px; border-radius: var(--a-radius) var(--a-radius) 0 0; box-shadow: none; border-bottom: 1px solid var(--a-line); }
 .vsfya-tabhead { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; padding: 18px 20px 20px; }
@@ -1282,20 +1226,17 @@
 @keyframes vsfya-flash { 0%, 60% { box-shadow: 0 0 0 3px var(--a-accent), var(--a-shadow-lg); } 100% { box-shadow: var(--dz-hauch); } }
 
 
-/* The tab's icon itself is big – no tile behind it (31.10.2026). */
 .vsfya-tabhead-ic { width: auto; height: auto; padding: 0 2px; background: none; border-radius: 0; }
 .vsfya-tabhead-ic .vsfya-icon { width: 54px; height: 54px; stroke-width: 1.4; }
 
-/* Card heads read as headings: the icon tile in the accent, a thin line below (Devenzi standard 31.10.2026). */
 .vsfya-card > .vsfya-policy-h, .vsfya-card > .vsfya-dash-h, .vsfya-card > form > .vsfya-policy-h { padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--a-line); }
-/* Title and line start where the tiles' titles start: 46 px icon + 14 px gap = tile padding 14 + icon 34 + gap 12. */
+/* 46px icon + 14px gap aligns the title with the tile titles (14 padding + 34 icon + 12 gap). */
 .vsfya-tabhead { column-gap: 14px; }
 .vsfya-tabhead-ic { width: 46px; padding: 0; }
 .vsfya-tabhead-ic .vsfya-icon { width: 46px; height: 46px; }
 
-/* Scrollbars (Devenzi design system, 31.10.2026): slim, rounded, no arrows; quiet until the area is pointed at.
-   Chromium/Safari draw them with ::-webkit-scrollbar (the standard properties would switch these off there),
-   Firefox with the standard ones. */
+/* Scrollbars: Chromium and Safari use ::-webkit-scrollbar (the standard properties would disable it there);
+   Firefox gets scrollbar-width and scrollbar-color. */
 .vsfy-admin ::-webkit-scrollbar, .vsfya-pickto-list::-webkit-scrollbar, .vsfya-libpick-list::-webkit-scrollbar { width: 10px; height: 10px; }
 .vsfy-admin ::-webkit-scrollbar-track, .vsfya-pickto-list::-webkit-scrollbar-track, .vsfya-libpick-list::-webkit-scrollbar-track { background: transparent; }
 .vsfy-admin ::-webkit-scrollbar-thumb, .vsfya-pickto-list::-webkit-scrollbar-thumb, .vsfya-libpick-list::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 99px; background: rgba(15, 23, 42, .16) padding-box; }
@@ -1306,9 +1247,87 @@
 	.vsfy-admin *, .vsfya-pickto-list, .vsfya-libpick-list { scrollbar-width: thin; scrollbar-color: rgba(15, 23, 42, .25) transparent; }
 }
 
-/* The page's own scrollbar on our pages, in the same style. */
 html:has(.vsfy-admin)::-webkit-scrollbar { width: 12px; height: 12px; }
 html:has(.vsfy-admin)::-webkit-scrollbar-track { background: transparent; }
 html:has(.vsfy-admin)::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 99px; background: rgba(15, 23, 42, .22) padding-box; }
 html:has(.vsfy-admin)::-webkit-scrollbar-thumb:hover { background-color: rgba(15, 23, 42, .45); }
 html:has(.vsfy-admin)::-webkit-scrollbar-button, html:has(.vsfy-admin)::-webkit-scrollbar-corner { display: none; width: 0; height: 0; }
+
+/* Picture tiles */
+.vsfya-row--tiles { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+.vsfya-row--tiles .vsfya-picks { width: 100%; }
+.vsfya-row--tiles .vsfya-row-label { flex: none; }
+.vsfya-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.vsfya-picks--nav-place { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.vsfya-pick { position: relative; display: block; cursor: pointer; }
+.vsfya-pick input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.vsfya-pick-card {
+	display: flex; flex-direction: column; gap: 7px; height: 100%; padding: 6px 6px 8px; border-radius: 12px;
+	background: var(--dz-sunken); transition: background .15s, box-shadow .15s, transform .15s cubic-bezier(.2, .8, .2, 1);
+}
+.vsfya-pick:hover .vsfya-pick-card { background: var(--dz-surface); box-shadow: var(--dz-tief); transform: translateY(-1px); }
+.vsfya-pick input:checked + .vsfya-pick-card { background: var(--dz-surface); box-shadow: inset 0 0 0 2px var(--dz-ink); }
+.vsfya-pick input:checked + .vsfya-pick-card::after {
+	content: ""; position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%;
+	background: var(--dz-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+.vsfya-pick input:focus-visible + .vsfya-pick-card { box-shadow: var(--dz-halo), var(--dz-tief); }
+.vsfya-pick-name { font-size: 11.5px; font-weight: 600; line-height: 1.25; color: var(--dz-ink-2); text-align: center; }
+.vsfya-pick input:checked + .vsfya-pick-card .vsfya-pick-name { color: var(--dz-ink); }
+.vsfya-pick-art { position: relative; display: grid; place-items: center; height: 50px; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .06); }
+.vsfya-picks--nav-place .vsfya-pick-art { height: 58px; }
+
+.vsfya-scene { position: absolute; inset: 0; background: linear-gradient(180deg, #5b6cff, #c46bd6 58%, #ff9a6b); }
+.vsfya-scene::before { content: ""; position: absolute; right: 8%; top: 12%; width: 18%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ffe7a8, #ffb36b); }
+.vsfya-scene::after { content: ""; position: absolute; inset: auto -10% -18% -10%; height: 48%; border-radius: 50% 50% 0 0; background: #2b2f6b; box-shadow: 0 6px 0 2px #171a42; }
+
+.vsfya-pb { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; }
+.vsfya-pb svg { width: 11px; height: 11px; margin-left: 2px; fill: currentColor; }
+.vsfya-pb--glass { background: rgba(255, 255, 255, .26); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.vsfya-pb--white { background: #fff; color: #11131a; box-shadow: 0 3px 8px -2px rgba(0, 0, 0, .35); }
+.vsfya-pb--accent { background: var(--dz-accent); box-shadow: 0 3px 8px -2px rgba(0, 0, 0, .35); }
+.vsfya-pb--square { border-radius: 8px; }
+.vsfya-pb--wide { width: 36px; height: 24px; border-radius: 8px; }
+.vsfya-pb--bare { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.vsfya-pb--bare svg { width: 20px; height: 20px; margin-left: 3px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
+.vsfya-pb-icon--outline svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+
+.vsfya-na { position: relative; z-index: 1; display: flex; gap: 6px; }
+.vsfya-na b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--dz-ink); }
+.vsfya-na svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.vsfya-na--ring b { box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .2); }
+.vsfya-na--filled b { background: var(--dz-accent); color: #fff; }
+.vsfya-na--glass b { background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 3px 8px -3px rgba(0, 0, 0, .4); }
+.vsfya-na--bare b { width: 18px; }
+.vsfya-na--s b { width: 18px; height: 18px; }
+.vsfya-na--s svg { width: 9px; height: 9px; }
+.vsfya-na--l b { width: 32px; height: 32px; }
+.vsfya-na--l svg { width: 14px; height: 14px; }
+
+.vsfya-np { display: flex; align-items: center; justify-content: center; gap: 4px; width: 70%; }
+.vsfya-np i { display: block; height: 3px; flex: 1 1 0; max-width: 16px; border-radius: 3px; background: rgba(15, 23, 42, .15); }
+.vsfya-np i.is-on { background: var(--dz-accent); }
+.vsfya-np--dots i { flex: 0 0 6px; height: 6px; border-radius: 50%; }
+.vsfya-np--dots i.is-on { flex-basis: 14px; border-radius: 99px; }
+.vsfya-np em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--dz-ink-3); font-variant-numeric: tabular-nums; }
+.vsfya-np em strong { color: var(--dz-ink); }
+.vsfya-np u { position: relative; display: block; width: 100%; height: 4px; border-radius: 4px; background: rgba(15, 23, 42, .12); text-decoration: none; overflow: hidden; }
+.vsfya-np u i { position: absolute; inset: 0 auto 0 0; width: 38%; max-width: none; height: auto; background: var(--dz-accent); }
+
+/* Arrow position thumbnails: <b> are the arrows, <u> the progress bar. */
+.vsfya-nm { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0 8px; }
+.vsfya-nm-cards { display: flex; gap: 4px; }
+.vsfya-nm-cards i { flex: 1 1 0; height: 22px; border-radius: 4px; background: linear-gradient(180deg, #8b93ff, #d99bd8); }
+.vsfya-nm-bar { display: flex; align-items: center; gap: 4px; }
+.vsfya-nm-bar b { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(15, 23, 42, .45); }
+.vsfya-nm-bar u { flex: 0 0 26px; height: 3px; border-radius: 3px; background: var(--dz-accent); text-decoration: none; }
+.vsfya-nm--left .vsfya-nm-bar u { order: 2; }
+.vsfya-nm--center .vsfya-nm-bar { justify-content: center; }
+.vsfya-nm--right .vsfya-nm-bar { justify-content: flex-end; }
+.vsfya-nm--right .vsfya-nm-bar u { order: -1; }
+.vsfya-nm--split .vsfya-nm-bar { justify-content: space-between; }
+.vsfya-nm--sides .vsfya-nm-bar { justify-content: center; }
+.vsfya-nm--sides .vsfya-nm-bar b { position: absolute; top: 7px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.vsfya-nm--sides .vsfya-nm-bar b:first-child { left: 5px; }
+.vsfya-nm--sides .vsfya-nm-bar b:last-child { right: 5px; }
+.vsfya-navset { display: flex; flex-direction: column; gap: 18px; margin-top: 20px; }

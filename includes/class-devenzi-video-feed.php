@@ -1,7 +1,8 @@
 <?php
 /**
  * YouTube data: RSS feeds, oEmbed titles, channel handle resolution.
- * Everything here runs in WP-Cron or the admin area – never during a front-end page view.
+ *
+ * Runs only in WP-Cron or the admin, never during a front-end request.
  *
  * @package Screenroom
  */
@@ -17,10 +18,6 @@ final class Devenzi_Video_Feed {
 	const OPT_HANDLES = 'devenzi_video_handles';    // [ normalized input => UC… ].
 	const OPT_META    = 'devenzi_video_video_meta'; // [ video id => [ title ] ] for manual lists.
 	const MAX_ITEMS   = 15;                // The YouTube feed never returns more.
-
-	/*
-	 * ---------- Parsing user input ----------
-	 */
 
 	/**
 	 * Extracts an 11-character video ID from a URL or returns the ID itself.
@@ -109,7 +106,7 @@ final class Devenzi_Video_Feed {
 	}
 
 	/**
-	 * Whether a channel input is a channel's name – an @handle or a /c/ link – and has no channel ID in it.
+	 * Whether the input is an @handle or /c/ link without a channel ID.
 	 *
 	 * @param string $input Raw input.
 	 * @return bool
@@ -123,13 +120,13 @@ final class Devenzi_Video_Feed {
 	}
 
 	/**
-	 * Whether an @handle can be turned into its channel ID on this site (Pro with the site's own API key).
+	 * Whether @handles can be resolved here (requires Pro with an API key).
 	 *
 	 * @return bool
 	 */
 	public static function handles_resolvable() {
 		/**
-		 * Whether @handles can be resolved (devenzi_video_resolve_channel answers for them).
+		 * Filters whether devenzi_video_resolve_channel can resolve @handles.
 		 *
 		 * @param bool $can False in the free version.
 		 */
@@ -137,7 +134,7 @@ final class Devenzi_Video_Feed {
 	}
 
 	/**
-	 * Why an @handle shows nothing, and how to find the channel ID instead (for editors).
+	 * Help text explaining how to find a channel ID instead of an @handle.
 	 *
 	 * @return string
 	 */
@@ -146,8 +143,7 @@ final class Devenzi_Video_Feed {
 	}
 
 	/**
-	 * Finds the channel ID without reading YouTube's web pages: an old username (youtube.com/user/…) through the
-	 * official feed, which names its channel; an @handle only through the YouTube API (Pro, with the site's own key).
+	 * Resolves a channel ID without scraping: legacy usernames via the feed, @handles only via the filter.
 	 *
 	 * @param string $key Normalized input.
 	 * @return string
@@ -168,17 +164,13 @@ final class Devenzi_Video_Feed {
 			}
 		}
 		/**
-		 * Resolves a channel input that has no channel ID in it (Pro: @handles through the YouTube API).
+		 * Filters the channel ID for an input without one (Pro resolves @handles via the API).
 		 *
 		 * @param string $id  Channel ID found so far, or ''.
 		 * @param string $key Normalized input: "@handle", "user/name" or "c/name".
 		 */
 		return (string) apply_filters( 'devenzi_video_resolve_channel', $id, $key );
 	}
-
-	/*
-	 * ---------- Feeds ----------
-	 */
 
 	/**
 	 * Cache key of a feed.
@@ -323,15 +315,16 @@ final class Devenzi_Video_Feed {
 	}
 
 	/**
-	 * What a failed answer of YouTube means, in words. "Not found" is what YouTube answers for a private playlist
-	 * (and for a channel without public videos) – but now and then for a public one too, so the text names both.
+	 * Turns a failed feed response into a readable error.
+	 *
+	 * YouTube also returns 404 intermittently for public playlists, so the message covers both cases.
 	 *
 	 * @param string $url  Feed URL.
 	 * @param int    $code HTTP status code.
 	 * @return WP_Error
 	 */
 	public static function http_error( $url, $code ) {
-		// The uploads of a channel are playlists too (UULF…, UUSH…); a "real" playlist is anything else.
+		// Channel uploads are served as UULF/UUSH playlists.
 		$channel = false !== strpos( $url, 'channel_id=' ) || preg_match( '~playlist_id=UU(?:LF|SH)~', $url );
 		if ( 404 === $code && ! $channel ) {
 			return new WP_Error( 'devenzi_video_playlist_not_found', __( 'YouTube does not show this playlist. Private playlists – and your own lists like “Watch later” or “Liked videos” – cannot appear on a website: set the playlist to “Public” in YouTube, or show your channel instead. If it is public already, YouTube is only not answering for a moment – Screenroom tries again by itself.', 'screenroom' ) );
@@ -369,8 +362,7 @@ final class Devenzi_Video_Feed {
 			return new WP_Error( 'devenzi_video_xml', __( 'The YouTube feed could not be read.', 'screenroom' ) );
 		}
 
-		// Channel feeds name the channel as author; real playlists carry their title. The channel's own
-		// upload lists (UU…) are only titled "Videos", so the author is the better name there.
+		// Upload playlists (UU…) are titled just "Videos", so prefer the author name there.
 		$title = isset( $feed->author->name ) ? (string) $feed->author->name : '';
 		if ( preg_match( '~^yt:playlist:(?!UU)~', (string) $feed->id ) && isset( $feed->title ) ) {
 			$title = (string) $feed->title;
@@ -409,8 +401,7 @@ final class Devenzi_Video_Feed {
 	}
 
 	/**
-	 * Chapters from the time stamps in a description ("0:00 Intro", "12:05 – Part two", "1:02:30 End"). As on
-	 * YouTube: they count only from 0:00 on, at least three and in order.
+	 * Parses chapters from description timestamps, using YouTube's rules: start at 0:00, at least three, ascending.
 	 *
 	 * @param string $text Description.
 	 * @return array [ [ seconds, label ], … ] (at most 60), or an empty array.
@@ -448,10 +439,6 @@ final class Devenzi_Video_Feed {
 		return strlen( $text ) > 300 ? rtrim( substr( $text, 0, 299 ) ) . '…' : $text;
 	}
 
-	/*
-	 * ---------- Titles for manually listed videos (oEmbed) ----------
-	 */
-
 	/**
 	 * Cached meta of a video.
 	 *
@@ -464,7 +451,7 @@ final class Devenzi_Video_Feed {
 	}
 
 	/**
-	 * Fetches titles for videos that have none yet.
+	 * Fetches missing titles via oEmbed.
 	 *
 	 * @param array $ids   Video IDs.
 	 * @param int   $limit Maximum requests in this run.
@@ -490,7 +477,7 @@ final class Devenzi_Video_Feed {
 			$code = (int) wp_remote_retrieve_response_code( $response );
 			$data = json_decode( wp_remote_retrieve_body( $response ), true );
 
-			// 401/404: private or deleted video – remember that, so it is not requested again.
+			// Cache private or deleted videos too, so they are not requested again.
 			$meta[ $id ] = array(
 				'title'       => 200 === $code && ! empty( $data['title'] ) ? sanitize_text_field( $data['title'] ) : '',
 				'unavailable' => in_array( $code, array( 401, 403, 404 ), true ),

@@ -1,13 +1,12 @@
-/* Screenroom – the studio. Saving, preview, devices and the fields come from admin.js; here only what
-   the studio adds: the rail of topics, the "Add to a page" popover, the modes, and selecting parts of the gallery
-   with a small bar of their settings. No dependencies. */
+/* Screenroom – studio. Builds on admin.js (saving, preview, fields) and adds the topic rail, the embed popover,
+   the design/try modes and the selection bar. No dependencies. */
 ( function () {
 	'use strict';
 
 	var scroller = document.querySelector( '[data-vsfs-topics]' );
 	var rail = Array.prototype.slice.call( document.querySelectorAll( '.vsfs-rail [data-rail]' ) );
 
-	/* ---------- Rail: a click scrolls to the topic, scrolling lights up the topic in view ---------- */
+	// Topic rail
 	if ( scroller && rail.length ) {
 		var sections = rail.map( function ( b ) {
 			return scroller.querySelector( '[data-topic="' + b.getAttribute( 'data-rail' ) + '"]' );
@@ -24,7 +23,7 @@
 			} );
 		};
 
-		var hold = 0; // After a click on the rail, its topic stays lit while the panel scrolls there.
+		var hold = 0; // Pauses the scroll spy while a rail click scrolls the panel.
 		var spy = function () {
 			if ( Date.now() < hold ) {
 				return;
@@ -36,7 +35,7 @@
 					current = i;
 				}
 			} );
-			// At the very end the last topic counts, even when it is short.
+			// The last section may be too short to reach the top; count it once the panel is scrolled to the end.
 			if ( scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4 ) {
 				current = sections.length - 1;
 			}
@@ -61,7 +60,6 @@
 		spy();
 	}
 
-	/* ---------- "Add to a page": a popover below the button ---------- */
 	var embedBtn = document.querySelector( '[data-vsfs-embed]' );
 	var embedPop = document.querySelector( '[data-vsfs-embed-pop]' );
 	if ( embedBtn && embedPop ) {
@@ -84,8 +82,6 @@
 			}
 		} );
 	}
-	/* ---------- Design | Try it ---------- */
-	// Designing: a click in the gallery selects what is under the mouse. Trying: the gallery works as on the website.
 	var body = document.body;
 	var modeButtons = Array.prototype.slice.call( document.querySelectorAll( '[data-vsfs-mode]' ) );
 	function setMode( mode ) {
@@ -109,7 +105,7 @@
 		} );
 	} );
 
-	/* ---------- Pointing and selecting in the gallery ---------- */
+	// Selection
 	var data = window.devenziVideoStudio || {};
 	var L = data.l || {};
 	var form = document.querySelector( '[data-vsfy-form]' );
@@ -125,7 +121,7 @@
 		return body.classList.contains( 'is-design' );
 	}
 
-	// What a point in the gallery is, from the most specific part to the whole gallery.
+	// Most specific first; the whole gallery is the fallback.
 	var PARTS = [
 		[ '.vsfy-play', 'play' ],
 		[ '.vsfy-badge', 'badge' ],
@@ -152,7 +148,6 @@
 					var inner = holder.querySelector( '[data-video]' );
 					vid = inner ? inner.getAttribute( 'data-video' ) : '';
 				}
-				// A video on a card: the whole card is the thing.
 				if ( 'video' === PARTS[ i ][ 1 ] ) {
 					el = el.closest( '[data-vsfy-card]' ) || el;
 				}
@@ -197,7 +192,7 @@
 		place( hoverBox, hit.el, label( hit.kind ) );
 	}
 
-	/* ---------- The element bar ---------- */
+	// Element bar
 	function field( name ) {
 		return form.querySelectorAll( '[name="' + N + '[' + name.replace( '.', '][' ) + ']"]' );
 	}
@@ -206,7 +201,6 @@
 		box = box.length ? box[ box.length - 1 ] : null;
 		return box && box.checked ? box : null;
 	}
-	// Opens the topic "Colors and shapes"; switches the gallery's own style on first if asked.
 	function toLook( switchOn ) {
 		var box = field( 'look_own' );
 		box = box.length ? box[ box.length - 1 ] : null;
@@ -218,7 +212,7 @@
 			rail.click();
 		}
 	}
-	// A switch of the form as a chip in the bar: clicking it clicks the real one (saving and preview follow).
+	// Proxies the real checkbox, so the form's own handlers (saving, preview) still fire.
 	function chip( name, text ) {
 		var input = field( name );
 		input = input.length ? input[ input.length - 1 ] : null;
@@ -236,7 +230,94 @@
 		} );
 		return b;
 	}
-	// A choice of the form (radio buttons) as a small segmented control.
+	// Options that only toggle a class on the gallery are applied to the preview at once, before the server re-renders.
+	var TRY = {
+		nav_place: [ 'vsfy--nav-', [ 'left', 'center', 'right', 'split', 'sides' ] ],
+		nav_style: [ 'vsfy--arrows-', [ 'ring', 'filled', 'glass', 'bare' ] ],
+		nav_size: [ 'vsfy--arrows-', [ 's', 'm', 'l' ] ],
+		nav_progress: [ 'vsfy--progress-', [ 'lines', 'dots', 'count', 'bar', 'none' ] ],
+		'look.play_style': [ 'vsfy--play-', [ 'glass', 'white', 'accent' ] ],
+		'look.play_shape': [ 'vsfy--shape-', [ 'circle', 'square', 'wide', 'bare' ] ],
+	};
+	var tried = null;
+	function tryOn( name, value ) {
+		var t = TRY[ name ];
+		var root = preview.querySelector( '.vsfy' );
+		if ( ! t || ! root ) {
+			return;
+		}
+		if ( ! tried || tried.root !== root ) {
+			tried = { root: root, cls: root.className };
+		}
+		root.className = tried.cls;
+		t[ 1 ].forEach( function ( v ) {
+			root.classList.remove( t[ 0 ] + v );
+		} );
+		root.classList.add( t[ 0 ] + value );
+		var track = root.querySelector( '[data-vsfy-track]' );
+		if ( track ) {
+			track.dispatchEvent( new Event( 'scroll' ) ); // lets the arrows re-measure the thumbnail height
+		}
+	}
+	function tryOff() {
+		if ( tried && tried.root.isConnected ) {
+			tried.root.className = tried.cls;
+		}
+		tried = null;
+	}
+	function tiles( name ) {
+		var radios = Array.prototype.slice.call( field( name ) ).filter( function ( r ) {
+			return r.closest( '.vsfya-pick' );
+		} );
+		if ( ! radios.length ) {
+			return null;
+		}
+		var wrap = document.createElement( 'div' );
+		wrap.className = 'vsfs-tiles';
+		radios.forEach( function ( radio ) {
+			var card = radio.closest( '.vsfya-pick' ).querySelector( '.vsfya-pick-card' );
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'vsfs-tile';
+			b.innerHTML = card.innerHTML;
+			b.setAttribute( 'aria-pressed', radio.checked ? 'true' : 'false' );
+			b.addEventListener( 'mouseenter', function () {
+				tryOn( name, radio.value );
+			} );
+			b.addEventListener( 'mouseleave', tryOff );
+			b.addEventListener( 'click', function () {
+				tried = null;
+				radio.click();
+				Array.prototype.forEach.call( wrap.children, function ( o ) {
+					o.setAttribute( 'aria-pressed', o === b ? 'true' : 'false' );
+				} );
+			} );
+			wrap.appendChild( b );
+		} );
+		return wrap;
+	}
+	if ( form ) {
+		form.addEventListener( 'mouseover', function ( e ) {
+			var pick = e.target.closest && e.target.closest( '.vsfya-pick' );
+			var input = pick ? pick.querySelector( 'input' ) : null;
+			if ( ! input || ! input.name ) {
+				return;
+			}
+			var key = input.name.replace( N + '[', '' ).replace( /\]\[/g, '.' ).replace( /\]$/, '' );
+			if ( TRY[ key ] && ! input.checked ) {
+				tryOn( key, input.value );
+			}
+		} );
+		form.addEventListener( 'mouseout', function ( e ) {
+			var pick = e.target.closest && e.target.closest( '.vsfya-pick' );
+			if ( pick && ! pick.contains( e.relatedTarget ) ) {
+				tryOff();
+			}
+		} );
+		form.addEventListener( 'change', function () {
+			tried = null;
+		} );
+	}
 	function seg( name, options ) {
 		var radios = Array.prototype.slice.call( field( name ) );
 		if ( ! radios.length ) {
@@ -322,7 +403,6 @@
 		head.textContent = title;
 		rows.push( head );
 		var acts = [];
-		// Channel and playlist: hide it (the list of hidden videos in the panel "Videos" brings it back).
 		var hideBox = form.querySelector( '[data-vsfy-hidden] input[value="' + hit.id + '"]' );
 		if ( hideBox ) {
 			acts.push( action( L.hide, function () {
@@ -333,7 +413,6 @@
 				select( null );
 			} ) );
 		}
-		// Testimonials (Pro): straight to its quote.
 		var quote = form.querySelector( '.vsfya-quotes [name="' + N + '[quotes][' + hit.id + '][quote]"]' );
 		if ( quote ) {
 			acts.push( action( L.quote, function () {
@@ -367,8 +446,9 @@
 			case 'play':
 				if ( ownLook() ) {
 					return [
-						row( L.playStyle, [ seg( 'look.play_style', { glass: L.glass, white: L.white, accent: L.color } ) ] ),
-						row( L.playShape, [ seg( 'look.play_shape', { circle: L.circle, square: L.square, wide: L.wide, bare: L.bare } ) ] ),
+						row( L.playStyle, [ tiles( 'look.play_style' ) || seg( 'look.play_style', { glass: L.glass, white: L.white, accent: L.color } ) ] ),
+						row( L.playShape, [ tiles( 'look.play_shape' ) || seg( 'look.play_shape', { circle: L.circle, square: L.square, wide: L.wide, bare: L.bare } ) ] ),
+						row( L.playIcon, [ tiles( 'look.play_icon' ) ] ),
 						clickRow(),
 						row( '', [ action( L.moreLook, function () {
 							toLook( false );
@@ -379,7 +459,12 @@
 					toLook( true );
 				} ), data.designUrl ? link( L.look, data.designUrl ) : null ] ) ];
 			case 'controls':
-				return [ layoutRow() ];
+				return [
+					row( L.navPlace, [ tiles( 'nav_place' ) ] ),
+					row( L.navStyle, [ tiles( 'nav_style' ) ] ),
+					row( L.navSize, [ tiles( 'nav_size' ) ] ),
+					row( L.navProgress, [ tiles( 'nav_progress' ) ] ),
+				];
 			default:
 				return [ layoutRow(), shownRow( true ), clickRow(), row( '', [ action( ownLook() ? L.moreLook : L.ownLook, function () {
 					toLook( true );
@@ -406,8 +491,10 @@
 		bar.innerHTML = '';
 		var head = document.createElement( 'div' );
 		head.className = 'vsfs-bar-head';
-		head.innerHTML = '<strong></strong><button type="button" class="vsfs-bar-x">×</button>';
+		head.innerHTML = '<span class="vsfs-bar-ic"></span><span class="vsfs-bar-text"><strong></strong><small></small></span><button type="button" class="vsfs-bar-x">×</button>';
+		head.querySelector( '.vsfs-bar-ic' ).innerHTML = ( data.icons || {} )[ hit.kind ] || ( data.icons || {} ).gallery || '';
 		head.querySelector( 'strong' ).textContent = label( hit.kind );
+		head.querySelector( 'small' ).textContent = ( data.subs || {} )[ hit.kind ] || '';
 		head.querySelector( 'button' ).setAttribute( 'aria-label', L.deselect || 'Close' );
 		head.querySelector( 'button' ).addEventListener( 'click', function () {
 			select( null );
@@ -422,7 +509,6 @@
 		bar.hidden = false;
 		positionBar();
 	}
-	// Above the selection; below it when there is no room; always inside the page.
 	function positionBar() {
 		if ( ! bar || bar.hidden || ! picked ) {
 			return;
@@ -455,7 +541,7 @@
 		showBar( hit );
 	}
 
-	// After the preview is drawn again, the same thing stays selected (found by its kind and video).
+	// A re-render replaces the markup, so the selection is looked up again by kind and video ID.
 	function reselect() {
 		if ( ! picked ) {
 			return;
@@ -517,7 +603,7 @@
 				g.style.setProperty( VARS[ m[ 1 ] ][ 0 ], e.target.value + VARS[ m[ 1 ] ][ 1 ] );
 			} );
 		} );
-		// Captured before the gallery's own handlers: while designing nothing plays, opens or scrolls away.
+		// Capture phase, so it runs before the gallery's own handlers: in design mode nothing plays, opens or scrolls.
 		preview.addEventListener( 'click', function ( e ) {
 			if ( ! designing() ) {
 				return;
@@ -573,9 +659,9 @@
 		}
 	}
 
-	/* ---------- Undo and redo ---------- */
-	// The whole form is the state: every committed change is a step (typing counts after a short pause). Undo puts
-	// the fields back and lets them report the change, so saving, preview and the panels follow as usual.
+	// Undo and redo
+	// The serialized form is the state. Undo restores the fields and fires their change events, so saving,
+	// preview and panels follow without special cases.
 	var undoBtn = document.querySelector( '[data-vsfs-undo]' );
 	var redoBtn = document.querySelector( '[data-vsfs-redo]' );
 	var MAC = /Mac|iPhone|iPad/.test( navigator.platform || '' );
@@ -601,7 +687,7 @@
 		} );
 		return s;
 	}
-	// Fields that came or went (lists filled later) are no change of their own.
+	// Fields that appeared or disappeared (lists filled later) are not a change on their own.
 	function differs( a, b ) {
 		return Object.keys( b ).some( function ( k ) {
 			return k in a && a[ k ] !== b[ k ];
@@ -681,7 +767,7 @@
 	}
 	if ( form ) {
 		form.addEventListener( 'change', function () {
-			// After the form's own handlers (a style sets several fields at once: one step).
+			// Deferred past the form's own handlers: a style preset sets several fields and must stay one step.
 			setTimeout( commit, 0 );
 		} );
 		form.addEventListener( 'vsfy-change', function () {
@@ -701,9 +787,7 @@
 		redoBtn.addEventListener( 'click', redo );
 	}
 
-	/* ---------- Shortcuts ---------- */
-	// Ctrl+Z / Ctrl+Y (⌘Z / ⇧⌘Z), P: design or try it, 1–3: desktop, tablet, phone. In a text field the keys
-	// stay the field's own.
+	// Shortcuts: Ctrl+Z / Ctrl+Y (⌘Z / ⇧⌘Z), P toggles the mode, 1–3 pick the device. Text fields keep their keys.
 	var devices = Array.prototype.slice.call( document.querySelectorAll( '[data-vsfy-device]' ) );
 	devices.forEach( function ( b, i ) {
 		b.title += ' (' + ( i + 1 ) + ')';
@@ -738,8 +822,7 @@
 		}
 	} );
 
-	/* ---------- Panel widths ---------- */
-	// Drag the inner edge of a panel; double-click puts it back. Remembered in this browser.
+	// Panel widths: drag the inner edge, double-click resets. Stored per browser.
 	var WIDTHS = 'devenziVideoStudioPanels';
 	var widths = {};
 	try {
@@ -760,7 +843,7 @@
 		try {
 			window.localStorage.setItem( WIDTHS, JSON.stringify( widths ) );
 		} catch ( err ) {
-			// Private window: the width lasts until the page is closed.
+			// No localStorage (e.g. private browsing): the width lasts for this page only.
 		}
 	}
 	function setWidth( side, w ) {
@@ -810,8 +893,8 @@
 		} );
 	}
 
-	/* ---------- As a layer over the block editor ---------- */
-	// "Done" saves what is left and tells the block, which closes the layer and draws the gallery anew.
+	// Block editor overlay
+	// "Done" flushes pending saves first; the block then closes the overlay and re-renders.
 	var done = document.querySelector( '[data-vsfs-done]' );
 	if ( data.embed && done && window.parent !== window ) {
 		var closing = false;

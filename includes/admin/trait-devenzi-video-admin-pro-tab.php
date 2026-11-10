@@ -1,7 +1,6 @@
 <?php
 /**
- * Admin: the Pro tab and what the free version shows of Pro.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: the Pro upgrade tab and Pro teasers in the free version.
  *
  * @package Screenroom
  */
@@ -9,14 +8,12 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Admin: the Pro tab and what the free version shows of Pro.
+ * Admin: the Pro upgrade tab and Pro teasers in the free version.
  */
 trait Devenzi_Video_Admin_Pro_Tab {
 
-	/* ---------- Pro ---------- */
-
 	/**
-	 * Link to the shop.
+	 * Returns the shop URL.
 	 *
 	 * @return string
 	 */
@@ -25,8 +22,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * Link to the free trial of Pro (the Freemius checkout; the Pro plugin is downloaded from there, so the free
-	 * version holds no Pro code). Empty once the trial was used (Pro says so) – then no "Try … for free" shows.
+	 * Returns the Pro trial checkout URL; empty once the trial was used, which hides trial links.
 	 *
 	 * @return string
 	 */
@@ -35,7 +31,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * Pro features: key => [ icon, title, benefit, where to find it ].
+	 * Pro features as key => [ icon, title, benefit, location in the UI ].
 	 *
 	 * @return array
 	 */
@@ -55,9 +51,9 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * Grid of the Pro features.
+	 * Renders the Pro feature grid.
 	 *
-	 * @param bool $active Pro is active: show where to find each feature.
+	 * @param bool $active Whether Pro is active; adds where to find each feature.
 	 */
 	public static function pro_feature_grid( $active ) {
 		echo '<div class="vsfya-features">';
@@ -75,8 +71,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * Videos for the previews on the upgrade page: the site's own (thumbnail and title), up to eight. Without any,
-	 * the scenes show coloured placeholders.
+	 * Up to eight of the site's own videos for the upgrade page scenes.
 	 *
 	 * @return array[] [ img, title ]
 	 */
@@ -107,13 +102,13 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * One video tile of a scene: the site's thumbnail, else a coloured placeholder.
+	 * Renders a scene tile with a site thumbnail or a colored placeholder.
 	 *
 	 * @param array  $v     Videos from showcase_videos().
-	 * @param int    $i     Which one (wraps around).
+	 * @param int    $i     Index, wraps around.
 	 * @param string $extra Extra class.
-	 * @param string $badge Small text on the tile (plain text).
-	 * @param int    $pos   Place in the coverflow (-3 … 3), or null.
+	 * @param string $badge Plain-text badge.
+	 * @param int    $pos   Coverflow position (-3 to 3), or null.
 	 */
 	private static function the_sc_video( $v, $i, $extra = '', $badge = '', $pos = null ) {
 		$img = $v ? $v[ $i % count( $v ) ]['img'] : '';
@@ -128,10 +123,10 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * Title of one of the videos, else "Video 3".
+	 * Returns a showcase video title, or a numbered fallback.
 	 *
 	 * @param array $v Videos from showcase_videos().
-	 * @param int   $i Which one (wraps around).
+	 * @param int   $i Index, wraps around.
 	 * @return string
 	 */
 	private static function sc_title( $v, $i ) {
@@ -141,9 +136,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * The extras on the upgrade page: a list, and next to it what the chosen one does – as a small animated scene,
-	 * with the site's own video thumbnails when there are some. The scenes are drawings, not Pro code: the free
-	 * version contains nothing a licence would unlock (WordPress.org guideline 5, no trialware).
+	 * Renders the animated Pro feature showcase. Scenes are static mock-ups, not Pro code (WordPress.org guideline 5).
 	 */
 	private static function pro_showcase() {
 		$features = self::pro_features();
@@ -185,7 +178,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * The drawing of one extra (decorative; the caption next to it says the same in words).
+	 * Renders the decorative scene of one feature.
 	 *
 	 * @param string $key Feature key.
 	 * @param array  $v   Videos from showcase_videos().
@@ -228,7 +221,6 @@ trait Devenzi_Video_Admin_Pro_Tab {
 				break;
 
 			case 'smart':
-				// The rules on top, below the videos they pick from both channels.
 				echo '<div class="vsfya-sc-multi vsfya-sc-smart"><div class="vsfya-sc-multi-src"><span>' . self::icon( 'sparkle' ) . esc_html__( 'Newest first', 'screenroom' ) . '</span><span>' . esc_html__( 'All your channels', 'screenroom' ) . '</span><span>' . esc_html__( 'Title with “Tutorial”', 'screenroom' ) . '</span></div><div class="vsfya-sc-multi-list">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG, escaped text.
 				for ( $i = 0; $i < 4; $i++ ) {
 					echo '<div class="vsfya-sc-multi-row ' . ( 1 === $i % 3 ? 'is-b' : 'is-a' ) . '" style="--n:' . (int) $i . '">';
@@ -245,7 +237,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 				echo '<div class="vsfya-sc-api-bar is-pro"><span>Pro</span><i style="--w:100%"></i><b>200</b></div></div>';
 				echo '<div class="vsfya-sc-api-col"><div class="vsfya-sc-api-roll">';
 				$lengths = array( '12:04', '3:41', '25:10', '8:57', '1:02:13', '6:30' );
-				for ( $r = 0; $r < 2; $r++ ) { // Twice, so the roll can loop without a jump.
+				for ( $r = 0; $r < 2; $r++ ) { // Duplicated for a seamless loop.
 					for ( $i = 0; $i < 6; $i++ ) {
 						echo '<div class="vsfya-sc-api-row">';
 						self::the_sc_video( $v, $i, '', $lengths[ $i ] );
@@ -300,7 +292,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	}
 
 	/**
-	 * Upgrade page of the free version.
+	 * Renders the upgrade tab of the free version.
 	 */
 	private static function tab_upgrade() {
 		$url     = self::pro_url();

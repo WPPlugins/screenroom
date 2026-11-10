@@ -1,7 +1,6 @@
 <?php
 /**
- * Admin: the diagnostics behind "Copy diagnostics" on the help page – plain text for the support forum.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: plain-text diagnostics for "Copy diagnostics" on the help page.
  *
  * @package Screenroom
  */
@@ -9,13 +8,12 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Admin: diagnostics for the support forum. No personal data, and no address but the site's own: galleries appear
- * by their shortcode name, sources by their kind (no channel or playlist IDs).
+ * Admin: support diagnostics. No personal data and no channel or playlist IDs, only source kinds and slugs.
  */
 trait Devenzi_Video_Admin_Diagnostics {
 
 	/**
-	 * The diagnostics as plain text.
+	 * Builds the diagnostics report.
 	 *
 	 * @return string
 	 */
@@ -40,7 +38,7 @@ trait Devenzi_Video_Admin_Diagnostics {
 		$galleries = Devenzi_Video_Settings::galleries();
 
 		/**
-		 * The edition named in the diagnostics ("free", or Pro with its state).
+		 * Filters the edition label in the diagnostics.
 		 *
 		 * @param string $edition Edition.
 		 */
@@ -69,7 +67,7 @@ trait Devenzi_Video_Admin_Diagnostics {
 		}
 
 		/**
-		 * Lines of the diagnostics (plain text, no personal data).
+		 * Filters the diagnostics lines. Must not add personal data.
 		 *
 		 * @param string[] $lines Lines.
 		 */
@@ -82,7 +80,6 @@ trait Devenzi_Video_Admin_Diagnostics {
 	 * @return string
 	 */
 	private static function diag_cache_plugins() {
-		// Cache and optimisation plugins that change what a page shows, or when.
 		$known = array(
 			'wp-rocket'                => 'WP Rocket',
 			'litespeed-cache'          => 'LiteSpeed Cache',
@@ -130,9 +127,9 @@ trait Devenzi_Video_Admin_Diagnostics {
 	}
 
 	/**
-	 * Whether the site reaches itself – WP-Cron starts its jobs that way. Asked once in 12 hours.
+	 * Checks the loopback request WP-Cron depends on. Cached for 12 hours.
 	 *
-	 * @param bool $fresh Ask again.
+	 * @param bool $fresh Bypass the cache.
 	 * @return string
 	 */
 	public static function diag_loopback( $fresh = false ) {
@@ -148,14 +145,14 @@ trait Devenzi_Video_Admin_Diagnostics {
 				'sslverify' => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A core filter.
 			)
 		);
-		// Any answer means the server reached itself (admin-ajax.php answers 400 to a request without an action).
+		// Any HTTP status counts: admin-ajax.php answers 400 without an action.
 		$result = is_wp_error( $response ) ? 'fails (' . $response->get_error_message() . ')' : 'works (HTTP ' . (int) wp_remote_retrieve_response_code( $response ) . ')';
 		set_transient( 'devenzi_video_loopback', $result, 12 * HOUR_IN_SECONDS );
 		return $result;
 	}
 
 	/**
-	 * When the next refresh is due – "overdue" means WP-Cron does not run.
+	 * Describes the next scheduled refresh; "overdue" means WP-Cron is not running.
 	 *
 	 * @param int $next Timestamp or 0.
 	 * @return string
@@ -171,7 +168,7 @@ trait Devenzi_Video_Admin_Diagnostics {
 	}
 
 	/**
-	 * One gallery: kind of source, layout and the state of its feeds.
+	 * Summarizes one gallery: source kind, layout and feed state.
 	 *
 	 * @param array $g     Gallery (as shown).
 	 * @param array $feeds Feed status.

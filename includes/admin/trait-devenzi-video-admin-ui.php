@@ -1,7 +1,6 @@
 <?php
 /**
- * Admin: small building blocks: icons, switches, labels, source names.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: UI helpers (icons, controls, labels, source and layout names).
  *
  * @package Screenroom
  */
@@ -9,13 +8,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Admin: small building blocks: icons, switches, labels, source names.
+ * Admin: UI helpers (icons, controls, labels, source and layout names).
  */
 trait Devenzi_Video_Admin_Ui {
-	/*
-	 * ---------- Small helpers ----------
-	 */
-
 	/**
 	 * Inline SVG icon.
 	 *
@@ -82,7 +77,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Echoes an icon (markup is static).
+	 * Echoes an icon.
 	 *
 	 * @param string $name Icon name.
 	 */
@@ -161,31 +156,65 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Segmented control for the play button that shows each choice as a tiny button.
+	 * Radio group rendered as visual tiles that preview each option.
 	 *
-	 * @param string $name    Field name (ends in [play_shape] or [play_icon]).
+	 * @param string $name    Field name.
 	 * @param array  $options value => label.
 	 * @param string $current Current value.
 	 * @param string $label   Group label.
+	 * @param string $art     Preview kind: play-style, play-shape, play-icon, nav-place, nav-style, nav-size, nav-progress.
 	 */
-	private static function play_choice( $name, array $options, $current, $label ) {
-		$is_icon = false !== strpos( $name, '[play_icon]' );
-		echo '<span class="vsfya-seg vsfya-seg--play" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
+	public static function pick_tiles( $name, array $options, $current, $label, $art ) {
+		echo '<span class="vsfya-picks vsfya-picks--' . esc_attr( $art ) . '" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
 		foreach ( $options as $value => $text ) {
-			$shape = $is_icon ? 'circle' : $value;
-			$icon  = $is_icon ? $value : 'solid';
 			printf(
-				'<label title="%4$s"><input type="radio" name="%1$s" value="%2$s" %3$s><span><i class="vsfya-pp vsfya-pp--%5$s vsfya-pp-icon--%6$s">%7$s</i><span class="screen-reader-text">%4$s</span></span></label>',
+				'<label class="vsfya-pick" title="%4$s"><input type="radio" name="%1$s" value="%2$s" %3$s><span class="vsfya-pick-card"><span class="vsfya-pick-art vsfya-pick-art--%5$s" aria-hidden="true">%6$s</span><span class="vsfya-pick-name">%4$s</span></span></label>',
 				esc_attr( $name ),
 				esc_attr( $value ),
 				checked( (string) $current, (string) $value, false ),
 				esc_html( $text ),
-				esc_attr( $shape ),
-				esc_attr( $icon ),
-				Devenzi_Video_Render::play_svg( $icon ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+				esc_attr( $art ),
+				self::pick_art( $art, (string) $value ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup.
 			);
 		}
 		echo '</span>';
+	}
+
+	/**
+	 * Returns the preview markup of one tile.
+	 *
+	 * @param string $art   Kind.
+	 * @param string $value Option.
+	 * @return string Static markup.
+	 */
+	private static function pick_art( $art, $value ) {
+		$prev  = '<svg viewBox="0 0 20 20"><path d="M15 10H5M9 6l-4 4 4 4"/></svg>';
+		$next  = '<svg viewBox="0 0 20 20"><path d="M5 10h10M11 6l4 4-4 4"/></svg>';
+		$scene = '<i class="vsfya-scene"></i>';
+		switch ( $art ) {
+			case 'play-style':
+				return $scene . '<b class="vsfya-pb vsfya-pb--' . esc_attr( $value ) . ' vsfya-pb--circle">' . Devenzi_Video_Render::play_svg( 'solid' ) . '</b>';
+			case 'play-shape':
+				return $scene . '<b class="vsfya-pb vsfya-pb--glass vsfya-pb--' . esc_attr( $value ) . '">' . Devenzi_Video_Render::play_svg( 'solid' ) . '</b>';
+			case 'play-icon':
+				return $scene . '<b class="vsfya-pb vsfya-pb--glass vsfya-pb--circle vsfya-pb-icon--' . esc_attr( $value ) . '">' . Devenzi_Video_Render::play_svg( $value ) . '</b>';
+			case 'nav-style':
+				return ( 'glass' === $value ? $scene : '' ) . '<span class="vsfya-na vsfya-na--' . esc_attr( $value ) . '"><b>' . $prev . '</b><b>' . $next . '</b></span>';
+			case 'nav-size':
+				return '<span class="vsfya-na vsfya-na--ring vsfya-na--' . esc_attr( $value ) . '"><b>' . $prev . '</b><b>' . $next . '</b></span>';
+			case 'nav-progress':
+				$inner = array(
+					'lines' => '<i class="is-on"></i><i></i><i></i>',
+					'dots'  => '<i class="is-on"></i><i></i><i></i><i></i>',
+					'count' => '<em><strong>2</strong> / 8</em>',
+					'bar'   => '<u><i></i></u>',
+					'none'  => '<em>–</em>',
+				);
+				return '<span class="vsfya-np vsfya-np--' . esc_attr( $value ) . '">' . ( isset( $inner[ $value ] ) ? $inner[ $value ] : '' ) . '</span>';
+			case 'nav-place':
+				return '<span class="vsfya-nm vsfya-nm--' . esc_attr( $value ) . '"><span class="vsfya-nm-cards"><i></i><i></i><i></i></span><span class="vsfya-nm-bar"><b></b><u></u><b></b></span></span>';
+		}
+		return '';
 	}
 
 	/**
@@ -240,7 +269,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Source of a gallery for the gallery cards: icon, type and detail (channel, playlist title …).
+	 * Returns [ icon, type, detail ] describing a gallery's source for its card.
 	 *
 	 * @param array $g Gallery.
 	 * @return array
@@ -256,7 +285,7 @@ trait Devenzi_Video_Admin_Ui {
 				return array( 'star', __( 'Own selection', 'screenroom' ), '' );
 			default:
 				if ( self::locked_source( $g ) ) {
-					// A Pro source while Pro is not active: its name with a Pro tag, and what Pro still says about it.
+					// Locked Pro source: label with a Pro tag; Pro may still supply the detail.
 					$pro    = self::pro_sources()[ $g['source'] ];
 					$detail = (string) apply_filters( 'devenzi_video_admin_source_label', '', $g );
 					return array( $pro[0], $pro[1] . ' · Pro', $detail );
@@ -266,9 +295,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * The sources and layouts of Pro by name, for a gallery that keeps one while Pro is not active (a trial that
-	 * ended, a licence that ran out): [ key => [ icon, label, description ] ] and [ key => [ label, description ] ].
-	 * The saved choice stays and shows as locked; with Pro active its own tiles take their place.
+	 * Pro sources as key => [ icon, label, description ], shown locked when Pro is inactive.
 	 *
 	 * @return array
 	 */
@@ -281,7 +308,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Pro layouts by name (see pro_sources()).
+	 * Pro layouts as key => [ label, description ], shown locked when Pro is inactive.
 	 *
 	 * @return array
 	 */
@@ -296,7 +323,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * The source tiles of the studio: [ key => [ icon, label, description ] ] (extensible).
+	 * Studio source tiles as key => [ icon, label, description ].
 	 *
 	 * @return array
 	 */
@@ -308,7 +335,7 @@ trait Devenzi_Video_Admin_Ui {
 		);
 
 		/**
-		 * Source tiles: [ key => [ icon, label, description ] ].
+		 * Filters the studio source tiles.
 		 *
 		 * @param array $sources Tiles.
 		 */
@@ -316,7 +343,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Whether a gallery keeps a Pro source the studio does not offer now (Pro not active).
+	 * Whether the gallery uses a Pro source that is currently unavailable.
 	 *
 	 * @param array $g Gallery.
 	 * @return bool
@@ -326,10 +353,10 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * The layouts of the studio for a gallery: those on offer, and its own Pro layout (locked) when Pro is not active.
+	 * Studio layouts for a gallery, plus its Pro layout as locked when Pro is inactive.
 	 *
 	 * @param array $g Gallery.
-	 * @return array [ layouts (as admin_layouts()), key of the locked layout or '' ].
+	 * @return array [ layouts, locked layout key or '' ].
 	 */
 	private static function gallery_layouts( array $g ) {
 		$layouts = self::admin_layouts();
@@ -342,10 +369,10 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * One line under a locked Pro choice: what the site shows now, and how to change it.
+	 * Renders the note under a locked Pro choice.
 	 *
 	 * @param string $what  'source' or 'layout'.
-	 * @param bool   $shown The site still shows it as built (a licence that ran out) – else the free version.
+	 * @param bool   $shown Whether the site still renders the Pro version (expired licence) instead of the fallback.
 	 */
 	private static function the_locked_note( $what, $shown ) {
 		if ( 'source' === $what ) {
@@ -391,7 +418,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Highest "Number of videos" in the editor: the feeds hold 15 entries unless an extension provides more.
+	 * Maximum video count in the editor; feeds hold 15 entries unless an extension adds more.
 	 *
 	 * @return int
 	 */
@@ -400,7 +427,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Layouts shown in the editor (extensible).
+	 * Layouts offered in the editor.
 	 *
 	 * @return array
 	 */
@@ -409,7 +436,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Layout names for selects elsewhere (e.g. page builders).
+	 * Layout names for selects, e.g. in page builders.
 	 *
 	 * @return array Slug => name.
 	 */
@@ -435,7 +462,7 @@ trait Devenzi_Video_Admin_Ui {
 	}
 
 	/**
-	 * Layouts: label and description.
+	 * Built-in layouts as slug => [ label, description ].
 	 *
 	 * @return array
 	 */

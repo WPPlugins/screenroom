@@ -1,7 +1,6 @@
 <?php
 /**
  * Admin: the help and status tab.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
  *
  * @package Screenroom
  */
@@ -13,10 +12,8 @@ defined( 'ABSPATH' ) || exit;
  */
 trait Devenzi_Video_Admin_Help {
 
-	/* ---------- Help & status ---------- */
-
 	/**
-	 * Help and status.
+	 * Renders the help and status tab.
 	 */
 	private static function tab_help() {
 		$feeds   = Devenzi_Video_Feed::status();
@@ -46,9 +43,9 @@ trait Devenzi_Video_Admin_Help {
 		);
 
 		/**
-		 * Extra questions for the help tab.
+		 * Filters the FAQ entries.
 		 *
-		 * @param array $faq List of array( question, answer, topic ) – topic: embed, videos, privacy or speed.
+		 * @param array $faq Entries as array( question, answer, topic ); topic is embed, videos, privacy or speed.
 		 */
 		$faq = (array) apply_filters( 'devenzi_video_admin_faq', $faq );
 
@@ -150,7 +147,7 @@ trait Devenzi_Video_Admin_Help {
 						<a class="vsfya-btn vsfya-btn--primary" href="<?php echo esc_url( self::SUPPORT_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Support forum', 'screenroom' ); ?> ↗</a>
 						<button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-diag><?php self::the_icon( 'copy' ); ?><span><?php esc_html_e( 'Copy diagnostics', 'screenroom' ); ?></span></button>
 					</p>
-					<?php // Shown when the browser does not let the page copy (a site without HTTPS): select and copy by hand. ?>
+					<?php // Fallback when the Clipboard API is unavailable (no HTTPS). ?>
 					<textarea class="vsfya-input vsfya-code vsfya-diag" rows="10" readonly hidden data-vsfy-diag-text aria-label="<?php esc_attr_e( 'Diagnostics', 'screenroom' ); ?>"><?php echo esc_textarea( self::diagnostics() ); ?></textarea>
 					<p class="vsfya-hint" data-vsfy-diag-hint hidden></p>
 				</section>

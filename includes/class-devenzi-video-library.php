@@ -1,6 +1,6 @@
 <?php
 /**
- * The video library: every video the galleries have loaded so far – also ones no gallery shows any more.
+ * Video library: every video any gallery has loaded, including ones no longer shown.
  *
  * @package Screenroom
  */
@@ -8,18 +8,18 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Remembers the videos of all feeds and own selections, and which videos are hidden everywhere.
+ * Video library and global hide list.
  */
 final class Devenzi_Video_Library {
 
 	const OPT        = 'devenzi_video_library'; // [ video id => [ title, published, short, views, from => [ key => label ], added ] ].
 	const OPT_HIDDEN = 'devenzi_video_hidden';  // Video IDs that no gallery shows.
-	const MAX        = 3000;                    // The oldest entries go first beyond this.
+	const MAX        = 3000;                    // Oldest entries are dropped beyond this.
 
 	/**
-	 * All videos, the newest first. Takes in what the feeds and own selections have now.
+	 * All videos, newest first, after merging in the current sources.
 	 *
-	 * @return array [ id => entry ] – each entry also carries "live": still in a loaded source.
+	 * @return array [ id => entry ]; "live" marks videos still in a loaded source.
 	 */
 	public static function all() {
 		$lib  = self::remember();
@@ -40,7 +40,7 @@ final class Devenzi_Video_Library {
 	}
 
 	/**
-	 * The library as stored – for page views (no lookups, nothing written). The admin uses all().
+	 * Stored library without merging or writes; safe for front-end requests.
 	 *
 	 * @return array [ id => entry ]
 	 */
@@ -50,7 +50,7 @@ final class Devenzi_Video_Library {
 	}
 
 	/**
-	 * Where the videos of the library come from: feed key (or "manual") => name of the feed.
+	 * Library sources as feed key (or "manual") => feed name.
 	 *
 	 * @return array
 	 */
@@ -67,7 +67,7 @@ final class Devenzi_Video_Library {
 	}
 
 	/**
-	 * Adds the videos of all loaded feeds and own selections to the library (runs with every refresh).
+	 * Merges the videos of all loaded sources into the library.
 	 *
 	 * @return array The library.
 	 */
@@ -113,10 +113,10 @@ final class Devenzi_Video_Library {
 	}
 
 	/**
-	 * Takes videos out of the library – only those no loaded source has any more (the others come back anyway).
+	 * Removes videos from the library; videos still in a loaded source are kept, they would return anyway.
 	 *
 	 * @param string[] $ids Video IDs.
-	 * @return int How many were taken out.
+	 * @return int Number removed.
 	 */
 	public static function forget( array $ids ) {
 		$lib  = get_option( self::OPT, array() );
@@ -135,7 +135,7 @@ final class Devenzi_Video_Library {
 	}
 
 	/**
-	 * Gives videos picked for an own selection the titles the library knows, so they need no lookup on YouTube.
+	 * Copies known titles into the video meta cache to save oEmbed lookups.
 	 *
 	 * @param string[] $ids Video IDs.
 	 */
@@ -177,7 +177,7 @@ final class Devenzi_Video_Library {
 	}
 
 	/**
-	 * The videos the feeds and own selections have now, with where they come from.
+	 * Videos currently in loaded feeds and manual galleries, with their sources.
 	 *
 	 * @return array [ id => [ title, published, short, views, from => [ key => label ] ] ]
 	 */

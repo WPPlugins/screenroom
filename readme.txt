@@ -4,7 +4,7 @@ Tags: youtube, video gallery, video slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.3
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,45 +12,45 @@ GDPR-friendly YouTube video gallery and slider: a channel’s newest videos, pla
 
 == Description ==
 
-Screenroom shows YouTube videos as a slider, a player with playlist, a grid, a Shorts wall, a list or a single video – without slowing down your website and without connecting your visitors to Google before they click play.
+Screenroom shows YouTube videos as a slider, a player with playlist, a grid, a Shorts wall, a list or a single video. Your website stays fast, and visitors are not connected to Google before they click play.
 
-Use it as a YouTube channel feed on your homepage, a video gallery for your portfolio, courses or products, a Shorts wall, or a playlist player – instead of embedding videos one by one, and without the API key other YouTube feed plugins ask for.
+Use it as a YouTube channel feed on your homepage, a video gallery for your portfolio, courses or products, a Shorts wall or a playlist player. You no longer embed videos one by one, and unlike other YouTube feed plugins it does not ask for an API key.
 
-**Try it first:** click **Live Preview** above. The studio opens in your browser with four demo galleries of the Blender open movies – nothing to install.
+**Try it first:** click **Live Preview** above. The studio opens in your browser with four demo galleries of the Blender open movies, and there is nothing to install.
 
 **Three ways to pick videos**
 
-* **Channel** – the newest videos of any channel appear automatically. Choose videos, Shorts or both.
-* **Playlist** – any public playlist, also from other channels.
-* **Your own list** – paste links to any videos, or pick them from the videos your galleries have loaded.
+* **Channel:** the newest videos of any channel appear automatically. Choose videos, Shorts or both.
+* **Playlist:** any public playlist, also from other channels.
+* **Your own list:** paste links to any videos, or pick them from the videos your galleries have loaded.
 
 Show them as they come, newest or oldest first, A–Z, most viewed first or in random order.
 
 **Six layouts**
 
-* Slider with swipe support, arrows and page dots – endless, optionally moving on by itself
+* Slider with swipe support, endless and optionally moving on by itself; arrows left, centered, right, far apart or on the pictures; progress as lines, dots, a number or a bar
 * Large player with a playlist beside or below it, a soft ambient glow and a cinema mode
 * Grid with a large lead video
 * Shorts wall: upright videos side by side, swipeable on phones
-* Compact list for long archives – title, date, a small picture; newest or oldest first
+* Compact list for long archives with title, date and a small picture, newest or oldest first
 * Single video
 
-**Make it yours**
+**Design**
 
-* Four styles to start from: Modern, Classic, Minimal and Cinema – for the whole website, or a style of its own for one gallery
+* Four styles to start from (Modern, Classic, Minimal and Cinema), for the whole website or as a style of its own for one gallery
 * Any accent color, light or dark scheme, corner radius, spacing
 * Image formats 16:9, 4:3, 1:1 and 9:16 for Shorts
 * Title below or on the image, hover effects (zoom, drift, shine, lift)
 * Play button in three colors, four shapes (circle, rounded square, wide or just the triangle) and four triangle styles
-* Play in place, large right below its row in a grid, or in a lightbox that grows from the card – with an “Up next” card before the next video starts
+* Play in place, large right below its row in a grid, or in a lightbox that grows from the card. An “Up next” card appears before the next video starts
 * Start time per video, subtitles on, start muted
 * Show dates, view counts, the description and a “New” badge for fresh videos
 * Hide single videos or filter by words in the title
 * Swipe and keyboard in every layout; no animation for visitors who turned animations off
 
-**Fast by design**
+**Fast pages**
 
-Video lists are loaded in the background about once an hour and cached. Pages never wait for YouTube. The YouTube player is only loaded when a visitor clicks play, so a page with ten videos loads as fast as a page with none.
+Video lists are loaded in the background about once an hour and cached, so pages never wait for YouTube. The YouTube player is only loaded when a visitor clicks play. A page with ten videos loads as fast as a page with none.
 
 **Privacy-friendly**
 
@@ -61,9 +61,9 @@ Video lists are loaded in the background about once an hour and cached. Pages ne
 
 **Easy to use**
 
-* The studio: each gallery is edited full screen, with the real gallery in the middle – where the videos come from on the left, its design on the right, below it the device (desktop, tablet, phone) and a light or dark website. Click a part of the gallery to change it, or switch to “Try it” and use it like a visitor. Undo and redo, keyboard shortcuts, panels you can widen. It saves itself.
+* The studio: each gallery is edited full screen, with the real gallery in the middle. Where the videos come from is on the left, its design on the right, and below it you pick the device (desktop, tablet, phone) and a light or dark website. Click a part of the gallery to change it, or switch to “Try it” and use it like a visitor. Undo and redo, keyboard shortcuts and panels you can widen are there too. It saves itself.
 * From the block editor, the block opens the studio right over the page.
-* Overview: what needs attention at a glance. Videos: every video your galleries have loaded – search them, hide one everywhere, make a gallery from a selection.
+* Overview: what needs attention at a glance. Videos: every video your galleries have loaded. Search them, hide one everywhere or make a gallery from a selection.
 * Shows on which pages each gallery is used.
 * Privacy check with a text suggestion for your privacy policy.
 * Settings: how often YouTube is asked, how new galleries start, whether editors may edit galleries, export and import.
@@ -90,11 +90,11 @@ No. The plugin uses the public video feeds that YouTube offers for every channel
 
 = How do I find the channel ID? =
 
-It starts with “UC”. Your own: on YouTube under Settings → Advanced settings (the studio links there). Any channel: on its page under “more” → “Share channel” → “Copy channel ID”. A link that contains the ID works too. The plugin never reads YouTube's web pages to look it up, so an @name alone does not work – the studio shows these steps when you paste one. With Pro and your own YouTube API key, an @handle works as well.
+It starts with “UC”. Your own: on YouTube under Settings → Advanced settings (the studio links there). Any channel: on its page under “more” → “Share channel” → “Copy channel ID”. A link that contains the ID works too. The plugin never reads YouTube's web pages to look it up, so an @name alone does not work. If you paste one, the studio shows these steps. With Pro and your own YouTube API key, an @handle works as well.
 
 = What happens when I delete the plugin? =
 
-By default your galleries and settings stay, so you can switch to Pro or reinstall without losing anything. Turn on “Remove all galleries and settings” under **Screenroom → Settings** to remove everything – galleries, settings, statistics and the stored thumbnails – when the plugin is deleted. On a multisite network every site decides for itself.
+By default your galleries and settings stay, so you can switch to Pro or reinstall without losing anything. Turn on “Remove all galleries and settings” under **Screenroom → Settings** to remove everything when the plugin is deleted: galleries, settings, statistics and the stored thumbnails. On a multisite network every site decides for itself.
 
 = Why at most 15 videos per channel or playlist? =
 
@@ -106,7 +106,7 @@ No. All data is loaded in the background (WP-Cron) and cached. Visitors only dow
 
 = Do plays on my website count as views on YouTube? =
 
-Visitors watch in YouTube’s own player, so YouTube can count the views. Which plays it counts is YouTube’s decision – very short ones, for example, often do not count. The plugin cannot see or change this.
+Visitors watch in YouTube’s own player, so YouTube can count the views. Which plays it counts is YouTube’s decision; very short ones, for example, often do not count. The plugin cannot see or change this.
 
 = A video shows “Error 153”. =
 
@@ -114,7 +114,7 @@ YouTube needs to know on which website its player runs. The plugin asks the brow
 
 = Is it GDPR compliant (DSGVO)? =
 
-The plugin is built to avoid data transfers to Google until a visitor actively clicks play, and it can show a notice before playing. Whether this is sufficient for your website depends on your situation – please check with your privacy advisor and mention YouTube in your privacy policy.
+The plugin is built to avoid data transfers to Google until a visitor actively clicks play, and it can show a notice before playing. Whether this is sufficient for your website depends on your situation. Please check with your privacy advisor and mention YouTube in your privacy policy.
 
 = How is it different from other YouTube feed plugins? =
 
@@ -122,19 +122,19 @@ Most of them need a YouTube API key, a Google account or a connection to YouTube
 
 = Does it work with my cookie banner? =
 
-Yes. With “Follow the cookie banner” switched on (Screenroom → Privacy, on by default), the plugin asks Borlabs Cookie, Complianz, Real Cookie Banner, CookieYes, Cookiebot, Usercentrics or Klaro at the moment a visitor clicks play. If YouTube is allowed there, the video starts right away. If not, the plugin’s own notice appears first – also when “Play right away” is set. Other banners can answer through a small function in your theme: `window.devenziVideoConsent = function () { return true; }` (true: allowed, false: not allowed, null: no answer).
+Yes. With “Follow the cookie banner” switched on (Screenroom → Privacy, on by default), the plugin asks Borlabs Cookie, Complianz, Real Cookie Banner, CookieYes, Cookiebot, Usercentrics or Klaro at the moment a visitor clicks play. If YouTube is allowed there, the video starts right away. If not, the plugin’s own notice appears first, even when “Play right away” is set. Other banners can answer through a small function in your theme: `window.devenziVideoConsent = function () { return true; }` (true: allowed, false: not allowed, null: no answer).
 
 = A new video does not show up yet. =
 
-Video lists refresh every hour (under **Screenroom → Settings** also twice or once a day). Use **Screenroom → Help & status → Refresh now** to update immediately. If WP-Cron is disabled on your site and no server cron runs it either, a page view starts the refresh in the background once it is 15 minutes overdue – visitors do not wait for it.
+Video lists refresh every hour (under **Screenroom → Settings** also twice or once a day). Use **Screenroom → Help & status → Refresh now** to update immediately. If WP-Cron is disabled on your site and no server cron runs it either, a page view starts the refresh in the background once it is 15 minutes overdue. Visitors do not wait for it.
 
 = Does it work with caching plugins? =
 
-Yes. When a gallery changes – you save it, or the background refresh brings new videos or their thumbnails – the pages that show it are removed from the page cache, so visitors never keep seeing an old or half-loaded state. Supported: WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, SiteGround Optimizer and Elementor’s cache; other cache plugins can listen to the action `devenzi_video_purge_post`.
+Yes. When a gallery changes (you save it, or the background refresh brings new videos or their thumbnails), the pages that show it are removed from the page cache, so visitors never keep seeing an old or half-loaded state. Supported: WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, SiteGround Optimizer and Elementor’s cache; other cache plugins can listen to the action `devenzi_video_purge_post`.
 
 = Visitors see grey boxes instead of thumbnails. =
 
-The thumbnails of a gallery are copied to your website when you save it; the rest follow in the background. If they still do not appear, your site probably cannot start its own background jobs (WP-Cron). **Screenroom → Help & status → Copy diagnostics** shows whether it can – paste the text in the support forum and we will help.
+The thumbnails of a gallery are copied to your website when you save it; the rest follow in the background. If they still do not appear, your site probably cannot start its own background jobs (WP-Cron). **Screenroom → Help & status → Copy diagnostics** shows whether it can. Paste the text in the support forum and we will help.
 
 = Can I use it with page builders? =
 
@@ -142,7 +142,7 @@ Yes. Use the shortcode `[devenzi_video gallery="…"]`. You can override setting
 
 = Can I change the colors in my theme? =
 
-Yes, under Screenroom → Design: pick a style, any accent color, corners, spacing and more – with a live preview. In CSS you can fine-tune everything through the custom properties `--vsfy-accent`, `--vsfy-ink`, `--vsfy-radius`, `--vsfy-gap` and `--vsfy-ratio`.
+Yes, under Screenroom → Design: pick a style, any accent color, corners, spacing and more, with a live preview. In CSS you can fine-tune everything through the custom properties `--vsfy-accent`, `--vsfy-ink`, `--vsfy-radius`, `--vsfy-gap` and `--vsfy-ratio`.
 
 = Can I hide single videos of a channel? =
 
@@ -150,7 +150,7 @@ Yes. In the gallery, open “Filter and hide videos” and click the videos you 
 
 = Is there a Pro version? =
 
-Yes, optional. See **Screenroom → Pro** in your admin area for what it adds. Your galleries and settings stay as they are when you upgrade. If Pro ends later, nothing breaks: after a paid licence the galleries keep showing as built, after a trial (or without the Pro plugin) they show the closest free version – a Pro layout as a slider, several channels as the first one – and visitors never see an error.
+Yes, optional. See **Screenroom → Pro** in your admin area for what it adds. Your galleries and settings stay as they are when you upgrade. If Pro ends later, nothing breaks. After a paid licence the galleries keep showing as built; after a trial (or without the Pro plugin) they show the closest free version (a Pro layout as a slider, several channels as the first one). Visitors never see an error.
 
 = I used “NR Video Slider” or “Video Slider Rich” before. What happens? =
 
@@ -162,17 +162,17 @@ This plugin connects to YouTube, a service provided by Google LLC, to show video
 
 **From your server (in the background, about once an hour, and when you save a gallery):**
 
-* `https://www.youtube.com/feeds/videos.xml` – loads the list of videos (ID, title, date, view count) of the channels and playlists you configured. Sent: the channel or playlist ID.
-* `https://www.youtube.com/oembed` – loads the title of videos you added as your own list. Sent: the video URL.
-* `https://www.youtube.com/feeds/videos.xml?user=…` – only when you enter an old channel link with /user/: finds its channel ID once. Sent: the user name.
-* `https://i.ytimg.com` – downloads video thumbnails to your uploads folder (unless “Serve thumbnails from this website” is turned off). Sent: the video ID.
+* `https://www.youtube.com/feeds/videos.xml`: loads the list of videos (ID, title, date, view count) of the channels and playlists you configured. Sent: the channel or playlist ID.
+* `https://www.youtube.com/oembed`: loads the title of videos you added as your own list. Sent: the video URL.
+* `https://www.youtube.com/feeds/videos.xml?user=…`: used only when you enter an old channel link with /user/, to find its channel ID once. Sent: the user name.
+* `https://i.ytimg.com`: downloads video thumbnails to your uploads folder (unless “Serve thumbnails from this website” is turned off). Sent: the video ID.
 
-These requests come from your server and contain no data about your visitors. If WP-Cron is disabled and a refresh is overdue, a page view starts wp-cron.php once in the background – a request from your site to itself. The admin area also asks your own site, at most once a day, which referrer rule it sends, and Help & status at most twice a day whether the site can reach itself – requests from your site to itself, nothing goes to other servers.
+These requests come from your server and contain no data about your visitors. If WP-Cron is disabled and a refresh is overdue, a page view starts wp-cron.php once in the background, which is a request from your site to itself. The admin area also asks your own site, at most once a day, which referrer rule it sends, and Help & status checks at most twice a day whether the site can reach itself. Both are requests from your site to itself; nothing goes to other servers.
 
 **From your visitors’ browsers:**
 
-* `https://www.youtube-nocookie.com` – only after a visitor clicks play: the YouTube player is loaded. YouTube receives the visitor’s IP address and browser data.
-* `https://i.ytimg.com` – only if you turn off “Serve thumbnails from this website”: thumbnails are loaded directly from YouTube.
+* `https://www.youtube-nocookie.com`: the YouTube player, loaded only after a visitor clicks play. YouTube receives the visitor’s IP address and browser data.
+* `https://i.ytimg.com`: thumbnails are loaded directly from YouTube, but only if you turn off “Serve thumbnails from this website”.
 
 **In the admin area only:** the live preview and the gallery overview may load thumbnails directly from `https://i.ytimg.com` while local copies do not exist yet. Visitors are not affected.
 
@@ -181,15 +181,23 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Screenshots ==
 
-1. Slider: swipe, arrows and page dots – the thumbnails come from your own website.
+1. Slider with swipe, arrows and page dots. The thumbnails come from your own website.
 2. Player with playlist: one large player with a soft ambient glow, the other videos beside it.
 3. Grid with a large lead video; videos open in a lightbox that grows from the card.
 4. The studio: the real gallery in the middle, its videos on the left and its design on the right.
-5. Six layouts – slider, player with playlist, grid, Shorts wall, compact list and single video – switch with one click.
+5. Switch between six layouts with one click: slider, player with playlist, grid, Shorts wall, compact list and single video.
 6. The overview: your galleries, how many videos they show, where they are used and what needs attention.
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.4.0 =
+* New: set the slider's arrows and progress yourself (left, center, right, far apart or on the pictures); arrows as ring, filled, glass or arrow only, in three sizes; progress as lines, dots, a number (“2 / 8”), a bar or none.
+* The studio: click the arrows or the progress to set them right there, and every choice shows the gallery with it while you point at it.
+* Choices in the studio and under Design are now small pictures of the result: the play button on a video picture, the arrows and progress as they will look.
+
+= 2.3.4 =
+* “Try it” in the studio: the panels make room and the gallery sits on a page of your website (with a browser bar, a head, a heading and a section below), on desktop, tablet and phone, light or dark.
 
 = 2.3.3 =
 * The welcome picture of the overview shows the same three videos as the new icon.
@@ -201,11 +209,11 @@ Google Privacy Policy: https://policies.google.com/privacy
 * The plugin now shows its full name, “Screenroom – Video Gallery & Slider for YouTube”. Nothing else changes.
 
 = 2.3.0 =
-* Only one video plays at a time: with several galleries on one page, starting a video now pauses the videos of the other galleries too – never two playing at once.
+* Only one video plays at a time: with several galleries on one page, starting a video now pauses the videos of the other galleries too.
 * New: lines in “Video links” that are not a YouTube video are named right below the field, instead of being left out silently.
 * New name: Video Slider for YouTube is now Screenroom. Galleries, settings, blocks and shortcodes stay as they are; blocks saved with the old name move over by themselves.
 * Changed: “Follow the cookie banner” is on for existing websites too. Where a banner has not allowed YouTube, visitors now see the notice before a video plays, even with “Play right away”.
-* New: the studio. Each gallery is edited full screen with the real gallery in the middle – videos on the left, design on the right, device and a light or dark website below. Click a part of the gallery to change it or “Try it” as a visitor; undo and redo, keyboard shortcuts, panels you can widen. The block opens it right over the block editor.
+* New: the studio. Each gallery is edited full screen with the real gallery in the middle, videos on the left, design on the right, device and a light or dark website below. Click a part of the gallery to change it or “Try it” as a visitor; undo and redo, keyboard shortcuts, panels you can widen. The block opens it right over the block editor.
 * New: a style of its own for a single gallery, besides the design of the whole website.
 * New layouts: Shorts wall and compact list. Player with playlist: the list also below the player, and a cinema mode. Grids can open a video large right below its row.
 * Videos in the order you choose (newest, oldest, A–Z, most viewed, random); start time per video, subtitles on, start muted; the description below the player and on the cards.
@@ -243,6 +251,12 @@ Google Privacy Policy: https://policies.google.com/privacy
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Set the slider's arrows and progress, and choose looks from pictures in the studio. Your galleries look as before until you change them.
+
+= 2.3.4 =
+“Try it” shows the gallery on a page of your website.
 
 = 2.3.3 =
 A new welcome picture. Nothing else changes.

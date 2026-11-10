@@ -1,6 +1,6 @@
 <?php
 /**
- * Local copies of video thumbnails, so visitors never connect to Google before clicking play.
+ * Local thumbnail copies, so visitors never contact Google before clicking play.
  *
  * @package Screenroom
  */
@@ -14,8 +14,7 @@ final class Devenzi_Video_Thumbs {
 
 	const DIR = 'vsfy-thumbs';
 
-	// Videos whose thumbnail could not be loaded: [ id => time ]. They wait before the next try, so the catch-up
-	// (Devenzi_Video_Sources::catch_up_thumbs()) always moves on and never hangs on a deleted video.
+	// Failed downloads [ id => time ] back off, so the catch-up never stalls on a deleted video.
 	const OPT_FAILS  = 'devenzi_video_thumb_fails';
 	const FAIL_PAUSE = 30 * MINUTE_IN_SECONDS;
 
@@ -78,7 +77,7 @@ final class Devenzi_Video_Thumbs {
 	}
 
 	/**
-	 * Videos that still lack a local thumbnail and may be tried now (not those that failed a moment ago).
+	 * Videos lacking a local thumbnail, excluding recent failures.
 	 *
 	 * @param array $ids Video IDs.
 	 * @return string[]
@@ -103,9 +102,9 @@ final class Devenzi_Video_Thumbs {
 	/**
 	 * Downloads missing thumbnails.
 	 *
-	 * @param array $ids    Video IDs, the most needed first.
+	 * @param array $ids    Video IDs, by priority.
 	 * @param int   $limit  Maximum videos per run.
-	 * @param float $budget Seconds this run may take at most (0: no limit; each request still has its timeout).
+	 * @param float $budget Time limit in seconds; 0 for none.
 	 * @return int Number of videos processed.
 	 */
 	public static function download( array $ids, $limit = 25, $budget = 0 ) {
@@ -119,7 +118,7 @@ final class Devenzi_Video_Thumbs {
 			return 0;
 		}
 
-		// Plain index file so the directory is not listable.
+		// Prevent directory listing.
 		if ( ! file_exists( $loc['path'] . '/index.php' ) ) {
 			self::write_index( $loc['path'] . '/index.php' );
 		}
@@ -128,7 +127,7 @@ final class Devenzi_Video_Thumbs {
 		$fails = (array) get_option( self::OPT_FAILS, array() );
 		$was   = $fails;
 		$done  = 0;
-		// Seconds a request may take: 10, or what is left of the budget (0: none left, the background takes the rest).
+		// Per-request timeout: 10 s or the remaining budget; 0 leaves the rest to the background.
 		$timeout = function () use ( $end ) {
 			if ( ! $end ) {
 				return 10;
@@ -159,7 +158,7 @@ final class Devenzi_Video_Thumbs {
 			if ( self::exists( $id, 'large' ) && self::exists( $id, 'small' ) ) {
 				unset( $fails[ $id ] );
 			} elseif ( $timeout() ) {
-				$fails[ $id ] = time(); // Really failed, not only out of time.
+				$fails[ $id ] = time(); // A real failure, not a budget timeout.
 			}
 		}
 		if ( $fails !== $was ) {

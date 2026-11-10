@@ -1,8 +1,6 @@
 <?php
 /**
- * Admin: the tab "Overview" – the start page. On top always the welcome with its three steps, below a small
- * dashboard: the numbers, the galleries edited last and what needs attention; after a while the review card.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: the "Overview" tab (welcome, key figures, recent galleries, open issues).
  *
  * @package Screenroom
  */
@@ -15,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 trait Devenzi_Video_Admin_Overview {
 
 	/**
-	 * The start page.
+	 * Renders the "Overview" tab.
 	 */
 	private static function tab_overview() {
 		$galleries  = Devenzi_Video_Settings::galleries();
@@ -26,7 +24,6 @@ trait Devenzi_Video_Admin_Overview {
 		$last       = (int) get_option( 'devenzi_video_last_refresh', 0 );
 		$new_page   = admin_url( 'post-new.php?post_type=page' );
 
-		// The numbers, and what needs attention – one pass over the galleries.
 		$videos    = 0;
 		$pages     = array();
 		$attention = array();
@@ -58,10 +55,9 @@ trait Devenzi_Video_Admin_Overview {
 			$attention[] = array( 'info', __( 'The thumbnails come from YouTube – your own server would be more private.', 'screenroom' ), self::url( 'privacy' ), __( 'Change', 'screenroom' ) );
 		}
 
-		// The welcome always comes first: the three steps and how quickly it goes (for the next gallery, once one exists).
 		self::welcome( $configured || ! $galleries ? '' : (string) key( $galleries ), (bool) $configured );
 		if ( ! $galleries ) {
-			return; // Nothing to count yet: the welcome says it all.
+			return;
 		}
 
 		$kpis = array(
@@ -96,7 +92,7 @@ trait Devenzi_Video_Admin_Overview {
 				<ul class="vsfya-recent">
 					<?php
 					$recent  = $galleries;
-					$layouts = self::admin_layouts() + self::pro_layouts(); // A Pro layout while Pro is not active: its name.
+					$layouts = self::admin_layouts() + self::pro_layouts(); // Inactive Pro layouts still need a label.
 					uasort(
 						$recent,
 						static function ( $a, $b ) {
@@ -154,14 +150,13 @@ trait Devenzi_Video_Admin_Overview {
 				<?php endif; ?>
 				<?php
 				/**
-				 * More on the overview's dashboard (Pro: the click statistics).
+				 * Fires at the end of the overview dashboard.
 				 */
 				do_action( 'devenzi_video_overview' );
 				?>
 			</section>
 		</div>
 		<?php
-		// Last, and only once a gallery has been on a published page for a week (trait Review).
 		if ( self::review_show( $usage ) ) {
 			self::review_card();
 		}

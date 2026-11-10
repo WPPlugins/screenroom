@@ -1,7 +1,6 @@
 <?php
 /**
- * Admin: the tab "Videos" – the library of every video the galleries have loaded, to search, pick and reuse.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: the "Videos" tab, a library of every video the galleries have loaded.
  *
  * @package Screenroom
  */
@@ -14,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 trait Devenzi_Video_Admin_Library {
 
 	/**
-	 * Tab "Videos": all videos as tiles; a click picks one, the bar below makes a gallery from the picked ones.
+	 * Renders the "Videos" tab with selectable tiles and a bulk action bar.
 	 */
 	private static function tab_library() {
 		$lib       = Devenzi_Video_Library::all();
@@ -22,7 +21,6 @@ trait Devenzi_Video_Admin_Library {
 		$galleries = Devenzi_Video_Settings::galleries();
 		$usage     = self::usage();
 
-		// Which gallery shows which video, and on how many pages.
 		$in    = array();
 		$pages = array();
 		foreach ( $galleries as $slug => $g ) {
@@ -169,7 +167,7 @@ trait Devenzi_Video_Admin_Library {
 	}
 
 	/**
-	 * Icon and name of a source in the library.
+	 * Returns icon and display name of a library source.
 	 *
 	 * @param string $key   Feed key, or "manual".
 	 * @param string $label Name of the feed (may be empty).
@@ -189,7 +187,7 @@ trait Devenzi_Video_Admin_Library {
 	}
 
 	/**
-	 * REST: the library for the picker in the editor (videos with thumbnail, title and date).
+	 * REST: the library for the editor's video picker.
 	 *
 	 * @return WP_REST_Response
 	 */
@@ -208,7 +206,7 @@ trait Devenzi_Video_Admin_Library {
 	}
 
 	/**
-	 * REST: what the bar under the picked videos does – a new gallery, add to a gallery, hide, take out.
+	 * REST: bulk actions on picked videos (new gallery, add, hide, forget).
 	 *
 	 * @param WP_REST_Request $request Request (do, ids[], slug, hide).
 	 * @return WP_REST_Response|WP_Error
@@ -222,7 +220,7 @@ trait Devenzi_Video_Admin_Library {
 		switch ( $request['do'] ) {
 			case 'gallery':
 				Devenzi_Video_Library::lend_titles( $ids );
-				// What new galleries start with (sanitize_gallery() would read the missing switches as "off").
+				// Start from new_gallery(); sanitize_gallery() would read missing toggles as off.
 				$g           = Devenzi_Video_Settings::new_gallery();
 				$g['name']   = __( 'Hand-picked videos', 'screenroom' );
 				$g['source'] = 'manual';

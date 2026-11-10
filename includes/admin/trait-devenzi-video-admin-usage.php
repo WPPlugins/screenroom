@@ -1,7 +1,6 @@
 <?php
 /**
- * Admin: where galleries are used (an index kept up to date post by post).
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: index of the posts that embed each gallery.
  *
  * @package Screenroom
  */
@@ -9,16 +8,11 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Admin: where galleries are used (an index kept up to date post by post).
+ * Admin: index of the posts that embed each gallery.
  */
 trait Devenzi_Video_Admin_Usage {
-	/*
-	 * ---------- Where galleries are used ----------
-	 */
-
 	/**
-	 * Posts and pages that show each gallery. Read from an index that is built once by a search and then kept up to
-	 * date post by post (index_post()), so saving a post or opening the list never searches all posts again.
+	 * Posts showing each gallery. The index is built by one search, then updated per post by index_post().
 	 *
 	 * @return array [ slug => [ [ id, title ], … ] ]
 	 */
@@ -42,7 +36,7 @@ trait Devenzi_Video_Admin_Usage {
 	}
 
 	/**
-	 * A saved post: its entry in the index follows its content.
+	 * Updates the index entry of a saved post.
 	 *
 	 * @param int     $post_id Post ID.
 	 * @param WP_Post $post    Post.
@@ -66,7 +60,7 @@ trait Devenzi_Video_Admin_Usage {
 	}
 
 	/**
-	 * A deleted post leaves the index.
+	 * Removes a deleted post from the index.
 	 *
 	 * @param int $post_id Post ID.
 	 */
@@ -79,7 +73,7 @@ trait Devenzi_Video_Admin_Usage {
 	}
 
 	/**
-	 * The galleries a post's content shows: block, shortcode (also the old ones of 2.1 and the predecessor plugins).
+	 * Extracts gallery slugs from blocks and shortcodes, including legacy shortcodes.
 	 *
 	 * @param string $content Post content.
 	 * @return string[] Gallery slugs.
@@ -110,7 +104,7 @@ trait Devenzi_Video_Admin_Usage {
 	}
 
 	/**
-	 * Builds the index once: finds the posts that mention a gallery (one search per shortcode and the block).
+	 * Builds the initial index with one search per shortcode tag and block name.
 	 *
 	 * @return array [ post id => [ slugs ] ]
 	 */
@@ -135,7 +129,7 @@ trait Devenzi_Video_Admin_Usage {
 					'sentence'               => true,
 					'post_type'              => 'any',
 					'post_status'            => self::USAGE_STATUSES,
-					'posts_per_page'         => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Built once; afterwards kept up to date post by post.
+					'posts_per_page'         => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- One-time build; kept current per post.
 					'no_found_rows'          => true,
 					'update_post_term_cache' => false,
 					'update_post_meta_cache' => false,

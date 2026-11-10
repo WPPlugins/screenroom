@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin area: own menu with galleries, design, privacy and help.
+ * Admin area: menu page, tabs, assets and editor data.
  *
  * @package Screenroom
  */
@@ -45,30 +45,27 @@ final class Devenzi_Video_Admin {
 	use Devenzi_Video_Admin_Review;
 
 	const PAGE      = 'devenzi-video';
-	const STUDIO    = 'devenzi-video-studio'; // The gallery editor, full screen (trait Studio).
-	const CAP       = 'manage_options'; // Design, privacy and settings; galleries: cap().
-	const USAGE_KEY = 'devenzi_video_usage_index'; // [ post id => [ gallery slugs ] ], kept up to date per post.
+	const STUDIO    = 'devenzi-video-studio'; // Full-screen gallery editor.
+	const CAP       = 'manage_options'; // Gallery editing uses cap() instead.
+	const USAGE_KEY = 'devenzi_video_usage_index'; // [ post id => [ gallery slugs ] ].
 
-	/* Seconds a save may spend on the first thumbnails of its gallery (trait Actions, store_gallery()). */
+	/* Seconds a save may spend fetching the gallery's first thumbnails. */
 	const SAVE_BUDGET = 6;
 
-	// Asking for a review (trait Review): [ first_seen, state ''|'later'|'done', later_until ] in one option; the card
-	// comes 7 days after a gallery was first seen on a published page, "Maybe later" hides it for 30 days.
+	// Review prompt: stores when a gallery was first seen, the prompt state and a snooze deadline.
 	const REVIEW_KEY   = 'devenzi_video_review';
 	const REVIEW_WAIT  = 7 * DAY_IN_SECONDS;
 	const REVIEW_LATER = 30 * DAY_IN_SECONDS;
 	const REVIEW_URL   = 'https://wordpress.org/support/plugin/screenroom/reviews/#new-post';
 	const SUPPORT_URL  = 'https://wordpress.org/support/plugin/screenroom/';
 
-	/**
-	 * Post statuses whose posts count as "used on".
-	 */
+	// Post statuses that count for the "used on" index.
 	const USAGE_STATUSES = array( 'publish', 'draft', 'pending', 'private', 'future' );
 
-	/* Upgrade page: price per year for one website (14-day money-back guarantee); the link goes to the pricing on devenzi.com. */
+	/* Yearly price for one site, shown on the upgrade tab. */
 	const PRO_URL   = 'https://devenzi.com/screenroom.html#pricing';
 	const PRO_PRICE = '49 €';
-	/* The free trial of the Pro plan in the Freemius checkout (product 43571, plan 76643); the plan sets its length, so no text names a number of days. */
+	/* Freemius trial checkout; the plan defines the trial length, so no copy names a day count. */
 	const TRIAL_URL = 'https://checkout.freemius.com/product/43571/plan/76643/?trial=true';
 
 	/**
@@ -88,7 +85,7 @@ final class Devenzi_Video_Admin {
 		add_action( 'admin_post_devenzi_video_export', array( __CLASS__, 'export' ) );
 		add_action( 'admin_post_devenzi_video_review', array( __CLASS__, 'review_action' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'review_rest' ) );
-		// A new interval for the refresh takes effect right away.
+		// Reschedule immediately when the refresh interval changes.
 		add_action( 'add_option_' . Devenzi_Video_Settings::OPT_GENERAL, array( 'Devenzi_Video_Plugin', 'ensure_cron' ) );
 		add_action( 'update_option_' . Devenzi_Video_Settings::OPT_GENERAL, array( 'Devenzi_Video_Plugin', 'ensure_cron' ) );
 		add_action( 'update_option_' . Devenzi_Video_Settings::OPT_PRIVACY, array( 'Devenzi_Video_Plugin', 'refresh_soon' ) );
@@ -174,10 +171,9 @@ final class Devenzi_Video_Admin {
 				'previewUrl'    => rest_url( 'devenzi-video/v1/preview' ),
 				'restUrl'       => rest_url( 'devenzi-video/v1/' ),
 				'listUrl'       => self::url(),
-				// Ask before deleting a gallery – until the person ticks "Don't ask again".
 				'confirmDelete' => self::confirm_delete(),
 				'nonce'         => wp_create_nonce( 'wp_rest' ),
-				// WordPress' own way to a fresh REST nonce, for a tab open longer than the nonce lives.
+				// Core endpoint for renewing the REST nonce in long-lived tabs.
 				'nonceUrl'      => admin_url( 'admin-ajax.php?action=rest-nonce' ),
 				'presets'       => Devenzi_Video_Settings::presets(),
 				'i18n'          => array(
@@ -256,7 +252,6 @@ final class Devenzi_Video_Admin {
 				array(
 					'galleries' => $galleries,
 					'adminUrl'  => current_user_can( self::cap() ) ? self::url() : '',
-					// The studio, opened by the block as a layer over the editor.
 					'studio'    => current_user_can( self::cap() ) ? add_query_arg( 'page', self::STUDIO, admin_url( 'admin.php' ) ) : '',
 				)
 			) . ';',
@@ -266,7 +261,7 @@ final class Devenzi_Video_Admin {
 	}
 
 	/**
-	 * Who may edit galleries: administrators, or also editors (tab "Settings").
+	 * Capability required to edit galleries; editors can be allowed in the settings.
 	 *
 	 * @return string Capability.
 	 */
@@ -275,8 +270,7 @@ final class Devenzi_Video_Admin {
 	}
 
 	/**
-	 * The place of each tab; the tens are its group: 1x your work, 2x settings, 3x help and Pro (always last).
-	 * Unknown tabs join the work.
+	 * Tab sort order; the tens digit is the nav group. Unknown tabs get 15.
 	 *
 	 * @return int[]
 	 */
@@ -295,17 +289,13 @@ final class Devenzi_Video_Admin {
 	}
 
 	/**
-	 * Whether the person wants a question before a gallery is deleted (on until they tick "Don't ask again").
+	 * Whether the current user wants a confirmation before deleting a gallery.
 	 *
 	 * @return bool
 	 */
 	public static function confirm_delete() {
 		return 'no' !== get_user_meta( get_current_user_id(), 'devenzi_video_confirm_delete', true );
 	}
-
-	/*
-	 * ---------- Page ----------
-	 */
 
 	/**
 	 * Renders the admin page.
@@ -334,17 +324,16 @@ final class Devenzi_Video_Admin {
 			'help'       => array( __( 'Help & status', 'screenroom' ), 'help' ),
 		);
 
-		/**
-		 * Admin tabs: [ key => [ label, icon ] ]. Extra tabs render via the "devenzi_video_admin_tab_{key}" action.
-		 *
-		 * @param array $tabs Tabs.
-		 */
-		// Editors who may edit galleries: no design, privacy or Pro (those stay with administrators).
 		if ( ! current_user_can( self::CAP ) ) {
 			unset( $tabs['appearance'], $tabs['privacy'], $tabs['pro'] );
 		}
+		/**
+		 * Filters the admin tabs. Extra tabs render via the "devenzi_video_admin_tab_{key}" action.
+		 *
+		 * @param array $tabs [ key => [ label, icon ] ].
+		 */
 		$tabs = (array) apply_filters( 'devenzi_video_admin_tabs', $tabs );
-		// Always the same order, in groups: your work, the settings, help and Pro (a short line between groups).
+		// Sort by group; tabs within a group keep their relative order.
 		$groups = self::tab_groups();
 		$keys   = array_keys( $tabs );
 		usort(
@@ -385,14 +374,14 @@ final class Devenzi_Video_Admin {
 					<a href="<?php echo esc_url( self::url( $key ) ); ?>" class="<?php echo $tab === $key ? 'is-active' : ''; ?>"<?php echo $tab === $key ? ' aria-current="page"' : ''; ?>><?php self::the_icon( $info[1] ); ?><?php echo esc_html( $info[0] ); ?></a>
 				<?php endforeach; ?>
 			<?php $links = ob_get_clean(); ?>
-			<?php // While the page scrolls, a slim bar keeps the app and the tabs at hand (admin.js shows it once the tab bar has left the screen); the wrapper takes no room. ?>
+			<?php // Compact sticky nav; admin.js reveals it once the tab bar scrolls out of view. ?>
 			<div class="vsfya-stickybar-wrap"><div class="vsfya-stickybar" data-vsfy-stickybar inert>
 				<span class="vsfya-logo" aria-hidden="true"><img src="<?php echo esc_url( DEVENZI_VIDEO_URL . 'assets/img/screenroom.svg' ); ?>" alt="" width="42" height="42"></span>
 				<strong><?php esc_html_e( 'Screenroom', 'screenroom' ); ?></strong>
 				<nav class="vsfya-nav" aria-label="<?php esc_attr_e( 'Sections', 'screenroom' ); ?>"><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above, escaped there. ?></nav>
 				<a class="vsfya-new" href="<?php echo esc_url( self::studio_url( '' ) ); ?>"><span class="vsfya-new-plus"><?php self::the_icon( 'plus' ); ?></span><span class="vsfya-new-text"><?php esc_html_e( 'New gallery', 'screenroom' ); ?></span></a>
 			</div></div>
-			<?php // The tab bar and the head of the tab form one box: where you are, how things stand, where to start. ?>
+			<?php // The tab bar and the tab head share one box. ?>
 			<?php $head = self::head_for( $tab ); ?>
 			<div class="vsfya-headbox<?php echo $head ? ' has-head' : ''; ?>">
 				<nav class="vsfya-nav" aria-label="<?php esc_attr_e( 'Sections', 'screenroom' ); ?>" data-vsfy-tabbar><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above, escaped there. ?></nav>
@@ -472,7 +461,7 @@ final class Devenzi_Video_Admin {
 	}
 
 	/**
-	 * A notice in the plugin's own look. A success shows as a toast (admin.js), a warning or error stays on the page.
+	 * Prints a notice; admin.js turns successes into toasts, warnings and errors stay inline.
 	 *
 	 * @param string $text Text.
 	 * @param string $kind ok|warn|bad.

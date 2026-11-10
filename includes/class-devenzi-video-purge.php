@@ -1,8 +1,6 @@
 <?php
 /**
- * Page caches: the pages that show a gallery are emptied from the cache when the gallery changes – after saving, and
- * when the background refresh brings new videos or the first thumbnails. Otherwise WP Rocket, LiteSpeed and others
- * could keep a page from the moment its videos were still loading.
+ * Purges page caches of posts showing a changed gallery, so caching plugins do not keep a "still loading" state.
  *
  * @package Screenroom
  */
@@ -10,20 +8,19 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Purges the cached pages of changed galleries, once per request.
+ * Batches gallery changes and purges affected pages once per request.
  */
 final class Devenzi_Video_Purge {
 
 	/**
-	 * Galleries whose pages are purged at the end of this request: [ slug => true ].
+	 * Galleries queued for purging: [ slug => true ].
 	 *
 	 * @var array
 	 */
 	private static $queue = array();
 
 	/**
-	 * Marks galleries as changed. The purge itself runs once, at the end of the request – never per video or
-	 * thumbnail, however often this is called.
+	 * Queues galleries for a single purge on shutdown.
 	 *
 	 * @param string[] $slugs Gallery slugs.
 	 */
@@ -39,7 +36,7 @@ final class Devenzi_Video_Purge {
 	}
 
 	/**
-	 * Purges the pages of the marked galleries (from the "used on" index).
+	 * Purges every post that uses a queued gallery.
 	 *
 	 * @return int[] IDs of the purged posts.
 	 */
@@ -65,13 +62,13 @@ final class Devenzi_Video_Purge {
 	}
 
 	/**
-	 * Empties one post from WordPress' object cache, Elementor's widget cache and the common page caches.
+	 * Purges one post from the object cache, Elementor's element cache and known page caches.
 	 *
 	 * @param int $post_id Post ID.
 	 */
 	public static function post( $post_id ) {
 		clean_post_cache( $post_id );
-		// Elementor keeps the output of widgets (also its shortcode widget) per post.
+		// Elementor caches widget output, including its shortcode widget, per post.
 		delete_post_meta( $post_id, '_elementor_element_cache' );
 
 		if ( 'publish' === get_post_status( $post_id ) ) {
@@ -93,7 +90,7 @@ final class Devenzi_Video_Purge {
 		}
 
 		/**
-		 * After the caches of a post that shows a changed gallery were emptied – for other cache plugins.
+		 * Fires after a post's caches were purged, for unsupported cache plugins.
 		 *
 		 * @param int $post_id Post ID.
 		 */
@@ -101,7 +98,7 @@ final class Devenzi_Video_Purge {
 	}
 
 	/**
-	 * What visitors see of each saved gallery, in short: its videos and whether their thumbnails are there.
+	 * Hashes the visible state of each gallery: videos, titles and thumbnail availability.
 	 *
 	 * @return array [ slug => hash ]
 	 */
@@ -110,14 +107,14 @@ final class Devenzi_Video_Purge {
 		foreach ( Devenzi_Video_Settings::galleries() as $slug => $g ) {
 			$items = Devenzi_Video_Sources::items( $g );
 			if ( is_array( $items ) && isset( $g['order'] ) && 'random' === $g['order'] ) {
-				// A new pick on every page view: all videos it picks from.
+				// Random order picks per view, so hash the whole pool.
 				$items = Devenzi_Video_Sources::filter( (array) Devenzi_Video_Sources::items( $g, false ), Devenzi_Video_Settings::as_shown( $g ) );
 			}
 			$parts = array();
 			foreach ( (array) $items as $item ) {
 				$parts[] = $item['id'] . '|' . $item['title'] . '|' . ( '' === Devenzi_Video_Thumbs::url( $item['id'], 'large' ) ? 0 : 1 );
 			}
-			sort( $parts ); // "Random order" shuffles on every call; that alone is no change.
+			sort( $parts ); // Ignore shuffle order.
 			$out[ $slug ] = md5( ( null === $items ? 'loading' : 'ready' ) . implode( "\n", $parts ) );
 		}
 		return $out;

@@ -1,8 +1,6 @@
 <?php
 /**
- * Admin: the head of a tab (Devenzi standard 31.10.2026) – what the tab is for in one line, how things stand as a
- * chip, and two or three places to start. It sits in one box with the tab bar.
- * Part of Devenzi_Video_Admin – a trait, so the methods keep calling each other with self::.
+ * Admin: tab headers with a summary line, a status chip and quick links.
  *
  * @package Screenroom
  */
@@ -10,12 +8,12 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Admin: the head of a tab.
+ * Admin: tab headers.
  */
 trait Devenzi_Video_Admin_Tabhead {
 
 	/**
-	 * What the head of a tab shows (null: none – the overview has its welcome, Pro its own stage).
+	 * Returns the header data of a tab, or null for tabs with their own header.
 	 *
 	 * @param string $tab Tab.
 	 * @return array|null [ icon, title, line, state, jumps ] for tab_head().
@@ -26,7 +24,7 @@ trait Devenzi_Video_Admin_Tabhead {
 			case 'galleries':
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only which view is shown.
 				if ( isset( $_GET['gallery'] ) ) {
-					return null; // The editor has its own head (name and save state).
+					return null; // The editor has its own header.
 				}
 				$galleries = Devenzi_Video_Settings::galleries();
 				$usage     = self::usage();
@@ -182,14 +180,13 @@ trait Devenzi_Video_Admin_Tabhead {
 	}
 
 	/**
-	 * The head of a tab: a big icon over title and line, the state on the right, below the places to start.
-	 * A place to start jumps there and lights it up – or is a link ("link"), or clicks a control ("click").
+	 * Renders a tab header. Quick links scroll to a target by default, or act as "link" or "click".
 	 *
 	 * @param string     $icon  Icon.
 	 * @param string     $title Title.
-	 * @param string     $text  One line.
-	 * @param array|null $state [ text, kind: ok|warn, color ] – or live: [ id, on, yes, no ] (follows a switch).
-	 * @param array      $jumps [ [ icon, title, target, one line, "link"|"click" (optional) ] ].
+	 * @param string     $text  Summary line.
+	 * @param array|null $state [ text, kind, color ], or [ id, on, yes, no ] for a chip that follows a toggle.
+	 * @param array      $jumps List of [ icon, title, target, subtitle, optional "link"|"click" ].
 	 */
 	private static function tab_head( $icon, $title, $text, $state, $jumps ) {
 		echo '<div class="vsfya-tabhead"><span class="vsfya-tabhead-ic">';

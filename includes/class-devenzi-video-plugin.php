@@ -15,11 +15,11 @@ final class Devenzi_Video_Plugin {
 	const CRON       = 'devenzi_video_refresh';
 	const CRON_SOON  = 'devenzi_video_refresh_soon';
 	const CRON_RETRY = 'devenzi_video_refresh_retry';
-	const CRON_THUMB = 'devenzi_video_thumbs'; // Catch-up for thumbnails a refresh did not manage.
-	const OPT_ADHOC  = 'devenzi_video_adhoc'; // Sources used only via shortcode attributes: [ hash => [ gallery, seen ] ].
-	const OPT_RETRY  = 'devenzi_video_retry'; // Quick retry after a failed first load: [ attempt, at ].
+	const CRON_THUMB = 'devenzi_video_thumbs'; // Catch-up for thumbnails a refresh missed.
+	const OPT_ADHOC  = 'devenzi_video_adhoc'; // Shortcode-only sources: [ hash => [ gallery, seen ] ].
+	const OPT_RETRY  = 'devenzi_video_retry'; // [ attempt, at ].
 
-	/* Minutes until the quick retries; afterwards the hourly refresh takes over. */
+	/* Backoff for failed first loads; the regular refresh takes over afterwards. */
 	const RETRY_MINUTES = array( 5, 15, 30 );
 
 	/**
@@ -37,14 +37,13 @@ final class Devenzi_Video_Plugin {
 		add_action( self::CRON_RETRY, array( __CLASS__, 'retry' ) );
 		add_action( self::CRON_THUMB, array( 'Devenzi_Video_Sources', 'catch_up_thumbs' ) );
 
-		// Sites with WP-Cron switched off and no server cron: a page view starts our overdue jobs.
 		add_action( 'shutdown', array( __CLASS__, 'nudge_cron' ) );
 
 		Devenzi_Video_Admin::init();
 	}
 
 	/**
-	 * Activation: import, schedule and load everything once.
+	 * Activation: migrate, schedule and run a first refresh.
 	 */
 	public static function activate() {
 		Devenzi_Video_Migration::maybe_run();
@@ -53,7 +52,7 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * Deactivation: stop the background refresh.
+	 * Deactivation: clears all scheduled hooks.
 	 */
 	public static function deactivate() {
 		wp_clear_scheduled_hook( self::CRON );
@@ -63,7 +62,7 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * Schedules the refresh if missing, in the interval of the tab "Settings" (hourly by default).
+	 * Schedules the refresh, rescheduling if the configured interval changed.
 	 */
 	public static function ensure_cron() {
 		$want = Devenzi_Video_Settings::general()['refresh'];
@@ -87,8 +86,9 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * Starts a refresh in the background right away (after saving a gallery), so saving does not wait for YouTube.
-	 * spawn_cron() works with DISABLE_WP_CRON too – that only stops WordPress from starting it on every page view.
+	 * Starts a background refresh immediately so saving does not wait for YouTube.
+	 *
+	 * Works with DISABLE_WP_CRON too, which only disables the per-request trigger.
 	 */
 	public static function refresh_now() {
 		self::refresh_soon();
@@ -99,7 +99,6 @@ final class Devenzi_Video_Plugin {
 	 * Background refresh of galleries and ad-hoc sources.
 	 */
 	public static function refresh() {
-		// Resolve ad-hoc @handles before the feeds are loaded.
 		$adhoc = get_option( self::OPT_ADHOC, array() );
 		foreach ( $adhoc as $hash => $entry ) {
 			if ( $entry['seen'] < time() - 30 * DAY_IN_SECONDS ) {
@@ -115,14 +114,15 @@ final class Devenzi_Video_Plugin {
 
 		Devenzi_Video_Sources::refresh_all();
 
-		// Every full refresh starts a new round of quick retries.
+		// A full refresh resets the retry backoff.
 		delete_option( self::OPT_RETRY );
 		self::schedule_retry();
 	}
 
 	/**
-	 * Plans the thumbnail catch-up in a minute while thumbnails are missing. Ends by itself: a video whose thumbnail
-	 * fails waits half an hour (Devenzi_Video_Thumbs::missing()), so every run gets further.
+	 * Schedules the thumbnail catch-up while thumbnails are missing.
+	 *
+	 * Terminates because failed thumbnails are skipped for a while (see Devenzi_Video_Thumbs::missing()).
 	 *
 	 * @param array $ids Video IDs of all galleries.
 	 */
@@ -137,7 +137,7 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * Quick retry: loads only the feeds that failed and have no videos yet.
+	 * Retries only failed feeds that have no videos yet.
 	 */
 	public static function retry() {
 		Devenzi_Video_Sources::refresh_failed();
@@ -145,8 +145,7 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * Plans the next quick retry while a feed has failed and shows nothing yet (5, 15, 30 minutes).
-	 * Feeds that already have videos keep them and wait for the hourly refresh.
+	 * Schedules the next retry while an empty feed is failing.
 	 */
 	public static function schedule_retry() {
 		$state = wp_parse_args(
@@ -179,7 +178,7 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * When the next quick retry is due (0 if none is planned).
+	 * Timestamp of the next retry, or 0.
 	 *
 	 * @return int Timestamp.
 	 */
@@ -198,10 +197,9 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * With DISABLE_WP_CRON, WordPress leaves wp-cron.php to a cron job of the server. If none runs, the videos would
-	 * never be refreshed. When one of our jobs is overdue by 15 minutes – a server cron would have started it by
-	 * then – this page view starts wp-cron.php once, without waiting for it (as WordPress itself does). At most
-	 * every 5 minutes; a working server cron never meets it. The same as in Affiliate Studio.
+	 * Fallback for DISABLE_WP_CRON without a working server cron.
+	 *
+	 * Spawns wp-cron.php (non-blocking) when one of our jobs is 15+ minutes overdue, at most every 5 minutes.
 	 */
 	public static function nudge_cron() {
 		if ( ! self::cron_disabled() || wp_doing_cron() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || get_transient( 'devenzi_video_cron_nudge' ) ) {
@@ -210,7 +208,7 @@ final class Devenzi_Video_Plugin {
 		set_transient( 'devenzi_video_cron_nudge', 1, 5 * MINUTE_IN_SECONDS );
 		foreach ( wp_get_ready_cron_jobs() as $at => $hooks ) {
 			if ( $at > time() - 15 * MINUTE_IN_SECONDS ) {
-				break; // Sorted by time: the rest is not overdue enough.
+				break; // Sorted by time, so the rest is not overdue either.
 			}
 			foreach ( array_keys( $hooks ) as $hook ) {
 				if ( 0 === strpos( $hook, 'devenzi_video_' ) ) {
@@ -230,21 +228,19 @@ final class Devenzi_Video_Plugin {
 		self::ensure_cron();
 
 		add_shortcode( 'devenzi_video', array( __CLASS__, 'shortcode' ) );
-		// The shortcode up to 2.1, on sites that come from there.
 		if ( Devenzi_Video_Migration::old_shortcode() && ! shortcode_exists( 'vsfy_videos' ) ) {
 			add_shortcode( 'vsfy_videos', array( __CLASS__, 'shortcode' ) );
 		}
 		self::register_legacy_shortcodes();
 
 		self::register_assets();
-		// The editor's canvas (an iframe) needs the gallery script too, so sliders move there as on the page.
+		// The iframed editor canvas needs the front-end script for sliders to work.
 		add_action( 'enqueue_block_assets', array( __CLASS__, 'editor_canvas' ) );
 		register_block_type(
 			DEVENZI_VIDEO_DIR . 'blocks/videos',
 			array( 'render_callback' => array( __CLASS__, 'render_block' ) )
 		);
-		// The block name up to 2.2, for content the move missed (an import, a pasted copy): shown on the site,
-		// not offered in the editor.
+		// Former block name, for content the migration missed (imports, pasted copies); hidden from the inserter.
 		if ( ! WP_Block_Type_Registry::get_instance()->is_registered( 'video-slider-for-youtube/videos' ) ) {
 			register_block_type(
 				'video-slider-for-youtube/videos',
@@ -257,7 +253,7 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * The gallery script in the block editor's canvas (on the site, a gallery loads it itself).
+	 * Enqueues the front-end script in the block editor canvas.
 	 */
 	public static function editor_canvas() {
 		if ( is_admin() ) {
@@ -266,8 +262,7 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * Shortcodes of the predecessor plugins (unprefixed by origin). Only present after an import,
-	 * and never registered when another plugin already owns the tag.
+	 * Registers imported shortcodes of predecessor plugins, unless another plugin owns the tag.
 	 */
 	public static function register_legacy_shortcodes() {
 		foreach ( Devenzi_Video_Migration::legacy_shortcodes() as $tag => $slug ) {
@@ -333,7 +328,7 @@ final class Devenzi_Video_Plugin {
 	 * [devenzi_video gallery="default"]
 	 * [devenzi_video gallery="default" layout="grid" count="3"]
 	 * [devenzi_video ids="https://youtu.be/…, https://youtu.be/…"]
-	 * [devenzi_video channel="UC…" count="8"]  (the channel ID; an @handle only with Pro and its API key)
+	 * [devenzi_video channel="UC…" count="8"]  (@handles need Pro with an API key)
 	 * [devenzi_video playlist="https://www.youtube.com/playlist?list=…"]
 	 *
 	 * @param array|string $atts Attributes.
@@ -360,7 +355,7 @@ final class Devenzi_Video_Plugin {
 		}
 
 		/**
-		 * Lets extensions render galleries that are not a list of videos (e.g. tabs of galleries).
+		 * Short-circuits rendering, e.g. for tabbed galleries.
 		 *
 		 * @param string|null $html Markup, or null for the normal output.
 		 * @param array       $g    Gallery.
@@ -371,10 +366,10 @@ final class Devenzi_Video_Plugin {
 			return (string) $custom;
 		}
 
-		// A channel without its ID (an @name the free version cannot look up): say so, not "no videos found".
+		// Unresolved @handle: explain why instead of reporting "no videos found".
 		if ( 'channel' === $g['source'] && empty( $g['channel_id'] ) && '' !== trim( (string) $g['channel_input'] ) ) {
 			if ( empty( $g['slug'] ) && Devenzi_Video_Feed::handles_resolvable() ) {
-				self::refresh_soon(); // Pro with its API key: the background refresh looks it up.
+				self::refresh_soon(); // The background refresh resolves it via the API.
 				return self::admin_notice( __( 'Screenroom: the videos are being loaded in the background and will appear shortly.', 'screenroom' ) );
 			}
 			return self::admin_notice( Devenzi_Video_Sources::channel_error( $g['channel_input'] )->get_error_message() );
@@ -428,7 +423,7 @@ final class Devenzi_Video_Plugin {
 			if ( ! $g ) {
 				return null;
 			}
-			// A source from Pro (several channels, smart, tabs) after the trial: the free stand-in, no hole.
+			// Pro-only sources fall back to a free equivalent after the trial ends.
 			$g = Devenzi_Video_Settings::as_shown( $g );
 		}
 
@@ -451,7 +446,7 @@ final class Devenzi_Video_Plugin {
 		$hash  = md5( $g['source'] . '|' . $g['channel_input'] . '|' . $g['playlist_input'] . '|' . $g['content'] . '|' . implode( ',', $g['videos'] ) );
 		$adhoc = get_option( self::OPT_ADHOC, array() );
 
-		// Write at most once a week per source, not on every page view.
+		// Throttle writes to once a week per source; this runs on page views.
 		if ( isset( $adhoc[ $hash ] ) && $adhoc[ $hash ]['seen'] > time() - WEEK_IN_SECONDS ) {
 			return;
 		}
@@ -482,7 +477,7 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
-	 * A hint only editors see.
+	 * Notice visible only to users who can edit posts.
 	 *
 	 * @param string $message Message.
 	 * @return string

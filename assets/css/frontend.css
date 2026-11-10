@@ -1,15 +1,14 @@
-/* Screenroom – front end.
-   Colors can be overridden in the theme via the --vsfy-* custom properties. */
+/* Screenroom front end. Themes can override colors via the --vsfy-* custom properties. */
 
 .vsfy {
 	--vsfy-ink: currentColor;
-	/* Quiet text (dates, views): 70 % of the text colour keeps 4.5:1 against light backgrounds. */
+	/* 70% of the text color keeps 4.5:1 contrast on light backgrounds. */
 	--vsfy-muted: color-mix(in srgb, var(--vsfy-ink) 70%, transparent);
 	--vsfy-line: color-mix(in srgb, var(--vsfy-ink) 13%, transparent);
 	--vsfy-surface: color-mix(in srgb, var(--vsfy-ink) 5%, transparent);
 	--vsfy-accent: #0f2d7a;
-	/* Small UI parts (dots, active item) mix the accent with the text color right where they use it,
-	   so it stays visible on light and dark themes. Mixing inside a custom property is unreliable. */
+	/* No mixed accent variable: color-mix() inside a custom property is unreliable, so small parts
+	   (dots, active item) mix the accent with the text color where they use it. */
 	--vsfy-stage: #0e1014;
 	--vsfy-radius: 14px;
 	--vsfy-gap: 18px;
@@ -42,7 +41,7 @@
 
 .vsfy-notice { padding: 10px 14px; border: 1px dashed currentColor; opacity: .7; font-size: 14px; }
 
-/* ---------- Media: thumbnail, play button, player ---------- */
+/* Media: thumbnail, play button, player */
 .vsfy-media {
 	position: relative;
 	aspect-ratio: var(--vsfy-ratio);
@@ -54,10 +53,9 @@
 	container-name: vsfy-media;
 }
 .vsfy-media iframe { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; border: 0; }
-/* The player fades in over the thumbnail once it has loaded. */
 iframe.vsfy-frame { opacity: 0; transition: opacity .35s ease; }
 iframe.vsfy-frame.is-ready { opacity: 1; }
-/* The picture before, fading out under the new one (player with playlist). */
+/* Previous thumbnail fading out under the new one (playlist player). */
 .vsfy-media > .vsfy-leaving { z-index: 0; pointer-events: none; }
 
 .vsfy .vsfy-facade { position: absolute; inset: 0; display: block; overflow: hidden; }
@@ -77,7 +75,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 }
 .vsfy--flat .vsfy-facade::after { display: none; }
 
-/* Play button: glass (default), white or accent. */
 .vsfy-play {
 	position: absolute; left: 50%; top: 50%; z-index: 1;
 	width: clamp(44px, 15cqi, 72px); aspect-ratio: 1; border-radius: 50%;
@@ -101,7 +98,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 }
 .vsfy--play-white .vsfy-facade:hover .vsfy-play { background: #fff; }
 
-/* Loading: the triangle turns into a spinning ring until the player is there. */
 .vsfy-play::after {
 	content: ""; position: absolute; left: 50%; top: 50%;
 	width: 42%; aspect-ratio: 1; margin: -21% 0 0 -21%; border-radius: 50%;
@@ -117,7 +113,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--play-white.vsfy .vsfy-facade:hover .vsfy-play svg { fill: var(--vsfy-accent); }
 .vsfy .vsfy-facade:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 
-/* Button shape: circle (default), rounded square, wide or just the triangle. */
 .vsfy--shape-square .vsfy-play { border-radius: 24%; }
 .vsfy--shape-wide .vsfy-play { aspect-ratio: 10 / 7; border-radius: 22% / 32%; }
 .vsfy--shape-wide.vsfy .vsfy-play svg { height: 46%; }
@@ -129,7 +124,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--shape-bare.vsfy .vsfy-facade:hover .vsfy-play svg { fill: var(--vsfy-accent); }
 .vsfy--shape-bare.vsfy--play-accent.vsfy .vsfy-facade:hover .vsfy-play svg { fill: #fff; }
 
-/* Triangle: solid (default), rounded, slim or outline. */
 .vsfy--icon-slim.vsfy .vsfy-play svg { margin-left: 4%; }
 .vsfy--icon-outline.vsfy .vsfy-play svg,
 .vsfy--icon-outline.vsfy .vsfy-facade:hover .vsfy-play svg { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
@@ -140,12 +134,9 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--icon-outline.vsfy--shape-bare.vsfy--play-accent.vsfy .vsfy-play svg { stroke: var(--vsfy-accent); }
 .vsfy--icon-outline.vsfy--shape-bare.vsfy--play-accent.vsfy .vsfy-facade:hover .vsfy-play svg { stroke: #fff; }
 
-/* Hover effect on the thumbnail: zoom (default), lift or none. */
 .vsfy--hover-zoom .vsfy-facade:hover img { transform: scale(1.06); }
-/* Drift: the picture moves slowly, like a camera gliding over it (and back quicker when the mouse leaves). */
 .vsfy.vsfy--hover-drift .vsfy-facade img { transform-origin: 35% 40%; transition: transform 1s var(--vsfy-ease), filter .4s; }
 .vsfy.vsfy--hover-drift .vsfy-facade:hover img { transform: scale(1.14) translate(-2%, -1.5%); transition: transform 7s cubic-bezier(.3, .1, .3, 1), filter .4s; }
-/* Shine: a band of light runs across once. */
 .vsfy--hover-shine .vsfy-facade::before {
 	content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
 	background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .32) 48%, rgba(255, 255, 255, .08) 56%, transparent 70%);
@@ -173,7 +164,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--cap-overlay .vsfy-card .vsfy-duration { top: 10px; right: 10px; bottom: auto; }
 .vsfy-item-thumb .vsfy-duration { right: 4px; bottom: 4px; font-size: 10px; padding: 1px 4px; }
 
-/* ---------- Consent overlay ---------- */
+/* Consent overlay */
 .vsfy-consent {
 	position: absolute; inset: 0; z-index: 5;
 	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
@@ -200,7 +191,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 }
 @keyframes vsfy-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---------- Subscribe button ---------- */
 .vsfy .vsfy-subscribe {
 	display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
 	padding: 9px 16px;
@@ -212,7 +202,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy .vsfy-subscribe:hover { transform: translateY(-1px); filter: brightness(1.12); color: #fff; }
 .vsfy-subscribe svg { flex: 0 0 auto; }
 
-/* ---------- Cards (slider + grid) ---------- */
+/* Cards (slider + grid) */
 .vsfy--size-s { --vsfy-card-min: 200px; }
 .vsfy--size-m { --vsfy-card-min: 270px; }
 .vsfy--size-l { --vsfy-card-min: 380px; }
@@ -222,7 +212,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-card:hover .vsfy-media { box-shadow: 0 16px 34px -18px rgba(14, 16, 20, .6); }
 .vsfy--flat .vsfy-card:hover .vsfy-media { box-shadow: none; }
 .vsfy-card-body { padding: 12px 2px 0; }
-/* Titles are headings (h3) for screen readers; the theme's heading styles must not reach them. */
+/* Titles are h3 for screen readers; keep theme heading styles off them. */
 .vsfy h3:is(.vsfy-card-title, .vsfy-title) { margin: 0; padding: 0; border: 0; color: inherit; font-family: inherit; letter-spacing: normal; text-transform: none; }
 .vsfy .vsfy-card-title {
 	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
@@ -230,7 +220,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 }
 .vsfy .vsfy-card-meta { margin-top: 4px; font-size: 13px; color: var(--vsfy-muted); }
 
-/* Title on the image. */
 .vsfy--cap-overlay .vsfy-card-body {
 	position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
 	padding: 40px 16px 14px; pointer-events: none;
@@ -240,10 +229,9 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 }
 .vsfy--cap-overlay .vsfy-card-meta { color: rgba(255, 255, 255, .8); font-size: 12px; }
 .vsfy--cap-overlay .vsfy-card-title { font-size: 14px; }
-/* Play button sits higher and smaller, so it never covers the title. */
+/* Play button sits higher and smaller so it never covers the title. */
 .vsfy--cap-overlay .vsfy-card .vsfy-play { top: 34%; width: clamp(34px, 12cqi, 56px); }
 
-/* Slider */
 .vsfy-track {
 	display: grid; grid-auto-flow: column;
 	grid-auto-columns: calc((100% - (var(--vsfy-per) - 1) * var(--vsfy-gap)) / var(--vsfy-per));
@@ -257,7 +245,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-track::-webkit-scrollbar { display: none; }
 .vsfy-track > .vsfy-card { scroll-snap-align: start; }
 
-/* Visible cards per container width and card size. */
 .vsfy--size-s { --vsfy-per: 1.6; }
 .vsfy--size-m, .vsfy--size-l { --vsfy-per: 1.15; }
 @container vsfy (min-width: 440px) { .vsfy--size-s .vsfy-track { --vsfy-per: 2; } }
@@ -268,7 +255,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 @container vsfy (min-width: 880px) { .vsfy--size-s .vsfy-track { --vsfy-per: 4; } }
 @container vsfy (min-width: 1100px) { .vsfy--size-s .vsfy-track { --vsfy-per: 5; } }
 @container vsfy (min-width: 1140px) { .vsfy--size-m .vsfy-track { --vsfy-per: 4; } .vsfy--size-l .vsfy-track { --vsfy-per: 3; } }
-/* Portrait cards (9:16) are narrow: show more of them. */
+/* Portrait cards (9:16) are narrow, so show more of them. */
 .vsfy--portrait .vsfy-track { --vsfy-per: 2.2; }
 @container vsfy (min-width: 560px) { .vsfy--portrait .vsfy-track { --vsfy-per: 3.2; } }
 @container vsfy (min-width: 860px) { .vsfy--portrait .vsfy-track { --vsfy-per: 5; } }
@@ -290,7 +277,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--slider.is-static .vsfy-arrow,
 .vsfy--slider.is-static .vsfy-dots { visibility: hidden; }
 
-/* Grid: the newest video leads, twice the size. */
 .vsfy-grid {
 	display: grid; gap: calc(var(--vsfy-gap) * 1.5) var(--vsfy-gap);
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vsfy-card-min)), 1fr));
@@ -303,8 +289,8 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 }
 .vsfy-footer { display: flex; justify-content: flex-end; margin-top: 18px; }
 
-/* "Large in the row": the stage spans the whole row below the clicked card. In the grid, dense flow fills the gap
-   the large lead card would leave above it. (The Shorts wall keeps its swipe row on phones; there it plays in place.) */
+/* "Large in the row": the stage spans the row below the clicked card. Dense flow fills the gap the large lead
+   card would leave in the grid. The Shorts wall keeps its swipe row on phones and plays in place there. */
 .vsfy--open-stage .vsfy-grid { grid-auto-flow: row dense; }
 .vsfy-bigstage { grid-column: 1 / -1; min-width: 0; overflow: hidden; }
 .vsfy-bigstage-in { padding: 4px 0 8px; }
@@ -317,11 +303,9 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy .vsfy-bigstage-title { font-size: 18px; font-weight: 650; line-height: 1.3; }
 .vsfy-bigstage-date:not(:empty)::after { content: "·"; margin: 0 .5em; }
 .vsfy.vsfy .vsfy-bigstage .vsfy-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* The card whose video is on the stage. */
 .vsfy-card.is-on-stage .vsfy-media { box-shadow: 0 0 0 3px var(--vsfy-accent); }
 .vsfy-card.is-on-stage .vsfy-play { opacity: 0; }
 
-/* Compact list: rows with a small picture, for long archives (sermons, podcasts, lectures). */
 .vsfy-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .vsfy-rows > .vsfy-card {
 	display: grid; grid-template-columns: clamp(120px, 24cqi, 190px) minmax(0, 1fr); gap: 16px; align-items: center;
@@ -349,7 +333,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy .vsfy-sort button:hover { opacity: 1; }
 .vsfy .vsfy-sort button[aria-pressed="true"] { opacity: 1; background: var(--vsfy-accent); color: #fff; }
 
-/* Shorts wall: upright cards side by side; on phones one row to swipe through. */
 .vsfy-shorts {
 	--vsfy-short-min: 150px;
 	display: grid; gap: calc(var(--vsfy-gap) * 1.2) var(--vsfy-gap);
@@ -370,7 +353,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	.vsfy-shorts > .vsfy-card { scroll-snap-align: start; }
 }
 
-/* ---------- Player + playlist / single ---------- */
+/* Player + playlist / single */
 .vsfy-stage { position: relative; }
 .vsfy-stage .vsfy-media { aspect-ratio: 16 / 9; border-radius: calc(var(--vsfy-radius) + 4px); box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .5); }
 .vsfy--flat .vsfy-stage .vsfy-media { box-shadow: none; }
@@ -397,7 +380,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy .vsfy-meta a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--vsfy-line); transition: color .2s, border-color .2s; }
 .vsfy .vsfy-meta a:hover { color: var(--vsfy-ink); border-color: currentColor; }
 
-/* The start of the description: two lines, "More" shows the rest. */
 .vsfy-desc { margin-top: 10px; max-width: 75ch; font-size: 14px; line-height: 1.55; color: var(--vsfy-muted); }
 .vsfy-desc[hidden] { display: none; }
 .vsfy .vsfy-desc p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -437,7 +419,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 }
 .vsfy-item-date { display: block; margin-top: 4px; font-size: 12px; color: var(--vsfy-muted); }
 
-/* "Now playing" equalizer. */
 .vsfy-eq { display: none; gap: 2px; align-items: flex-end; height: 12px; margin-top: 6px; }
 .vsfy-item.is-active .vsfy-eq { display: flex; }
 .vsfy-eq i { width: 3px; height: 4px; border-radius: 2px; background: var(--vsfy-accent); background: color-mix(in srgb, var(--vsfy-accent) 72%, var(--vsfy-ink)); animation: vsfy-eq 1s ease-in-out infinite; }
@@ -479,7 +460,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	.vsfy-item-text { padding-top: 8px; }
 }
 
-/* ---------- "Up next" after a video ---------- */
+/* "Up next" after a video */
 .vsfy-next {
 	position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 6;
 	display: flex; align-items: center; gap: 12px;
@@ -521,7 +502,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 @keyframes vsfy-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes vsfy-count { to { stroke-dashoffset: 0; } }
 
-/* ---------- Ring around the pause button: the slider moves on when it is full ---------- */
+/* Pause button ring: the slider advances when it is full */
 .vsfy .vsfy-autoplay { position: relative; }
 .vsfy.vsfy .vsfy-autoplay .vsfy-ring {
 	position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px);
@@ -533,7 +514,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy.is-auto-paused .vsfy-ring circle { animation-play-state: paused; }
 .vsfy.is-auto-stopped .vsfy-ring { opacity: 0; }
 
-/* ---------- Lightbox (appended to <body>) ---------- */
+/* Lightbox (appended to <body>) */
 .vsfy-lightbox {
 	--vsfy-accent: #0f2d7a;
 	position: fixed; inset: 0; z-index: 999999;
@@ -579,7 +560,6 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-lightbox .vsfy-lb-next { right: 14px; top: 50%; margin-top: -23px; }
 .vsfy-lightbox svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .vsfy-lightbox .vsfy-consent { border-radius: 16px; }
-/* Upright videos (Shorts) in an upright frame. */
 .vsfy-lightbox--portrait .vsfy-lb-frame { width: min(100%, calc((100vh - 170px) * 9 / 16), 480px); aspect-ratio: 9 / 16; }
 .vsfy-lightbox--portrait .vsfy-lb-title { max-width: min(480px, 100%); }
 @media (max-width: 640px) {
@@ -599,3 +579,61 @@ html.vsfy-lb-open { overflow: hidden; }
 	.vsfy.vsfy--hover-drift .vsfy-facade:hover img { transform: none; }
 	.vsfy--hover-shine .vsfy-facade::before { display: none; }
 }
+
+/* Slider navigation: arrow and progress variants */
+.vsfy-nav { flex: 1 1 auto; display: flex; align-items: center; gap: 14px; min-width: 0; }
+.vsfy-nav .vsfy-arrow--next { order: 1; }
+.vsfy-nav .vsfy-dots { order: 2; }
+.vsfy-nav .vsfy-autoplay { order: 3; }
+
+/* Placement: center (arrows around the progress), right, split, or sides (on the pictures). */
+.vsfy--nav-center .vsfy-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.vsfy--nav-center .vsfy-nav { grid-column: 2; flex: 0 1 auto; }
+.vsfy--nav-center .vsfy-controls > .vsfy-subscribe { grid-column: 3; justify-self: end; }
+.vsfy--nav-center .vsfy-nav .vsfy-dots, .vsfy--nav-split .vsfy-nav .vsfy-dots { order: 1; }
+.vsfy--nav-center .vsfy-nav .vsfy-arrow--next, .vsfy--nav-split .vsfy-nav .vsfy-arrow--next { order: 2; }
+.vsfy--nav-center .vsfy-dots { flex: 0 1 auto; width: clamp(80px, 22cqi, 200px); justify-content: center; }
+.vsfy--nav-right .vsfy-nav { justify-content: flex-end; }
+.vsfy--nav-right .vsfy-nav .vsfy-dots { order: -1; justify-content: flex-end; }
+.vsfy--nav-right .vsfy-controls > .vsfy-subscribe { order: -1; }
+.vsfy--nav-split .vsfy-controls { flex-wrap: wrap; }
+.vsfy--nav-split .vsfy-dots { justify-content: center; }
+.vsfy--nav-split .vsfy-controls > .vsfy-subscribe { order: 3; margin-left: auto; }
+.vsfy--nav-sides { position: relative; }
+.vsfy--nav-sides .vsfy-dots { justify-content: center; }
+.vsfy--nav-sides .vsfy-nav .vsfy-arrow--prev, .vsfy--nav-sides .vsfy-nav .vsfy-arrow--next {
+	position: absolute; z-index: 3; top: var(--vsfy-arrow-y, 38%); transform: translateY(-50%);
+}
+.vsfy--nav-sides .vsfy-nav .vsfy-arrow--prev { left: 10px; }
+.vsfy--nav-sides .vsfy-nav .vsfy-arrow--next { right: 10px; }
+.vsfy--nav-sides .vsfy-nav .vsfy-arrow--prev:hover, .vsfy--nav-sides .vsfy-nav .vsfy-arrow--next:hover { transform: translateY(-50%) scale(1.06); }
+
+/* Arrow styles. "ring" is the legacy look. */
+.vsfy--arrows-s .vsfy-arrow { width: 34px; height: 34px; }
+.vsfy--arrows-s .vsfy-arrow svg { width: 15px; height: 15px; }
+.vsfy--arrows-l .vsfy-arrow { width: 52px; height: 52px; }
+.vsfy--arrows-l .vsfy-arrow svg { width: 21px; height: 21px; }
+.vsfy--arrows-filled .vsfy-nav .vsfy-arrow { border-color: transparent; background: var(--vsfy-accent); color: #fff; box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--vsfy-accent) 70%, transparent); }
+.vsfy--arrows-filled .vsfy-nav .vsfy-arrow:hover { background: color-mix(in srgb, var(--vsfy-accent) 86%, #000); border-color: transparent; }
+.vsfy--arrows-glass .vsfy-nav .vsfy-arrow {
+	border-color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .72); color: #11131a;
+	-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 8px 22px -10px rgba(15, 23, 42, .45);
+}
+.vsfy--arrows-glass .vsfy-nav .vsfy-arrow:hover { background: rgba(255, 255, 255, .92); border-color: #fff; }
+.vsfy--arrows-bare .vsfy-nav .vsfy-arrow { border-color: transparent; background: none; width: auto; min-width: 28px; }
+.vsfy--arrows-bare .vsfy-nav .vsfy-arrow:hover { background: none; border-color: transparent; color: var(--vsfy-accent); }
+.vsfy--arrows-bare.vsfy--nav-sides .vsfy-nav .vsfy-arrow--prev, .vsfy--arrows-bare.vsfy--nav-sides .vsfy-nav .vsfy-arrow--next { color: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
+
+/* Progress styles. "lines" is the legacy look; frontend.js adds the count and bar next to the dots. */
+.vsfy-count, .vsfy-bar { display: none; }
+.vsfy--progress-dots .vsfy-dots { gap: 7px; }
+.vsfy--progress-dots .vsfy-dots button { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; transition: width .3s, background .3s; }
+.vsfy--progress-dots .vsfy-dots button.is-active { width: 22px; border-radius: 99px; }
+.vsfy--progress-count .vsfy-dots button, .vsfy--progress-bar .vsfy-dots button { display: none; }
+.vsfy--progress-count .vsfy-count { display: inline-block; font-size: 13px; font-weight: 650; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--vsfy-ink) 70%, transparent); }
+.vsfy--progress-count .vsfy-count b { color: var(--vsfy-ink); font-weight: 750; }
+.vsfy--progress-bar .vsfy-bar { display: block; position: relative; flex: 1 1 auto; max-width: 320px; height: 4px; border-radius: 4px; overflow: hidden; background: var(--vsfy-line); }
+.vsfy--progress-bar .vsfy-bar i { position: absolute; inset: 0 auto 0 0; width: var(--vsfy-progress, 0%); border-radius: inherit; background: color-mix(in srgb, var(--vsfy-accent) 72%, var(--vsfy-ink)); transition: width .35s cubic-bezier(.2, .7, .2, 1); }
+.vsfy--nav-center.vsfy--progress-bar .vsfy-bar, .vsfy--nav-split.vsfy--progress-bar .vsfy-bar, .vsfy--nav-sides.vsfy--progress-bar .vsfy-bar { margin: 0 auto; }
+.vsfy--progress-none .vsfy-dots { visibility: hidden; }
+.vsfy--nav-sides.vsfy--arrows-ring .vsfy-nav .vsfy-arrow--prev, .vsfy--nav-sides.vsfy--arrows-ring .vsfy-nav .vsfy-arrow--next { border-color: transparent; background: rgba(255, 255, 255, .92); color: #11131a; box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .4); }
