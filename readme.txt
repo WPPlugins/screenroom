@@ -4,7 +4,7 @@ Tags: youtube, video gallery, video slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.2
+Stable tag: 2.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -191,6 +191,9 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 2.3.3 =
+* The welcome picture of the overview shows the same three videos as the new icon.
+
 = 2.3.2 =
 * A new icon: the video in front, the ones before and after it beside it.
 
@@ -240,6 +243,9 @@ Google Privacy Policy: https://policies.google.com/privacy
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.3.3 =
+A new welcome picture. Nothing else changes.
 
 = 2.3.2 =
 A new icon. Nothing else changes.

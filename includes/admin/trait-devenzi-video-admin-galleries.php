@@ -223,7 +223,7 @@ trait Devenzi_Video_Admin_Galleries {
 					<li><?php self::the_icon( 'refresh' ); ?><?php esc_html_e( 'New videos appear automatically', 'screenroom' ); ?></li>
 				</ul>
 			</div>
-			<div class="vsfya-hero-art" aria-hidden="true"><i></i><i></i><i></i></div>
+			<div class="vsfya-hero-art" aria-hidden="true"><img src="<?php echo esc_url( DEVENZI_VIDEO_URL . 'assets/img/hero.svg' ); ?>" alt="" width="520" height="300"></div>
 		</section>
 		<?php
 	}

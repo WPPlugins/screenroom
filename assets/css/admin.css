@@ -469,12 +469,8 @@
 .vsfya-key-row { display: flex; gap: 10px; align-items: center; }
 .vsfya-key-row .vsfya-input { flex: 1; }
 .vsfya-pro-field { margin-top: 8px; padding-top: 4px; }
-.vsfya-hero-art { position: relative; height: 260px; }
-.vsfya-hero-art i { position: absolute; width: 58%; aspect-ratio: 16 / 9; border-radius: 14px; box-shadow: var(--a-shadow-lg); background: linear-gradient(135deg, #3d5bb0, #0f2d7a); }
-.vsfya-hero-art i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 255, 255, .25); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
-.vsfya-hero-art i:nth-child(1) { left: 0; top: 50px; transform: rotate(-5deg); background: linear-gradient(135deg, #2f9e8f, #0a5a66); }
-.vsfya-hero-art i:nth-child(2) { left: 22%; top: 0; z-index: 2; }
-.vsfya-hero-art i:nth-child(3) { right: 0; top: 120px; transform: rotate(4deg); background: linear-gradient(135deg, #ff8a5b, #c2185b); }
+.vsfya-hero-art { position: relative; display: grid; place-items: center; }
+.vsfya-hero-art img { display: block; width: 100%; max-width: 520px; height: auto; }
 @media (max-width: 960px) { .vsfya-hero { grid-template-columns: 1fr; } .vsfya-hero-art { display: none; } }
 
 /* ---------- Design tab ---------- */
