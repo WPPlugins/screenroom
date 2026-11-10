@@ -1,0 +1,216 @@
+/* Screenroom – the studio: the gallery editor full screen (docs/design-system.md, 2 and 6).
+   Builds on admin.css (tokens and controls); here only the frame: top bar, two panels, the stage, the dock. */
+
+html, body.vsfs-body { margin: 0; height: 100%; }
+body.vsfs-body {
+	background: #eceef2 radial-gradient(circle, rgba(15, 23, 42, .09) 1px, transparent 1.2px) 0 0 / 18px 18px;
+	font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	overflow: hidden;
+}
+.vsfs-body .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Frame: top bar | Videos · stage · Design | dock ---------- */
+.vsfy-admin.vsfs {
+	position: fixed; inset: 0; max-width: none; margin: 0;
+	display: grid; gap: 14px; padding: 14px;
+	grid-template-columns: var(--vsfs-lw, 340px) minmax(0, 1fr) var(--vsfs-rw, 410px);
+	grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.vsfs-top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; }
+.vsfs-left { grid-column: 1; grid-row: 2 / 4; }
+.vsfs-stage { grid-column: 2; grid-row: 2; }
+.vsfs-right { grid-column: 3; grid-row: 2 / 4; }
+.vsfs-dock { grid-column: 2; grid-row: 3; justify-self: center; }
+
+.vsfs-float { background: #fff; border-radius: 16px; box-shadow: var(--dz-schwebe); }
+
+/* ---------- Top bar ---------- */
+.vsfs-titlebar { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 14px 6px 6px; }
+.vsfs .vsfs-back {
+	display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px;
+	color: var(--dz-ink); text-decoration: none; transition: background .15s;
+}
+.vsfs .vsfs-back:hover { background: var(--dz-sunken); color: var(--dz-ink); }
+.vsfs-titlebar .vsfya-logo { flex: 0 0 auto; }
+.vsfs .vsfs-name {
+	min-width: 0; width: clamp(160px, 26vw, 360px); margin: 0; padding: 7px 10px; border: 0; border-radius: 10px;
+	background: transparent; color: var(--dz-ink); font: inherit; font-size: 16px; font-weight: 700; box-shadow: none;
+}
+.vsfs .vsfs-name:hover { background: var(--dz-sunken); }
+.vsfs .vsfs-name:focus { background: var(--dz-sunken); outline: 0; box-shadow: var(--dz-halo); }
+.vsfs-titlebar .vsfya-state { white-space: nowrap; }
+
+.vsfs-embedwrap { position: relative; }
+.vsfs .vsfs-btn {
+	display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 0; border-radius: 14px;
+	background: #fff; color: var(--dz-ink); font: inherit; font-weight: 650; cursor: pointer; box-shadow: var(--dz-schwebe);
+	transition: transform .15s;
+}
+.vsfs .vsfs-btn:hover { transform: translateY(-1px); }
+.vsfs .vsfs-btn[aria-expanded="true"] { background: var(--dz-ink); color: #fff; }
+.vsfs .vsfs-btn--done { background: linear-gradient(135deg, var(--dz-accent), #3d5bb0); color: #fff; }
+.vsfs .vsfs-btn--done:disabled { opacity: .6; cursor: progress; transform: none; }
+.vsfs .vsfs-dock button:disabled { opacity: .35; cursor: default; background: transparent; }
+.vsfs-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: min(480px, calc(100vw - 28px)); padding: 18px 20px; }
+.vsfs-pop[hidden] { display: none; }
+.vsfs-pop .vsfya-embed { display: grid; gap: 10px; }
+
+/* ---------- Panels ---------- */
+.vsfs-panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: #fff; border-radius: 18px; box-shadow: var(--dz-schwebe); }
+
+/* The inner edge of a panel to drag its width (a line in the accent while pointed at). */
+.vsfs-grip { position: absolute; top: 18px; bottom: 18px; z-index: 5; width: 10px; cursor: col-resize; touch-action: none; }
+.vsfs-grip[data-vsfs-grip="l"] { right: 0; }
+.vsfs-grip[data-vsfs-grip="r"] { left: 0; }
+.vsfs-grip::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; border-radius: 2px; background: var(--dz-accent); opacity: 0; transition: opacity .15s; }
+.vsfs-grip:hover::after, .vsfs-grip:focus-visible::after, .is-resizing .vsfs-grip::after { opacity: .6; }
+.vsfs-grip:focus-visible { outline: 0; }
+body.is-resizing { cursor: col-resize; user-select: none; }
+body.is-resizing .vsfs-stage { pointer-events: none; }
+.vsfs-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--a-line); }
+.vsfs-head-ic { display: grid; place-items: center; color: var(--dz-accent); }
+.vsfs-head-ic .vsfya-icon { width: 32px; height: 32px; }
+.vsfs .vsfs-head h2 { margin: 0; font-size: 17px; font-weight: 750; line-height: 1.25; color: var(--dz-ink); }
+.vsfs-head small { display: block; color: var(--a-muted); font-size: 12.5px; }
+.vsfs-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 20px 28px; scrollbar-width: thin; }
+
+/* The design panel: a rail of topics beside one scrolling page. */
+.vsfs-right { display: grid; grid-template-columns: 54px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.vsfs-right .vsfs-head { grid-column: 1 / -1; }
+.vsfs-rail { display: flex; flex-direction: column; gap: 6px; padding: 14px 0 14px 10px; }
+.vsfs .vsfs-rail button {
+	display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 11px;
+	background: transparent; color: var(--dz-ink-2); cursor: pointer; transition: background .15s, color .15s;
+}
+.vsfs .vsfs-rail button:hover { background: var(--dz-sunken); color: var(--dz-ink); }
+.vsfs .vsfs-rail button.is-on { background: var(--dz-ink); color: #fff; }
+.vsfs-rail .vsfya-icon { width: 19px; height: 19px; }
+.vsfs-right .vsfs-scroll { padding-left: 14px; scroll-behavior: smooth; }
+
+/* Sections: a head with a large icon, no lines – only space (design system 6, "Rhythmus im Panel"). */
+.vsfs-sect { padding: 8px 0 26px; }
+.vsfs-sect + .vsfs-sect { padding-top: 14px; }
+.vsfs-sh { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 16px; }
+.vsfs-sh-ic { flex: 0 0 auto; color: var(--dz-accent); padding-top: 1px; }
+.vsfs-sh-ic .vsfya-icon { width: 26px; height: 26px; }
+.vsfs .vsfs-sh h3 { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.3; color: var(--dz-ink); }
+.vsfs-sh small { display: block; color: var(--a-muted); font-size: 12.5px; line-height: 1.4; }
+
+/* Controls made for wide cards, fitted to a panel. */
+.vsfs .vsfya-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vsfs .vsfya-layouts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.vsfs .vsfya-layout small { display: none; }
+.vsfs .vsfya-filter-grid { grid-template-columns: minmax(0, 1fr); }
+.vsfs .vsfya-row { flex-wrap: wrap; gap: 8px 12px; }
+.vsfs .vsfya-row .vsfya-seg { max-width: 100%; }
+.vsfs .vsfya-setting-head { flex-wrap: wrap; gap: 10px; }
+.vsfs .vsfya-setting-head .vsfya-seg { flex: 1 1 100%; }
+.vsfs .vsfya-quote-fields .vsfya-filter-grid { grid-template-columns: minmax(0, 1fr); }
+.vsfs .vsfya-tab-picker { flex-wrap: wrap; }
+
+/* A gallery's own style: the fields of the tab "Design" as small groups. */
+.vsfs-look { margin-top: 6px; padding-left: 14px; border-left: 2px solid var(--a-line-2); }
+.vsfs .vsfs-group + .vsfs-group, .vsfs .vsfs-look > .vsfya-more { margin-top: 18px; }
+.vsfs .vsfs-group .vsfya-group-h { margin: 14px 0 8px; padding-left: 0; }
+.vsfs .vsfs-look .vsfya-presets { gap: 8px; }
+.vsfs .vsfs-look .vsfya-preset small { display: none; }
+.vsfs .vsfs-look .vsfya-row .vsfya-seg { flex: 1 1 100%; }
+
+/* ---------- Stage: the gallery on a white page ---------- */
+.vsfs-stage { min-width: 0; min-height: 0; overflow: auto; padding: 8px 4px 24px; scrollbar-width: thin; }
+.vsfs .vsfs-page { max-width: 100%; margin: 0 auto; padding: clamp(18px, 3vw, 40px); border-radius: 16px; box-shadow: var(--dz-schwebe); }
+.vsfs .vsfs-page .vsfya-preview-inner { min-height: 220px; }
+
+/* ---------- Dock ---------- */
+.vsfs-dock { display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 16px; background: #0f172a; box-shadow: var(--dz-schwebe); }
+.vsfs .vsfs-dock button {
+	display: grid; place-items: center; width: 40px; height: 38px; padding: 0; border: 0; border-radius: 11px;
+	background: transparent; color: rgba(255, 255, 255, .7); cursor: pointer; transition: background .15s, color .15s;
+}
+.vsfs .vsfs-dock button:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.vsfs .vsfs-dock button.is-active { color: #0f172a; background: #fff; }
+.vsfs-dock .vsfya-icon { width: 19px; height: 19px; }
+.vsfs-dock-sep { width: 1px; height: 22px; margin: 0 6px; background: rgba(255, 255, 255, .18); }
+
+/* ---------- Smaller screens: narrower panels; below that one column that scrolls ---------- */
+@media (max-width: 1240px) {
+	.vsfy-admin.vsfs { --vsfs-lw: 300px; --vsfs-rw: 360px; }
+}
+@media (max-width: 980px) {
+	body.vsfs-body { overflow: auto; }
+	.vsfs-grip { display: none; }
+	.vsfy-admin.vsfs {
+		position: static; min-height: 100%;
+		grid-template-columns: minmax(0, 1fr); grid-template-rows: none;
+	}
+	.vsfs-top, .vsfs-left, .vsfs-stage, .vsfs-right, .vsfs-dock { grid-column: 1; grid-row: auto; }
+	.vsfs-stage { order: 1; overflow: visible; }
+	.vsfs-dock { order: 2; }
+	.vsfs-left { order: 3; }
+	.vsfs-right { order: 4; }
+	.vsfs-panel, .vsfs-scroll { overflow: visible; }
+	.vsfs-top { flex-wrap: wrap; }
+	.vsfs-titlebar { flex: 1 1 100%; }
+	.vsfs .vsfs-name { flex: 1 1 auto; width: auto; }
+	.vsfs-titlebar .vsfya-state span { display: none; }
+	.vsfs-embedwrap { margin-left: auto; }
+}
+
+/* ---------- Mode: Design | Try it ---------- */
+.vsfs-mode { display: flex; gap: 2px; padding: 4px; }
+.vsfs .vsfs-mode button {
+	display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 0; border-radius: 11px;
+	background: transparent; color: var(--dz-ink-2); font: inherit; font-weight: 650; cursor: pointer; transition: background .15s, color .15s;
+}
+.vsfs .vsfs-mode button:hover { color: var(--dz-ink); }
+.vsfs .vsfs-mode button[aria-pressed="true"] { background: var(--dz-ink); color: #fff; }
+.vsfs-mode .vsfya-icon { width: 17px; height: 17px; }
+
+/* ---------- Selecting in the gallery ---------- */
+.vsfs .vsfs-page { position: relative; }
+.is-design .vsfs-page [data-vsfy-preview] { cursor: default; }
+.is-design .vsfs-page [data-vsfy-preview] * { cursor: default !important; }
+.vsfs-outline { position: absolute; z-index: 20; pointer-events: none; border-radius: 10px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--dz-accent) 55%, transparent); }
+.vsfs-outline[hidden] { display: none; }
+.vsfs-outline.is-sel { box-shadow: 0 0 0 2.5px var(--dz-accent), 0 0 0 6px color-mix(in srgb, var(--dz-accent) 16%, transparent); }
+.vsfs-outline-tag {
+	position: absolute; left: -2px; top: -24px; padding: 3px 8px; border-radius: 7px 7px 7px 2px;
+	background: var(--dz-accent); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.vsfs-outline.is-hover .vsfs-outline-tag { background: color-mix(in srgb, var(--dz-accent) 75%, #fff); }
+
+/* The element bar: what can be set right here. */
+.vsfs-bar {
+	position: absolute; z-index: 25; width: max-content; max-width: min(460px, calc(100% - 16px));
+	padding: 10px 12px 12px; border-radius: 14px; background: #fff; color: var(--dz-ink);
+	box-shadow: 0 18px 44px -12px rgba(15, 23, 42, .32), 0 0 0 1px rgba(15, 23, 42, .06);
+	animation: vsfs-bar-in .18s ease-out;
+}
+.vsfs-bar[hidden] { display: none; }
+@keyframes vsfs-bar-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.vsfs-bar-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.vsfs-bar-head strong { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--dz-accent); }
+.vsfs .vsfs-bar-x { margin-left: auto; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--dz-ink-3); font-size: 18px; line-height: 1; cursor: pointer; }
+.vsfs .vsfs-bar-x:hover { background: var(--dz-sunken); color: var(--dz-ink); }
+.vsfs .vsfs-bar-title { margin: 0 0 8px; font-size: 13.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 420px; }
+.vsfs-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.vsfs-bar-label { flex: 0 0 100%; font-size: 11.5px; font-weight: 600; color: var(--a-muted); }
+.vsfs .vsfs-chip, .vsfs .vsfs-act, .vsfs .vsfs-segs button {
+	display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border: 0; border-radius: 9px;
+	background: var(--dz-sunken); color: var(--dz-ink); font: inherit; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+	transition: background .15s, color .15s;
+}
+.vsfs .vsfs-chip:hover, .vsfs .vsfs-act:hover, .vsfs .vsfs-segs button:hover { background: var(--dz-sunken-2); color: var(--dz-ink); }
+.vsfs .vsfs-chip[aria-pressed="true"], .vsfs .vsfs-segs button[aria-pressed="true"] { background: var(--dz-accent); color: #fff; }
+.vsfs-segs { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+
+.vsfs-toast {
+	position: fixed; left: 50%; top: 18px; z-index: 50; transform: translate(-50%, -20px); opacity: 0;
+	padding: 10px 16px; border-radius: 12px; background: var(--dz-ink, #0f172a); color: #fff; font: 600 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+	box-shadow: 0 16px 40px -12px rgba(15, 23, 42, .4); transition: opacity .2s, transform .2s; pointer-events: none;
+}
+.vsfs-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 980px) {
+	.vsfs-mode { order: 3; }
+}

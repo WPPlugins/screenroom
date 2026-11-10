@@ -1,0 +1,2157 @@
+# Copyright (C) 2026 Devenzi
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Screenroom 2.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-10-27T19:08:11+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: screenroom\n"
+
+#. Plugin Name of the plugin
+#: screenroom.php
+#: includes/class-devenzi-video-admin.php:813
+#: includes/class-devenzi-video-admin.php:817
+msgid "Screenroom"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: screenroom.php
+msgid "https://devenzi.com/screenroom.html"
+msgstr ""
+
+#. Description of the plugin
+#: screenroom.php
+msgid "Fast, privacy-friendly video sliders and galleries for YouTube. Show the latest videos of a channel or playlist automatically, or any list of videos. No API key, no slowdown on page load, no connection to YouTube before the visitor clicks play."
+msgstr ""
+
+#. Author of the plugin
+#: screenroom.php
+msgid "Devenzi"
+msgstr ""
+
+#. Author URI of the plugin
+#: screenroom.php
+msgid "https://devenzi.com/"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:65
+#: includes/class-devenzi-video-admin.php:66
+#: blocks/videos/index.js:74
+msgid "Screenroom"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:82
+#: includes/class-devenzi-video-admin.php:795
+msgid "Galleries"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:116
+msgid "Loading preview…"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:117
+msgid "The preview could not be loaded."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:118
+msgid "Copied!"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:119
+msgid "Delete this gallery? Pages that use its shortcode will no longer show videos."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:120
+msgid "You have unsaved changes. Leave anyway?"
+msgstr ""
+
+#. translators: %s: channel or playlist name.
+#: includes/class-devenzi-video-admin.php:122
+#, php-format
+msgid "Found: %s"
+msgstr ""
+
+#. translators: %d: number of videos.
+#: includes/class-devenzi-video-admin.php:124
+#, php-format
+msgid "%d videos available · thumbnails are stored on your website"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:125
+msgid "Hide"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:126
+msgid "Hidden"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:209
+msgid "Create a gallery first."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:222
+msgid "Nothing to show yet."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:274
+msgid "All videos are filtered out. Check the filters and hidden videos."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:276
+msgid "Add video links to see a preview."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:278
+msgid "Enter a channel or playlist to see a preview."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:307
+#: includes/class-devenzi-video-admin.php:355
+#: includes/class-devenzi-video-admin.php:372
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:317
+msgid "Untitled gallery"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:448
+msgid "(no title)"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:659
+#: includes/class-devenzi-video-admin.php:682
+#: includes/class-devenzi-video-admin.php:1099
+msgid "Playlist"
+msgstr ""
+
+#. translators: %d: number of videos.
+#: includes/class-devenzi-video-admin.php:662
+#, php-format
+msgid "Own selection · %d video"
+msgid_plural "Own selection · %d videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-devenzi-video-admin.php:664
+#: includes/class-devenzi-video-admin.php:679
+#: includes/class-devenzi-video-admin.php:1098
+msgid "Channel"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:684
+#: includes/class-devenzi-video-admin.php:1100
+msgid "Own selection"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:754
+#: includes/class-devenzi-video-admin.php:1920
+#: includes/class-devenzi-video-render.php:418
+#: blocks/videos/index.js:40
+msgid "Videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:755
+msgid "Shorts"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:756
+msgid "Both"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:767
+#: includes/class-devenzi-video-admin.php:1338
+#: blocks/videos/index.js:29
+msgid "Slider"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:767
+msgid "Swipe through, ideal for many videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:768
+#: blocks/videos/index.js:30
+msgid "Player with playlist"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:768
+msgid "Like a small media center"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:769
+#: includes/class-devenzi-video-admin.php:1339
+#: blocks/videos/index.js:31
+msgid "Grid"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:769
+msgid "Clear overview with a large lead video"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:770
+#: blocks/videos/index.js:32
+msgid "Single video"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:770
+msgid "One video, big and bold"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:796
+#: includes/class-devenzi-video-admin.php:1545
+msgid "Design"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:797
+#: includes/class-devenzi-video-admin.php:1921
+msgid "Privacy"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:798
+msgid "Pro"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:799
+msgid "Help & status"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:818
+msgid "Beautiful video galleries – fast and privacy-friendly"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:821
+#: includes/class-devenzi-video-admin.php:1008
+msgid "New gallery"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:824
+msgid "Sections"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:870
+msgid "Gallery saved."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:871
+msgid "Gallery deleted."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:872
+msgid "Videos and thumbnails have been refreshed."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:878
+msgid "Saved, but the source could not be found."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:885
+msgid "Settings saved."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:914
+msgid "Your galleries"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:915
+msgid "You can use each gallery as often as you like on your website."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:969
+#: includes/class-devenzi-video-admin.php:998
+msgid "Edit"
+msgstr ""
+
+#. translators: %d: number of pages.
+#: includes/class-devenzi-video-admin.php:980
+#, php-format
+msgid "On %d page"
+msgid_plural "On %d pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-devenzi-video-admin.php:981
+msgid "Not on any page yet"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:988
+msgid "Not set up yet"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:990
+msgid "Problem loading"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:992
+msgid "Loading…"
+msgstr ""
+
+#. translators: %d: number of videos.
+#: includes/class-devenzi-video-admin.php:995
+#, php-format
+msgid "%d video"
+msgid_plural "%d videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-devenzi-video-admin.php:999
+msgid "Shortcode"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1000
+msgid "Delete"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1009
+msgid "Takes less than a minute"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1015
+msgid "Tip: In the block editor, add the “Screenroom” block and pick a gallery – no shortcode needed."
+msgstr ""
+
+#. translators: %s: list of shortcodes.
+#: includes/class-devenzi-video-admin.php:1026
+#, php-format
+msgid "Imported from an earlier plugin – these shortcodes keep working: %s"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1044
+msgid "Welcome"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1045
+msgid "Your first video gallery – in three easy steps."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1046
+msgid "No API key, no Google account – and a live preview for every change."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1048
+msgid "Pick videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1048
+msgid "Channel, playlist or favourites"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1049
+msgid "Choose the look"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1049
+msgid "Slider, player, grid or single"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1050
+msgid "Add it to a page"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1050
+msgid "Block or shortcode"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1052
+msgid "Let’s go"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1054
+msgid "Loads nothing from YouTube when a page opens"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1055
+msgid "No connection to Google before the click"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1056
+msgid "New videos appear automatically"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1072
+msgid "This gallery does not exist."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1080
+msgid "All galleries"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1088
+msgid "Name"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1089
+msgid "Name of the gallery, e.g. Home page"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1092
+msgid "Where do the videos come from?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1093
+msgid "Pick a source. With a channel or playlist, new videos appear automatically."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1095
+msgid "Source"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1098
+msgid "Always the newest videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1099
+msgid "Any playlist, also from others"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1100
+msgid "Your favourite videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1119
+msgid "YouTube channel"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1119
+msgid "Paste the link to the channel or type its @name, e.g. @NASA. You find both at the top of the channel page on YouTube."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1123
+msgid "Playlist link"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1123
+msgid "Open the playlist on YouTube and copy the address from the browser. It contains “list=”."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1127
+msgid "Video links"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1129
+msgid "One link per line, from any channel. Shorts links work too."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1145
+#: includes/class-devenzi-video-admin.php:1148
+msgid "Number of videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1145
+msgid "YouTube provides the 15 newest videos of a channel or playlist. Add older videos with “Own selection”."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1147
+msgid "Fewer"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1149
+msgid "More"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1155
+#: includes/class-devenzi-video-admin.php:1156
+msgid "Show"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1161
+msgid "Filter and hide videos (optional)"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1164
+msgid "Only titles with"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1164
+msgid "Shows only videos whose title contains one of these words. Separate several words with commas."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1165
+msgid "e.g. tutorial, tips"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1168
+msgid "Without titles with"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1168
+msgid "Hides videos whose title contains one of these words, e.g. “live” or “trailer”."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1169
+msgid "e.g. live, trailer"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1172
+msgid "Hide single videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1178
+msgid "The videos appear here as soon as the preview has loaded."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1184
+msgid "How should they look?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1185
+msgid "The preview shows right away how it looks on your page. Colors and shapes are set under “Design”."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1186
+#: blocks/videos/index.js:54
+msgid "Layout"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1201
+msgid "Finishing touches"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1202
+msgid "All optional – the defaults usually fit."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1203
+msgid "What is shown"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1205
+msgid "Show titles"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1205
+msgid "Hashtags are removed automatically."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1206
+msgid "Show dates"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1206
+msgid "When the video was published."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1207
+msgid "Show views"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1207
+msgid "For example “12,345 views”. Updated every hour."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1208
+msgid "“New” badge"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1208
+msgid "For videos younger than 7 days."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1211
+msgid "Playback"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1216
+#: includes/class-devenzi-video-admin.php:1225
+msgid "On click"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1216
+msgid "“In place” plays the video right where it is. “Lightbox” opens it large above the page, with arrows to the next videos."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1221
+msgid "Play in place"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1222
+msgid "Lightbox"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1232
+msgid "Play the next video automatically"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1232
+msgid "In the player with playlist and in the lightbox."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1243
+msgid "Extras"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1245
+msgid "“Subscribe” button"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1245
+msgid "Takes visitors straight to your channel."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1259
+msgid "Add it to your page"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1261
+msgid "Use one of these two ways:"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1266
+msgid "Block editor (recommended)"
+msgstr ""
+
+#. translators: %s: gallery name.
+#: includes/class-devenzi-video-admin.php:1268
+#, php-format
+msgid "Add the “Screenroom” block and pick “%s”."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1274
+msgid "Shortcode – for page builders"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1277
+msgid "Copy"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1280
+msgid "Used on"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1284
+msgid "View"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1288
+msgid "Not on any page yet."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1291
+msgid "After saving, you get the block and the shortcode for this gallery here."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1295
+msgid "Save gallery"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1295
+msgid "Create gallery"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1301
+#: includes/class-devenzi-video-admin.php:1749
+msgid "Unsaved changes"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1302
+#: includes/class-devenzi-video-admin.php:1750
+#: includes/class-devenzi-video-admin.php:1840
+msgid "Save"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1325
+#: includes/class-devenzi-video-admin.php:1327
+msgid "Preview"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1328
+msgid "Live"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1331
+msgid "Preview width"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1332
+msgid "Desktop"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1333
+msgid "Tablet"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1334
+msgid "Phone"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1337
+msgid "Preview layout"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1340
+msgid "Player"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1342
+msgid "Website background"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1343
+msgid "Light website"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1344
+msgid "Dark website"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1347
+msgid "Show or hide preview"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1354
+msgid "The preview uses your unsaved changes. Visitors get the thumbnails from your own server."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1377
+msgid "Coverflow"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1377
+msgid "A 3D carousel that puts the current video center stage."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1377
+msgid "Gallery → How should they look?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1378
+msgid "Galleries as tabs"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1378
+msgid "Several galleries on one page, sorted by topic."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1378
+msgid "Gallery → Source “Tabs”"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1379
+msgid "Several channels in one gallery"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1379
+msgid "Mixed by date – ideal for teams and networks."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1379
+msgid "Gallery → Source “Several channels”"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1380
+msgid "Up to 200 videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1380
+msgid "Older videos too, with length and views – via your free YouTube key."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1380
+msgid "Further down on this page"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1381
+msgid "Mini player"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1381
+msgid "The video keeps playing in a corner while visitors scroll."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1381
+msgid "Gallery → Playback"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1382
+msgid "Call-to-action button"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1382
+msgid "Turns viewers into enquiries, e.g. “Book an appointment”."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1382
+#: includes/class-devenzi-video-admin.php:1383
+msgid "Gallery → Extras"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1383
+msgid "Video SEO for Google"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1383
+msgid "Structured data, so your videos can show up in Google."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1384
+msgid "Click statistics"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1384
+msgid "See which videos get played – without cookies."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1384
+msgid "“Statistics” tab"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1385
+msgid "Elementor and Divi"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1385
+msgid "Drag the gallery in as a widget or module."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1385
+msgid "In your page builder"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1415
+msgid "Unlimited galleries"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1416
+msgid "Slider, grid, player and single video"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1417
+msgid "Privacy mode and thumbnails from your server"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1418
+msgid "Design options with live preview"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1419
+msgid "Block and shortcode"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1420
+msgid "Videos per channel or playlist"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1428
+msgid "Do I have to set everything up again?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1428
+msgid "No. Your galleries, design and privacy settings stay exactly as they are – Pro simply adds more options."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1429
+msgid "What happens after one year?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1429
+msgid "Your galleries keep working. Without renewing you just get no more updates and support."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1430
+msgid "Is Pro privacy-friendly too?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1430
+msgid "Yes. All Pro features follow your privacy settings, and the statistics work without cookies or personal data."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1435
+msgid "Screenroom Pro"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1436
+msgid "Get more out of your videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1437
+msgid "More layouts, more videos and more enquiries – with the same simple editor you already know."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1439
+#: includes/class-devenzi-video-admin.php:1503
+msgid "Get Pro"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1440
+msgid "Compare Free and Pro"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1443
+#: includes/class-devenzi-video-admin.php:1501
+msgid "14-day money-back guarantee"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1444
+msgid "Settings stay as they are"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1445
+msgid "Updates and support"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1452
+msgid "videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1453
+msgid "Statistics"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1454
+msgid "Book now"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1460
+msgid "Everything in Pro"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1461
+msgid "Nine extras that make your galleries stand out."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1468
+msgid "Free and Pro compared"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1470
+msgid "Free"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1479
+msgid "Yes"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1481
+msgid "No"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1495
+msgid "All features"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1496
+msgid "Pro for one website"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1497
+msgid "per year"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1499
+msgid "All Pro features"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1500
+msgid "Updates and support for one year"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1504
+msgid "Secure checkout. Cancel any time."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1509
+msgid "Questions before buying"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1529
+msgid "Modern"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1529
+msgid "Soft corners, glass play button"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1530
+#: includes/class-devenzi-video-admin.php:1696
+msgid "Classic"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1530
+msgid "Subtle, white play button"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1531
+msgid "Minimal"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1531
+msgid "Sharp edges, no shadows"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1532
+msgid "Cinema"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1532
+msgid "Title on the image, color play button"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1535
+msgid "Navy"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1536
+msgid "Royal blue"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1537
+msgid "Petrol"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1538
+msgid "Bordeaux"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1539
+msgid "Signal orange"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1540
+msgid "Black"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1546
+msgid "Applies to all galleries. The preview shows every change right away – visitors see it after saving."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1548
+msgid "Reset to defaults"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1557
+msgid "Quick start: pick a style"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1558
+msgid "One click sets matching values. Afterwards you can adjust everything."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1559
+msgid "Style"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1571
+#: includes/class-devenzi-video-admin.php:1667
+msgid "Color"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1572
+msgid "For the play button, progress and badges. Tip: use the main color of your website."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1577
+#: includes/class-devenzi-video-admin.php:1578
+msgid "Pick your own color"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1584
+#: includes/class-devenzi-video-admin.php:1594
+msgid "Color scheme"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1584
+msgid "“Automatic” uses the text color of your theme and fits light and dark pages. Almost always the best choice."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1589
+msgid "Automatic"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1590
+msgid "Light"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1591
+msgid "Dark"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1601
+msgid "Shape and spacing"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1603
+msgid "Corners"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1607
+msgid "Space between videos"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1611
+#: includes/class-devenzi-video-admin.php:1622
+msgid "Image format"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1611
+msgid "For slider and grid. Portrait 9:16 suits Shorts perfectly – the thumbnails are cropped automatically."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1627
+#: includes/class-devenzi-video-admin.php:1637
+msgid "Card size"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1627
+msgid "How large the videos are in the slider and grid. Smaller cards show more videos side by side."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1632
+msgid "Small"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1633
+msgid "Medium"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1634
+msgid "Large"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1644
+msgid "Title, play button and effects"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1646
+#: includes/class-devenzi-video-admin.php:1655
+msgid "Title"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1651
+msgid "Below the image"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1652
+msgid "On the image"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1660
+#: includes/class-devenzi-video-admin.php:1670
+msgid "Play button"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1665
+msgid "Glass"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1666
+msgid "White"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1675
+#: includes/class-devenzi-video-admin.php:1686
+msgid "Button shape"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1680
+msgid "Circle"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1681
+msgid "Rounded square"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1682
+msgid "Wide"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1683
+msgid "Triangle only"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1691
+#: includes/class-devenzi-video-admin.php:1702
+msgid "Triangle"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1697
+msgid "Rounded"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1698
+msgid "Slim"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1699
+msgid "Outline"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1707
+#: includes/class-devenzi-video-admin.php:1717
+msgid "On hover"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1707
+msgid "What happens when visitors move the mouse over a video. Phones have no hover effect."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1712
+msgid "Zoom"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1713
+msgid "Lift"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1714
+msgid "Nothing"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1722
+msgid "Shadow and depth"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1722
+msgid "A light shadow and a gradient over the image."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1723
+msgid "Ambient glow"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1723
+msgid "The colors of the video glow softly behind the player – like the cinema mode on YouTube."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1724
+msgid "Slider moves on by itself"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1724
+msgid "Every 4 seconds – pauses as soon as someone points at it."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1729
+msgid "Advanced"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1730
+msgid "Text color"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1730
+msgid "Leave empty to use the text color of your theme."
+msgstr ""
+
+#. translators: %s: CSS custom property names.
+#: includes/class-devenzi-video-admin.php:1736
+#, php-format
+msgid "In CSS you can fine-tune everything with the custom properties %s."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1743
+msgid "Save design"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1766
+msgid "Okay"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1766
+msgid "Videos play in privacy-enhanced mode. Turn on local thumbnails for more."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1767
+msgid "Good"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1767
+msgid "Your settings are privacy-friendly."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1768
+msgid "Very good"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1768
+msgid "Your settings are especially privacy-friendly."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1776
+msgid "Our website shows videos from YouTube, a service of Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1777
+msgid "The video thumbnails are served from our own server."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1777
+msgid "The video thumbnails are loaded from YouTube servers; your IP address is transferred to Google in the process."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1778
+msgid "Before a video is loaded, we ask for your consent."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1779
+msgid "Only when you click play is the video loaded from youtube-nocookie.com (privacy-enhanced mode). Data such as your IP address is then transferred to Google, possibly also to the USA."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1780
+msgid "Legal basis: your consent (Art. 6(1)(a) GDPR) or our legitimate interest in an appealing presentation (Art. 6(1)(f) GDPR). More: https://policies.google.com/privacy"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1785
+msgid "Page opens"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1785
+msgid "Only your server"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1786
+msgid "Click on play"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1786
+msgid "Optionally with a consent notice"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1787
+msgid "Video plays"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1787
+#: includes/class-devenzi-video-admin.php:1792
+msgid "Privacy-enhanced mode"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1790
+msgid "Provider and address"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1791
+msgid "Where thumbnails come from"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1793
+msgid "Legal basis (GDPR)"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1801
+msgid "How the data flows"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1810
+msgid "Settings"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1812
+msgid "Serve thumbnails from this website (recommended)"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1812
+msgid "No connection to Google before the click."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1818
+#: includes/class-devenzi-video-admin.php:1827
+msgid "Before playing"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1818
+msgid "Ask visitors before YouTube loads?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1823
+msgid "Play right away"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1824
+msgid "Ask first"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1832
+msgid "Notice text"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1834
+msgid "Offer “Always play YouTube videos”"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1834
+msgid "Remembered in the visitor’s browser, no cookie."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1846
+msgid "Privacy check"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1849
+msgid "Thumbnails come from your server"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1849
+msgid "Thumbnails come from YouTube"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1850
+msgid "Videos play in privacy-enhanced mode"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1851
+msgid "Visitors are asked before playing"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1851
+msgid "Visitors are not asked before playing"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1852
+msgid "Mention YouTube in your privacy policy"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1859
+msgid "Text for your privacy policy"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1860
+msgid "Ready to paste, matches your settings."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1868
+msgid "Copy text"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1870
+msgid "Show text"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1873
+msgid "A suggestion, not legal advice. Please check it for your website."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1900
+msgid "How do I get the gallery onto my page?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1900
+msgid "In the block editor, add the “Screenroom” block and pick the gallery on the right. In page builders such as Elementor or BeTheme, paste the shortcode, e.g. [devenzi_video gallery=\"default\"]."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1901
+msgid "Do I need a YouTube API key?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1901
+msgid "No. The plugin uses the public video feeds of YouTube. You do not need to set up anything at Google."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1902
+msgid "Why at most 15 videos per channel or playlist?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1902
+msgid "The public feeds contain the 15 newest entries. To show older videos, pick them as a list."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1903
+msgid "A new video does not show up yet."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1903
+msgid "Lists refresh every hour. Use “Refresh now” on the right to update immediately."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1904
+msgid "Can I show only Shorts?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1904
+msgid "Yes. Choose “Shorts” for the channel and the 9:16 image format under Design – then they look like in the YouTube app."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1905
+msgid "Can I hide single videos?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1905
+msgid "Yes. In the gallery, open “Filter and hide videos” and click “Hide” next to the video. You can also filter by words in the title."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1906
+msgid "Is the plugin GDPR compliant?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1906
+msgid "It is built so that no data reaches Google before the click, and it can ask for consent first. Still mention YouTube in your privacy policy – you find a text suggestion under “Privacy”."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1907
+msgid "Does it slow down my site?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1907
+msgid "No. Video lists are loaded in the background and cached. Pages never wait for YouTube, and the player is only loaded after a click."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1918
+msgid "All"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1919
+msgid "Embedding"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1922
+msgid "Speed"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1940
+msgid "Frequently asked questions"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1941
+msgid "Topics"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1948
+msgid "Search the questions"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1949
+msgid "What are you looking for? e.g. “Shorts” or “privacy”"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1959
+msgid "Nothing found. Feel free to ask us directly – see “Need help?”."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1967
+msgid "Everything runs smoothly"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1967
+msgid "A source has a problem"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1968
+msgid "All sources were loaded successfully."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1968
+msgid "Check the channel or playlist in the gallery."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1972
+msgid "Last refresh"
+msgstr ""
+
+#. translators: %s: time span, e.g. "5 minutes".
+#: includes/class-devenzi-video-admin.php:1975
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1978
+msgid "Next refresh"
+msgstr ""
+
+#. translators: %s: time span, e.g. "40 minutes".
+#: includes/class-devenzi-video-admin.php:1981
+#, php-format
+msgid "in %s"
+msgstr ""
+
+#. translators: 1: sources without problems, 2: all sources.
+#: includes/class-devenzi-video-admin.php:1985
+msgid "Sources"
+msgstr ""
+
+#. translators: 1: sources without problems, 2: all sources.
+#: includes/class-devenzi-video-admin.php:1985
+#, php-format
+msgid "%1$d of %2$d fine"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1986
+msgid "Local thumbnails"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1986
+msgid "off"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1987
+msgid "Background refresh"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1987
+msgid "after page views"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1987
+msgid "WP-Cron"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:1990
+msgid "WP-Cron is disabled on this site. Screenroom therefore refreshes itself in the background after a page view when its data is older than two hours – visitors do not wait for it."
+msgstr ""
+
+#. translators: %s: time span, e.g. "5 minutes".
+#: includes/class-devenzi-video-admin.php:2000
+#, php-format
+msgid "YouTube did not answer. Next attempt in %s – no need to do anything."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:2005
+msgid "Refresh now"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:2013
+msgid "Need help?"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:2014
+msgid "Write to us in the support forum. With the system info we can help you faster."
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:2018
+msgid "Support forum"
+msgstr ""
+
+#: includes/class-devenzi-video-admin.php:2019
+msgid "Copy system info"
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: includes/class-devenzi-video-feed.php:296
+#, php-format
+msgid "YouTube answered with HTTP %d. Please check the channel or playlist."
+msgstr ""
+
+#: includes/class-devenzi-video-feed.php:313
+msgid "The PHP extension SimpleXML is missing on this server."
+msgstr ""
+
+#: includes/class-devenzi-video-feed.php:322
+msgid "The YouTube feed could not be read."
+msgstr ""
+
+#: includes/class-devenzi-video-migration.php:38
+msgid "Default"
+msgstr ""
+
+#: includes/class-devenzi-video-plugin.php:389
+msgid "Screenroom: this gallery does not exist."
+msgstr ""
+
+#: includes/class-devenzi-video-plugin.php:406
+msgid "Screenroom: this gallery uses a Pro feature. Activate Pro or choose another source in the gallery."
+msgstr ""
+
+#: includes/class-devenzi-video-plugin.php:413
+msgid "Screenroom: the videos are being loaded in the background and will appear shortly."
+msgstr ""
+
+#: includes/class-devenzi-video-plugin.php:416
+msgid "Screenroom: no videos found for this gallery."
+msgstr ""
+
+#. translators: %s: number of views.
+#: includes/class-devenzi-video-render.php:59
+#, php-format
+msgid "%s view"
+msgid_plural "%s views"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-devenzi-video-render.php:148
+msgid "New"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:151
+msgid "Short"
+msgstr ""
+
+#. translators: %s: video title.
+#: includes/class-devenzi-video-render.php:214
+#, php-format
+msgid "Play video: %s"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:215
+#: includes/class-devenzi-video-render.php:282
+#: includes/class-devenzi-video-render.php:284
+msgid "Play video"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:283
+msgid "Always play YouTube videos"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:285
+msgid "Close"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:286
+msgid "Previous video"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:287
+msgid "Next video"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:288
+msgid "Up next"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:289
+msgid "Play now"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:365
+msgid "Subscribe"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:395
+msgid "slide"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:411
+msgid "Previous videos"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:412
+msgid "Next videos"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:456
+msgid "Watch on YouTube"
+msgstr ""
+
+#. translators: %d: position of the video in the list.
+#: includes/class-devenzi-video-render.php:478
+#, php-format
+msgid "Video %d"
+msgstr ""
+
+#: includes/class-devenzi-video-render.php:486
+msgid "More videos"
+msgstr ""
+
+#: includes/class-devenzi-video-settings.php:478
+msgid "This video is hosted on YouTube. When you play it, data such as your IP address is transferred to Google."
+msgstr ""
+
+#: includes/class-devenzi-video-sources.php:135
+msgid "The channel could not be found. Please enter the channel URL, its @handle or its ID (starts with “UC”)."
+msgstr ""
+
+#: includes/class-devenzi-video-sources.php:141
+msgid "This is not a valid playlist link. It should contain “list=”."
+msgstr ""
+
+#: blocks/videos/index.js:28
+msgid "As set in the gallery"
+msgstr ""
+
+#: blocks/videos/index.js:42
+msgid "Gallery"
+msgstr ""
+
+#: blocks/videos/index.js:43
+msgid "The videos come from this gallery and update themselves."
+msgstr ""
+
+#: blocks/videos/index.js:48
+msgid "Edit this gallery"
+msgstr ""
+
+#: blocks/videos/index.js:52
+msgid "Only for this spot"
+msgstr ""
+
+#: blocks/videos/index.js:60
+msgid "Number of videos (0 = as set in the gallery)"
+msgstr ""
+
+#: blocks/videos/index.js:61
+msgid "Handy when the same gallery should be compact on the home page and complete on the video page."
+msgstr ""
+
+#: blocks/videos/index.js:75
+msgid "Create a gallery under “Screenroom” in the admin menu first."
+msgstr ""
+
+#: blocks/videos/block.json
+msgctxt "block title"
+msgid "Screenroom"
+msgstr ""
+
+#: blocks/videos/block.json
+msgctxt "block description"
+msgid "Show a video gallery or slider from YouTube."
+msgstr ""
+
+#: blocks/videos/block.json
+msgctxt "block keyword"
+msgid "youtube"
+msgstr ""
+
+#: blocks/videos/block.json
+msgctxt "block keyword"
+msgid "video"
+msgstr ""
+
+#: blocks/videos/block.json
+msgctxt "block keyword"
+msgid "slider"
+msgstr ""
+
+#: blocks/videos/block.json
+msgctxt "block keyword"
+msgid "gallery"
+msgstr ""
+
+#: blocks/videos/block.json
+msgctxt "block keyword"
+msgid "playlist"
+msgstr ""
+
+msgid "The channel ID starts with “UC”. Your own: on YouTube under Settings → Advanced settings. Any channel: on its page under “more” → “Share channel” → “Copy channel ID”. A link with the ID works too."
+msgstr ""
+
+msgid "Show my channel ID on YouTube"
+msgstr ""
+
+msgid "Please enter the channel ID (it starts with “UC”) or a channel link that contains it. Your own: on YouTube under Settings → Advanced settings. Any channel: on its page under “more” → “Share channel” → “Copy channel ID”."
+msgstr ""
+
+msgid "Screenroom is active twice (the free and the Pro version). Please deactivate one of them – your galleries stay."
+msgstr ""
+
+msgid "Saved."
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Could not save. Please try again."
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "This gallery can no longer be restored."
+msgstr ""
+
+msgid "Every change is saved right away."
+msgstr ""
+
+msgid "When the plugin is deleted"
+msgstr ""
+
+msgid "Remove all galleries and settings"
+msgstr ""
+
+msgid "Off: deleting the plugin keeps your galleries and settings – for example to switch to Pro. On: deleting it removes the galleries, all settings, the statistics and the stored thumbnails for good."
+msgstr ""
+
+msgid "Pause the slideshow"
+msgstr ""
+
+msgid "Play the slideshow"
+msgstr ""
+
+msgid "Shorts wall"
+msgstr ""
+
+msgid "Upright videos side by side, swipeable on phones"
+msgstr ""
+
+#, php-format
+msgid "%s is active on this site."
+msgstr ""
+
+msgid "Follow the cookie banner"
+msgstr ""
+
+msgid "If YouTube is allowed there, videos play without asking again; if not, visitors are asked first – also when “Play right away” is set."
+msgstr ""
+
+msgid "Whether a video may load follows your choice in our cookie banner."
+msgstr ""
+
+msgid "Works with Borlabs Cookie, Complianz, Real Cookie Banner, CookieYes, Cookiebot, Usercentrics and Klaro."
+msgstr ""
+
+#, php-format
+msgid "Your cookie banner (%s) decides about YouTube"
+msgstr ""
+
+msgid "Large in the row"
+msgstr ""
+
+msgid "“In place” plays the video right where it is. “Large in the row” opens it big right below its row in a grid, the other videos move down. “Lightbox” opens it large above the page, with arrows to the next videos."
+msgstr ""
+
+msgid "Theater mode"
+msgstr ""
+
+msgid "Drift"
+msgstr ""
+
+msgid "Shine"
+msgstr ""
+
+msgid "The list"
+msgstr ""
+
+msgid "Below the player, the video gets the whole width. Visitors can switch with the theater button."
+msgstr ""
+
+msgid "Beside the player"
+msgstr ""
+
+msgid "Below the player"
+msgstr ""
+
+msgid "Compact list"
+msgstr ""
+
+msgid "Title, date and a small picture – for long archives"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "As in the source"
+msgstr ""
+
+msgid "A–Z"
+msgstr ""
+
+msgid "Most viewed"
+msgstr ""
+
+msgid "Random"
+msgstr ""
+
+msgid "How the videos are sorted. “Oldest first” takes the oldest of the loaded videos, so a playlist can run from its first episode. “Random” mixes them on each page view – with a page cache, until the cache is renewed."
+msgstr ""
+
+msgid "Show the description"
+msgstr ""
+
+msgid "The start of the YouTube description below the player and on the cards – expandable, links clickable."
+msgstr ""
+
+msgid "Less"
+msgstr ""
+
+msgid "One link per line, from any channel. Shorts links work too. A link with a start time (“&t=90s”) starts there."
+msgstr ""
+
+msgid "Subtitles on"
+msgstr ""
+
+msgid "In the language of the page, where the video has them – good for accessibility and quiet offices."
+msgstr ""
+
+msgid "Start muted"
+msgstr ""
+
+msgid "Visitors turn the sound on in the player – e.g. for trade fairs or shop windows."
+msgstr ""
+
+msgid "Do plays on my website count as views on YouTube?"
+msgstr ""
+
+msgid "Visitors watch in YouTube’s own player, so YouTube can count the views. Which plays it counts is YouTube’s decision – very short ones, for example, often do not count. The plugin cannot see or change this."
+msgstr ""
+
+msgid "A video shows “Error 153”."
+msgstr ""
+
+msgid "YouTube needs to know on which website its player runs. The plugin asks the browser to tell it, but some security plugins or servers forbid that for the whole site (rule “Referrer-Policy: no-referrer”). Set this rule to “strict-origin-when-cross-origin” in the security plugin or ask your host – the status on the right shows the rule your site sends."
+msgstr ""
+
+msgid "Referrer rule"
+msgstr ""
+
+msgid "fine"
+msgstr ""
+
+#, php-format
+msgid "Your site sends the rule “%s”. The plugin gives the YouTube player its own rule, so videos should still play. If a video shows “Error 153”, set the rule to “strict-origin-when-cross-origin”."
+msgstr ""
+
+#, php-format
+msgid "%s – Screenroom Studio"
+msgstr ""
+
+msgid "Accent color, corners, play button and hover effect apply to all galleries of the website."
+msgstr ""
+
+msgid "Colors and shapes"
+msgstr ""
+
+msgid "For this gallery"
+msgstr ""
+
+msgid "How the videos are arranged"
+msgstr ""
+
+msgid "More for your visitors"
+msgstr ""
+
+msgid "Open in the studio"
+msgstr ""
+
+msgid "Open “Design”"
+msgstr ""
+
+msgid "Set under “Design” – for all galleries"
+msgstr ""
+
+msgid "Sorry, you are not allowed to edit video galleries."
+msgstr ""
+
+msgid "Studio"
+msgstr ""
+
+msgid "Titles, dates, badges, description"
+msgstr ""
+
+msgid "What happens on a click"
+msgstr ""
+
+msgid "Where they come from and which are shown"
+msgstr ""
+
+msgid "Arrows and dots"
+msgstr ""
+
+msgid "Badge"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Date and views"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgctxt "studio mode"
+msgid "Design"
+msgstr ""
+
+msgid "Edit the quote"
+msgstr ""
+
+msgid "Hidden – shown again under “Filter and hide videos”"
+msgstr ""
+
+msgid "Hide this video"
+msgstr ""
+
+msgid "In place"
+msgstr ""
+
+msgid "Mode"
+msgstr ""
+
+msgid "On YouTube"
+msgstr ""
+
+msgid "Shape and color: “Design” (all galleries)"
+msgstr ""
+
+msgid "Try it"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Views"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "The website style: it applies to every gallery without a style of its own. A gallery gets its own style in the studio, under “Colors and shapes”."
+msgstr ""
+
+msgid "Website style under “Design”"
+msgstr ""
+
+msgid "Give this gallery its own style"
+msgstr ""
+
+msgid "Color, corners, play button, effects"
+msgstr ""
+
+msgid "A style of its own"
+msgstr ""
+
+msgid "Color, corners, play button and effects for this gallery alone. Off: as on the rest of the website. Titles, dates and the like are under “What is shown”."
+msgstr ""
+
+msgid "Screenroom Studio"
+msgstr ""
+
+msgid "Edit in the studio"
+msgstr ""
+
+msgid "No gallery yet – create the first one right here."
+msgstr ""
+
+msgid "Create a gallery"
+msgstr ""
+
+msgid "Redo"
+msgstr ""
+
+msgid "Undone"
+msgstr ""
+
+msgid "Redone"
+msgstr ""
+
+msgid "Drag to change the width – double-click: back to normal"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Also for 5 or 25 websites, yearly or for life"
+msgstr ""
+
+msgid "Enjoying Screenroom?"
+msgstr ""
+
+msgid "A short review on WordPress.org helps other website owners find it – and helps us keep improving it. It takes a minute."
+msgstr ""
+
+msgid "Rate on WordPress.org"
+msgstr ""
+
+msgid "Maybe later"
+msgstr ""
+
+msgid "Already done"
+msgstr ""
+
+msgid "Something not working?"
+msgstr ""
+
+msgid "Tell us first in the support forum."
+msgstr ""
+
+msgctxt "link in the plugin list"
+msgid "Rate"
+msgstr ""
