@@ -15,6 +15,9 @@ final class Devenzi_Video_Thumbs {
 	const DIR = 'vsfy-thumbs';
 
 	// Failed downloads [ id => time ] back off, so the catch-up never stalls on a deleted video.
+	// Pictures no gallery needs any more: video ID => since when. They go after GRACE.
+	const OPT_UNUSED = 'devenzi_video_thumb_unused';
+	const GRACE      = 7 * DAY_IN_SECONDS;
 	const OPT_FAILS  = 'devenzi_video_thumb_fails';
 	const FAIL_PAUSE = 30 * MINUTE_IN_SECONDS;
 
@@ -243,14 +246,29 @@ final class Devenzi_Video_Thumbs {
 	 * @param array $keep Video IDs still in use.
 	 */
 	public static function prune( array $keep ) {
-		$loc  = self::location();
-		$keep = array_flip( $keep );
+		$loc    = self::location();
+		$keep   = array_flip( $keep );
+		$unused = (array) get_option( self::OPT_UNUSED, array() );
+		$now    = time();
+		$seen   = array();
+		// Cached pages can still show a picture for a while, so one no gallery needs waits GRACE before it goes.
 		foreach ( (array) glob( $loc['path'] . '/*.jpg' ) as $file ) {
 			$id = preg_replace( '~-s$~', '', basename( $file, '.jpg' ) );
-			if ( ! isset( $keep[ $id ] ) ) {
+			if ( isset( $keep[ $id ] ) ) {
+				continue;
+			}
+			if ( ! isset( $unused[ $id ] ) ) {
+				$unused[ $id ] = $now;
+			}
+			if ( $now - (int) $unused[ $id ] > self::GRACE ) {
 				wp_delete_file( $file );
+			} else {
+				$seen[ $id ] = true;
 			}
 		}
+		// Back in use, or gone: no longer waiting.
+		$unused = array_intersect_key( $unused, $seen );
+		update_option( self::OPT_UNUSED, $unused, false );
 		$fails = (array) get_option( self::OPT_FAILS, array() );
 		$left  = array_intersect_key( $fails, $keep );
 		if ( count( $left ) !== count( $fails ) ) {

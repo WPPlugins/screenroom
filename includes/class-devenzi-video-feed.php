@@ -248,9 +248,17 @@ final class Devenzi_Video_Feed {
 			);
 		}
 
+		$had = ! empty( $feeds[ $key ]['items'] );
 		if ( is_wp_error( $items ) ) {
 			$feeds[ $key ]['error'] = $items->get_error_message();
+		} elseif ( ! $items && $had && time() - (int) ( $feeds[ $key ]['empty_since'] ?? time() ) < DAY_IN_SECONDS ) {
+			// An empty answer after a full one is more often a YouTube hiccup than a channel without videos: the
+			// last list stays for a day, then the empty one counts.
+			$feeds[ $key ]['empty_since'] = (int) ( $feeds[ $key ]['empty_since'] ?? time() );
+			$feeds[ $key ]['error']       = __( 'YouTube answered with an empty list – the last videos stay for now.', 'screenroom' );
+			$items                        = new WP_Error( 'devenzi_video_empty', $feeds[ $key ]['error'] );
 		} else {
+			unset( $feeds[ $key ]['empty_since'] );
 			$feeds[ $key ]['items']   = $items;
 			$feeds[ $key ]['fetched'] = time();
 			$feeds[ $key ]['error']   = '';
@@ -461,8 +469,18 @@ final class Devenzi_Video_Feed {
 		$changed = false;
 
 		foreach ( $ids as $id ) {
-			if ( isset( $meta[ $id ] ) || $limit <= 0 ) {
-				continue;
+			if ( $limit <= 0 ) {
+				break;
+			}
+			// Known titles stay. A video that was private or deleted is asked again after a day (it may be back),
+			// one without a title because YouTube was busy after an hour.
+			if ( isset( $meta[ $id ] ) ) {
+				$m     = (array) $meta[ $id ];
+				$since = time() - (int) ( $m['checked'] ?? 0 );
+				$due   = ! empty( $m['unavailable'] ) ? $since > DAY_IN_SECONDS : ( '' === (string) ( $m['title'] ?? '' ) && $since > HOUR_IN_SECONDS );
+				if ( ! $due ) {
+					continue;
+				}
 			}
 			--$limit;
 
@@ -477,10 +495,13 @@ final class Devenzi_Video_Feed {
 			$code = (int) wp_remote_retrieve_response_code( $response );
 			$data = json_decode( wp_remote_retrieve_body( $response ), true );
 
-			// Cache private or deleted videos too, so they are not requested again.
+			// Private or deleted videos are noted too, with the time, so they are asked again only later. A busy
+			// YouTube (429, 5xx) changes nothing that was known.
+			$old         = isset( $meta[ $id ] ) ? (array) $meta[ $id ] : array();
 			$meta[ $id ] = array(
-				'title'       => 200 === $code && ! empty( $data['title'] ) ? sanitize_text_field( $data['title'] ) : '',
-				'unavailable' => in_array( $code, array( 401, 403, 404 ), true ),
+				'title'       => 200 === $code && ! empty( $data['title'] ) ? Devenzi_Video_Settings::text( $data['title'] ) : (string) ( $old['title'] ?? '' ),
+				'unavailable' => 200 === $code ? false : ( in_array( $code, array( 401, 403, 404 ), true ) ? true : ! empty( $old['unavailable'] ) ),
+				'checked'     => time(),
 			);
 			$changed     = true;
 		}

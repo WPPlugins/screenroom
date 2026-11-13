@@ -907,11 +907,15 @@
 				name: name ? name.value : ''
 			}, window.location.origin );
 		};
-		form.addEventListener( 'vsfy-saved', function () {
+		form.addEventListener( 'vsfy-saved', function ( e ) {
 			tell( 'saved' );
-			if ( closing ) {
+			// Changes made while that save ran are saved next; close only once nothing is left.
+			if ( closing && ! ( e.detail && e.detail.dirty ) ) {
 				tell( 'close' );
 			}
+		} );
+		form.addEventListener( 'vsfy-leave', function () {
+			tell( 'close' );
 		} );
 		form.addEventListener( 'vsfy-save-failed', function () {
 			closing = false;

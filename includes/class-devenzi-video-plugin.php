@@ -17,6 +17,8 @@ final class Devenzi_Video_Plugin {
 	const CRON_RETRY = 'devenzi_video_refresh_retry';
 	const CRON_THUMB = 'devenzi_video_thumbs'; // Catch-up for thumbnails a refresh missed.
 	const OPT_ADHOC  = 'devenzi_video_adhoc'; // Shortcode-only sources: [ hash => [ gallery, seen ] ].
+	const OPT_LOCK   = 'devenzi_video_refresh_lock'; // Start time of the running refresh.
+	const MAX_ADHOC  = 50; // Shortcode-only sources kept for the background refresh.
 	const OPT_RETRY  = 'devenzi_video_retry'; // [ attempt, at ].
 
 	/* Backoff for failed first loads; the regular refresh takes over afterwards. */
@@ -99,6 +101,25 @@ final class Devenzi_Video_Plugin {
 	 * Background refresh of galleries and ad-hoc sources.
 	 */
 	public static function refresh() {
+		// Cron, the quick refresh and "Refresh now" can meet; one run at a time, as each rewrites whole options.
+		// add_option() succeeds only once; a lock older than ten minutes is from a run that died.
+		if ( ! add_option( self::OPT_LOCK, time(), '', false ) ) {
+			if ( time() - (int) get_option( self::OPT_LOCK ) < 10 * MINUTE_IN_SECONDS ) {
+				return;
+			}
+			update_option( self::OPT_LOCK, time(), false );
+		}
+		try {
+			self::refresh_run();
+		} finally {
+			delete_option( self::OPT_LOCK );
+		}
+	}
+
+	/**
+	 * The refresh itself, see refresh().
+	 */
+	private static function refresh_run() {
 		$adhoc = get_option( self::OPT_ADHOC, array() );
 		foreach ( $adhoc as $hash => $entry ) {
 			if ( $entry['seen'] < time() - 30 * DAY_IN_SECONDS ) {
@@ -451,7 +472,17 @@ final class Devenzi_Video_Plugin {
 			return;
 		}
 
-		$known          = isset( $adhoc[ $hash ] );
+		$known = isset( $adhoc[ $hash ] );
+		// Every new combination in a shortcode would be fetched in the background; keep the newest MAX_ADHOC.
+		if ( ! $known && count( $adhoc ) >= self::MAX_ADHOC ) {
+			uasort(
+				$adhoc,
+				function ( $a, $b ) {
+					return (int) $b['seen'] - (int) $a['seen'];
+				}
+			);
+			$adhoc = array_slice( $adhoc, 0, self::MAX_ADHOC - 1, true );
+		}
 		$adhoc[ $hash ] = array(
 			'gallery' => isset( $adhoc[ $hash ] ) ? $adhoc[ $hash ]['gallery'] : $g,
 			'seen'    => time(),

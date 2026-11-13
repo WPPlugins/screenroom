@@ -4,7 +4,7 @@ Tags: youtube, video gallery, video slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -191,6 +191,15 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 2.4.1 =
+This release is about not losing work.
+* Deleted galleries stay under “Recently deleted” for 30 days and can be restored there.
+* Two windows on the same gallery no longer overwrite each other: the studio asks which version to keep. “Done” in the block editor waits until everything is saved.
+* A video that was private for a while comes back by itself; an empty answer from YouTube no longer empties a gallery, and pictures that cached pages may still show are kept for a week.
+* Names keep “%”, “&” and “<” as typed; imports keep the start times of videos; adding from the library says when a gallery is full.
+* The studio's videos column is laid out like the design column, with sections for source, selection and filters.
+* Pro: testimonials of videos not shown in the editor are kept, and deleting Pro while the free version is active works.
+
 = 2.4.0 =
 * New: set the slider's arrows and progress yourself (left, center, right, far apart or on the pictures); arrows as ring, filled, glass or arrow only, in three sizes; progress as lines, dots, a number (“2 / 8”), a bar or none.
 * The studio: click the arrows or the progress to set them right there, and every choice shows the gallery with it while you point at it.
@@ -251,6 +260,9 @@ Google Privacy Policy: https://policies.google.com/privacy
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.4.1 =
+Keeps your work safe: a trash for galleries, a question instead of overwriting from a second window, and fixes for feeds and pictures.
 
 = 2.4.0 =
 Set the slider's arrows and progress, and choose looks from pictures in the studio. Your galleries look as before until you change them.

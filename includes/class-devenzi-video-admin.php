@@ -171,6 +171,7 @@ final class Devenzi_Video_Admin {
 				'previewUrl'    => rest_url( 'devenzi-video/v1/preview' ),
 				'restUrl'       => rest_url( 'devenzi-video/v1/' ),
 				'listUrl'       => self::url(),
+				'maxManual'     => Devenzi_Video_Settings::MAX_MANUAL,
 				'confirmDelete' => self::confirm_delete(),
 				'nonce'         => wp_create_nonce( 'wp_rest' ),
 				// Core endpoint for renewing the REST nonce in long-lived tabs.
@@ -196,7 +197,14 @@ final class Devenzi_Video_Admin {
 					'badLinks'      => __( 'Left out – not a YouTube video link: %s', 'screenroom' ),
 					/* translators: %s: name of the gallery. */
 					'askDelete'     => __( 'Delete “%s”?', 'screenroom' ),
-					'askDeleteText' => __( 'Pages that show it will show nothing. You can bring it back for an hour.', 'screenroom' ),
+					'askDeleteText' => __( 'Pages that show it will show nothing. It stays under “Recently deleted” for 30 days.', 'screenroom' ),
+					'conflictText'  => __( 'Your changes are not saved yet. Load the newer version (your changes made here since are dropped), or keep yours (the other changes are replaced).', 'screenroom' ),
+					'loadNewer'     => __( 'Load the newer one', 'screenroom' ),
+					'keepMine'      => __( 'Keep mine', 'screenroom' ),
+					'goneText'      => __( 'It is under “Recently deleted”. Bring it back to keep working on it – or leave it deleted; your changes since then are dropped.', 'screenroom' ),
+					'goneForGood'   => __( 'It cannot be brought back from here any more; your changes since then are dropped.', 'screenroom' ),
+					'bringBack'     => __( 'Bring it back', 'screenroom' ),
+					'leaveDeleted'  => __( 'Leave it deleted', 'screenroom' ),
 					'dontAsk'       => __( 'Don’t ask again', 'screenroom' ),
 					'delete'        => __( 'Delete', 'screenroom' ),
 					'cancel'        => __( 'Cancel', 'screenroom' ),
@@ -213,6 +221,8 @@ final class Devenzi_Video_Admin {
 					'addWord'       => __( 'Type a word, press Enter', 'screenroom' ),
 					/* translators: 1: number of videos, 2: name of the gallery. */
 					'libAdded'      => __( '%1$d added to “%2$s”.', 'screenroom' ),
+					/* translators: 1: videos that did not fit, 2: videos a hand-picked gallery holds */
+					'libLeft'       => __( '%1$d did not fit – a hand-picked gallery holds %2$d videos.', 'screenroom' ),
 					'libNone'       => __( 'All of them are in it already.', 'screenroom' ),
 					'libHidden'     => __( 'Hidden in every gallery.', 'screenroom' ),
 					'libShown'      => __( 'Shown again.', 'screenroom' ),

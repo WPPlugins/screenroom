@@ -381,6 +381,12 @@ final class Devenzi_Video_Sources {
 				$rest[] = $item['id'];
 			}
 		}
-		return array_values( array_unique( array_merge( $first, $rest ) ) );
+		/**
+		 * Filters the videos whose pictures are kept locally, e.g. a live stream put first at render time.
+		 *
+		 * @param string[] $ids       Video IDs.
+		 * @param array    $galleries Galleries.
+		 */
+		return array_values( array_unique( (array) apply_filters( 'devenzi_video_thumb_ids', array_merge( $first, $rest ), $galleries ) ) );
 	}
 }

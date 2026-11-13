@@ -32,6 +32,12 @@ final class Devenzi_Video_Settings {
 	const ORDERS     = array( 'source', 'newest', 'oldest', 'title', 'views', 'random' );
 	const MAX_MANUAL = 50;
 
+	/**
+	 * Deleted galleries, kept for TRASH_DAYS: slug => [ gallery, deleted (timestamp) ].
+	 */
+	const OPT_TRASH  = 'devenzi_video_trash';
+	const TRASH_DAYS = 30;
+
 	/* Appearance choices. */
 	const SCHEMES    = array( 'auto', 'light', 'dark' );
 	const RATIOS     = array( '16x9', '4x3', '1x1', '9x16' );
@@ -158,8 +164,111 @@ final class Devenzi_Video_Settings {
 	public static function save_gallery( $slug, array $gallery ) {
 		$all                 = get_option( self::OPT_GALLERIES, array() );
 		$gallery['modified'] = time();
-		$all[ $slug ]        = $gallery;
+		// Version stamp, new on every save: the studio sends the one it started from, so a save over a newer
+		// version (another tab, a colleague, the library) is refused instead of replacing it.
+		$gallery['rev'] = wp_generate_uuid4();
+		$all[ $slug ]   = $gallery;
 		update_option( self::OPT_GALLERIES, $all, true );
+	}
+
+	/**
+	 * Plain text from a field, like sanitize_text_field() but keeping what people type: "20%ab" stays (WordPress
+	 * would drop "%ab" as an encoded byte) and a lone "<" stays "<" instead of "&lt;". Every output escapes it.
+	 *
+	 * @param mixed $s Text.
+	 * @return string
+	 */
+	public static function text( $s ) {
+		return self::keep_typed( 'sanitize_text_field', $s );
+	}
+
+	/**
+	 * Like text(), keeping line breaks (sanitize_textarea_field()).
+	 *
+	 * @param mixed $s Text.
+	 * @return string
+	 */
+	public static function area( $s ) {
+		return self::keep_typed( 'sanitize_textarea_field', $s );
+	}
+
+	/**
+	 * Runs a WordPress text sanitizer with "%" set aside and the entities it adds turned back.
+	 *
+	 * @param callable $clean Sanitizer.
+	 * @param mixed    $s     Text.
+	 * @return string
+	 */
+	private static function keep_typed( $clean, $s ) {
+		$pct = "\u{E000}"; // A private-use character no sanitizer touches.
+		$out = call_user_func( $clean, str_replace( '%', $pct, str_replace( $pct, '', is_scalar( $s ) ? (string) $s : '' ) ) );
+		// After a lone "<" WordPress escapes the rest of the text ("&lt;3 &amp; …"); turn that back.
+		return wp_specialchars_decode( str_replace( $pct, '%', $out ), ENT_QUOTES );
+	}
+
+	/**
+	 * Deleted galleries still to be restored, newest first; older ones than TRASH_DAYS are dropped.
+	 *
+	 * @return array Slug => [ gallery, deleted ].
+	 */
+	public static function trashed() {
+		$trash = (array) get_option( self::OPT_TRASH, array() );
+		$keep  = array_filter(
+			$trash,
+			function ( $t ) {
+				return is_array( $t ) && isset( $t['gallery'] ) && is_array( $t['gallery'] ) && (int) ( $t['deleted'] ?? 0 ) > time() - self::TRASH_DAYS * DAY_IN_SECONDS;
+			}
+		);
+		if ( count( $keep ) !== count( $trash ) ) {
+			update_option( self::OPT_TRASH, $keep, false );
+		}
+		uasort(
+			$keep,
+			function ( $a, $b ) {
+				return (int) $b['deleted'] - (int) $a['deleted'];
+			}
+		);
+		return $keep;
+	}
+
+	/**
+	 * Moves a gallery to "Recently deleted".
+	 *
+	 * @param string $slug Gallery slug.
+	 * @return bool Whether there was such a gallery.
+	 */
+	public static function trash_gallery( $slug ) {
+		$g = self::gallery( $slug );
+		if ( ! $g ) {
+			return false;
+		}
+		$trash          = self::trashed();
+		$trash[ $slug ] = array(
+			'gallery' => $g,
+			'deleted' => time(),
+		);
+		update_option( self::OPT_TRASH, $trash, false );
+		self::delete_gallery( $slug );
+		return true;
+	}
+
+	/**
+	 * Brings a deleted gallery back, under its own slug or, if that is taken by now, under a new one.
+	 *
+	 * @param string $slug Slug it had.
+	 * @return string|WP_Error The slug it has now.
+	 */
+	public static function restore_gallery( $slug ) {
+		$trash = self::trashed();
+		if ( empty( $trash[ $slug ] ) ) {
+			return new WP_Error( 'devenzi_video_gallery', __( 'This gallery can no longer be restored.', 'screenroom' ), array( 'status' => 410 ) );
+		}
+		$g   = $trash[ $slug ]['gallery'];
+		$now = self::gallery( $slug ) ? self::unique_slug( (string) ( $g['name'] ?? $slug ) ) : $slug;
+		self::save_gallery( $now, $g );
+		unset( $trash[ $slug ] );
+		update_option( self::OPT_TRASH, $trash, false );
+		return $now;
 	}
 
 	/**
@@ -180,7 +289,9 @@ final class Devenzi_Video_Settings {
 	 * @return string
 	 */
 	public static function unique_slug( $name ) {
-		$base = sanitize_title( $name );
+		// Only what the routes and shortcodes accept: sanitize_title() keeps "%ab" and encodes non-Latin letters
+		// as "%e4…", which no route matches.
+		$base = trim( (string) preg_replace( '/-+/', '-', sanitize_key( preg_replace( '/%[0-9a-f]{2}/i', '', sanitize_title( $name ) ) ) ), '-' );
 		$base = '' !== $base ? $base : 'gallery';
 		$all  = self::galleries();
 		$slug = $base;
@@ -285,15 +396,15 @@ final class Devenzi_Video_Settings {
 		$g = wp_parse_args( $old, self::gallery_defaults() );
 
 		// Force re-resolution when the channel input changed.
-		if ( isset( $in['channel_input'] ) && sanitize_text_field( $in['channel_input'] ) !== $g['channel_input'] ) {
+		if ( isset( $in['channel_input'] ) && self::text( $in['channel_input'] ) !== $g['channel_input'] ) {
 			$g['channel_id'] = '';
 		}
 
-		$g['name']           = isset( $in['name'] ) ? sanitize_text_field( $in['name'] ) : $g['name'];
+		$g['name']           = isset( $in['name'] ) ? self::text( $in['name'] ) : $g['name'];
 		$g['source']         = self::choice( $in, 'source', self::sources(), $g['source'] );
-		$g['channel_input']  = isset( $in['channel_input'] ) ? sanitize_text_field( $in['channel_input'] ) : $g['channel_input'];
+		$g['channel_input']  = isset( $in['channel_input'] ) ? self::text( $in['channel_input'] ) : $g['channel_input'];
 		$g['content']        = self::choice( $in, 'content', self::CONTENTS, $g['content'] );
-		$g['playlist_input'] = isset( $in['playlist_input'] ) ? sanitize_text_field( $in['playlist_input'] ) : $g['playlist_input'];
+		$g['playlist_input'] = isset( $in['playlist_input'] ) ? self::text( $in['playlist_input'] ) : $g['playlist_input'];
 		$g['count']          = isset( $in['count'] ) ? max( 1, min( self::max_count(), absint( $in['count'] ) ) ) : $g['count'];
 		$g['layout']         = self::choice( $in, 'layout', self::layouts(), $g['layout'] );
 		$g['open']           = self::choice( $in, 'open', self::OPEN_MODES, $g['open'] );
@@ -303,8 +414,8 @@ final class Devenzi_Video_Settings {
 		$g['nav_size']       = self::choice( $in, 'nav_size', self::NAV_SIZES, $g['nav_size'] );
 		$g['nav_progress']   = self::choice( $in, 'nav_progress', self::NAV_PROGRESS, $g['nav_progress'] );
 		$g['order']          = self::choice( $in, 'order', self::ORDERS, $g['order'] );
-		$g['include_words']  = isset( $in['include_words'] ) ? sanitize_text_field( $in['include_words'] ) : $g['include_words'];
-		$g['exclude_words']  = isset( $in['exclude_words'] ) ? sanitize_text_field( $in['exclude_words'] ) : $g['exclude_words'];
+		$g['include_words']  = isset( $in['include_words'] ) ? self::text( $in['include_words'] ) : $g['include_words'];
+		$g['exclude_words']  = isset( $in['exclude_words'] ) ? self::text( $in['exclude_words'] ) : $g['exclude_words'];
 
 		foreach ( array( 'show_title', 'show_date', 'show_views', 'show_new', 'show_desc', 'show_subscribe', 'autonext', 'captions', 'muted' ) as $flag ) {
 			$g[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
@@ -592,11 +703,18 @@ final class Devenzi_Video_Settings {
 	 * @return array
 	 */
 	public static function sanitize_privacy( $in ) {
+		// The old "remove" switch lived here; general_defaults() still falls back to it. Saving Privacy drops it,
+		// so move it to General first instead of switching it off on the way.
+		$old = (array) get_option( self::OPT_PRIVACY, array() );
+		$gen = get_option( self::OPT_GENERAL, null );
+		if ( isset( $old['remove'] ) && ( ! is_array( $gen ) || ! isset( $gen['remove'] ) ) ) {
+			update_option( self::OPT_GENERAL, array( 'remove' => empty( $old['remove'] ) ? 0 : 1 ) + ( is_array( $gen ) ? $gen : array() ) );
+		}
 		$in = (array) $in;
 		return array(
 			'local_thumbs'     => empty( $in['local_thumbs'] ) ? 0 : 1,
 			'consent'          => isset( $in['consent'] ) && in_array( $in['consent'], array( 'off', 'ask' ), true ) ? $in['consent'] : 'off',
-			'consent_text'     => isset( $in['consent_text'] ) ? sanitize_textarea_field( $in['consent_text'] ) : '',
+			'consent_text'     => isset( $in['consent_text'] ) ? self::area( $in['consent_text'] ) : '',
 			'consent_remember' => empty( $in['consent_remember'] ) ? 0 : 1,
 			'consent_banner'   => empty( $in['consent_banner'] ) ? 0 : 1,
 		);

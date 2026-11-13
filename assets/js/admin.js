@@ -174,7 +174,10 @@
 		} ).then( function ( res ) {
 			return res.json().then( function ( data ) {
 				if ( ! res.ok ) {
-					throw new Error( ( data && data.message ) || i18n.saveError );
+					var err = new Error( ( data && data.message ) || i18n.saveError );
+					err.code = data && data.code;
+					err.data = ( data && data.data ) || {};
+					throw err;
 				}
 				return data;
 			} );
@@ -264,6 +267,17 @@
 			toast( err.message, null, true );
 		} );
 	}
+	$$( '[data-vsfy-restore]' ).forEach( function ( b ) {
+		b.addEventListener( 'click', function () {
+			b.disabled = true;
+			send( 'galleries/' + b.getAttribute( 'data-vsfy-restore' ) + '/restore', 'POST' ).then( function () {
+				location.reload();
+			} ).catch( function ( err ) {
+				b.disabled = false;
+				toast( err.message, null, true );
+			} );
+		} );
+	} );
 	$$( '[data-vsfy-flash].is-ok' ).forEach( function ( el ) {
 		toast( el.textContent.trim() );
 		el.remove();
@@ -885,7 +899,7 @@
 							g.count += data.added;
 							markIn( list, data.name, data.url );
 							clear();
-							toast( data.added ? i18n.libAdded.replace( '%1$d', data.added ).replace( '%2$s', data.name ) : i18n.libNone );
+							toast( ( data.added ? i18n.libAdded.replace( '%1$d', data.added ).replace( '%2$s', data.name ) : i18n.libNone ) + ( data.left ? ' ' + i18n.libLeft.replace( '%1$d', data.left ).replace( '%2$d', cfg.maxManual ) : '' ), null, !! data.left );
 						}, fail );
 					} );
 					wrap.appendChild( b );
@@ -1320,6 +1334,10 @@
 				form.dispatchEvent( new CustomEvent( 'vsfy-saved', { detail: { fresh: true } } ) );
 				return;
 			}
+			// Waits for the choice between two versions, or whether to bring a deleted gallery back.
+			if ( asking ) {
+				return;
+			}
 			if ( saving ) {
 				again = true;
 				return;
@@ -1331,6 +1349,7 @@
 				if ( ! slug ) {
 					adopt( res );
 				}
+				setRev( res.rev );
 				// If the form changed during the request, it stays dirty; the next save is already scheduled.
 				if ( formState() === sent ) {
 					dirty = false;
@@ -1346,8 +1365,13 @@
 				lastNotice = 'unresolved' === res.notice ? res.message : '';
 			} ).catch( function ( err ) {
 				showState( 'error' );
-				toast( err.message, null, true );
 				form.dispatchEvent( new CustomEvent( 'vsfy-save-failed' ) );
+				if ( 'devenzi_video_conflict' === err.code || 'devenzi_video_gone' === err.code ) {
+					again = false;
+					askVersion( err );
+					return;
+				}
+				toast( err.message, null, true );
 			} ).then( function () {
 				saving = false;
 				if ( again ) {
@@ -1356,11 +1380,80 @@
 				}
 			} );
 		};
-		// Without the slug, which a new gallery only gets from its first save.
+		// Without the slug and version, which a save itself changes.
 		var formState = function () {
 			var p = new URLSearchParams( new FormData( form ) );
 			p.delete( 'slug' );
+			p.delete( 'rev' );
 			return p.toString();
+		};
+		var asking = false;
+		var setRev = function ( rev ) {
+			var field = $( 'input[name=rev]', form );
+			if ( field && 'string' === typeof rev ) {
+				field.value = rev;
+			}
+		};
+		// Saved elsewhere in the meantime: load that version (changes here since are dropped) or keep this one
+		// (the other changes are replaced). Deleted elsewhere: bring it back, or leave it deleted.
+		var askVersion = function ( err ) {
+			asking = true;
+			$$( '.vsfya-ask' ).forEach( function ( el ) {
+				el.remove();
+			} );
+			var gone = 'devenzi_video_gone' === err.code;
+			var box = document.createElement( 'div' );
+			box.className = 'vsfya-ask vsfya-ask--version';
+			box.setAttribute( 'role', 'alertdialog' );
+			box.innerHTML = '<strong></strong><p></p><div class="vsfya-ask-btns"><button type="button" class="vsfya-btn" data-no></button><button type="button" class="vsfya-btn vsfya-btn--primary" data-yes></button></div>';
+			box.querySelector( 'strong' ).textContent = err.message;
+			box.querySelector( 'p' ).textContent = gone ? ( err.data.trashed ? i18n.goneText : i18n.goneForGood ) : i18n.conflictText;
+			box.querySelector( '[data-no]' ).textContent = gone ? i18n.leaveDeleted : i18n.loadNewer;
+			box.querySelector( '[data-yes]' ).textContent = gone ? i18n.bringBack : i18n.keepMine;
+			if ( gone && ! err.data.trashed ) {
+				box.querySelector( '[data-yes]' ).remove();
+			}
+			box.setAttribute( 'aria-label', err.message );
+			document.body.appendChild( box );
+			var r = ( stateBox || form ).getBoundingClientRect();
+			box.style.top = Math.min( r.bottom + 8, window.innerHeight - box.offsetHeight - 12 ) + 'px';
+			box.style.left = Math.max( 12, Math.min( r.left, window.innerWidth - box.offsetWidth - 12 ) ) + 'px';
+			box.querySelector( gone && ! err.data.trashed ? '[data-no]' : '[data-yes]' ).focus();
+			box.querySelector( '[data-no]' ).addEventListener( 'click', function () {
+				dirty = false;
+				form.removeAttribute( 'data-dirty' );
+				if ( gone && window.parent !== window ) {
+					form.dispatchEvent( new CustomEvent( 'vsfy-leave' ) );
+				} else if ( gone ) {
+					location.href = cfg.listUrl;
+				} else {
+					location.reload();
+				}
+			} );
+			var yes = box.querySelector( '[data-yes]' );
+			if ( yes ) {
+				yes.addEventListener( 'click', function () {
+					yes.disabled = true;
+					var go = gone ? send( 'galleries/' + form.getAttribute( 'data-slug' ) + '/restore', 'POST' ).then( function ( res ) {
+						// Its slug was taken in the meantime: it came back under a new one.
+						if ( res.restored !== form.getAttribute( 'data-slug' ) ) {
+							form.setAttribute( 'data-slug', res.restored );
+							$( 'input[name=slug]', form ).value = res.restored;
+							history.replaceState( null, '', res.url + ( /[?&]embed=1/.test( window.location.search ) ? '&embed=1' : '' ) );
+						}
+						return res.rev;
+					} ) : Promise.resolve( err.data.rev );
+					go.then( function ( rev ) {
+						setRev( rev );
+						asking = false;
+						box.remove();
+						saveGallery();
+					} ).catch( function ( e2 ) {
+						yes.disabled = false;
+						toast( e2.message, null, true );
+					} );
+				} );
+			}
 		};
 		// Turns the new-gallery page into the saved gallery's page without a reload.
 		var adopt = function ( res ) {

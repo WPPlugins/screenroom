@@ -104,7 +104,7 @@ trait Devenzi_Video_Admin_Actions {
 	public static function preview( WP_REST_Request $request ) {
 		$slug   = sanitize_key( (string) $request->get_param( 'slug' ) );
 		$base   = $slug ? Devenzi_Video_Settings::gallery( $slug ) : null;
-		$raw    = (array) $request->get_param( 'gallery' );
+		$raw    = map_deep( (array) $request->get_param( 'gallery' ), array( 'Devenzi_Video_Settings', 'area' ) );
 		$g      = $raw ? Devenzi_Video_Settings::sanitize_gallery( $raw, $base ? $base : array() ) : $base;
 		$a_raw  = $request->get_param( 'appearance' );
 		$p_raw  = $request->get_param( 'privacy' );
@@ -236,7 +236,7 @@ trait Devenzi_Video_Admin_Actions {
 		check_admin_referer( 'devenzi_video_save_gallery' );
 
 		$slug  = isset( $_POST['slug'] ) ? sanitize_key( wp_unslash( $_POST['slug'] ) ) : '';
-		$raw   = isset( $_POST['devenzi_video_gallery'] ) && is_array( $_POST['devenzi_video_gallery'] ) ? map_deep( wp_unslash( $_POST['devenzi_video_gallery'] ), 'sanitize_textarea_field' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via map_deep and again field by field in store_gallery().
+		$raw   = isset( $_POST['devenzi_video_gallery'] ) && is_array( $_POST['devenzi_video_gallery'] ) ? map_deep( wp_unslash( $_POST['devenzi_video_gallery'] ), array( 'Devenzi_Video_Settings', 'area' ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via map_deep and again field by field in store_gallery().
 		$saved = self::store_gallery( $slug, $raw );
 		if ( $saved['message'] ) {
 			set_transient( 'devenzi_video_notice_' . get_current_user_id(), $saved['message'], MINUTE_IN_SECONDS );
@@ -315,7 +315,7 @@ trait Devenzi_Video_Admin_Actions {
 		if ( 'general' === $group ) {
 			$clean = Devenzi_Video_Settings::sanitize_general( $raw );
 			update_option( Devenzi_Video_Settings::OPT_GENERAL, $clean );
-			return rest_ensure_response( array( 'saved' => $clean ) );
+			return self::stored( Devenzi_Video_Settings::OPT_GENERAL, $clean );
 		}
 		if ( 'prefs' === $group ) {
 			$ask = ! empty( $raw['confirm_delete'] );
@@ -325,9 +325,24 @@ trait Devenzi_Video_Admin_Actions {
 		if ( 'appearance' === $group ) {
 			$clean = Devenzi_Video_Settings::sanitize_appearance( $raw );
 			update_option( Devenzi_Video_Settings::OPT_APPEARANCE, $clean );
-		} else {
-			$clean = Devenzi_Video_Settings::sanitize_privacy( $raw );
-			update_option( Devenzi_Video_Settings::OPT_PRIVACY, $clean );
+			return self::stored( Devenzi_Video_Settings::OPT_APPEARANCE, $clean );
+		}
+		$clean = Devenzi_Video_Settings::sanitize_privacy( $raw );
+		update_option( Devenzi_Video_Settings::OPT_PRIVACY, $clean );
+		return self::stored( Devenzi_Video_Settings::OPT_PRIVACY, $clean );
+	}
+
+	/**
+	 * Answers "saved" only when the option now holds the values (update_option() is false also for "no change").
+	 *
+	 * @param string $option Option name.
+	 * @param array  $clean  Values meant to be stored.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private static function stored( $option, array $clean ) {
+		wp_cache_delete( $option, 'options' );
+		if ( get_option( $option ) != $clean ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- Values may come back as strings from the database.
+			return new WP_Error( 'devenzi_video_not_saved', __( 'The settings could not be saved. Please try again.', 'screenroom' ), array( 'status' => 500 ) );
 		}
 		return rest_ensure_response( array( 'saved' => $clean ) );
 	}
@@ -339,28 +354,50 @@ trait Devenzi_Video_Admin_Actions {
 	 * @return WP_REST_Response
 	 */
 	public static function rest_save_gallery( WP_REST_Request $request ) {
-		$raw          = map_deep( (array) $request->get_param( 'devenzi_video_gallery' ), 'sanitize_textarea_field' );
-		$saved        = self::store_gallery( sanitize_key( (string) $request['slug'] ), $raw );
+		$slug = sanitize_key( (string) $request['slug'] );
+		$base = $request->get_param( 'rev' );
+		if ( '' !== $slug && null !== $base ) {
+			$old = Devenzi_Video_Settings::gallery( $slug );
+			// Deleted in another window: saving would make it again under a new slug, so ask instead.
+			if ( ! $old ) {
+				return new WP_Error(
+					'devenzi_video_gone',
+					__( 'This gallery was deleted in the meantime.', 'screenroom' ),
+					array(
+						'status'  => 409,
+						'trashed' => isset( Devenzi_Video_Settings::trashed()[ $slug ] ),
+					)
+				);
+			}
+			if ( ! hash_equals( (string) ( $old['rev'] ?? '' ), (string) $base ) ) {
+				return new WP_Error(
+					'devenzi_video_conflict',
+					__( 'This gallery was saved elsewhere in the meantime.', 'screenroom' ),
+					array(
+						'status' => 409,
+						'rev'    => (string) ( $old['rev'] ?? '' ),
+					)
+				);
+			}
+		}
+		$raw          = map_deep( (array) $request->get_param( 'devenzi_video_gallery' ), array( 'Devenzi_Video_Settings', 'area' ) );
+		$saved        = self::store_gallery( $slug, $raw );
 		$saved['url'] = self::studio_url( $saved['slug'] );
+		$saved['rev'] = (string) ( Devenzi_Video_Settings::gallery( $saved['slug'] )['rev'] ?? '' );
 		return rest_ensure_response( $saved );
 	}
 
 	/**
-	 * REST: deletes a gallery, keeping it restorable for an hour.
+	 * REST: moves a gallery to "Recently deleted".
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function rest_delete_gallery( WP_REST_Request $request ) {
 		$slug = sanitize_key( (string) $request['slug'] );
-		$g    = $slug ? Devenzi_Video_Settings::gallery( $slug ) : null;
-		if ( ! $g ) {
+		if ( ! $slug || ! Devenzi_Video_Settings::trash_gallery( $slug ) ) {
 			return new WP_Error( 'devenzi_video_gallery', __( 'This gallery does not exist.', 'screenroom' ), array( 'status' => 404 ) );
 		}
-		$trash          = (array) get_transient( 'devenzi_video_trash_' . get_current_user_id() );
-		$trash[ $slug ] = $g;
-		set_transient( 'devenzi_video_trash_' . get_current_user_id(), $trash, HOUR_IN_SECONDS );
-		Devenzi_Video_Settings::delete_gallery( $slug );
 		Devenzi_Video_Purge::galleries( array( $slug ) );
 		Devenzi_Video_Plugin::refresh_soon();
 		return rest_ensure_response( array( 'deleted' => $slug ) );
@@ -373,17 +410,20 @@ trait Devenzi_Video_Admin_Actions {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function rest_restore_gallery( WP_REST_Request $request ) {
-		$slug  = sanitize_key( (string) $request['slug'] );
-		$trash = (array) get_transient( 'devenzi_video_trash_' . get_current_user_id() );
-		if ( empty( $trash[ $slug ] ) || Devenzi_Video_Settings::gallery( $slug ) ) {
-			return new WP_Error( 'devenzi_video_gallery', __( 'This gallery can no longer be restored.', 'screenroom' ), array( 'status' => 410 ) );
+		$now = Devenzi_Video_Settings::restore_gallery( sanitize_key( (string) $request['slug'] ) );
+		if ( is_wp_error( $now ) ) {
+			return $now;
 		}
-		Devenzi_Video_Settings::save_gallery( $slug, $trash[ $slug ] );
-		unset( $trash[ $slug ] );
-		set_transient( 'devenzi_video_trash_' . get_current_user_id(), $trash, HOUR_IN_SECONDS );
-		Devenzi_Video_Purge::galleries( array( $slug ) );
+		Devenzi_Video_Purge::galleries( array( $now ) );
 		Devenzi_Video_Plugin::refresh_soon();
-		return rest_ensure_response( array( 'restored' => $slug ) );
+		return rest_ensure_response(
+			array(
+				'restored' => $now,
+				'url'      => self::studio_url( $now ),
+				// Restoring saves it, so an open studio goes on from this version.
+				'rev'      => (string) ( Devenzi_Video_Settings::gallery( $now )['rev'] ?? '' ),
+			)
+		);
 	}
 
 	/**
@@ -396,7 +436,7 @@ trait Devenzi_Video_Admin_Actions {
 		$slug = isset( $_GET['gallery'] ) ? sanitize_key( wp_unslash( $_GET['gallery'] ) ) : '';
 		check_admin_referer( 'devenzi_video_delete_gallery_' . $slug );
 
-		Devenzi_Video_Settings::delete_gallery( $slug );
+		Devenzi_Video_Settings::trash_gallery( $slug );
 		Devenzi_Video_Purge::galleries( array( $slug ) );
 		Devenzi_Video_Plugin::refresh_soon();
 

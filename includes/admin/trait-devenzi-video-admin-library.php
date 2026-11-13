@@ -228,7 +228,12 @@ trait Devenzi_Video_Admin_Library {
 				$slug        = Devenzi_Video_Settings::unique_slug( $g['name'] );
 				Devenzi_Video_Settings::save_gallery( $slug, $g );
 				Devenzi_Video_Plugin::refresh_now();
-				return rest_ensure_response( array( 'url' => self::studio_url( $slug ) ) );
+				return rest_ensure_response(
+					array(
+						'url'  => self::studio_url( $slug ),
+						'left' => max( 0, count( $ids ) - Devenzi_Video_Settings::MAX_MANUAL ),
+					)
+				);
 
 			case 'add':
 				$slug = sanitize_key( (string) $request->get_param( 'slug' ) );
@@ -237,6 +242,10 @@ trait Devenzi_Video_Admin_Library {
 					return new WP_Error( 'devenzi_video_gallery', __( 'Videos can only be added to a gallery with “Own selection”.', 'screenroom' ), array( 'status' => 400 ) );
 				}
 				$new = array_values( array_diff( $ids, (array) $g['videos'] ) );
+				// A hand-picked list holds MAX_MANUAL videos; what does not fit is named, not dropped silently.
+				$room = max( 0, Devenzi_Video_Settings::MAX_MANUAL - count( (array) $g['videos'] ) );
+				$left = max( 0, count( $new ) - $room );
+				$new  = array_slice( $new, 0, $room );
 				Devenzi_Video_Library::lend_titles( $new );
 				$g['videos'] = Devenzi_Video_Settings::parse_video_list( array_merge( (array) $g['videos'], $new ) );
 				Devenzi_Video_Settings::save_gallery( $slug, $g );
@@ -244,6 +253,7 @@ trait Devenzi_Video_Admin_Library {
 				return rest_ensure_response(
 					array(
 						'added' => count( $new ),
+						'left'  => $left,
 						'name'  => $g['name'] ? $g['name'] : $slug,
 						'url'   => self::studio_url( $slug ),
 					)

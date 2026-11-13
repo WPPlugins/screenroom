@@ -289,3 +289,26 @@ body.is-trying .vsfs .vsfs-page { container-type: inline-size; }
 .vsfs .vsfs-chip[aria-pressed="true"], .vsfs .vsfs-segs button[aria-pressed="true"] { background: var(--dz-ink); color: #fff; box-shadow: none; }
 .vsfs .vsfs-chip::before { content: ""; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: .5; }
 .vsfs .vsfs-chip[aria-pressed="true"]::before { background: #4ade80; box-shadow: none; opacity: 1; }
+
+/* Videos panel: field heads like the setting rows of the design panel. */
+.vsfs-fh { display: flex; align-items: flex-start; gap: 12px; margin: 22px 0 10px; }
+.vsfs-sect > .vsfs-sh + .vsfs-fh, .vsfs-field > .vsfs-fh:first-child { margin-top: 0; }
+.vsfs-fh .vsfya-set-ic { width: 34px; height: 34px; }
+.vsfs-fh-text { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-top: 1px; }
+.vsfs .vsfs-fh-text strong, .vsfs .vsfs-fh-text label { margin: 0; font-size: 13.5px; font-weight: 650; line-height: 1.35; color: var(--dz-ink); }
+.vsfs-fh-text small { margin-top: 2px; font-size: 12px; line-height: 1.45; color: var(--a-muted); }
+.vsfs-field { margin-top: 22px; }
+.vsfs-field .vsfya-seg { width: 100%; }
+.vsfs-field .vsfya-stepper { margin-left: 46px; }
+.vsfs-left .vsfya-tiles { margin-bottom: 0; }
+.vsfs-left .vsfya-found { margin-top: 14px; }
+.vsfs-left .vsfya-filter-grid { grid-template-columns: 1fr; }
+.vsfs-left .vsfs-sect + .vsfs-sect { padding-top: 22px; }
+/* Hiding single videos: compact rows instead of large pictures, the panel is narrow. */
+.vsfs-left .vsfya-hide-list { grid-template-columns: 1fr; gap: 6px; }
+.vsfs-left .vsfya-hide-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: 10px; background: #fff; box-shadow: var(--dz-hauch); }
+.vsfs-left .vsfya-hide-item img { grid-area: 1 / 1; width: 64px; border-radius: 6px; }
+.vsfs-left .vsfya-hide-item span { grid-area: 1 / 2; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; font-size: 12px; }
+.vsfs-left .vsfya-hide-item b { position: static; grid-area: 1 / 3; background: var(--dz-sunken); color: var(--dz-ink); font-weight: 600; }
+.vsfs-left .vsfya-hide-item input:checked ~ b { background: #c0263c; color: #fff; }
+.vsfs-left .vsfya-hide-item input:checked ~ span { color: var(--a-muted); text-decoration: line-through; }

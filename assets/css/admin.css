@@ -1053,6 +1053,14 @@
 .vsfya-ask p { margin: 0 0 10px; color: var(--a-muted); font-size: 12.5px; line-height: 1.45; }
 .vsfya-ask-check { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 12.5px; cursor: pointer; }
 .vsfya-ask-btns { display: flex; justify-content: flex-end; gap: 8px; }
+.vsfya-ask--version { width: 340px; }
+.vsfya-trash { margin: 18px 0 0; }
+.vsfya-trash summary { cursor: pointer; color: var(--a-muted); font-weight: 600; }
+.vsfya-trash ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.vsfya-trash li { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 10px; }
+.vsfya-trash li + li { border-top: 1px solid rgba(15, 23, 42, .08); }
+.vsfya-trash li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vsfya-trash small { color: var(--a-muted); font-size: 12.5px; }
 .vsfy-admin .vsfya-btn--danger { border-color: transparent; background: #dc2626; color: #fff; }
 .vsfy-admin .vsfya-btn--danger:hover, .vsfy-admin .vsfya-btn--danger:focus { background: #b91c1c; color: #fff; }
 @keyframes vsfya-ask-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -1065,7 +1073,7 @@
 /* Gallery card: a scaled-down live widget (admin.js sets the scale). */
 .vsfya-gal-cover.has-mini { background: linear-gradient(180deg, #f7f8fc, #eceff7); }
 .vsfya-gal-cover.has-mini::after { background: linear-gradient(180deg, rgba(10, 12, 20, .18) 0%, transparent 26%, transparent 100%); }
-.vsfya-gal-mini { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vsfya-gal-mini { position: absolute; inset: 0; overflow: hidden; color: #1d2327; pointer-events: none; } /* Like text on a page; the cover's white is for its badges. */
 .vsfya-gal-mini-in { position: absolute; top: 0; left: 0; width: 820px; padding: 22px 26px; box-sizing: border-box; transform-origin: 0 0; opacity: 0; transition: opacity .3s, transform .5s cubic-bezier(.2, .7, .2, 1); }
 .vsfya-gal-mini-in.is-fit { opacity: 1; }
 .vsfya-gal-mini.is-cut::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 26%; background: linear-gradient(180deg, transparent, #eceff7); }

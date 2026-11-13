@@ -195,7 +195,7 @@ trait Devenzi_Video_Admin_Settings {
 		<section class="vsfya-card vsfya-block">
 			<?php self::settings_head( 'user', __( 'Your settings', 'screenroom' ), __( 'Only for you – other people with access keep their own.', 'screenroom' ) ); ?>
 			<form method="post" action="#" data-vsfy-autosave="prefs">
-				<?php self::toggle( 'devenzi_video_prefs[confirm_delete]', self::confirm_delete(), __( 'Ask before deleting a gallery', 'screenroom' ), __( 'A short question with “Don’t ask again”. A deleted gallery can be brought back for an hour either way.', 'screenroom' ), 'trash' ); ?>
+				<?php self::toggle( 'devenzi_video_prefs[confirm_delete]', self::confirm_delete(), __( 'Ask before deleting a gallery', 'screenroom' ), __( 'A short question with “Don’t ask again”. A deleted gallery can be brought back for 30 days either way.', 'screenroom' ), 'trash' ); ?>
 			</form>
 		</section>
 		<?php
@@ -248,8 +248,16 @@ trait Devenzi_Video_Admin_Settings {
 			if ( '' === $slug || ! is_array( $raw ) ) {
 				continue;
 			}
-			$raw = map_deep( $raw, 'sanitize_textarea_field' );
+			$raw = map_deep( $raw, array( 'Devenzi_Video_Settings', 'area' ) );
 			$g   = Devenzi_Video_Settings::sanitize_gallery( $raw, array() );
+			// The export lists video IDs; their start times ("t=") come along separately.
+			if ( isset( $raw['starts'] ) && is_array( $raw['starts'] ) ) {
+				foreach ( $raw['starts'] as $id => $sec ) {
+					if ( in_array( $id, (array) $g['videos'], true ) && absint( $sec ) > 0 ) {
+						$g['starts'][ $id ] = absint( $sec );
+					}
+				}
+			}
 			// Keep the resolved channel ID to skip a YouTube lookup.
 			if ( isset( $raw['channel_id'] ) && preg_match( '~^UC[A-Za-z0-9_-]{22}$~', $raw['channel_id'] ) ) {
 				$g['channel_id'] = $raw['channel_id'];

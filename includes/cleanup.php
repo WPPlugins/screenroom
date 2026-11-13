@@ -22,6 +22,7 @@ function devenzi_video_cleanup() {
 	wp_clear_scheduled_hook( 'devenzi_video_live_check' );
 	wp_clear_scheduled_hook( 'devenzi_video_thumbs' );
 	delete_option( 'devenzi_video_thumb_fails' );
+	delete_option( 'devenzi_video_thumb_unused' );
 	delete_transient( 'devenzi_video_cron_nudge' );
 	delete_transient( 'devenzi_video_referrer' );
 	delete_transient( 'devenzi_video_loopback' );
@@ -37,6 +38,7 @@ function devenzi_video_cleanup() {
 
 	$options = array(
 		'devenzi_video_galleries',
+		'devenzi_video_trash',
 		'devenzi_video_appearance',
 		'devenzi_video_privacy',
 		'devenzi_video_feeds',
@@ -46,6 +48,8 @@ function devenzi_video_cleanup() {
 		'devenzi_video_legacy_shortcodes',
 		'devenzi_video_db_version',
 		'devenzi_video_renamed',
+		'devenzi_video_screenroom',
+		'devenzi_video_refresh_lock',
 		'devenzi_video_old_shortcode',
 		'devenzi_video_last_refresh',
 		'devenzi_video_retry',
@@ -80,6 +84,12 @@ function devenzi_video_cleanup() {
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	if ( WP_Filesystem() && $wp_filesystem && $wp_filesystem->is_dir( $dir ) ) {
 		$wp_filesystem->delete( $dir, true );
+	} elseif ( is_dir( $dir ) ) {
+		// No direct file access (e.g. FTP method): the folder holds only flat .jpg files, so delete them one by one.
+		foreach ( (array) glob( $dir . '/*' ) as $file ) {
+			wp_delete_file( $file );
+		}
+		@rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- Empty own folder; WP_Filesystem was not available.
 	}
 	return true;
 }

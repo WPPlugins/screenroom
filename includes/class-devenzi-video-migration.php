@@ -152,7 +152,9 @@ final class Devenzi_Video_Migration {
 	 * Creates the default gallery, importing older setups where present.
 	 */
 	public static function run() {
-		if ( Devenzi_Video_Settings::galleries() ) {
+		// Only on a first install: a site whose galleries were all deleted on purpose does not get "Default" back
+		// with the next update.
+		if ( Devenzi_Video_Settings::galleries() || get_option( self::OPT_DB_VERSION ) || Devenzi_Video_Settings::trashed() ) {
 			return;
 		}
 

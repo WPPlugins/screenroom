@@ -64,6 +64,9 @@ trait Devenzi_Video_Admin_Studio {
 			wp_safe_redirect( self::url( 'galleries' ) );
 			exit;
 		}
+		// The studio is printed before WordPress sends its frame header (admin_init 10), so send it here: no other
+		// site may show the studio in a frame and steer an admin's clicks.
+		send_frame_options_header();
 		self::studio_document( (string) $slug, $gallery ? $gallery : Devenzi_Video_Settings::new_gallery(), $embed );
 		exit;
 	}
@@ -78,6 +81,30 @@ trait Devenzi_Video_Admin_Studio {
 	private static function studio_sh( $icon, $title, $sub ) {
 		?>
 		<div class="vsfs-sh"><span class="vsfs-sh-ic"><?php self::the_icon( $icon ); ?></span><div><h3><?php echo esc_html( $title ); ?></h3><small><?php echo esc_html( $sub ); ?></small></div></div>
+		<?php
+	}
+
+	/**
+	 * Field head in the studio: icon tile, title and a short description, like the setting rows of the design panel.
+	 *
+	 * @param string $icon  Icon name.
+	 * @param string $title Title.
+	 * @param string $desc  Short description.
+	 * @param string $field ID of the field the title labels, or ''.
+	 */
+	private static function studio_fh( $icon, $title, $desc, $field = '' ) {
+		?>
+		<div class="vsfs-fh">
+			<span class="vsfya-set-ic"><?php self::the_icon( $icon ); ?></span>
+			<span class="vsfs-fh-text">
+				<?php if ( $field ) : ?>
+					<label for="<?php echo esc_attr( $field ); ?>"><?php echo esc_html( $title ); ?></label>
+				<?php else : ?>
+					<strong><?php echo esc_html( $title ); ?></strong>
+				<?php endif; ?>
+				<small><?php echo esc_html( $desc ); ?></small>
+			</span>
+		</div>
 		<?php
 	}
 
@@ -157,7 +184,7 @@ trait Devenzi_Video_Admin_Studio {
 					'showNew'    => __( '“New” badge', 'screenroom' ),
 					'show'       => __( 'Show', 'screenroom' ),
 					'hide'       => __( 'Hide this video', 'screenroom' ),
-					'hidden'     => __( 'Hidden – shown again under “Filter and hide videos”', 'screenroom' ),
+					'hidden'     => __( 'Hidden. You can bring it back under “Filter”.', 'screenroom' ),
 					'youtube'    => __( 'On YouTube', 'screenroom' ),
 					'quote'      => __( 'Edit the quote', 'screenroom' ),
 					'look'       => __( 'Website style under “Design”', 'screenroom' ),
@@ -207,6 +234,7 @@ trait Devenzi_Video_Admin_Studio {
 <form class="vsfy-admin vsfs" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-vsfy-form="gallery" data-slug="<?php echo esc_attr( $slug ); ?>">
 	<input type="hidden" name="action" value="devenzi_video_save_gallery">
 	<input type="hidden" name="slug" value="<?php echo esc_attr( $slug ); ?>">
+	<input type="hidden" name="rev" value="<?php echo esc_attr( (string) ( $g['rev'] ?? '' ) ); ?>">
 		<?php wp_nonce_field( 'devenzi_video_save_gallery' ); ?>
 
 	<header class="vsfs-top">

@@ -993,7 +993,7 @@
 			b[ 0 ].setAttribute( 'aria-label', root.getAttribute( 'data-label-prev' ) || 'Previous' );
 			b[ 1 ].setAttribute( 'aria-label', root.getAttribute( 'data-label-next' ) || 'Next' );
 			b[ 2 ].setAttribute( 'aria-label', root.getAttribute( 'data-label-close' ) || 'Close' );
-			el.querySelector( '.vsfy-meta a' ).innerHTML = ( root.getAttribute( 'data-label-youtube' ) || 'YouTube' ) + '&nbsp;&#8599;';
+			el.querySelector( '.vsfy-meta a' ).textContent = ( root.getAttribute( 'data-label-youtube' ) || 'YouTube' ) + '\u00a0\u2197';
 			b[ 0 ].addEventListener( 'click', function () { step( -1 ); } );
 			b[ 1 ].addEventListener( 'click', function () { step( 1 ); } );
 			b[ 2 ].addEventListener( 'click', close );
