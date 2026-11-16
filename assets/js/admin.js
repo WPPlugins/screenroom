@@ -438,6 +438,18 @@
 	function filterFaq() {
 		var q = faqSearch.value.trim().toLowerCase();
 		var shown = 0;
+		// The guides are searched too; the topic buttons only sort the questions.
+		$$( '[data-vsfy-guide]' ).forEach( function ( g ) {
+			var hit = ! q || g.textContent.toLowerCase().indexOf( q ) !== -1;
+			g.hidden = ! hit;
+			if ( hit && q ) {
+				shown++;
+			}
+		} );
+		var guides = $( '#vsfya-guides' );
+		if ( guides ) {
+			guides.hidden = !! q && ! $$( '[data-vsfy-guide]:not([hidden])' ).length;
+		}
 		$$( '[data-vsfy-faq] details' ).forEach( function ( d ) {
 			var hit = ( ! q || d.textContent.toLowerCase().indexOf( q ) !== -1 ) &&
 				( ! topic || d.getAttribute( 'data-topic' ) === topic );
@@ -463,6 +475,151 @@
 			} );
 		} );
 	}
+
+	// Guides: one open at a time; a link to #vsfya-guide-… (from the studio) opens that one.
+	var guideList = $$( '[data-vsfy-guide]' );
+	guideList.forEach( function ( g ) {
+		g.addEventListener( 'toggle', function () {
+			if ( g.open ) {
+				guideList.forEach( function ( o ) {
+					if ( o !== g ) {
+						o.open = false;
+					}
+				} );
+			}
+		} );
+	} );
+	var openGuide = function () {
+		var g = /^#vsfya-guide-[a-z0-9-]+$/.test( location.hash ) ? $( location.hash ) : null;
+		if ( g && g.matches( '[data-vsfy-guide]' ) ) {
+			g.open = true;
+			g.scrollIntoView( { block: 'center' } );
+		}
+	};
+	openGuide();
+	window.addEventListener( 'hashchange', openGuide );
+	$$( '.vsfya-guide a[href="#vsfya-status"]' ).forEach( function ( a ) {
+		a.addEventListener( 'click', function ( e ) {
+			var status = $( '#vsfya-status' );
+			if ( status ) {
+				e.preventDefault();
+				status.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+				status.classList.remove( 'is-pointed' );
+				void status.offsetWidth;
+				status.classList.add( 'is-pointed' );
+			}
+		} );
+	} );
+
+
+	// What appears unfolds, what goes folds away: parts of the settings that a switch, a source or a choice brings in
+	// grow open and fade in, so the eye sees where something came in; parts that go close up instead of vanishing.
+	// Watched are the parts that come and go; only the outermost of several at once moves. Details (questions,
+	// guides, steps) open the same way.
+	( function () {
+		var area = document.querySelector( '.vsfy-admin' );
+		if ( ! area || ! area.animate || ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) ) {
+			return;
+		}
+		var PARTS = '[data-vsfy-panel], [data-vsfy-show-if], .vsfya-subcfg, [data-vsfy-handle-hint], [data-vsfy-ratio-note], [data-vsfy-found], .vsfs-sect, .vsfya-mine, [data-vsfy-ink-mine], [data-vsfy-faq-empty], .vsfya-start-msg';
+		var seen = new WeakMap();
+		function visible( el ) {
+			return el.getClientRects().length > 0;
+		}
+		function unfold( el ) {
+			var cs = getComputedStyle( el );
+			var to = { height: el.offsetHeight + 'px', opacity: 1, marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom };
+			var from = { height: '0px', opacity: 0, marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' };
+			var overflow = el.style.overflow;
+			el.style.overflow = 'hidden';
+			el.animate( [ from, to ], { duration: 280, easing: 'cubic-bezier(.2, .7, .2, 1)' } ).onfinish = function () {
+				el.style.overflow = overflow;
+			};
+		}
+		// The part is already hidden when this runs, so a look-alike copy takes its place and closes: no names, IDs
+		// or data hooks (nothing of it is saved or found by the scripts), not clickable, taken out when done.
+		function fold( el, display ) {
+			var copy = el.cloneNode( true );
+			[ copy ].concat( Array.prototype.slice.call( copy.querySelectorAll( '*' ) ) ).forEach( function ( n ) {
+				Array.prototype.slice.call( n.attributes ).forEach( function ( at ) {
+					if ( /^(name|id|for|hidden|data-vsfy.*)$/.test( at.name ) ) {
+						n.removeAttribute( at.name );
+					}
+				} );
+			} );
+			copy.classList.add( 'vsfya-folding' );
+			copy.inert = true;
+			copy.setAttribute( 'aria-hidden', 'true' );
+			copy.style.setProperty( 'display', display, 'important' );
+			copy.style.pointerEvents = 'none';
+			copy.style.overflow = 'hidden';
+			el.parentNode.insertBefore( copy, el );
+			var cs = getComputedStyle( copy );
+			var from = { height: copy.offsetHeight + 'px', opacity: 1, marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom };
+			var to = { height: '0px', opacity: 0, marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' };
+			copy.animate( [ from, to ], { duration: 240, easing: 'cubic-bezier(.4, 0, .6, 1)' } ).onfinish = function () {
+				copy.parentNode.removeChild( copy );
+			};
+		}
+		function outermost( list ) {
+			return list.filter( function ( item ) {
+				return ! list.some( function ( other ) {
+					return other !== item && ( other.el || other ).contains( item.el || item );
+				} );
+			} );
+		}
+		var queued = false;
+		function scan( animate ) {
+			queued = false;
+			var appeared = [];
+			var gone = [];
+			$$( PARTS, area ).forEach( function ( el ) {
+				if ( el.classList.contains( 'vsfya-folding' ) ) {
+					return;
+				}
+				var now = visible( el );
+				var before = seen.get( el );
+				if ( animate && ! el.closest( '[data-vsfy-preview], .vsfs-bar' ) ) {
+					if ( now && false === before ) {
+						appeared.push( el );
+					} else if ( ! now && before && el.parentElement && visible( el.parentElement ) ) {
+						gone.push( { el: el, display: before } );
+					}
+				}
+				seen.set( el, now ? getComputedStyle( el ).display : false );
+			} );
+			outermost( appeared ).forEach( unfold );
+			outermost( gone ).forEach( function ( item ) {
+				fold( item.el, item.display );
+			} );
+		}
+		scan( false );
+		new MutationObserver( function ( list ) {
+			if ( queued ) {
+				return;
+			}
+			var relevant = list.some( function ( m ) {
+				return ! ( m.target.closest && m.target.closest( '[data-vsfy-preview]' ) );
+			} );
+			if ( relevant ) {
+				queued = true;
+				requestAnimationFrame( function () {
+					scan( true );
+				} );
+			}
+		} ).observe( area, { attributes: true, attributeFilter: [ 'hidden', 'class' ], subtree: true, childList: true } );
+		area.addEventListener( 'toggle', function ( e ) {
+			var d = e.target;
+			if ( ! d.open || ! d.matches || ! d.matches( 'details' ) || d.closest( '[data-vsfy-preview]' ) ) {
+				return;
+			}
+			Array.prototype.forEach.call( d.children, function ( child ) {
+				if ( 'SUMMARY' !== child.tagName ) {
+					unfold( child );
+				}
+			} );
+		}, true );
+	} )();
 
 	// data-vsfy-show-if="name=value": the element shows only while that radio is checked.
 	$$( '[data-vsfy-show-if]' ).forEach( function ( el ) {
@@ -639,6 +796,12 @@
 			return;
 		}
 		var top = parseInt( getComputedStyle( document.documentElement ).getPropertyValue( '--wp-admin--admin-bar--height' ), 10 ) || 32;
+		// Its height (the tabs may wrap) places sticky parts such as the preview right under it.
+		var keepHeight = function () {
+			document.documentElement.style.setProperty( '--vsfya-bar-h', bar.offsetHeight + 'px' );
+		};
+		keepHeight();
+		window.addEventListener( 'resize', keepHeight );
 		new IntersectionObserver( function ( entries ) {
 			var gone = ! entries[ 0 ].isIntersecting && entries[ 0 ].boundingClientRect.top < top;
 			bar.classList.toggle( 'is-on', gone );
@@ -766,8 +929,27 @@
 		var tiles = $$( '[data-vsfy-vid]', lib );
 		var bar = $( '[data-vsfy-lib-sel]', lib );
 		var q = $( '[data-vsfy-lib-q]', lib );
+		var grid = $( '[data-vsfy-lib-grid]', lib );
 		var own = JSON.parse( lib.getAttribute( 'data-own' ) || '[]' );
-		var show = 'all', src = '', last = null;
+		var last = null;
+		var chosen = {}; // group => [ values ]; several in a group: or, across groups: and.
+		var sortBy = 'newest';
+		var STORE = 'vsfy-lib-view';
+		var DAY = 86400;
+		// Numbers in the format of the site language, like number_format_i18n() on the server.
+		var NF = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat( document.documentElement.lang || undefined ) : null;
+		function fmt( n ) {
+			return NF ? NF.format( n ) : String( n );
+		}
+		// "video"/"videos" by the plural rules of the site language: the server sends the forms for 1, 2 and 5,
+		// which cover one/few/many in languages such as Polish.
+		var PR = window.Intl && Intl.PluralRules ? new Intl.PluralRules( document.documentElement.lang || undefined ) : null;
+		function videoWord( n ) {
+			var forms = i18n.libVideoForms || {};
+			var cat = PR ? PR.select( n ) : ( 1 === n ? 'one' : 'other' );
+			return ( 'one' === cat ? forms[ 1 ] : 'many' === cat ? forms[ 5 ] : forms[ 2 ] ) || '';
+		}
+		var now = Date.now() / 1000;
 
 		function picked() {
 			return tiles.filter( function ( t ) {
@@ -779,46 +961,328 @@
 				return t.getAttribute( 'data-vsfy-vid' );
 			} );
 		}
-		function matches( t, term ) {
-			var used = t.getAttribute( 'data-used' ) === '1';
-			return ( ! term || t.getAttribute( 'data-q' ).indexOf( term ) !== -1 )
-				&& ( ! src || ( ' ' + t.getAttribute( 'data-src' ) + ' ' ).indexOf( ' ' + src + ' ' ) !== -1 )
-				&& ( 'all' === show || ( 'used' === show && used ) || ( 'unused' === show && ! used ) || ( 'hidden' === show && t.classList.contains( 'is-hidden' ) ) );
+		function num( t, key ) {
+			return +t.getAttribute( 'data-' + key ) || 0;
+		}
+		// The values a video has in a filter group; read live, since hiding and adding change them.
+		function tokens( t, group ) {
+			switch ( group ) {
+				case 'status':
+					return [
+						t.getAttribute( 'data-used' ) === '1' ? 'used' : 'unused',
+						num( t, 'pages' ) ? 'onpage' : 'offpage'
+					].concat( t.classList.contains( 'is-hidden' ) ? [ 'hidden' ] : [] );
+				case 'kind':
+					return [ t.getAttribute( 'data-kind' ) ];
+				case 'gallery':
+					return ( t.getAttribute( 'data-galleries' ) || '' ).split( ' ' ).filter( Boolean );
+				case 'source':
+					return ( t.getAttribute( 'data-src' ) || '' ).split( ' ' ).filter( Boolean );
+				case 'date':
+					var d = num( t, 'date' );
+					return [ ! d ? 'nodate' : now - d <= 30 * DAY ? 'd30' : now - d <= 365 * DAY ? 'y1' : 'older' ].concat( d && now - d <= 30 * DAY ? [ 'y1' ] : [] );
+				case 'views':
+					var v = num( t, 'views' );
+					return [ ! v ? 'noviews' : v < 1000 ? 'v1k' : v < 10000 ? 'v10k' : v < 100000 ? 'v100k' : 'vmore' ];
+				case 'clicks':
+					return [ num( t, 'clicks' ) ? 'some' : 'none' ];
+			}
+			return [];
+		}
+		function fits( t, term, skip ) {
+			if ( term && t.getAttribute( 'data-q' ).indexOf( term ) === -1 ) {
+				return false;
+			}
+			return Object.keys( chosen ).every( function ( group ) {
+				if ( group === skip || ! chosen[ group ].length ) {
+					return true;
+				}
+				var has = tokens( t, group );
+				return chosen[ group ].some( function ( value ) {
+					return has.indexOf( value ) !== -1;
+				} );
+			} );
 		}
 		function filter() {
 			var term = q.value.trim().toLowerCase(), n = 0;
 			tiles.forEach( function ( t ) {
-				t.hidden = ! matches( t, term );
+				t.hidden = ! fits( t, term, '' );
 				n += t.hidden ? 0 : 1;
 			} );
 			$( '[data-vsfy-lib-none]', lib ).hidden = n > 0;
+			$( '[data-vsfy-lib-total]', lib ).textContent = fmt( n );
+			$( '[data-vsfy-lib-word]', lib ).textContent = videoWord( n );
+			count();
+			chips();
+			remember();
+			update(); // "Select all" follows what the filters show
 		}
+		// Each option counts the videos it would show together with the other groups' filters.
 		function count() {
-			var c = { all: tiles.length, used: 0, unused: 0, hidden: 0 };
-			tiles.forEach( function ( t ) {
-				c[ t.getAttribute( 'data-used' ) === '1' ? 'used' : 'unused' ]++;
-				c.hidden += t.classList.contains( 'is-hidden' ) ? 1 : 0;
+			var term = q.value.trim().toLowerCase();
+			$$( '[data-vsfy-fgroup]', lib ).forEach( function ( sect ) {
+				var group = sect.getAttribute( 'data-vsfy-fgroup' );
+				var c = {};
+				tiles.forEach( function ( t ) {
+					if ( fits( t, term, group ) ) {
+						tokens( t, group ).forEach( function ( value ) {
+							c[ value ] = ( c[ value ] || 0 ) + 1;
+						} );
+					}
+				} );
+				$$( '[data-vsfy-f]', sect ).forEach( function ( b ) {
+					var value = b.getAttribute( 'data-vsfy-f' ).split( ':' ).slice( 1 ).join( ':' );
+					var n = c[ value ] || 0;
+					b.querySelector( '.vsfya-fopt-n' ).textContent = fmt( n );
+					b.classList.toggle( 'is-empty', ! n && b.getAttribute( 'aria-pressed' ) !== 'true' );
+				} );
 			} );
-			$$( '[data-vsfy-lib-show]', lib ).forEach( function ( chip ) {
-				var key = chip.getAttribute( 'data-vsfy-lib-show' );
-				chip.querySelector( 'b' ).textContent = c[ key ].toLocaleString();
-				if ( 'hidden' === key ) {
-					chip.hidden = ! c.hidden && 'hidden' !== show;
+		}
+		// The active filters as pills in the row over the videos.
+		function chips() {
+			var box = $( '[data-vsfy-lib-active]', lib );
+			box.innerHTML = '';
+			$$( '[data-vsfy-f][aria-pressed="true"]', lib ).forEach( function ( b ) {
+				var pill = document.createElement( 'button' );
+				pill.type = 'button';
+				pill.className = 'vsfya-lib-pill';
+				pill.setAttribute( 'data-vsfy-unf', b.getAttribute( 'data-vsfy-f' ) );
+				pill.textContent = b.querySelector( '.vsfya-fopt-name' ).textContent;
+				pill.insertAdjacentHTML( 'beforeend', icon( '<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>' ) );
+				pill.setAttribute( 'aria-label', ( i18n.libUnfilter || '%s' ).replace( '%s', pill.textContent ) );
+				box.appendChild( pill );
+			} );
+			var fcount = $( '[data-vsfy-fcount]', lib );
+			if ( fcount ) {
+				fcount.textContent = box.children.length ? fmt( box.children.length ) : '';
+			}
+			if ( box.children.length > 1 ) {
+				var all = document.createElement( 'button' );
+				all.type = 'button';
+				all.className = 'vsfya-lib-reset';
+				all.setAttribute( 'data-vsfy-unf', '*' );
+				all.textContent = i18n.libReset || 'Reset';
+				box.appendChild( all );
+			}
+		}
+		function setFilter( key, on ) {
+			var parts = key.split( ':' );
+			var group = parts.shift();
+			var value = parts.join( ':' );
+			var list = chosen[ group ] || [];
+			list = list.filter( function ( v ) {
+				return v !== value;
+			} );
+			if ( on ) {
+				list.push( value );
+			}
+			chosen[ group ] = list;
+			var b = $( '[data-vsfy-f="' + key + '"]', lib );
+			if ( b ) {
+				b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+			}
+		}
+		function sortValue( t ) {
+			switch ( sortBy ) {
+				case 'oldest':
+					return num( t, 'date' ) || Infinity;
+				case 'views':
+				case 'likes':
+				case 'clicks':
+					return -num( t, sortBy );
+				case 'added':
+					return -num( t, 'added' );
+				case 'title':
+					return t.getAttribute( 'data-q' );
+			}
+			return num( t, 'date' ) ? -num( t, 'date' ) : Infinity; // newest; unknown dates last
+		}
+		function sort() {
+			var order = tiles.slice().sort( function ( a, b ) {
+				var x = sortValue( a ), y = sortValue( b );
+				if ( 'string' === typeof x ) {
+					return x.localeCompare( y );
 				}
+				return x === y ? 0 : x < y ? -1 : 1;
+			} );
+			order.forEach( function ( t ) {
+				grid.appendChild( t );
+			} );
+			$$( '[data-vsfy-sort]', lib ).forEach( function ( b ) {
+				b.setAttribute( 'aria-checked', b.getAttribute( 'data-vsfy-sort' ) === sortBy ? 'true' : 'false' );
+				if ( b.getAttribute( 'data-vsfy-sort' ) === sortBy ) {
+					$( '[data-vsfy-lib-sort-label]', lib ).textContent = b.textContent;
+				}
+			} );
+		}
+		function setView( view ) {
+			grid.classList.toggle( 'is-list', 'list' === view );
+			$$( '[data-vsfy-view]', lib ).forEach( function ( b ) {
+				b.setAttribute( 'aria-pressed', b.getAttribute( 'data-vsfy-view' ) === view ? 'true' : 'false' );
+			} );
+		}
+		// Filters, order and view stay for this browser; storage can be blocked, so nothing depends on it.
+		function remember() {
+			try {
+				window.localStorage.setItem( STORE, JSON.stringify( { f: chosen, s: sortBy, v: grid.classList.contains( 'is-list' ) ? 'list' : 'grid' } ) );
+			} catch ( e ) {}
+		}
+		( function restore() {
+			var saved = null;
+			try {
+				saved = JSON.parse( window.localStorage.getItem( STORE ) || 'null' );
+			} catch ( e ) {}
+			if ( ! saved ) {
+				return;
+			}
+			Object.keys( saved.f || {} ).forEach( function ( group ) {
+				( saved.f[ group ] || [] ).forEach( function ( value ) {
+					if ( $( '[data-vsfy-f="' + group + ':' + value + '"]', lib ) ) {
+						setFilter( group + ':' + value, true );
+					}
+				} );
+			} );
+			if ( saved.s && $( '[data-vsfy-sort="' + saved.s + '"]', lib ) ) {
+				sortBy = saved.s;
+			}
+			setView( 'list' === saved.v ? 'list' : 'grid' );
+		}() );
+
+		lib.addEventListener( 'click', function ( e ) {
+			var opt = e.target.closest( '[data-vsfy-f]' );
+			if ( opt ) {
+				setFilter( opt.getAttribute( 'data-vsfy-f' ), opt.getAttribute( 'aria-pressed' ) !== 'true' );
+				filter();
+				return;
+			}
+			var un = e.target.closest( '[data-vsfy-unf]' );
+			if ( un ) {
+				var key = un.getAttribute( 'data-vsfy-unf' );
+				if ( '*' === key ) {
+					$$( '[data-vsfy-f][aria-pressed="true"]', lib ).forEach( function ( b ) {
+						setFilter( b.getAttribute( 'data-vsfy-f' ), false );
+					} );
+				} else {
+					setFilter( key, false );
+				}
+				filter();
+				return;
+			}
+			var ftoggle = e.target.closest( '[data-vsfy-ftoggle]' );
+			if ( ftoggle ) {
+				var opened = ftoggle.getAttribute( 'aria-expanded' ) !== 'true';
+				ftoggle.setAttribute( 'aria-expanded', opened ? 'true' : 'false' );
+				ftoggle.closest( '.vsfya-lib-side' ).classList.toggle( 'is-open', opened );
+				return;
+			}
+			var more = e.target.closest( '[data-vsfy-fmore]' );
+			if ( more ) {
+				var open = more.getAttribute( 'aria-expanded' ) !== 'true';
+				more.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+				more.closest( '[data-vsfy-fgroup]' ).classList.toggle( 'is-open', open );
+				more.textContent = open ? ( i18n.libLess || '–' ) : more.getAttribute( 'data-label' ) || more.textContent;
+				return;
+			}
+			var view = e.target.closest( '[data-vsfy-view]' );
+			if ( view ) {
+				setView( view.getAttribute( 'data-vsfy-view' ) );
+				remember();
+				return;
+			}
+			var menu = $( '[data-vsfy-lib-sortmenu]', lib );
+			var opener = e.target.closest( '[data-vsfy-lib-sort]' );
+			if ( opener ) {
+				menu.hidden = ! menu.hidden;
+				opener.setAttribute( 'aria-expanded', menu.hidden ? 'false' : 'true' );
+				if ( ! menu.hidden ) {
+					$( '[aria-checked="true"]', menu ).focus();
+				}
+				return;
+			}
+			var s = e.target.closest( '[data-vsfy-sort]' );
+			if ( s ) {
+				sortBy = s.getAttribute( 'data-vsfy-sort' );
+				closeSort( true );
+				sort();
+				remember();
+			}
+		} );
+		function closeSort( refocus ) {
+			var menu = $( '[data-vsfy-lib-sortmenu]', lib );
+			var opener = $( '[data-vsfy-lib-sort]', lib );
+			if ( ! menu || menu.hidden ) {
+				return;
+			}
+			menu.hidden = true;
+			opener.setAttribute( 'aria-expanded', 'false' );
+			if ( refocus ) {
+				opener.focus();
+			}
+		}
+		document.addEventListener( 'mousedown', function ( e ) {
+			if ( ! e.target.closest( '.vsfya-lib-sortwrap' ) ) {
+				closeSort( false );
+			}
+		} );
+		// The sort menu by keyboard: arrows move, Home/End jump, Escape closes, Tab leaves it.
+		$( '[data-vsfy-lib-sortmenu]', lib ).addEventListener( 'keydown', function ( e ) {
+			var items = $$( '[data-vsfy-sort]', this );
+			var at = items.indexOf( document.activeElement );
+			if ( 'ArrowDown' === e.key || 'ArrowUp' === e.key ) {
+				e.preventDefault();
+				items[ ( at + ( 'ArrowDown' === e.key ? 1 : items.length - 1 ) ) % items.length ].focus();
+			} else if ( 'Home' === e.key || 'End' === e.key ) {
+				e.preventDefault();
+				items[ 'Home' === e.key ? 0 : items.length - 1 ].focus();
+			} else if ( 'Escape' === e.key ) {
+				e.preventDefault();
+				e.stopPropagation();
+				closeSort( true );
+			} else if ( 'Tab' === e.key ) {
+				closeSort( false );
+			}
+		} );
+		$$( '[data-vsfy-fmore]', lib ).forEach( function ( b ) {
+			b.setAttribute( 'data-label', b.textContent );
+		} );
+		// The bar stands at the bottom in the middle of the video column, also when there are few videos.
+		var main = $( '.vsfya-lib-main', lib ) || lib;
+		function placeBar() {
+			var r = main.getBoundingClientRect();
+			bar.style.setProperty( '--vsfya-sel-x', Math.round( r.left + r.width / 2 ) + 'px' );
+		}
+		window.addEventListener( 'resize', function () {
+			if ( ! bar.hidden ) {
+				placeBar();
+			}
+		} );
+		var allBtn = $( '[data-vsfy-lib-do="all"]', lib );
+		function shownTiles() {
+			return tiles.filter( function ( t ) {
+				return ! t.hidden;
 			} );
 		}
 		function update() {
 			var p = picked();
+			if ( p.length && bar.hidden ) {
+				placeBar();
+			}
 			bar.hidden = ! p.length;
 			lib.classList.toggle( 'has-picks', p.length > 0 );
+			if ( allBtn ) {
+				var shown = shownTiles();
+				var every = shown.length > 0 && shown.every( function ( t ) {
+					return t.classList.contains( 'is-picked' );
+				} );
+				$( 'span', allBtn ).textContent = every ? ( i18n.libUnpick || 'Clear selection' ) : ( i18n.libAll || 'Select all' );
+				allBtn.hidden = ! shown.length;
+			}
 			$( '[data-vsfy-lib-n]', bar ).textContent = p.length;
 			var allHidden = p.length && p.every( function ( t ) {
 				return t.classList.contains( 'is-hidden' );
 			} );
 			$( '[data-vsfy-lib-do="hide"] span', bar ).textContent = allHidden ? i18n.libShow : i18n.libHide;
-			$( '[data-vsfy-lib-do="forget"]', bar ).hidden = ! p.length || p.some( function ( t ) {
-				return t.getAttribute( 'data-live' ) === '1';
-			} );
+			$( '[data-vsfy-lib-do="forget"]', bar ).hidden = ! p.length;
 		}
 		function pick( t, on ) {
 			t.classList.toggle( 'is-picked', on );
@@ -848,8 +1312,12 @@
 				}
 			}, fail );
 		}
-		function markIn( list, name, url ) {
+		function markIn( list, name, url, slug ) {
 			list.forEach( function ( t ) {
+				var in_ = ( t.getAttribute( 'data-galleries' ) || '' ).split( ' ' ).filter( Boolean );
+				if ( slug && in_.indexOf( slug ) === -1 ) {
+					t.setAttribute( 'data-galleries', in_.concat( [ slug ] ).join( ' ' ) );
+				}
 				var box = $( '[data-vsfy-vid-in]', t );
 				if ( t.getAttribute( 'data-used' ) !== '1' ) {
 					box.innerHTML = '';
@@ -867,7 +1335,7 @@
 				}
 				t.setAttribute( 'data-used', '1' );
 			} );
-			count();
+			filter();
 		}
 		// Only galleries with the "Own selection" source take single videos.
 		function pickTo( btn, list ) {
@@ -897,7 +1365,7 @@
 						close();
 						libPost( 'add', { ids: idsOf( list ), slug: g.slug } ).then( function ( data ) {
 							g.count += data.added;
-							markIn( list, data.name, data.url );
+							markIn( list, data.name, data.url, g.slug );
 							clear();
 							toast( ( data.added ? i18n.libAdded.replace( '%1$d', data.added ).replace( '%2$s', data.name ) : i18n.libNone ) + ( data.left ? ' ' + i18n.libLeft.replace( '%1$d', data.left ).replace( '%2$d', cfg.maxManual ) : '' ), null, !! data.left );
 						}, fail );
@@ -933,28 +1401,15 @@
 			}
 		}
 
-		q.addEventListener( 'input', filter );
+		// Typing re-counts every option against all videos: wait for a short pause.
+		var typing = 0;
+		q.addEventListener( 'input', function () {
+			clearTimeout( typing );
+			typing = setTimeout( filter, 120 );
+		} );
+		sort();
+		filter();
 		lib.addEventListener( 'click', function ( e ) {
-			var chip = e.target.closest( '[data-vsfy-lib-show]' );
-			if ( chip ) {
-				show = chip.getAttribute( 'data-vsfy-lib-show' );
-				$$( '[data-vsfy-lib-show]', lib ).forEach( function ( c ) {
-					c.classList.toggle( 'is-on', c === chip );
-					c.setAttribute( 'aria-pressed', c === chip ? 'true' : 'false' );
-				} );
-				filter();
-				return;
-			}
-			var s = e.target.closest( '[data-vsfy-lib-src]' );
-			if ( s ) {
-				var key = s.getAttribute( 'data-vsfy-lib-src' );
-				src = src === key ? '' : key;
-				$$( '[data-vsfy-lib-src]', lib ).forEach( function ( c ) {
-					c.setAttribute( 'aria-pressed', c.getAttribute( 'data-vsfy-lib-src' ) === src ? 'true' : 'false' );
-				} );
-				filter();
-				return;
-			}
 			var btn = e.target.closest( '.vsfya-vid-pick' );
 			if ( btn ) {
 				var t = btn.closest( '[data-vsfy-vid]' );
@@ -999,13 +1454,38 @@
 						return t.classList.contains( 'is-hidden' );
 					} ) );
 					break;
+				case 'all':
+					var shownNow = shownTiles();
+					var everyPicked = shownNow.every( function ( t ) {
+						return t.classList.contains( 'is-picked' );
+					} );
+					shownNow.forEach( function ( t ) {
+						pick( t, ! everyPicked );
+					} );
+					update();
+					break;
 				case 'forget':
-					libPost( 'forget', { ids: idsOf( list ) } ).then( function () {
-						list.forEach( function ( t ) {
+					// Videos that a gallery shows stay: they would come back with the next refresh anyway.
+					var inUse = list.filter( function ( t ) {
+						return '1' === t.getAttribute( 'data-used' ) || '1' === t.getAttribute( 'data-live' );
+					} );
+					var go = list.filter( function ( t ) {
+						return inUse.indexOf( t ) === -1;
+					} );
+					if ( inUse.length && ! act.hasAttribute( 'data-sure' ) ) {
+						askForget( act, inUse, go.length );
+						break;
+					}
+					act.removeAttribute( 'data-sure' );
+					if ( ! go.length ) {
+						break;
+					}
+					libPost( 'forget', { ids: idsOf( go ) } ).then( function () {
+						go.forEach( function ( t ) {
 							t.remove();
 						} );
 						tiles = tiles.filter( function ( t ) {
-							return list.indexOf( t ) === -1;
+							return go.indexOf( t ) === -1;
 						} );
 						count();
 						filter();
@@ -1022,27 +1502,351 @@
 				clear();
 			}
 		} );
+		// Removing videos that galleries use: say first that the galleries keep them.
+		function askForget( btn, inUse, rest ) {
+			$$( '.vsfya-ask' ).forEach( function ( el ) {
+				el.remove();
+			} );
+			var names = [];
+			inUse.forEach( function ( t ) {
+				JSON.parse( t.getAttribute( 'data-gnames' ) || '[]' ).forEach( function ( n ) {
+					if ( -1 === names.indexOf( n ) ) {
+						names.push( n );
+					}
+				} );
+			} );
+			var shown = names.slice( 0, 3 ).map( function ( n ) {
+				return '„' + n + '“';
+			} ).join( ', ' ) + ( names.length > 3 ? ' …' : '' );
+			var box = document.createElement( 'div' );
+			box.className = 'vsfya-ask';
+			box.setAttribute( 'role', 'alertdialog' );
+			box.innerHTML = '<strong></strong><p></p><div class="vsfya-ask-btns"><button type="button" class="vsfya-btn vsfya-btn--sm" data-no></button><button type="button" class="vsfya-btn vsfya-btn--sm vsfya-btn--danger" data-yes></button></div>';
+			box.querySelector( 'strong' ).textContent = 1 === inUse.length ? ( i18n.libUsedOne || '' ) : ( i18n.libUsedTitle || '%d of them are in galleries' ).replace( '%d', inUse.length );
+			box.querySelector( 'p' ).textContent = ( names.length ? ( i18n.libUsedText || '%s' ).replace( '%s', shown ) + ' ' : '' ) + ( i18n.libUsedHow || '' );
+			box.querySelector( '[data-no]' ).textContent = rest ? ( i18n.cancel || 'Cancel' ) : ( i18n.okay || 'Okay' );
+			box.querySelector( '[data-yes]' ).textContent = ( i18n.libRemoveRest || 'Remove the other %d' ).replace( '%d', rest );
+			if ( ! rest ) {
+				box.querySelector( '[data-yes]' ).remove();
+			}
+			box.setAttribute( 'aria-label', box.querySelector( 'strong' ).textContent );
+			( lib.closest( '.vsfy-admin' ) || document.body ).appendChild( box );
+			var r = btn.getBoundingClientRect();
+			box.style.top = Math.max( 12, r.top - box.offsetHeight - 10 ) + 'px';
+			box.style.left = Math.max( 12, Math.min( r.left + r.width / 2 - box.offsetWidth / 2, window.innerWidth - box.offsetWidth - 12 ) ) + 'px';
+			function close() {
+				box.remove();
+				document.removeEventListener( 'keydown', onKey, true );
+				document.removeEventListener( 'mousedown', onOut );
+			}
+			function onKey( ev ) {
+				if ( 'Escape' === ev.key ) {
+					ev.stopPropagation();
+					close();
+					btn.focus();
+				}
+			}
+			function onOut( ev ) {
+				if ( ! box.contains( ev.target ) ) {
+					close();
+				}
+			}
+			document.addEventListener( 'keydown', onKey, true );
+			document.addEventListener( 'mousedown', onOut );
+			box.querySelector( '[data-no]' ).addEventListener( 'click', function () {
+				close();
+				btn.focus();
+			} );
+			var yes = box.querySelector( '[data-yes]' );
+			if ( yes ) {
+				yes.addEventListener( 'click', function () {
+					close();
+					btn.setAttribute( 'data-sure', '1' );
+					btn.click();
+				} );
+			}
+			box.querySelector( '[data-no]' ).focus();
+		}
 	} )();
 
-	// Same rule as Devenzi_Video_Feed::video_id(): lines it rejects are dropped on save, so flag them while typing.
+	// "Own selection": one row per video. The hidden field #vsfy-videos (one link per line) stays what is
+	// saved; the rows are drawn from it and write back to it. Same link rule as Devenzi_Video_Feed::video_id().
 	( function () {
 		var area = document.getElementById( 'vsfy-videos' );
+		var rows = $( '[data-vsfy-vrows]' );
+		var add = $( '[data-vsfy-vadd]' );
+		var addBtn = $( '[data-vsfy-vadd-btn]' );
 		var note = $( '[data-vsfy-badlinks]' );
-		if ( ! area || ! note ) {
+		if ( ! area || ! rows || ! add ) {
 			return;
 		}
-		var idRe = /^[A-Za-z0-9_-]{11}$|(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?(?:.*&)?v=|v\/|vi\/|shorts\/|live\/)|youtu\.be\/|ytimg\.com\/vi\/)[A-Za-z0-9_-]{11}/;
-		function check() {
-			var bad = area.value.split( /\n/ ).map( function ( line ) {
-				return line.trim();
-			} ).filter( function ( line ) {
-				return line && ! idRe.test( line );
-			} );
-			note.hidden = ! bad.length;
-			note.textContent = bad.length ? ( i18n.badLinks || '%s' ).replace( '%s', bad.join( ', ' ) ) : '';
+		var idRe = /(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?(?:.*&)?v=|v\/|vi\/|shorts\/|live\/)|youtu\.be\/|ytimg\.com\/vi\/)([A-Za-z0-9_-]{11})|^([A-Za-z0-9_-]{11})$/;
+		var meta = {};
+		var dragged = null;
+
+		function idOf( line ) {
+			var m = String( line ).trim().match( idRe );
+			return m ? m[ 1 ] || m[ 2 ] : '';
 		}
-		area.addEventListener( 'input', check );
-		check();
+		function startOf( line ) {
+			var m = String( line ).match( /[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?(?:&|$)/ );
+			if ( ! m ) {
+				return 0;
+			}
+			return ( +m[ 1 ] || 0 ) * 3600 + ( +m[ 2 ] || 0 ) * 60 + ( +m[ 3 ] || 0 );
+		}
+		function clock( s ) {
+			var h = Math.floor( s / 3600 );
+			var m = Math.floor( ( s % 3600 ) / 60 );
+			var sec = ( '0' + ( s % 60 ) ).slice( -2 );
+			return h ? h + ':' + ( '0' + m ).slice( -2 ) + ':' + sec : m + ':' + sec;
+		}
+		function lines() {
+			return area.value.split( /\n/ ).map( function ( l ) {
+				return l.trim();
+			} ).filter( Boolean );
+		}
+		function write( list ) {
+			area.value = list.join( '\n' );
+			area.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		}
+		function say( bad, dup ) {
+			var parts = [];
+			if ( bad.length ) {
+				parts.push( ( i18n.badLinks || '%s' ).replace( '%s', bad.join( ', ' ) ) );
+			}
+			if ( dup.length ) {
+				parts.push( ( i18n.dupLinks || '%s' ).replace( '%s', dup.join( ', ' ) ) );
+			}
+			if ( note ) {
+				note.hidden = ! parts.length;
+				note.textContent = parts.join( ' · ' );
+			}
+		}
+
+		function draw() {
+			var list = lines();
+			rows.innerHTML = '';
+			if ( ! list.length ) {
+				var empty = document.createElement( 'li' );
+				empty.className = 'vsfya-vrows-empty';
+				empty.textContent = i18n.noVideosYet || '';
+				rows.appendChild( empty );
+				return;
+			}
+			list.forEach( function ( line, i ) {
+				var id = idOf( line );
+				var info = meta[ id ] || {};
+				var start = startOf( line );
+				var li = document.createElement( 'li' );
+				li.className = 'vsfya-vrow';
+				li.draggable = true;
+				li.setAttribute( 'data-i', i );
+				li.innerHTML = '<button type="button" class="vsfya-vrow-grip" data-vsfy-vmove>' + icon( '<circle cx="7.5" cy="5" r="1.2"/><circle cx="12.5" cy="5" r="1.2"/><circle cx="7.5" cy="10" r="1.2"/><circle cx="12.5" cy="10" r="1.2"/><circle cx="7.5" cy="15" r="1.2"/><circle cx="12.5" cy="15" r="1.2"/>' ) + '</button>' +
+					'<span class="vsfya-vrow-thumb"></span>' +
+					'<span class="vsfya-vrow-text"><span class="vsfya-vrow-title"></span><span class="vsfya-vrow-sub"></span></span>' +
+					'<button type="button" class="vsfya-vrow-x" data-vsfy-vremove>' + icon( '<path d="M5 5l10 10M15 5 5 15"/>' ) + '</button>';
+				var grip = li.querySelector( '[data-vsfy-vmove]' );
+				grip.title = i18n.moveVideo || '';
+				grip.setAttribute( 'aria-label', ( i18n.moveShort || '%s' ).replace( '%s', info.title || id ) );
+				var x = li.querySelector( '[data-vsfy-vremove]' );
+				x.title = i18n.removeVideo || '';
+				x.setAttribute( 'aria-label', ( i18n.removeShort || '%s' ).replace( '%s', info.title || id ) );
+				if ( info.thumb ) {
+					var img = document.createElement( 'img' );
+					img.alt = '';
+					img.loading = 'lazy';
+					img.src = info.thumb;
+					li.querySelector( '.vsfya-vrow-thumb' ).appendChild( img );
+				}
+				li.querySelector( '.vsfya-vrow-title' ).textContent = info.title || ( i18n.videoN || 'Video %d' ).replace( '%d', i + 1 );
+				li.querySelector( '.vsfya-vrow-sub' ).textContent = id + ( start ? ' · ' + ( i18n.startsAt || '%s' ).replace( '%s', clock( start ) ) : '' );
+				rows.appendChild( li );
+			} );
+		}
+
+		function addFrom( text ) {
+			var list = lines();
+			var have = list.map( idOf );
+			var bad = [];
+			var dup = [];
+			text.split( /\s+/ ).filter( Boolean ).forEach( function ( part ) {
+				var id = idOf( part );
+				if ( ! id ) {
+					bad.push( part );
+				} else if ( have.indexOf( id ) !== -1 ) {
+					dup.push( part );
+				} else {
+					have.push( id );
+					list.push( part );
+				}
+			} );
+			say( bad, dup );
+			if ( list.length !== lines().length ) {
+				write( list );
+			}
+			return bad;
+		}
+		// What is no video link stays in the field, so it can be corrected.
+		function submitAdd() {
+			if ( add.value.trim() ) {
+				add.value = addFrom( add.value ).join( ' ' );
+			}
+		}
+		function move( from, to ) {
+			var list = lines();
+			if ( to < 0 || to >= list.length || from === to ) {
+				return;
+			}
+			list.splice( to, 0, list.splice( from, 1 )[ 0 ] );
+			write( list );
+		}
+
+		// The add field is not part of the gallery: keep its typing away from autosave and preview.
+		[ 'input', 'change' ].forEach( function ( type ) {
+			add.addEventListener( type, function ( e ) {
+				e.stopPropagation();
+			} );
+		} );
+		add.addEventListener( 'keydown', function ( e ) {
+			if ( 'Enter' === e.key ) {
+				e.preventDefault();
+				submitAdd();
+			}
+		} );
+		// Pasting into the empty field adds right away, also several links at once; into a half-typed one it just pastes.
+		add.addEventListener( 'paste', function ( e ) {
+			var text = ( e.clipboardData || window.clipboardData ).getData( 'text' );
+			if ( ! add.value.trim() && text && idOf( text.trim().split( /\s+/ )[ 0 ] ) ) {
+				e.preventDefault();
+				add.value = addFrom( text ).join( ' ' );
+			}
+		} );
+		if ( addBtn ) {
+			addBtn.addEventListener( 'click', submitAdd );
+		}
+
+		rows.addEventListener( 'click', function ( e ) {
+			var x = e.target.closest( '[data-vsfy-vremove]' );
+			if ( ! x ) {
+				return;
+			}
+			var i = +x.closest( '[data-i]' ).getAttribute( 'data-i' );
+			var list = lines();
+			var gone = list.splice( i, 1 )[ 0 ];
+			say( [], [] );
+			write( list );
+			var next = $$( '[data-vsfy-vremove]', rows )[ Math.min( i, list.length - 1 ) ];
+			( next || add ).focus();
+			// Removing is undone from the toast instead of asked before.
+			toast( i18n.videoRemoved || '', function () {
+				var now = lines();
+				if ( now.map( idOf ).indexOf( idOf( gone ) ) !== -1 ) {
+					return; // Added again in the meantime.
+				}
+				now.splice( Math.min( i, now.length ), 0, gone );
+				write( now );
+			} );
+		} );
+		rows.addEventListener( 'keydown', function ( e ) {
+			var grip = e.target.closest( '[data-vsfy-vmove]' );
+			if ( ! grip || ( 'ArrowUp' !== e.key && 'ArrowDown' !== e.key ) ) {
+				return;
+			}
+			e.preventDefault();
+			var i = +grip.closest( '[data-i]' ).getAttribute( 'data-i' );
+			var to = 'ArrowUp' === e.key ? i - 1 : i + 1;
+			move( i, to );
+			var again = $$( '[data-vsfy-vmove]', rows )[ to ];
+			if ( again ) {
+				again.focus();
+				// Says where the video is now, for screen readers.
+				var live = $( '[data-vsfy-vlive]' );
+				if ( live ) {
+					live.textContent = ( i18n.position || '%1$d / %2$d' ).replace( '%1$d', to + 1 ).replace( '%2$d', lines().length );
+				}
+			}
+		} );
+		rows.addEventListener( 'dragstart', function ( e ) {
+			var li = e.target.closest( '[data-i]' );
+			if ( ! li ) {
+				return;
+			}
+			dragged = +li.getAttribute( 'data-i' );
+			li.classList.add( 'is-dragging' );
+			e.dataTransfer.effectAllowed = 'move';
+			e.dataTransfer.setData( 'text/plain', String( dragged ) );
+		} );
+		rows.addEventListener( 'dragover', function ( e ) {
+			if ( null === dragged ) {
+				return;
+			}
+			e.preventDefault();
+			$$( '.is-drop', rows ).forEach( function ( r ) {
+				r.classList.remove( 'is-drop' );
+			} );
+			var li = e.target.closest( '[data-i]' );
+			if ( li ) {
+				li.classList.add( 'is-drop' );
+			}
+		} );
+		rows.addEventListener( 'drop', function ( e ) {
+			e.preventDefault();
+			var li = e.target.closest( '[data-i]' );
+			if ( null !== dragged && li ) {
+				move( dragged, +li.getAttribute( 'data-i' ) );
+			}
+		} );
+		rows.addEventListener( 'dragend', function () {
+			dragged = null;
+			draw();
+		} );
+
+		document.addEventListener( 'vsfy:source', function ( e ) {
+			var src = e.detail;
+			if ( ! src || ! src.items ) {
+				return;
+			}
+			src.items.forEach( function ( item ) {
+				meta[ item.id ] = { title: item.title, thumb: item.thumb };
+			} );
+			fill();
+		} );
+		// Puts titles and thumbnails into the rows that are there, so focus and a running drag stay.
+		function fill() {
+			var list = lines();
+			$$( '[data-i]', rows ).forEach( function ( li ) {
+				var id = idOf( list[ +li.getAttribute( 'data-i' ) ] || '' );
+				var info = meta[ id ];
+				if ( ! info ) {
+					return;
+				}
+				if ( info.title ) {
+					li.querySelector( '.vsfya-vrow-title' ).textContent = info.title;
+					li.querySelector( '[data-vsfy-vmove]' ).setAttribute( 'aria-label', ( i18n.moveShort || '%s' ).replace( '%s', info.title ) );
+					li.querySelector( '[data-vsfy-vremove]' ).setAttribute( 'aria-label', ( i18n.removeShort || '%s' ).replace( '%s', info.title ) );
+				}
+				var box = li.querySelector( '.vsfya-vrow-thumb' );
+				if ( info.thumb && ! box.querySelector( 'img' ) ) {
+					var img = document.createElement( 'img' );
+					img.alt = '';
+					img.loading = 'lazy';
+					img.src = info.thumb;
+					box.appendChild( img );
+				}
+			} );
+		}
+		area.addEventListener( 'input', draw );
+
+		// Lines that are no video link are dropped on save anyway: name them once and keep them out of the rows.
+		var bad = lines().filter( function ( l ) {
+			return ! idOf( l );
+		} );
+		if ( bad.length ) {
+			area.value = lines().filter( idOf ).join( '\n' );
+		}
+		say( bad, [] );
+		draw();
 	} )();
 
 	( function () {
@@ -1214,6 +2018,21 @@
 		field.type = 'hidden';
 		field.parentNode.insertBefore( box, field );
 		box.appendChild( typing );
+		// While a word is typed, a button shows that it still has to be added – and that Enter does it.
+		var addBtn = document.createElement( 'button' );
+		addBtn.type = 'button';
+		addBtn.className = 'vsfya-tags-add';
+		addBtn.hidden = true;
+		addBtn.innerHTML = '<span></span><kbd aria-hidden="true">↵</kbd>';
+		addBtn.firstChild.textContent = i18n.addIt || 'Add';
+		addBtn.addEventListener( 'mousedown', function ( e ) {
+			e.preventDefault(); // keeps the focus in the field
+		} );
+		addBtn.addEventListener( 'click', function () {
+			take();
+			typing.focus();
+		} );
+		box.appendChild( addBtn );
 
 		function words() {
 			return field.value.split( ',' ).map( function ( w ) {
@@ -1248,6 +2067,10 @@
 				box.insertBefore( tag, typing );
 			} );
 			typing.placeholder = words().length ? '' : ( field.placeholder || i18n.addWord || '' );
+			if ( document.activeElement === typing && ! words().length ) {
+				typing.placeholder = i18n.addWord || typing.placeholder;
+			}
+			addBtn.hidden = '' === typing.value.trim();
 		}
 		// Fired when the studio's undo restores an older value.
 		field.addEventListener( 'vsfy-restore', draw );
@@ -1283,8 +2106,18 @@
 			if ( typing.value.indexOf( ',' ) > -1 ) {
 				take();
 			}
+			addBtn.hidden = '' === typing.value.trim();
 		} );
-		typing.addEventListener( 'blur', take );
+		// An empty field explains itself while focused: "Type a word, press Enter".
+		typing.addEventListener( 'focus', function () {
+			if ( ! words().length ) {
+				typing.placeholder = i18n.addWord || typing.placeholder;
+			}
+		} );
+		typing.addEventListener( 'blur', function () {
+			take();
+			draw();
+		} );
 		box.addEventListener( 'click', function ( e ) {
 			if ( e.target === box ) {
 				typing.focus();
@@ -1302,6 +2135,8 @@
 	var stateBox = $( '[data-vsfy-state]', form );
 	var dirty = false;
 	var sourceOk = false;
+	var saveFailed = false; // the last save did not work: leaving would lose the change
+	var leavingOk = false; // the person chose "Leave anyway" in our popup
 	function showState( which ) {
 		if ( ! stateBox ) {
 			return;
@@ -1350,6 +2185,7 @@
 					adopt( res );
 				}
 				setRev( res.rev );
+				saveFailed = false;
 				// If the form changed during the request, it stays dirty; the next save is already scheduled.
 				if ( formState() === sent ) {
 					dirty = false;
@@ -1364,6 +2200,7 @@
 				}
 				lastNotice = 'unresolved' === res.notice ? res.message : '';
 			} ).catch( function ( err ) {
+				saveFailed = true;
 				showState( 'error' );
 				form.dispatchEvent( new CustomEvent( 'vsfy-save-failed' ) );
 				if ( 'devenzi_video_conflict' === err.code || 'devenzi_video_gone' === err.code ) {
@@ -1497,10 +2334,96 @@
 			}
 		} );
 	}
+	// Leaving only needs a warning when a change would really be lost: a pending save is sent on leaving
+	// (pagehide, keepalive), and a new gallery without videos has nothing to save yet.
+	function loseOnLeave() {
+		if ( ! dirty || leavingOk || ! ( form.getAttribute( 'data-slug' ) || sourceOk ) ) {
+			return false;
+		}
+		return saveFailed || ( 'undefined' !== typeof asking && asking ) || new URLSearchParams( new FormData( form ) ).toString().length > 60000;
+	}
+	// The browser's own warning cannot be styled; it only comes for closing the tab while a change is lost.
 	window.addEventListener( 'beforeunload', function ( e ) {
-		if ( dirty ) {
+		if ( loseOnLeave() ) {
 			e.preventDefault();
 			e.returnValue = i18n.leave || '';
+		}
+	} );
+	// Links inside the plugin ask with our own popup instead.
+	document.addEventListener( 'click', function ( e ) {
+		var a = e.target.closest && e.target.closest( 'a[href]' );
+		if ( ! a || a.target || e.ctrlKey || e.metaKey || e.shiftKey || /^(#|javascript:)/.test( a.getAttribute( 'href' ) ) || ! loseOnLeave() ) {
+			return;
+		}
+		e.preventDefault();
+		askLeave( a );
+	} );
+	function askLeave( a ) {
+		$$( '.vsfya-ask' ).forEach( function ( el ) {
+			el.remove();
+		} );
+		var box = document.createElement( 'div' );
+		box.className = 'vsfya-ask';
+		box.setAttribute( 'role', 'alertdialog' );
+		box.innerHTML = '<strong></strong><p></p><div class="vsfya-ask-btns"><button type="button" class="vsfya-btn vsfya-btn--sm" data-go></button><button type="button" class="vsfya-btn vsfya-btn--sm vsfya-btn--primary" data-stay></button></div>';
+		box.querySelector( 'strong' ).textContent = i18n.leaveTitle || '';
+		box.querySelector( 'p' ).textContent = i18n.leaveText || '';
+		box.querySelector( '[data-go]' ).textContent = i18n.leaveGo || 'Leave anyway';
+		box.querySelector( '[data-stay]' ).textContent = i18n.leaveStay || 'Stay';
+		box.setAttribute( 'aria-label', box.querySelector( 'strong' ).textContent );
+		( document.querySelector( '.vsfy-admin' ) || document.body ).appendChild( box ); // inside, for the button styles
+		var r = a.getBoundingClientRect();
+		box.style.top = Math.min( r.bottom + 8, window.innerHeight - box.offsetHeight - 12 ) + 'px';
+		box.style.left = Math.max( 12, Math.min( r.left, window.innerWidth - box.offsetWidth - 12 ) ) + 'px';
+		var stay = box.querySelector( '[data-stay]' );
+		stay.focus();
+		function close() {
+			box.remove();
+			document.removeEventListener( 'keydown', onKey );
+			document.removeEventListener( 'mousedown', onOut );
+		}
+		function onKey( ev ) {
+			if ( 'Escape' === ev.key ) {
+				close();
+			}
+		}
+		function onOut( ev ) {
+			if ( ! box.contains( ev.target ) ) {
+				close();
+			}
+		}
+		document.addEventListener( 'keydown', onKey );
+		document.addEventListener( 'mousedown', onOut );
+		stay.addEventListener( 'click', function () {
+			close();
+			form.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
+		} );
+		box.querySelector( '[data-go]' ).addEventListener( 'click', function () {
+			leavingOk = true;
+			location.href = a.href;
+		} );
+	}
+
+	// "Own selection" only knows date and views of videos that were in a feed: say when some cannot be sorted.
+	var lastSource = null;
+	function orderNote() {
+		var note = $( '[data-vsfy-order-note]', form );
+		var source = $( '[data-vsfy-source]:checked', form );
+		var order = $( 'input[name$="[order]"]:checked', form );
+		if ( ! note ) {
+			return;
+		}
+		var key = order && { newest: 'dated', oldest: 'dated', views: 'views' }[ order.value ];
+		var items = lastSource && lastSource.items ? lastSource.items : [];
+		var missing = key && source && 'manual' === source.value && items.some( function ( item ) {
+			return ! item[ key ];
+		} );
+		note.hidden = ! missing;
+		note.textContent = missing ? ( 'views' === key ? i18n.noViews : i18n.noDate ) || '' : '';
+	}
+	form.addEventListener( 'change', function ( e ) {
+		if ( e.target.matches( 'input[name$="[order]"], [data-vsfy-source]' ) ) {
+			orderNote();
 		}
 	} );
 
@@ -1511,6 +2434,22 @@
 		}
 		$$( '[data-vsfy-panel]', form ).forEach( function ( el ) {
 			el.hidden = ( ' ' + el.getAttribute( 'data-vsfy-panel' ) + ' ' ).indexOf( ' ' + checked.value + ' ' ) === -1;
+		} );
+		// "Own selection" has no source order, but the order of the list.
+		var keep = $( 'input[name$="[order]"][value="source"] + span', form );
+		if ( keep && keep.lastChild && 3 === keep.lastChild.nodeType ) {
+			keep.lastChild.nodeValue = 'manual' === checked.value ? ( i18n.orderList || keep.lastChild.nodeValue ) : ( i18n.orderSource || keep.lastChild.nodeValue );
+		}
+		// A design topic with nothing left for this source (e.g. "Extras" without a channel) goes away, with its rail button.
+		$$( '.vsfs-sect[data-topic]', form ).forEach( function ( sect ) {
+			var empty = ! Array.prototype.some.call( sect.children, function ( child ) {
+				return ! child.classList.contains( 'vsfs-sh' ) && ! child.hidden;
+			} );
+			sect.hidden = empty;
+			var rail = $( '[data-rail="' + sect.getAttribute( 'data-topic' ) + '"]', form );
+			if ( rail ) {
+				rail.hidden = empty;
+			}
 		} );
 	}
 	updatePanels();
@@ -1523,11 +2462,31 @@
 	function handleHintShown() {
 		return !! handleHint && ! handleHint.hidden;
 	}
+	// Step 4 of the channel ID steps: what is pasted there goes into the channel field.
+	$$( '[data-vsfy-ids-paste]', form || document ).forEach( function ( input ) {
+		var target = $( '#vsfy-channel', form );
+		var ok = $( '[data-vsfy-ids-ok]', input.closest( 'li' ) );
+		input.addEventListener( 'input', function () {
+			var v = input.value.trim();
+			if ( ! target || ! v ) {
+				ok.hidden = true;
+				return;
+			}
+			target.value = v;
+			target.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			target.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			ok.hidden = ! /UC[0-9A-Za-z_-]{22}/.test( v );
+		} );
+	} );
 	if ( handleHint ) {
 		var channelField = $( '#vsfy-channel', form );
 		if ( channelField ) {
 			channelField.addEventListener( 'input', function () {
 				handleHint.hidden = ! isHandle( channelField.value );
+				var steps = $( '[data-vsfy-idsteps]', form );
+				if ( steps && ! handleHint.hidden ) {
+					steps.open = true;
+				}
 			} );
 		}
 		$$( '[data-vsfy-use-source]', handleHint ).forEach( function ( btn ) {
@@ -1634,6 +2593,238 @@
 		preview.appendChild( box );
 	}
 
+	// A gallery without videos yet: one field for any YouTube link, and the three ways to start. The fields on
+	// the left stay the only place where the source is edited; this card fills them and points at them.
+	function kindOfLink( text ) {
+		var t = String( text ).trim();
+		var list = t.match( /[?&]list=([A-Za-z0-9_-]+)/ );
+		if ( list && ! /^RD/.test( list[ 1 ] ) ) {
+			return 'playlist'; // a mix ("RD…") is no real playlist: then the video counts
+		}
+		if ( /(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?(?:.*&)?v=|v\/|shorts\/|live\/)|youtu\.be\/)[A-Za-z0-9_-]{11}/.test( t ) ) {
+			return 'manual';
+		}
+		if ( /UC[0-9A-Za-z_-]{22}/.test( t ) || /youtube\.com\/(?:channel\/|c\/|user\/|@)/.test( t ) || /^@[\w.-]+$/.test( t ) ) {
+			return 'channel';
+		}
+		if ( /^PL[0-9A-Za-z_-]{10,}$/.test( t ) ) {
+			return 'playlist';
+		}
+		return /^[A-Za-z0-9_-]{11}$/.test( t ) ? 'manual' : '';
+	}
+	function pointAt( el ) {
+		if ( ! el ) {
+			return;
+		}
+		var box = el.closest( '.vsfs-scroll' );
+		if ( box ) {
+			box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 60;
+		} else {
+			el.scrollIntoView( { block: 'center' } );
+		}
+		el.classList.remove( 'vsfs-pointed' );
+		void el.offsetWidth;
+		el.classList.add( 'vsfs-pointed' );
+		setTimeout( function () {
+			el.classList.remove( 'vsfs-pointed' );
+		}, 2600 );
+	}
+	function useSource( kind, value, then ) {
+		var radio = $( '[data-vsfy-source][value="' + kind + '"]', form );
+		if ( ! radio ) {
+			return;
+		}
+		if ( ! radio.checked ) {
+			radio.checked = true;
+			radio.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+		setTimeout( function () {
+			var panel = $( '[data-vsfy-panel="' + kind + '"]', form );
+			if ( 'manual' === kind ) {
+				var add = $( '[data-vsfy-vadd]', form );
+				if ( value && add ) {
+					add.value = value;
+					$( '[data-vsfy-vadd-btn]', form ).click();
+				} else if ( add ) {
+					add.focus( { preventScroll: true } );
+				}
+			} else {
+				var field = $( '.vsfya-input', panel );
+				if ( field && value ) {
+					field.value = value;
+					field.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+					field.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+				} else if ( field ) {
+					field.focus( { preventScroll: true } );
+				}
+			}
+			pointAt( panel );
+			if ( then ) {
+				then();
+			}
+		}, 60 );
+	}
+	// A link field with a plus button inside it. Its typing stays away from autosave and preview.
+	function linkBox( placeholder, label, submit ) {
+		var wrap = document.createElement( 'div' );
+		wrap.className = 'vsfya-linkbox';
+		wrap.innerHTML = icon( '<path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.9.9M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.9-.9"/>' )
+			+ '<input type="text" autocomplete="off" spellcheck="false"><button type="button" disabled>' + icon( '<path d="M10 4.5v11M4.5 10h11"/>' ) + '</button>';
+		var input = $( 'input', wrap );
+		var btn = $( 'button', wrap );
+		input.placeholder = placeholder;
+		input.setAttribute( 'aria-label', label );
+		btn.setAttribute( 'aria-label', i18n.addIt || 'Add' );
+		btn.title = i18n.addIt || 'Add';
+		function go() {
+			var v = input.value.trim();
+			if ( v ) {
+				submit( v, input );
+			} else {
+				input.focus();
+			}
+		}
+		[ 'input', 'change' ].forEach( function ( type ) {
+			input.addEventListener( type, function ( e ) {
+				e.stopPropagation();
+				btn.disabled = ! input.value.trim();
+			} );
+		} );
+		input.addEventListener( 'keydown', function ( e ) {
+			if ( 'Enter' === e.key ) {
+				e.preventDefault();
+				go();
+			}
+		} );
+		input.addEventListener( 'paste', function () {
+			setTimeout( function () {
+				btn.disabled = ! input.value.trim();
+				go();
+			}, 0 );
+		} );
+		btn.addEventListener( 'click', go );
+		return wrap;
+	}
+
+	// "Own selection": the empty slots after the videos take the next link right there.
+	function markSlots() {
+		var src = $( '[data-vsfy-source]:checked', form );
+		var manual = !! src && 'manual' === src.value && !! $( '[data-vsfy-vadd]', form );
+		preview.classList.toggle( 'is-manual', manual );
+		if ( ! manual ) {
+			return;
+		}
+		$$( '.vsfy-ghost-label', preview ).forEach( function ( l ) {
+			l.innerHTML = icon( '<path d="M10 4.5v11M4.5 10h11"/>' ) + '<span></span>';
+			$( 'span', l ).textContent = i18n.slotAdd || 'Add a video';
+		} );
+		$$( '.vsfy-ghost .vsfy-item-title', preview ).forEach( function ( t ) {
+			t.textContent = '+ ' + ( i18n.slotAdd || 'Add a video' );
+		} );
+	}
+	function openSlot( ghost ) {
+		if ( $( '.vsfya-linkbox', ghost ) ) {
+			$( '.vsfya-linkbox input', ghost ).focus();
+			return;
+		}
+		var place = $( '.vsfy-media', ghost ) || $( '.vsfy-item-text', ghost ) || ghost;
+		var note = document.createElement( 'span' );
+		note.className = 'vsfya-slot-msg';
+		var box = linkBox( i18n.slotPh || '', i18n.slotPh || '', function ( v, input ) {
+			if ( 'manual' !== kindOfLink( v.split( /\s+/ )[ 0 ] ) ) {
+				note.textContent = i18n.slotBad || '';
+				input.focus();
+				return;
+			}
+			var add = $( '[data-vsfy-vadd]', form );
+			add.value = v;
+			$( '[data-vsfy-vadd-btn]', form ).click();
+		} );
+		place.innerHTML = '';
+		place.classList.add( 'is-adding' );
+		place.appendChild( box );
+		place.appendChild( note );
+		$( 'input', box ).focus();
+	}
+	if ( preview && 'gallery' === kind ) {
+		// Capture phase, before the studio's own click handling picks the slot as a video.
+		preview.addEventListener( 'click', function ( e ) {
+			var ghost = preview.classList.contains( 'is-manual' ) && e.target.closest ? e.target.closest( '.vsfy-ghost' ) : null;
+			if ( ! ghost || e.target.closest( '.vsfya-linkbox' ) ) {
+				return;
+			}
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			openSlot( ghost );
+		}, true );
+	}
+
+	function startCard( text ) {
+		var box = document.createElement( 'div' );
+		box.className = 'vsfya-empty is-start';
+		box.innerHTML = '<div class="vsfya-empty-ghost" aria-hidden="true"><i></i><i></i><i></i></div>'
+			+ '<div class="vsfya-start"><span class="vsfya-empty-ic">' + icon( '<path d="M10 4v12M4 10h12"/>' ) + '</span>'
+			+ '<strong></strong><p class="vsfya-start-text"></p>'
+			+ '<p class="vsfya-start-msg" hidden></p>'
+			+ '<div class="vsfya-start-ways"><span></span></div></div>';
+		var msg = $( '.vsfya-start-msg', box );
+		$( 'strong', box ).textContent = i18n.startTitle || '';
+		$( '.vsfya-start-text', box ).textContent = i18n.startText || text || '';
+		$( '.vsfya-start-ways span', box ).textContent = i18n.startOr || '';
+		var field = linkBox( 'https://www.youtube.com/…', i18n.startTitle || '', function ( v ) {
+			var k = kindOfLink( v );
+			msg.hidden = !! k;
+			msg.textContent = k ? '' : ( i18n.startUnknown || '' );
+			if ( k ) {
+				useSource( k, v );
+			}
+		} );
+		msg.parentNode.insertBefore( field, msg );
+		var ways = $( '.vsfya-start-ways', box );
+		function way( label, iconPath, run ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'vsfya-btn vsfya-btn--sm';
+			b.innerHTML = icon( iconPath ) + '<span></span>';
+			$( 'span', b ).textContent = label;
+			b.addEventListener( 'click', run );
+			ways.appendChild( b );
+		}
+		way( i18n.startChannel || 'Channel', '<circle cx="10" cy="7.5" r="3"/><path d="M4.5 17c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/>', function () {
+			useSource( 'channel' );
+		} );
+		way( i18n.startPlaylist || 'Playlist', '<path d="M3 5h10M3 10h10M3 15h6M15 12v5l3-2.5z"/>', function () {
+			useSource( 'playlist' );
+		} );
+		if ( cfg.libCount > 0 && $( '[data-vsfy-libpick-open]', form ) ) {
+			way( ( i18n.startLib || 'From your videos (%d)' ).replace( '%d', cfg.libCount ), '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="m8.5 8 4 2-4 2z"/>', function () {
+				useSource( 'manual', '', function () {
+					var open = $( '[data-vsfy-libpick-open]', form );
+					if ( open && 'true' !== open.getAttribute( 'aria-expanded' ) ) {
+						open.click();
+					}
+				} );
+			} );
+		}
+		preview.innerHTML = '';
+		preview.appendChild( box );
+	}
+
+	// The look of the subscribe button only shows while the button is switched on.
+	var subCfg = form ? $( '.vsfya-subcfg', form ) : null;
+	function syncSub() {
+		if ( ! subCfg ) {
+			return;
+		}
+		var src = $( '[data-vsfy-source]:checked', form );
+		var flag = $( 'input[name$="[' + ( src && 'playlist' === src.value ? 'pl_subscribe' : 'show_subscribe' ) + ']"]', form );
+		subCfg.classList.toggle( 'is-off', ! flag || ! flag.checked );
+	}
+	if ( subCfg ) {
+		form.addEventListener( 'change', syncSub );
+		syncSub();
+	}
+
 	function showSource( source ) {
 		// A new gallery may be created now that its source returned videos.
 		if ( source && source.ok && ! sourceOk ) {
@@ -1706,6 +2897,8 @@
 		}
 		var body = {};
 		if ( kind === 'gallery' ) {
+			// "Try it" in the studio: render as on the site, without the empty slots.
+			body.site = document.body.classList.contains( 'is-trying' );
 			body.slug = form.getAttribute( 'data-slug' ) || '';
 			body.gallery = collect( 'devenzi_video_gallery' );
 			// Unchecked checkboxes are not submitted.
@@ -1746,12 +2939,21 @@
 					window.DevenziVideo.init( preview );
 				}
 				showChange();
+				if ( kind === 'gallery' ) {
+					markSlots();
+				}
+			} else if ( kind === 'gallery' && res && 'start' === res.notice ) {
+				startCard( res.message );
 			} else {
 				message( ( res && res.message ) || i18n.error, res && res.message ? res.notice || 'info' : 'warn' );
 			}
 			if ( kind === 'gallery' ) {
 				showSource( res && res.source );
 				showHideList( res && res.source );
+				// Titles and thumbnails for the list of "Own selection".
+				document.dispatchEvent( new CustomEvent( 'vsfy:source', { detail: ( res && res.source ) || null } ) );
+				lastSource = ( res && res.source ) || null;
+				orderNote();
 			}
 			preview.classList.remove( 'is-loading' );
 		} ).catch( function ( err ) {
@@ -1761,6 +2963,11 @@
 			}
 		} );
 	}
+
+	// The studio switched between design and "Try it".
+	document.addEventListener( 'vsfs:mode', function () {
+		refreshPreview();
+	} );
 
 	function schedule( delay ) {
 		clearTimeout( timer );
@@ -1806,7 +3013,8 @@
 	deviceButtons.forEach( function ( btn ) {
 		btn.addEventListener( 'click', function () {
 			pressOne( deviceButtons, btn );
-			frame.style.maxWidth = btn.getAttribute( 'data-vsfy-device' );
+			// Desktop leaves the width to the stylesheet (a website-like column in the studio).
+			frame.style.maxWidth = '100%' === btn.getAttribute( 'data-vsfy-device' ) ? '' : btn.getAttribute( 'data-vsfy-device' );
 		} );
 	} );
 	var layoutButtons = $$( '[data-vsfy-preview-layout]' );
@@ -1835,13 +3043,48 @@
 		var lookPrefix = accent.name.replace( /\[accent\]$/, '' );
 		var hex = $( '[data-vsfy-hex]', form );
 		var custom = $( '[data-vsfy-preset-custom]', form );
-		var swatches = $$( '[data-vsfy-swatch]', form );
 		var applying = false;
+		var mineBox = $( '[data-vsfy-mine]', form );
+		var mineList = $( '[data-vsfy-mine-list]', form );
+		var ink = $( '[data-vsfy-ink]', form );
+		var inkPick = $( '[data-vsfy-ink-pick]', form );
+		var inkHex = $( '[data-vsfy-ink-hex]', form );
+		var myColors = [];
+		try {
+			myColors = JSON.parse( ( mineBox && mineBox.getAttribute( 'data-colors' ) ) || '[]' );
+		} catch ( err ) {}
+
+		// Text colour: an empty value means the theme's text colour ("Automatic").
+		var syncInk = function () {
+			if ( ! ink ) {
+				return;
+			}
+			var value = ink.value.toLowerCase();
+			var known = false;
+			$$( '[data-vsfy-ink-swatch]', form ).forEach( function ( s ) {
+				var on = s.getAttribute( 'data-vsfy-ink-swatch' ) === value;
+				s.classList.toggle( 'is-active', on );
+				known = known || on;
+			} );
+			inkPick.parentNode.classList.toggle( 'is-active', ! known );
+			if ( value ) {
+				inkPick.value = value;
+			}
+			inkHex.textContent = value || inkHex.getAttribute( 'data-auto' );
+		};
+		var setInk = function ( value ) {
+			ink.value = value;
+			syncInk();
+			ink.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			ink.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			schedule( 50 );
+			form.dispatchEvent( new Event( 'vsfy-change' ) );
+		};
 
 		var syncSwatches = function () {
 			var value = accent.value.toLowerCase();
 			var known = false;
-			swatches.forEach( function ( s ) {
+			$$( '[data-vsfy-swatch]', form ).forEach( function ( s ) {
 				var on = s.getAttribute( 'data-vsfy-swatch' ) === value;
 				s.classList.toggle( 'is-active', on );
 				known = known || on;
@@ -1863,21 +3106,131 @@
 					if ( out ) {
 						out.textContent = value;
 					}
+					var glyph = f.id ? $( '[data-vsfy-glyph="' + f.id + '"]', form ) : null;
+					if ( glyph ) {
+						glyph.style.setProperty( '--v', value );
+					}
 				}
 			} );
 		};
 
-		swatches.forEach( function ( s ) {
-			s.addEventListener( 'click', function () {
-				accent.value = s.getAttribute( 'data-vsfy-swatch' );
-				syncSwatches();
-				accent.dispatchEvent( new Event( 'input', { bubbles: true } ) );
-				accent.dispatchEvent( new Event( 'change', { bubbles: true } ) );
-				schedule( 50 );
-				form.dispatchEvent( new Event( 'vsfy-change' ) );
-			} );
+		// One handler for the fixed swatches and "Your colors" (which grow while working).
+		form.addEventListener( 'click', function ( e ) {
+			var k = e.target.closest( '[data-vsfy-ink-swatch]' );
+			if ( k && ink ) {
+				setInk( k.getAttribute( 'data-vsfy-ink-swatch' ) );
+				return;
+			}
+			var s = e.target.closest( '[data-vsfy-swatch]' );
+			if ( ! s ) {
+				return;
+			}
+			accent.value = s.getAttribute( 'data-vsfy-swatch' );
+			syncSwatches();
+			accent.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			accent.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			schedule( 50 );
+			form.dispatchEvent( new Event( 'vsfy-change' ) );
 		} );
 		accent.addEventListener( 'input', syncSwatches );
+
+		// A colour picked with the colour field is remembered for this person, like in Map Studio.
+		// One list for accent and text colour; each row leaves out its own fixed swatches.
+		var addMine = function ( box, list, attr, c ) {
+			if ( ! list || $( '[' + attr + '="' + c + '"]', box.parentNode ) ) {
+				return;
+			}
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'vsfya-swatch';
+			b.style.setProperty( '--c', c );
+			b.setAttribute( attr, c );
+			b.title = c;
+			b.setAttribute( 'aria-label', c );
+			list.insertBefore( b, list.firstChild );
+			$$( '[' + attr + ']', list ).slice( 10 ).forEach( function ( x ) {
+				x.remove();
+			} );
+			box.hidden = false;
+		};
+		var rememberColor = function ( c ) {
+			c = String( c || '' ).toLowerCase();
+			if ( ! mineList || ! /^#[0-9a-f]{6}$/.test( c ) || -1 !== myColors.indexOf( c ) ) {
+				return;
+			}
+			myColors = [ c ].concat( myColors ).slice( 0, 10 );
+			addMine( mineBox, mineList, 'data-vsfy-swatch', c );
+			addMine( $( '[data-vsfy-ink-mine]', form ), $( '[data-vsfy-ink-mine-list]', form ), 'data-vsfy-ink-swatch', c );
+			syncSwatches();
+			syncInk();
+			var body = myColors.map( function ( x ) {
+				return 'devenzi_video_prefs[colors][]=' + encodeURIComponent( x );
+			} ).join( '&' );
+			restFetch( cfg.restUrl + 'settings/prefs', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: body
+			} ).catch( function () {} );
+		};
+		accent.addEventListener( 'change', function () {
+			if ( ! applying && ! form.vsfyRestoring && ! $( '[data-vsfy-swatch="' + accent.value.toLowerCase() + '"]', form ) ) {
+				rememberColor( accent.value );
+			}
+		} );
+		if ( ink ) {
+			inkPick.addEventListener( 'input', function () {
+				ink.value = inkPick.value.toLowerCase();
+				syncInk();
+				ink.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			} );
+			inkPick.addEventListener( 'change', function () {
+				setInk( inkPick.value.toLowerCase() );
+				if ( ! $( '[data-vsfy-ink-swatch="' + ink.value + '"]', form ) ) {
+					rememberColor( ink.value );
+				}
+			} );
+			ink.addEventListener( 'input', syncInk );
+		}
+
+		// Hover effect tiles: pointing at one plays the effect on the first video of the preview.
+		var hoverTry = null;
+		form.addEventListener( 'mouseover', function ( e ) {
+			var pick = e.target.closest( '.vsfya-pick' );
+			var input = pick ? $( 'input', pick ) : null;
+			var root = $( '.vsfy', preview );
+			if ( ! input || ! /\[hover\]$/.test( input.name ) || ! root || ( hoverTry && hoverTry.pick === pick ) ) {
+				return;
+			}
+			if ( hoverTry ) {
+				hoverTry.end();
+			}
+			var card = $( '.vsfy-card, .vsfy-stage', root );
+			var cls = root.className;
+			root.className = cls.replace( /\bvsfy--hover-\S+/g, '' ) + ' vsfy--hover-' + input.value;
+			if ( card ) {
+				card.classList.add( 'is-demo' );
+			}
+			hoverTry = {
+				pick: pick,
+				end: function () {
+					root.className = cls;
+					if ( card ) {
+						card.classList.remove( 'is-demo' );
+					}
+					hoverTry = null;
+				}
+			};
+		} );
+		form.addEventListener( 'mouseout', function ( e ) {
+			if ( hoverTry && ! hoverTry.pick.contains( e.relatedTarget ) ) {
+				hoverTry.end();
+			}
+		} );
+		form.addEventListener( 'change', function ( e ) {
+			if ( hoverTry && /\[hover\]$/.test( e.target.name || '' ) ) {
+				hoverTry.end();
+			}
+		} );
 
 		$$( '[data-vsfy-preset]', form ).forEach( function ( radio ) {
 			radio.addEventListener( 'change', function () {
@@ -1890,6 +3243,7 @@
 					setField( k, values[ k ] );
 				} );
 				applying = false;
+				syncInk();
 			} );
 		} );
 
@@ -1913,31 +3267,62 @@
 				} );
 				applying = false;
 				syncSwatches();
+				syncInk();
 				refreshPreview();
 				form.dispatchEvent( new Event( 'vsfy-change' ) );
 			} );
 		}
 		form.addEventListener( 'vsfy-filled', function () {
 			syncSwatches();
+			syncInk();
 			$$( 'input[type=range]', form ).forEach( function ( r ) {
 				var out = $( '[data-vsfy-output="' + r.id + '"]', form );
 				if ( out ) {
 					out.textContent = r.value;
 				}
+				var glyph = $( '[data-vsfy-glyph="' + r.id + '"]', form );
+				if ( glyph ) {
+					glyph.style.setProperty( '--v', r.value );
+				}
 			} );
 			refreshPreview();
 		} );
 
+		// Player, single video and list always show 16:9, the Shorts wall 9:16: say so at the image format.
+		var ratioNote = $( '[data-vsfy-ratio-note]', form );
+		var syncRatio = function () {
+			if ( ! ratioNote ) {
+				return;
+			}
+			var picked = $( 'input[name$="[layout]"]:checked', form );
+			var layout = picked ? picked.value : previewLayout;
+			var kind = 'shorts' === layout ? 'tall' : ( -1 !== [ 'playlist', 'single', 'list' ].indexOf( layout ) ? 'wide' : '' );
+			ratioNote.hidden = ! kind;
+			ratioNote.textContent = kind ? ratioNote.getAttribute( 'data-' + kind ) : '';
+			ratioNote.closest( '[data-vsfy-ratio-row]' ).classList.toggle( 'is-moot', !! kind );
+		};
+		form.addEventListener( 'change', syncRatio );
+		$$( '[data-vsfy-preview-layout]' ).forEach( function ( btn ) {
+			btn.addEventListener( 'click', syncRatio );
+		} );
+		syncRatio();
+
+		// The value and the small glyph at the label follow the slider (also on undo, which fires input).
 		$$( 'input[type=range]', form ).forEach( function ( r ) {
 			r.addEventListener( 'input', function () {
 				var out = $( '[data-vsfy-output="' + r.id + '"]', form );
 				if ( out ) {
 					out.textContent = r.value;
 				}
+				var glyph = $( '[data-vsfy-glyph="' + r.id + '"]', form );
+				if ( glyph ) {
+					glyph.style.setProperty( '--v', r.value );
+				}
 			} );
 		} );
 
 		syncSwatches();
+		syncInk();
 	}
 
 	refreshPreview();

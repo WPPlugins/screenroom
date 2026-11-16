@@ -24,10 +24,11 @@ trait Devenzi_Video_Admin_Design {
 
 		<form class="vsfya-editor" method="post" action="options.php" data-vsfy-form="appearance" data-vsfy-autosave="appearance" data-defaults="<?php echo esc_attr( wp_json_encode( Devenzi_Video_Settings::appearance_defaults() ) ); ?>">
 			<?php settings_fields( 'devenzi_video_appearance' ); ?>
-			<p class="vsfya-tip vsfya-tip--flush"><?php self::the_icon( 'bulb' ); ?><span><?php esc_html_e( 'The website style: it applies to every gallery without a style of its own. A gallery gets its own style in the studio, under “Colors and shapes”.', 'screenroom' ); ?></span></p>
 			<input type="hidden" name="<?php echo esc_attr( $opt ); ?>[_toggles]" value="1">
 
 			<div class="vsfya-editor-main">
+				<?php // Inside the column: as its own grid item it took the second column and pushed the options under the preview. ?>
+				<p class="vsfya-tip vsfya-tip--flush"><?php self::the_icon( 'bulb' ); ?><span><?php esc_html_e( 'The shared style: it applies to every gallery without a style of its own. A gallery gets its own style in the studio, under “Colors and shapes”.', 'screenroom' ); ?></span></p>
 				<?php self::appearance_fields( $a, $opt, false ); ?>
 				<p class="vsfya-hint vsfya-autosave-hint"><?php esc_html_e( 'Every change is saved right away.', 'screenroom' ); ?></p>
 			</div>
@@ -59,6 +60,14 @@ trait Devenzi_Video_Admin_Design {
 			'#ff4f1a' => __( 'Signal orange', 'screenroom' ),
 			'#111318' => __( 'Black', 'screenroom' ),
 		);
+		$inks     = array(
+			'#1d2327' => __( 'Dark grey', 'screenroom' ),
+			'#111318' => __( 'Black', 'screenroom' ),
+			'#64748b' => __( 'Grey', 'screenroom' ),
+			'#ffffff' => __( 'White', 'screenroom' ),
+		);
+		// Colours picked with a colour field, remembered per person (newest first, at most 10); admin.js adds new ones.
+		$mine = self::my_colors();
 		?>
 				<?php self::look_group( __( 'Quick start: pick a style', 'screenroom' ), $studio, 'vsfya-design-styles' ); ?>
 					<p class="vsfya-lead vsfya-lead--flush"><?php esc_html_e( 'One click sets matching values. Afterwards you can adjust everything.', 'screenroom' ); ?></p>
@@ -73,17 +82,53 @@ trait Devenzi_Video_Admin_Design {
 					</div>
 				<?php self::look_group_end( $studio ); ?>
 
-				<?php self::look_group( __( 'Color', 'screenroom' ), $studio, 'vsfya-design-color' ); ?>
-					<p class="vsfya-lead vsfya-lead--flush"><?php esc_html_e( 'For the play button, progress and badges. Tip: use the main color of your website.', 'screenroom' ); ?></p>
-					<div class="vsfya-swatches">
-						<?php foreach ( $swatches as $hex => $label ) : ?>
-							<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>"></button>
-						<?php endforeach; ?>
-						<label class="vsfya-swatch vsfya-swatch--custom" title="<?php esc_attr_e( 'Pick your own color', 'screenroom' ); ?>">
-							<span class="screen-reader-text"><?php esc_html_e( 'Pick your own color', 'screenroom' ); ?></span>
-							<input type="color" name="<?php echo esc_attr( $opt ); ?>[accent]" value="<?php echo esc_attr( $a['accent'] ); ?>" data-vsfy-accent>
-						</label>
-						<code class="vsfya-hex" data-vsfy-hex><?php echo esc_html( $a['accent'] ); ?></code>
+				<?php self::look_group( __( 'Colors', 'screenroom' ), $studio, 'vsfya-design-color' ); ?>
+					<div class="vsfya-row vsfya-row--stack">
+						<span class="vsfya-row-label"><?php self::the_icon( 'palette' ); ?><?php esc_html_e( 'Accent color', 'screenroom' ); ?> <?php self::help( __( 'For the play button, progress and badges. Tip: use the main color of your website.', 'screenroom' ) ); ?></span>
+						<div class="vsfya-swatches">
+							<?php foreach ( $swatches as $hex => $label ) : ?>
+								<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>"></button>
+							<?php endforeach; ?>
+							<label class="vsfya-swatch vsfya-swatch--custom" title="<?php esc_attr_e( 'Pick your own color', 'screenroom' ); ?>">
+								<span class="screen-reader-text"><?php esc_html_e( 'Pick your own color', 'screenroom' ); ?></span>
+								<input type="color" name="<?php echo esc_attr( $opt ); ?>[accent]" value="<?php echo esc_attr( $a['accent'] ); ?>" data-vsfy-accent>
+							</label>
+							<code class="vsfya-hex" data-vsfy-hex><?php echo esc_html( $a['accent'] ); ?></code>
+						</div>
+						<?php $mine_accent = array_values( array_diff( $mine, array_keys( $swatches ) ) ); ?>
+						<div class="vsfya-mine" data-vsfy-mine data-colors="<?php echo esc_attr( wp_json_encode( $mine ) ); ?>"<?php echo $mine_accent ? '' : ' hidden'; ?>>
+							<span class="vsfya-mine-label"><?php esc_html_e( 'Your colors', 'screenroom' ); ?></span>
+							<div class="vsfya-swatches vsfya-swatches--mine" data-vsfy-mine-list>
+								<?php foreach ( $mine_accent as $hex ) : ?>
+									<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $hex ); ?>" aria-label="<?php echo esc_attr( $hex ); ?>"></button>
+								<?php endforeach; ?>
+							</div>
+						</div>
+					</div>
+					<div class="vsfya-row vsfya-row--stack">
+						<span class="vsfya-row-label"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Text color', 'screenroom' ); ?> <?php self::help( __( '“Automatic” takes the text color of your theme, so the gallery fits light and dark pages.', 'screenroom' ) ); ?></span>
+						<?php // admin.js keeps the text field below in sync with these swatches; empty means the theme's text color. ?>
+						<div class="vsfya-swatches">
+							<button type="button" class="vsfya-swatch vsfya-swatch--auto" data-vsfy-ink-swatch="" title="<?php esc_attr_e( 'Automatic (from the theme)', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Automatic (from the theme)', 'screenroom' ); ?>">A</button>
+							<?php foreach ( $inks as $hex => $label ) : ?>
+								<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-ink-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>"></button>
+							<?php endforeach; ?>
+							<label class="vsfya-swatch vsfya-swatch--custom" title="<?php esc_attr_e( 'Pick your own color', 'screenroom' ); ?>">
+								<span class="screen-reader-text"><?php esc_html_e( 'Pick your own color', 'screenroom' ); ?></span>
+								<input type="color" value="<?php echo esc_attr( $a['text_color'] ? $a['text_color'] : '#1d2327' ); ?>" data-vsfy-ink-pick>
+							</label>
+							<code class="vsfya-hex" data-vsfy-ink-hex data-auto="<?php esc_attr_e( 'Automatic', 'screenroom' ); ?>"><?php echo esc_html( $a['text_color'] ? $a['text_color'] : __( 'Automatic', 'screenroom' ) ); ?></code>
+							<input type="text" class="screen-reader-text" tabindex="-1" aria-hidden="true" name="<?php echo esc_attr( $opt ); ?>[text_color]" value="<?php echo esc_attr( $a['text_color'] ); ?>" data-vsfy-ink>
+						</div>
+						<?php $mine_ink = array_values( array_diff( $mine, array_keys( $inks ) ) ); ?>
+						<div class="vsfya-mine" data-vsfy-ink-mine<?php echo $mine_ink ? '' : ' hidden'; ?>>
+							<span class="vsfya-mine-label"><?php esc_html_e( 'Your colors', 'screenroom' ); ?></span>
+							<div class="vsfya-swatches vsfya-swatches--mine" data-vsfy-ink-mine-list>
+								<?php foreach ( $mine_ink as $hex ) : ?>
+									<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-ink-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $hex ); ?>" aria-label="<?php echo esc_attr( $hex ); ?>"></button>
+								<?php endforeach; ?>
+							</div>
+						</div>
 					</div>
 					<div class="vsfya-row">
 						<span class="vsfya-row-label"><?php self::the_icon( 'sun' ); ?><?php esc_html_e( 'Color scheme', 'screenroom' ); ?> <?php self::help( __( '“Automatic” uses the text color of your theme and fits light and dark pages. Almost always the best choice.', 'screenroom' ) ); ?></span>
@@ -102,16 +147,8 @@ trait Devenzi_Video_Admin_Design {
 					</div>
 				<?php self::look_group_end( $studio ); ?>
 
-				<?php self::look_group( __( 'Shape and spacing', 'screenroom' ), $studio ); ?>
-					<div class="vsfya-range">
-						<label for="vsfy-radius"><?php esc_html_e( 'Corners', 'screenroom' ); ?> <output data-vsfy-output="vsfy-radius"><?php echo esc_html( $a['radius'] ); ?></output> px</label>
-						<input id="vsfy-radius" type="range" min="0" max="<?php echo esc_attr( Devenzi_Video_Settings::MAX_RADIUS ); ?>" name="<?php echo esc_attr( $opt ); ?>[radius]" value="<?php echo esc_attr( $a['radius'] ); ?>">
-					</div>
-					<div class="vsfya-range">
-						<label for="vsfy-gap"><?php esc_html_e( 'Space between videos', 'screenroom' ); ?> <output data-vsfy-output="vsfy-gap"><?php echo esc_html( $a['gap'] ); ?></output> px</label>
-						<input id="vsfy-gap" type="range" min="4" max="40" name="<?php echo esc_attr( $opt ); ?>[gap]" value="<?php echo esc_attr( $a['gap'] ); ?>">
-					</div>
-					<div class="vsfya-row">
+				<?php self::look_group( __( 'Cards', 'screenroom' ), $studio ); ?>
+					<div class="vsfya-row" data-vsfy-ratio-row>
 						<span class="vsfya-row-label"><?php self::the_icon( 'image' ); ?><?php esc_html_e( 'Image format', 'screenroom' ); ?> <?php self::help( __( 'For slider and grid. Portrait 9:16 suits Shorts perfectly – the thumbnails are cropped automatically.', 'screenroom' ) ); ?></span>
 						<?php
 						self::segmented(
@@ -123,9 +160,18 @@ trait Devenzi_Video_Admin_Design {
 								'9x16' => '9:16',
 							),
 							$a['ratio'],
-							__( 'Image format', 'screenroom' )
+							__( 'Image format', 'screenroom' ),
+							array(
+								'16x9' => 'r16x9',
+								'4x3'  => 'r4x3',
+								'1x1'  => 'r1x1',
+								'9x16' => 'r9x16',
+							),
+							'shapes'
 						);
 						?>
+						<?php // admin.js shows it for layouts with a fixed format. ?>
+						<p class="vsfya-hint vsfya-ratio-note" data-vsfy-ratio-note data-wide="<?php esc_attr_e( 'This layout always shows 16:9, like the YouTube player – otherwise the videos would get black bars. The image format applies to slider and grid.', 'screenroom' ); ?>" data-tall="<?php esc_attr_e( 'The Shorts wall is always 9:16. The image format applies to slider and grid.', 'screenroom' ); ?>" hidden></p>
 					</div>
 					<div class="vsfya-row">
 						<span class="vsfya-row-label"><?php self::the_icon( 'grid' ); ?><?php esc_html_e( 'Card size', 'screenroom' ); ?> <?php self::help( __( 'How large the videos are in the slider and grid. Smaller cards show more videos side by side.', 'screenroom' ) ); ?></span>
@@ -138,13 +184,24 @@ trait Devenzi_Video_Admin_Design {
 								'l' => __( 'Large', 'screenroom' ),
 							),
 							$a['card_size'],
-							__( 'Card size', 'screenroom' )
+							__( 'Card size', 'screenroom' ),
+							array(
+								's' => 'dense-s',
+								'm' => 'dense-m',
+								'l' => 'dense-l',
+							),
+							'shapes'
 						);
 						?>
 					</div>
-				<?php self::look_group_end( $studio ); ?>
-
-				<?php self::look_group( __( 'Title, play button and effects', 'screenroom' ), $studio ); ?>
+					<div class="vsfya-range">
+						<label for="vsfy-radius"><i class="vsfya-rg vsfya-rg--radius" data-vsfy-glyph="vsfy-radius" style="--v:<?php echo esc_attr( $a['radius'] ); ?>;--max:<?php echo esc_attr( Devenzi_Video_Settings::MAX_RADIUS ); ?>" aria-hidden="true"></i><?php esc_html_e( 'Corners', 'screenroom' ); ?> <output data-vsfy-output="vsfy-radius"><?php echo esc_html( $a['radius'] ); ?></output> px</label>
+						<input id="vsfy-radius" type="range" min="0" max="<?php echo esc_attr( Devenzi_Video_Settings::MAX_RADIUS ); ?>" name="<?php echo esc_attr( $opt ); ?>[radius]" value="<?php echo esc_attr( $a['radius'] ); ?>">
+					</div>
+					<div class="vsfya-range">
+						<label for="vsfy-gap"><i class="vsfya-rg vsfya-rg--gap" data-vsfy-glyph="vsfy-gap" style="--v:<?php echo esc_attr( $a['gap'] ); ?>;--max:40" aria-hidden="true"></i><?php esc_html_e( 'Space between videos', 'screenroom' ); ?> <output data-vsfy-output="vsfy-gap"><?php echo esc_html( $a['gap'] ); ?></output> px</label>
+						<input id="vsfy-gap" type="range" min="4" max="40" name="<?php echo esc_attr( $opt ); ?>[gap]" value="<?php echo esc_attr( $a['gap'] ); ?>">
+					</div>
 					<div class="vsfya-row">
 						<span class="vsfya-row-label"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Title', 'screenroom' ); ?></span>
 						<?php
@@ -155,12 +212,21 @@ trait Devenzi_Video_Admin_Design {
 								'overlay' => __( 'On the image', 'screenroom' ),
 							),
 							$a['caption'],
-							__( 'Title', 'screenroom' )
+							__( 'Title', 'screenroom' ),
+							array(
+								'below'   => 'cap-low',
+								'overlay' => 'cap-on',
+							),
+							'shapes'
 						);
 						?>
 					</div>
+					<?php self::toggle( $opt . '[shadow]', $a['shadow'], __( 'Shadow and depth', 'screenroom' ), __( 'A light shadow and a gradient over the image.', 'screenroom' ) ); ?>
+				<?php self::look_group_end( $studio ); ?>
+
+				<?php self::look_group( __( 'Play button', 'screenroom' ), $studio ); ?>
 					<div class="vsfya-row vsfya-row--tiles">
-						<span class="vsfya-row-label"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Play button', 'screenroom' ); ?></span>
+						<span class="vsfya-row-label"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Style', 'screenroom' ); ?></span>
 						<?php
 						self::pick_tiles(
 							$opt . '[play_style]',
@@ -209,10 +275,13 @@ trait Devenzi_Video_Admin_Design {
 						);
 						?>
 					</div>
-					<div class="vsfya-row">
-						<span class="vsfya-row-label"><?php self::the_icon( 'cursor' ); ?><?php esc_html_e( 'On hover', 'screenroom' ); ?> <?php self::help( __( 'What happens when visitors move the mouse over a video. Phones have no hover effect.', 'screenroom' ) ); ?></span>
+				<?php self::look_group_end( $studio ); ?>
+
+				<?php self::look_group( __( 'Motion and effects', 'screenroom' ), $studio ); ?>
+					<div class="vsfya-row vsfya-row--tiles">
+						<span class="vsfya-row-label"><?php self::the_icon( 'cursor' ); ?><?php esc_html_e( 'On hover', 'screenroom' ); ?> <?php self::help( __( 'What happens when visitors move the mouse over a video. Point at a tile to see it. Phones have no hover effect.', 'screenroom' ) ); ?></span>
 						<?php
-						self::segmented(
+						self::pick_tiles(
 							$opt . '[hover]',
 							array(
 								'zoom'  => __( 'Zoom', 'screenroom' ),
@@ -222,31 +291,26 @@ trait Devenzi_Video_Admin_Design {
 								'none'  => __( 'Nothing', 'screenroom' ),
 							),
 							$a['hover'],
-							__( 'On hover', 'screenroom' )
+							__( 'On hover', 'screenroom' ),
+							'hover'
 						);
 						?>
 					</div>
 					<?php
-					self::toggle( $opt . '[shadow]', $a['shadow'], __( 'Shadow and depth', 'screenroom' ), __( 'A light shadow and a gradient over the image.', 'screenroom' ) );
 					self::toggle( $opt . '[ambient]', $a['ambient'], __( 'Ambient glow', 'screenroom' ), __( 'The colors of the video glow softly behind the player – like the cinema mode on YouTube.', 'screenroom' ) );
 					self::toggle( $opt . '[autoplay]', $a['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ) );
 					?>
 				<?php self::look_group_end( $studio ); ?>
 
-				<details class="<?php echo $studio ? 'vsfya-more' : 'vsfya-card vsfya-block vsfya-more'; ?>">
-					<summary><?php esc_html_e( 'Advanced', 'screenroom' ); ?></summary>
-					<label class="vsfya-label" for="vsfy-text-color"><?php self::the_icon( 'palette' ); ?><?php esc_html_e( 'Text color', 'screenroom' ); ?> <?php self::help( __( 'Leave empty to use the text color of your theme.', 'screenroom' ) ); ?></label>
-					<input id="vsfy-text-color" class="vsfya-input vsfya-input--short" type="text" name="<?php echo esc_attr( $opt ); ?>[text_color]" value="<?php echo esc_attr( $a['text_color'] ); ?>" placeholder="#1d2327" pattern="#[0-9a-fA-F]{6}">
-					<p class="vsfya-hint">
-						<?php
-						printf(
-							/* translators: %s: CSS custom property names. */
-							esc_html__( 'In CSS you can fine-tune everything with the custom properties %s.', 'screenroom' ),
-							'<code>--vsfy-accent</code>, <code>--vsfy-ink</code>, <code>--vsfy-radius</code>, <code>--vsfy-gap</code>'
-						);
-						?>
-					</p>
-				</details>
+				<p class="vsfya-hint vsfya-css-hint">
+					<?php
+					printf(
+						/* translators: %s: CSS custom property names. */
+						esc_html__( 'In CSS you can fine-tune everything with the custom properties %s.', 'screenroom' ),
+						'<code>--vsfy-accent</code>, <code>--vsfy-ink</code>, <code>--vsfy-radius</code>, <code>--vsfy-gap</code>'
+					);
+					?>
+				</p>
 		<?php
 	}
 

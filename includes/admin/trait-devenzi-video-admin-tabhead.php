@@ -158,7 +158,7 @@ trait Devenzi_Video_Admin_Tabhead {
 				return array(
 					'help',
 					__( 'Help & status', 'screenroom' ),
-					__( 'Answers to common questions – and how the sources are doing.', 'screenroom' ),
+					__( 'Guides, answers to common questions – and how the sources are doing.', 'screenroom' ),
 					$errors
 						? array(
 							/* translators: %d: number of sources with a problem. */
@@ -170,7 +170,7 @@ trait Devenzi_Video_Admin_Tabhead {
 							'kind' => 'ok',
 						),
 					array(
-						array( 'help', __( 'Questions and answers', 'screenroom' ), '#vsfya-faq', __( 'Embedding, Shorts, privacy, speed.', 'screenroom' ) ),
+						array( 'list', __( 'Guides', 'screenroom' ), '#vsfya-guides', __( 'Step by step: sources, layout, style, pages.', 'screenroom' ) ),
 						array( 'server', __( 'Status', 'screenroom' ), '#vsfya-status', __( 'Last update, sources, thumbnails.', 'screenroom' ) ),
 						array( 'refresh', __( 'Refresh now', 'screenroom' ), '#vsfya-status [data-vsfy-busy]', __( 'Loads new videos right away.', 'screenroom' ), 'click' ),
 					),

@@ -78,9 +78,77 @@ trait Devenzi_Video_Admin_Studio {
 	 * @param string $title Title.
 	 * @param string $sub   Subtitle.
 	 */
-	private static function studio_sh( $icon, $title, $sub ) {
+	private static function studio_sh( $icon, $title, $sub, $guide = '' ) {
 		?>
-		<div class="vsfs-sh"><span class="vsfs-sh-ic"><?php self::the_icon( $icon ); ?></span><div><h3><?php echo esc_html( $title ); ?></h3><small><?php echo esc_html( $sub ); ?></small></div></div>
+		<div class="vsfs-sh"><span class="vsfs-sh-ic"><?php self::the_icon( $icon ); ?></span><div><h3><?php echo esc_html( $title ); ?></h3><small><?php echo esc_html( $sub ); ?></small></div>
+			<?php if ( $guide ) : ?>
+				<a class="vsfs-sh-guide" href="<?php echo esc_url( self::url( 'help' ) . '#vsfya-guide-' . $guide ); ?>" target="_blank" rel="noopener" title="<?php esc_attr_e( 'How it works – the guide opens in a new tab', 'screenroom' ); ?>"><?php self::the_icon( 'help' ); ?><span class="screen-reader-text"><?php esc_html_e( 'How it works – the guide opens in a new tab', 'screenroom' ); ?></span></a>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Steps for finding the ID of any channel on YouTube, drawn after its channel page.
+	 *
+	 * @param bool $open Open from the start.
+	 */
+	private static function channel_id_steps( $open ) {
+		// Drawn after YouTube's channel page, in its own words, so people recognise the buttons.
+		$more  = __( '…more', 'screenroom' );
+		$share = __( 'Share channel', 'screenroom' );
+		$copy  = __( 'Copy channel ID', 'screenroom' );
+		$flag  = __( 'Report user', 'screenroom' );
+		?>
+		<details class="vsfya-idsteps"<?php echo $open ? ' open' : ''; ?> data-vsfy-idsteps>
+			<summary><?php self::the_icon( 'info' ); ?><?php esc_html_e( 'Another channel: how to find its ID', 'screenroom' ); ?></summary>
+			<p class="vsfya-idsteps-lead"><?php esc_html_e( 'Works for every channel, not only your own – in the YouTube website on a computer.', 'screenroom' ); ?></p>
+			<ol>
+				<li>
+					<span class="vsfya-ids-art vsfya-ids-art--1" aria-hidden="true"><i class="vsfya-ids-ava"></i><span><b></b><u></u><em><u></u><span class="vsfya-ids-hl"><?php echo esc_html( $more ); ?></span></em></span></span>
+					<span>
+						<?php
+						printf(
+							/* translators: %s: label of the YouTube link after the channel description, e.g. "…more". */
+							esc_html__( 'Open the channel on YouTube and click %s after the description, under the channel name.', 'screenroom' ),
+							'<strong>' . esc_html( $more ) . '</strong>'
+						);
+						?>
+					</span>
+				</li>
+				<li>
+					<?php // The window, scrolled to its end: the button only shows after scrolling. ?>
+					<span class="vsfya-ids-art vsfya-ids-art--2" aria-hidden="true"><span class="vsfya-ids-pop"><u></u><u class="is-s"></u><span class="vsfya-ids-hl"><?php self::the_icon( 'share' ); ?><?php echo esc_html( $share ); ?></span><i class="vsfya-ids-dim"><?php echo esc_html( $flag ); ?></i><i class="vsfya-ids-bar"></i></span><span class="vsfya-ids-down"><?php self::the_icon( 'down' ); ?></span></span>
+					<span>
+						<?php
+						printf(
+							/* translators: %s: label of the YouTube button, e.g. "Share channel". */
+							esc_html__( 'A window opens. %s is at the very end – scroll down inside the window until you see it.', 'screenroom' ),
+							'<strong>' . esc_html( $share ) . '</strong>'
+						);
+						?>
+					</span>
+				</li>
+				<li>
+					<span class="vsfya-ids-art vsfya-ids-art--3" aria-hidden="true"><span class="vsfya-ids-menu"><u></u><span class="vsfya-ids-hl"><?php self::the_icon( 'copy' ); ?><?php echo esc_html( $copy ); ?></span></span></span>
+					<span>
+						<?php
+						printf(
+							/* translators: %s: label of the YouTube menu entry, e.g. "Copy channel ID". */
+							esc_html__( 'Choose %s. YouTube copies the ID for you.', 'screenroom' ),
+							'<strong>' . esc_html( $copy ) . '</strong>'
+						);
+						?>
+					</span>
+				</li>
+				<li>
+					<?php // admin.js passes what is pasted here on to the channel field above. ?>
+					<span class="vsfya-ids-art vsfya-ids-art--4"><input type="text" class="vsfya-input" placeholder="UC…" autocomplete="off" spellcheck="false" aria-label="<?php esc_attr_e( 'Paste the channel ID', 'screenroom' ); ?>" data-vsfy-ids-paste></span>
+					<span><?php esc_html_e( 'Paste the ID here – it goes into the channel field above by itself.', 'screenroom' ); ?></span>
+					<span class="vsfya-ids-ok" data-vsfy-ids-ok hidden><?php self::the_icon( 'check' ); ?><?php esc_html_e( 'Taken over – the preview loads the videos.', 'screenroom' ); ?></span>
+				</li>
+			</ol>
+		</details>
 		<?php
 	}
 
@@ -91,17 +159,25 @@ trait Devenzi_Video_Admin_Studio {
 	 * @param string $title Title.
 	 * @param string $desc  Short description.
 	 * @param string $field ID of the field the title labels, or ''.
+	 * @param string $tip   Optional longer explanation, shown in a "?" bubble next to the title.
 	 */
-	private static function studio_fh( $icon, $title, $desc, $field = '' ) {
+	private static function studio_fh( $icon, $title, $desc, $field = '', $tip = '' ) {
 		?>
 		<div class="vsfs-fh">
 			<span class="vsfya-set-ic"><?php self::the_icon( $icon ); ?></span>
 			<span class="vsfs-fh-text">
+				<span class="vsfs-fh-title">
 				<?php if ( $field ) : ?>
 					<label for="<?php echo esc_attr( $field ); ?>"><?php echo esc_html( $title ); ?></label>
 				<?php else : ?>
 					<strong><?php echo esc_html( $title ); ?></strong>
 				<?php endif; ?>
+				<?php
+				if ( $tip ) {
+					self::help( $tip );
+				}
+				?>
+				</span>
 				<small><?php echo esc_html( $desc ); ?></small>
 			</span>
 		</div>
@@ -121,8 +197,8 @@ trait Devenzi_Video_Admin_Studio {
 		$uses  = $slug && isset( $usage[ $slug ] ) ? $usage[ $slug ] : array();
 
 		self::enqueue( 'toplevel_page_' . self::PAGE );
-		wp_enqueue_style( 'devenzi-video-studio', DEVENZI_VIDEO_URL . 'assets/css/studio.css', array( 'devenzi-video-admin' ), DEVENZI_VIDEO_VERSION );
-		wp_enqueue_script( 'devenzi-video-studio', DEVENZI_VIDEO_URL . 'assets/js/studio.js', array( 'devenzi-video-admin' ), DEVENZI_VIDEO_VERSION, true );
+		wp_enqueue_style( 'devenzi-video-studio', DEVENZI_VIDEO_URL . 'assets/css/studio.css', array( 'devenzi-video-admin' ), Devenzi_Video_Plugin::asset_ver( 'assets/css/studio.css' ) );
+		wp_enqueue_script( 'devenzi-video-studio', DEVENZI_VIDEO_URL . 'assets/js/studio.js', array( 'devenzi-video-admin' ), Devenzi_Video_Plugin::asset_ver( 'assets/js/studio.js' ), true );
 		/**
 		 * Fires after the studio assets are enqueued.
 		 */
@@ -136,6 +212,9 @@ trait Devenzi_Video_Admin_Studio {
 			'devenziVideoStudio',
 			array(
 				'designUrl' => self::url( 'appearance' ),
+				// "Reset" in the design panel and the bars: defaults of a gallery, and the shared style for the style fields.
+				'defaults'  => Devenzi_Video_Settings::gallery_defaults(),
+				'siteLook'  => Devenzi_Video_Settings::appearance(),
 				'embed'     => $embed,
 				'layouts'   => $layout_names,
 				'icons'     => array(
@@ -147,10 +226,25 @@ trait Devenzi_Video_Admin_Studio {
 					'play'      => self::icon( 'play' ),
 					'controls'  => self::icon( 'next' ),
 					'subscribe' => self::icon( 'bell' ),
+					'show_title' => self::icon( 'type' ),
+					'show_date' => self::icon( 'date' ),
+					'show_views' => self::icon( 'eye' ),
+					'show_desc' => self::icon( 'doc' ),
+					'show_new'  => self::icon( 'sparkle' ),
+					'show_subscribe' => self::icon( 'bell' ),
+					'pl_subscribe' => self::icon( 'bell' ),
+					'views'     => self::icon( 'eye' ),
+					'eye'       => self::icon( 'eye' ),
+					'palette'   => self::icon( 'palette' ),
+					'ban'       => self::icon( 'ban' ),
+					'chat'      => self::icon( 'chat' ),
+					'youtube'   => self::icon( 'youtube' ),
+					'undo'      => self::icon( 'undo' ),
+					'info'      => self::icon( 'info' ),
 				),
 				'subs'      => array(
 					'gallery'   => __( 'Layout, what is shown and what a click does', 'screenroom' ),
-					'video'     => __( 'This one video', 'screenroom' ),
+					'video'     => __( 'What the cards show, this video, the look', 'screenroom' ),
 					'title'     => __( 'What the cards show', 'screenroom' ),
 					'meta'      => __( 'What the cards show', 'screenroom' ),
 					'badge'     => __( 'For videos younger than 7 days', 'screenroom' ),
@@ -172,6 +266,12 @@ trait Devenzi_Video_Admin_Studio {
 					'navProgress' => __( 'Progress', 'screenroom' ),
 					'playIcon'   => __( 'Triangle', 'screenroom' ),
 					'subscribe'  => __( '“Subscribe” button', 'screenroom' ),
+					'subIcon'    => __( 'Symbol', 'screenroom' ),
+					'subColor'   => __( 'Color', 'screenroom' ),
+					'subShape'   => __( 'Shape', 'screenroom' ),
+					'subPill'    => __( 'Pill', 'screenroom' ),
+					'subRounded' => __( 'Rounded', 'screenroom' ),
+					'subText'    => __( 'Change the text', 'screenroom' ),
 					'layout'     => __( 'Layout', 'screenroom' ),
 					'onClick'    => __( 'On click', 'screenroom' ),
 					'inline'     => __( 'In place', 'screenroom' ),
@@ -187,9 +287,23 @@ trait Devenzi_Video_Admin_Studio {
 					'hidden'     => __( 'Hidden. You can bring it back under “Filter”.', 'screenroom' ),
 					'youtube'    => __( 'On YouTube', 'screenroom' ),
 					'quote'      => __( 'Edit the quote', 'screenroom' ),
-					'look'       => __( 'Website style under “Design”', 'screenroom' ),
+					'look'       => __( 'Shared style under “Design”', 'screenroom' ),
 					'ownLook'    => __( 'Give this gallery its own style', 'screenroom' ),
 					'moreLook'   => __( 'Colors and shapes', 'screenroom' ),
+					'showAll'    => __( 'Shown with every video', 'screenroom' ),
+					'thisVideo'  => __( 'Only this video', 'screenroom' ),
+					'lookGo'     => __( 'Change corners, colors and play button', 'screenroom' ),
+					'resetDone'  => __( 'Back to the defaults.', 'screenroom' ),
+					'linkOnly'   => __( 'Videos added only by link bring just their title. Date, views and description appear for videos that are also in one of your channels or playlists.', 'screenroom' ),
+					'resetShort' => __( 'Reset', 'screenroom' ),
+					'resetHere'  => __( 'Put what you see here back to the defaults', 'screenroom' ),
+					'lookLine'   => __( 'Opens “Colors and shapes” on the right.', 'screenroom' ),
+					'hideLine'   => __( 'Stays out of this gallery. Bring it back under “Filter”.', 'screenroom' ),
+					'quoteLine'  => __( 'The quote shown with this video.', 'screenroom' ),
+					'youtubeLine' => __( 'Opens the video in a new tab.', 'screenroom' ),
+					'newBadge'   => __( 'New', 'screenroom' ),
+					'ownOn'      => __( 'This gallery now has a style of its own.', 'screenroom' ),
+					'undoIt'     => __( 'Undo', 'screenroom' ),
 					'playStyle'  => __( 'Play button', 'screenroom' ),
 					'playShape'  => __( 'Button shape', 'screenroom' ),
 					'glass'      => __( 'Glass', 'screenroom' ),
@@ -226,6 +340,9 @@ trait Devenzi_Video_Admin_Studio {
 		<?php /* translators: %s: name of the gallery. */ ?>
 <title><?php echo esc_html( sprintf( __( '%s – Screenroom Studio', 'screenroom' ), $name ) ); ?></title>
 		<?php
+		// The studio is its own document without the admin head, so WordPress never unhooks its old emoji styles
+		// (deprecated since 6.4, a notice with WP_DEBUG). The studio needs no emoji styles.
+		remove_action( 'wp_print_styles', 'print_emoji_styles' );
 		wp_print_styles();
 		wp_print_head_scripts();
 		?>
@@ -289,7 +406,10 @@ trait Devenzi_Video_Admin_Studio {
 	</main>
 
 	<aside class="vsfs-panel vsfs-right" aria-label="<?php esc_attr_e( 'Design', 'screenroom' ); ?>">
-		<div class="vsfs-head"><span class="vsfs-head-ic"><?php self::the_icon( 'palette' ); ?></span><div><h2><?php esc_html_e( 'Design', 'screenroom' ); ?></h2><small><?php esc_html_e( 'For this gallery', 'screenroom' ); ?></small></div></div>
+		<div class="vsfs-head"><span class="vsfs-head-ic"><?php self::the_icon( 'palette' ); ?></span><div><h2><?php esc_html_e( 'Design', 'screenroom' ); ?></h2><small><?php esc_html_e( 'For this gallery', 'screenroom' ); ?></small></div>
+			<?php // studio.js shows it as soon as the design differs from the defaults. ?>
+			<button type="button" class="vsfs-reset" data-vsfs-reset hidden title="<?php esc_attr_e( 'Layout, style, what is shown and playback back to the defaults', 'screenroom' ); ?>"><?php self::the_icon( 'undo' ); ?><?php esc_html_e( 'Reset', 'screenroom' ); ?></button>
+		</div>
 		<nav class="vsfs-rail" aria-label="<?php esc_attr_e( 'Topics', 'screenroom' ); ?>">
 			<?php foreach ( $topics as $key => $t ) : ?>
 				<button type="button" data-rail="<?php echo esc_attr( $key ); ?>" title="<?php echo esc_attr( $t[1] ); ?>"><?php self::the_icon( $t[0] ); ?><span class="screen-reader-text"><?php echo esc_html( $t[1] ); ?></span></button>
@@ -297,13 +417,32 @@ trait Devenzi_Video_Admin_Studio {
 		</nav>
 		<div class="vsfs-scroll" data-vsfs-topics>
 			<section class="vsfs-sect" data-topic="layout">
-				<?php self::studio_sh( $topics['layout'][0], $topics['layout'][1], $topics['layout'][2] ); ?>
+				<?php self::studio_sh( $topics['layout'][0], $topics['layout'][1], $topics['layout'][2], 'layout' ); ?>
 				<?php self::editor_layout( $g, $n ); ?>
 			</section>
 			<section class="vsfs-sect" data-topic="look">
-				<?php self::studio_sh( $topics['look'][0], $topics['look'][1], $topics['look'][2] ); ?>
-				<?php self::toggle( $n . '[look_own]', ! empty( $g['look_own'] ), __( 'A style of its own', 'screenroom' ), __( 'Color, corners, play button and effects for this gallery alone. Off: as on the rest of the website. Titles, dates and the like are under “What is shown”.', 'screenroom' ), 'palette' ); ?>
-				<div data-vsfy-show-if="<?php echo esc_attr( $n ); ?>[look_own]=1" class="vsfs-look">
+				<?php self::studio_sh( $topics['look'][0], $topics['look'][1], $topics['look'][2], 'style' ); ?>
+				<div class="vsfs-field vsfs-look-mode">
+					<?php self::studio_fh( 'palette', __( 'Style of this gallery', 'screenroom' ), __( 'The same for all galleries, or its own.', 'screenroom' ), '', __( 'Color, corners, play button and effects. “Shared style” is the style under Screenroom → Design, the same for every gallery without a style of its own. Change anything below and this gallery gets a style of its own. Titles, dates and the like are under “What is shown”.', 'screenroom' ) ); ?>
+					<?php
+					self::segmented(
+						$n . '[look_own]',
+						array(
+							'0' => __( 'Shared style', 'screenroom' ),
+							'1' => __( 'Its own style', 'screenroom' ),
+						),
+						empty( $g['look_own'] ) ? '0' : '1',
+						__( 'Style of this gallery', 'screenroom' ),
+						array(
+							'0' => 'home',
+							'1' => 'palette',
+						),
+						'fill'
+					);
+					?>
+				</div>
+				<?php // Always visible: changing a value switches to "Its own style" (studio.js). ?>
+				<div class="vsfs-look">
 					<input type="hidden" name="<?php echo esc_attr( $n ); ?>[look][_toggles]" value="1">
 					<?php self::appearance_fields( Devenzi_Video_Settings::appearance_for( array_merge( $g, array( 'look_own' => 1 ) ) ), $n . '[look]', true ); ?>
 				</div>

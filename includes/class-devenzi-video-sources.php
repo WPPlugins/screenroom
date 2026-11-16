@@ -99,10 +99,11 @@ final class Devenzi_Video_Sources {
 				$items[] = array(
 					'id'        => $id,
 					'title'     => isset( $meta['title'] ) ? $meta['title'] : '',
-					'published' => 0,
+					// Known when the video was in one of the site's channel or playlist feeds (see Library::lend_stats()).
+					'published' => isset( $meta['sort_published'] ) ? (int) $meta['sort_published'] : 0,
 					'short'     => false,
-					'views'     => 0,
-					'desc'      => '',
+					'views'     => isset( $meta['sort_views'] ) ? (int) $meta['sort_views'] : 0,
+					'desc'      => isset( $meta['desc'] ) ? (string) $meta['desc'] : '',
 					'start'     => isset( $g['starts'][ $id ] ) ? (int) $g['starts'][ $id ] : 0,
 				);
 			}
@@ -123,6 +124,32 @@ final class Devenzi_Video_Sources {
 	}
 
 	/**
+	 * Fills in date and views the video list does not carry (videos of "Own selection" only have a title).
+	 * They come from the video meta cache, where Devenzi_Video_Library::lend_stats() puts what the library knows
+	 * from channel and playlist feeds. Only for sorting: order() compares these copies and returns the original items.
+	 *
+	 * @param array $items Videos.
+	 * @return array
+	 */
+	private static function with_known_stats( array $items ) {
+		foreach ( $items as $i => $item ) {
+			if ( ! empty( $item['published'] ) && ! empty( $item['views'] ) ) {
+				continue;
+			}
+			$meta = Devenzi_Video_Feed::meta( $item['id'] );
+			foreach ( array(
+				'published' => 'sort_published',
+				'views'     => 'sort_views',
+			) as $field => $key ) {
+				if ( empty( $item[ $field ] ) && ! empty( $meta[ $key ] ) ) {
+					$items[ $i ][ $field ] = (int) $meta[ $key ];
+				}
+			}
+		}
+		return $items;
+	}
+
+	/**
 	 * Sorts videos by the gallery's order; called before the count is applied.
 	 *
 	 * @param array $items Videos.
@@ -133,12 +160,20 @@ final class Devenzi_Video_Sources {
 		$order = isset( $g['order'] ) ? $g['order'] : 'source';
 		$pos   = array_flip( array_keys( $items ) ); // usort() is not stable before PHP 8.
 		$cmp   = null;
+		// Compared on a copy with the known stats; the videos themselves stay as they are.
+		$stats = in_array( $order, array( 'newest', 'oldest', 'views' ), true ) ? self::with_known_stats( $items ) : $items;
 		switch ( $order ) {
 			case 'newest':
 			case 'oldest':
 				$dir = 'newest' === $order ? -1 : 1;
 				$cmp = function ( $a, $b ) use ( $dir ) {
-					return $dir * ( (int) $a['published'] - (int) $b['published'] );
+					$ta = (int) $a['published'];
+					$tb = (int) $b['published'];
+					// Videos without a known date go last either way, instead of counting as the oldest.
+					if ( ! $ta || ! $tb ) {
+						return (int) ! $ta - (int) ! $tb;
+					}
+					return $dir * ( $ta - $tb );
 				};
 				break;
 			case 'views':
@@ -161,8 +196,8 @@ final class Devenzi_Video_Sources {
 		$keys = array_keys( $items );
 		usort(
 			$keys,
-			function ( $x, $y ) use ( $items, $cmp, $pos ) {
-				$c = $cmp( $items[ $x ], $items[ $y ] );
+			function ( $x, $y ) use ( $stats, $cmp, $pos ) {
+				$c = $cmp( $stats[ $x ], $stats[ $y ] );
 				return $c ? $c : $pos[ $x ] - $pos[ $y ];
 			}
 		);
@@ -251,6 +286,12 @@ final class Devenzi_Video_Sources {
 		Devenzi_Video_Plugin::schedule_thumbs( $ids );
 
 		Devenzi_Video_Library::remember();
+		// Date and views for sorting "Own selection", from what the feeds told the library.
+		foreach ( $galleries as $g ) {
+			if ( 'manual' === $g['source'] ) {
+				Devenzi_Video_Library::lend_stats( (array) $g['videos'] );
+			}
+		}
 
 		update_option( 'devenzi_video_last_refresh', time(), false );
 

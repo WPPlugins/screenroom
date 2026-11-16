@@ -1290,14 +1290,14 @@ html:has(.vsfy-admin)::-webkit-scrollbar-button, html:has(.vsfy-admin)::-webkit-
 .vsfya-scene::after { content: ""; position: absolute; inset: auto -10% -18% -10%; height: 48%; border-radius: 50% 50% 0 0; background: #2b2f6b; box-shadow: 0 6px 0 2px #171a42; }
 
 .vsfya-pb { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; }
-.vsfya-pb svg { width: 11px; height: 11px; margin-left: 2px; fill: currentColor; }
+.vsfya-pb svg { width: 11px; height: 11px; fill: currentColor; }
 .vsfya-pb--glass { background: rgba(255, 255, 255, .26); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .vsfya-pb--white { background: #fff; color: #11131a; box-shadow: 0 3px 8px -2px rgba(0, 0, 0, .35); }
 .vsfya-pb--accent { background: var(--dz-accent); box-shadow: 0 3px 8px -2px rgba(0, 0, 0, .35); }
 .vsfya-pb--square { border-radius: 8px; }
 .vsfya-pb--wide { width: 36px; height: 24px; border-radius: 8px; }
 .vsfya-pb--bare { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.vsfya-pb--bare svg { width: 20px; height: 20px; margin-left: 3px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
+.vsfya-pb--bare svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
 .vsfya-pb-icon--outline svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
 
 .vsfya-na { position: relative; z-index: 1; display: flex; gap: 6px; }
@@ -1339,3 +1339,444 @@ html:has(.vsfy-admin)::-webkit-scrollbar-button, html:has(.vsfy-admin)::-webkit-
 .vsfya-nm--sides .vsfya-nm-bar b:first-child { left: 5px; }
 .vsfya-nm--sides .vsfya-nm-bar b:last-child { right: 5px; }
 .vsfya-navset { display: flex; flex-direction: column; gap: 18px; margin-top: 20px; }
+
+/* Studio preview: empty slots after the videos, so a short list already shows the whole layout. */
+.vsfy .vsfy-ghost .vsfy-media,
+.vsfy .vsfy-ghost .vsfy-item-thumb {
+	display: flex; align-items: center; justify-content: center;
+	background: transparent; box-shadow: none;
+	border: 2px dashed color-mix(in srgb, var(--vsfy-ink) 22%, transparent);
+}
+.vsfy .vsfy-ghost-label { font-size: 13px; font-weight: 600; color: var(--vsfy-muted); }
+.vsfy .vsfy-ghost-line { display: block; height: 9px; margin-top: 8px; border-radius: 5px; background: color-mix(in srgb, var(--vsfy-ink) 10%, transparent); }
+.vsfy .vsfy-ghost-line.is-short { width: 55%; }
+.vsfy .vsfy-ghost.vsfy-item, .vsfy .vsfy-ghost.vsfy-item:hover { background: transparent; cursor: default; }
+.vsfy .vsfy-ghost .vsfy-item-title { color: var(--vsfy-muted); }
+.vsfy--hover-lift .vsfy-ghost.vsfy-card:hover { transform: none; }
+.vsfy .vsfy-ghost.vsfy-card:hover .vsfy-media { box-shadow: none; }
+.vsfya-channel-ways { list-style: none; padding: 0; display: grid; gap: 4px; }
+.vsfya-channel-ways li { margin: 0; }
+.vsfya-channel-ways strong { color: var(--a-ink, inherit); font-weight: 600; }
+
+/* "Own selection": add field and one row per video. */
+.vsfya-vadd { display: flex; gap: 6px; }
+.vsfya-vadd .vsfya-input { flex: 1 1 auto; min-width: 0; }
+.vsfya-vrows { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; gap: 4px; }
+.vsfya-vrows-empty { margin: 0; padding: 14px 10px; border: 1.5px dashed var(--a-line-2); border-radius: 12px; color: var(--a-muted); font-size: 12px; text-align: center; }
+.vsfya-vrow {
+	display: grid; grid-template-columns: 18px 56px minmax(0, 1fr) 24px; align-items: center; gap: 8px;
+	margin: 0; padding: 5px 5px 5px 3px; border-radius: 10px; background: var(--dz-sunken);
+}
+.vsfya-vrow { cursor: grab; }
+.vsfya-vrow:hover { background: var(--dz-sunken-2); }
+.vsfya-vrow.is-dragging { opacity: .45; }
+.vsfya-vrow.is-drop { box-shadow: 0 -2px 0 var(--a-accent); }
+.vsfya-vrow-grip, .vsfya-vrow-x {
+	display: grid; place-items: center; width: 100%; height: 24px; padding: 0; border: 0; border-radius: 6px;
+	background: none; color: var(--a-muted); cursor: pointer;
+}
+.vsfya-vrow-grip { cursor: grab; }
+.vsfya-vrow-grip svg, .vsfya-vrow-x svg { width: 14px; height: 14px; }
+.vsfya-vrow-grip svg circle { fill: currentColor; stroke: none; }
+.vsfya-vrow-x:hover { background: var(--a-amber-soft); color: var(--a-amber); }
+.vsfya-vrow-grip:focus-visible, .vsfya-vrow-x:focus-visible { outline: 0; box-shadow: var(--dz-halo), var(--dz-tief); }
+.vsfya-vrow-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: var(--dz-sunken-2); }
+
+/* Source as full-width rows: a large icon tile before title and description. */
+.vsfya-tiles.vsfya-tiles--rows, .vsfs .vsfya-tiles.vsfya-tiles--rows { grid-template-columns: 1fr; gap: 8px; }
+.vsfya-tiles--rows .vsfya-tile > span { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 10px 12px; }
+.vsfya-tiles--rows .vsfya-tile-ic { grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--dz-sunken); color: var(--a-ink-2); transition: background .15s, color .15s; }
+.vsfya-tiles--rows .vsfya-tile .vsfya-icon { width: 20px; height: 20px; margin: 0; color: inherit; }
+.vsfya-tiles--rows .vsfya-tile strong { align-self: end; }
+.vsfya-tiles--rows .vsfya-tile small { align-self: start; margin-top: 1px; }
+.vsfya-tiles--rows .vsfya-tile:hover .vsfya-tile-ic { color: var(--a-accent); }
+.vsfya-tiles--rows .vsfya-tile input:checked + span .vsfya-tile-ic { background: var(--a-accent); color: #fff; }
+.vsfya-tiles--rows .vsfya-tile input:checked + span .vsfya-icon { color: #fff; }
+
+/* Segments with icons; "grid" puts many options in two columns, "fill" spans the width. */
+.vsfya-seg--icons span { display: flex; align-items: center; gap: 7px; }
+.vsfya-seg--icons .vsfya-icon { width: 15px; height: 15px; flex: none; color: var(--dz-ink-3, #94a3b8); transition: color .15s; }
+.vsfya-seg--icons input:checked + span .vsfya-icon { color: var(--a-accent); }
+.vsfya-seg--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 100%; box-sizing: border-box; }
+.vsfya-seg--fill { display: flex; width: 100%; box-sizing: border-box; }
+.vsfya-seg--fill label { flex: 1 1 0; min-width: 0; }
+.vsfya-seg--fill span { justify-content: center; }
+.vsfya-seg--grid span, .vsfya-seg--fill span { padding: 8px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vsfya-vrow-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vsfya-vrow-text { display: grid; min-width: 0; line-height: 1.3; }
+.vsfya-vrow-title { overflow: hidden; color: var(--a-ink); font-size: 12px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.vsfya-vrow-sub { overflow: hidden; color: var(--a-muted); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+
+/* "Pick from your videos" as a square button next to "Add". */
+.vsfy-admin .vsfya-vadd .vsfya-libpick-open { flex: none; width: 40px; min-height: 40px; margin: 0; padding: 0; justify-content: center; }
+.vsfya-vadd .vsfya-libpick-open .vsfya-icon { width: 18px; height: 18px; margin: 0; }
+.vsfya-vadd .vsfya-libpick-open[aria-expanded="true"] { background: var(--dz-ink); color: #fff; }
+.vsfya-vadd + .vsfya-libpick { margin-top: 8px; }
+
+/* Number of videos: one field with the buttons inside. */
+.vsfs .vsfs-field .vsfya-stepper { padding: 3px; border-radius: var(--dz-r-m); background: var(--dz-sunken); }
+.vsfs .vsfs-field .vsfya-stepper button { width: 34px; height: 34px; border-radius: 9px; background: transparent; }
+.vsfs .vsfs-field .vsfya-stepper button:hover { background: var(--dz-surface); box-shadow: var(--dz-hauch); }
+.vsfy-admin.vsfs .vsfs-field .vsfya-stepper input { width: 52px; background: transparent; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Videos tab: filters in a column on the left, one row over the videos on the right – one clean angle. */
+.vsfya-lib { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 20px; align-items: start; }
+.vsfya-lib-side {
+	position: sticky; top: calc(var(--wp-admin--admin-bar--height, 32px) + 62px);
+	max-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - 80px); overflow: auto; padding: 14px 12px 16px;
+	scrollbar-width: thin;
+}
+.vsfya-lib-side .vsfya-lib-search { max-width: none; }
+.vsfya-fgroup { margin-top: 20px; }
+.vsfy-admin .vsfya-fgroup-h { display: flex; align-items: center; gap: 7px; margin: 0 0 6px; padding: 0 6px; color: var(--a-ink); font-size: 12.5px; font-weight: 650; }
+.vsfya-fgroup-h .vsfya-icon { width: 15px; height: 15px; color: var(--dz-ink-3, #94a3b8); }
+.vsfya-fopts { display: grid; gap: 1px; }
+.vsfy-admin .vsfya-fopt {
+	display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 4px 6px; border: 0; border-radius: 8px;
+	background: none; color: var(--a-ink-2); font: 500 13px/1.3 inherit; text-align: left; cursor: pointer; transition: background .12s, color .12s, opacity .12s;
+}
+.vsfy-admin .vsfya-fopt:hover { background: var(--dz-sunken); color: var(--a-ink); }
+.vsfya-fopt-box { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 5px; background: var(--dz-sunken-2); color: transparent; transition: background .12s, color .12s; }
+.vsfya-fopt-box .vsfya-icon { width: 12px; height: 12px; stroke-width: 2.6; }
+.vsfya-fopt[aria-pressed="true"] { color: var(--a-ink); font-weight: 600; }
+.vsfya-fopt[aria-pressed="true"] .vsfya-fopt-box { background: var(--a-accent); color: #fff; }
+.vsfya-fopt > .vsfya-icon { flex: none; width: 14px; height: 14px; color: var(--a-muted); }
+.vsfya-fopt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vsfya-fopt-n { flex: none; color: var(--a-muted); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.vsfya-fopt.is-empty { color: var(--a-muted); }
+.vsfya-fopt.is-empty .vsfya-fopt-box { background: var(--dz-sunken); }
+.vsfya-fgroup:not(.is-open) .vsfya-fopt:nth-child(n+7) { display: none; }
+.vsfy-admin .vsfya-fmore { margin: 4px 0 0 30px; padding: 2px 0; border: 0; background: none; color: var(--a-accent); font: 600 12px/1.4 inherit; cursor: pointer; }
+.vsfy-admin .vsfya-fmore:hover { text-decoration: underline; }
+
+.vsfya-lib-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 38px; margin: 14px 0 16px; }
+.vsfya-lib-total { color: var(--a-muted); font-size: 13px; white-space: nowrap; }
+.vsfya-lib-total b { color: var(--a-ink); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vsfya-lib-active { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.vsfy-admin .vsfya-lib-pill { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px 0 11px; border: 0; border-radius: 999px; background: var(--a-accent-soft); color: var(--a-accent); font: 600 12.5px/1 inherit; cursor: pointer; }
+.vsfya-lib-pill .vsfya-icon { width: 12px; height: 12px; stroke-width: 2.2; opacity: .7; }
+.vsfy-admin .vsfya-lib-pill:hover .vsfya-icon { opacity: 1; }
+.vsfy-admin .vsfya-lib-reset { padding: 0 4px; border: 0; background: none; color: var(--a-muted); font: 600 12.5px/1 inherit; cursor: pointer; }
+.vsfy-admin .vsfya-lib-reset:hover { color: var(--a-ink); text-decoration: underline; }
+.vsfya-lib-sortwrap { position: relative; margin-left: auto; }
+.vsfy-admin .vsfya-lib-sort { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--a-card); box-shadow: var(--dz-hauch); color: var(--a-ink); font: 600 13px/1 inherit; cursor: pointer; }
+.vsfya-lib-sort .vsfya-icon { width: 16px; height: 16px; color: var(--a-muted); }
+.vsfya-lib-sortmenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; display: grid; min-width: 200px; padding: 6px; border-radius: 12px; background: var(--a-card); box-shadow: var(--dz-schwebe, 0 16px 40px -12px rgba(15, 23, 42, .22)); }
+.vsfya-lib-sortmenu[hidden] { display: none; }
+.vsfy-admin .vsfya-lib-sortmenu button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--a-ink-2); font: 500 13px/1 inherit; text-align: left; cursor: pointer; }
+.vsfy-admin .vsfya-lib-sortmenu button:hover { background: var(--dz-sunken); color: var(--a-ink); }
+.vsfy-admin .vsfya-lib-sortmenu button[aria-checked="true"] { color: var(--a-accent); font-weight: 650; }
+.vsfya-lib-view { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--dz-sunken); }
+.vsfy-admin .vsfya-lib-view button { display: grid; place-items: center; width: 32px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--a-muted); cursor: pointer; }
+.vsfy-admin .vsfya-lib-view button[aria-pressed="true"] { background: #fff; color: var(--a-ink); box-shadow: var(--dz-hauch); }
+.vsfya-lib-view .vsfya-icon { width: 16px; height: 16px; }
+
+.vsfya-vid-stats { display: inline-flex; align-items: center; gap: 9px; margin-left: auto; font-variant-numeric: tabular-nums; }
+.vsfya-vid-stats span { display: inline-flex; align-items: center; gap: 3px; }
+.vsfya-vid-stats .vsfya-icon { width: 13px; height: 13px; }
+.vsfya-vid-meta .vsfya-vid-date { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* List view: one row per video. */
+.vsfya-lib-grid.is-list { grid-template-columns: 1fr; gap: 6px; }
+.vsfya-lib-grid.is-list .vsfya-vid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); column-gap: 18px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 14px; background: var(--a-card); box-shadow: var(--dz-hauch); }
+.vsfya-lib-grid.is-list .vsfya-vid-pick { grid-row: 1 / span 2; display: flex; align-items: center; gap: 14px; }
+.vsfya-lib-grid.is-list .vsfya-vid-thumb { flex: none; width: 128px; border-radius: 9px; }
+.vsfya-lib-grid.is-list .vsfya-vid-check { top: 6px; left: 6px; width: 20px; height: 20px; }
+.vsfya-lib-grid.is-list .vsfya-vid-flag, .vsfya-lib-grid.is-list .vsfya-vid-off { display: none; }
+.vsfya-lib-grid.is-list .vsfya-vid-title { margin: 0; }
+.vsfya-lib-grid.is-list .vsfya-vid-meta { align-self: end; }
+.vsfya-lib-grid.is-list .vsfya-vid-in { align-self: start; margin-top: 4px; }
+
+@media (max-width: 960px) {
+	.vsfya-lib { grid-template-columns: 1fr; }
+	.vsfya-lib-side { position: static; max-height: none; }
+	.vsfya-lib-tools { margin-top: 0; }
+	.vsfya-lib-grid.is-list .vsfya-vid { grid-template-columns: 1fr; }
+	.vsfya-lib-grid.is-list .vsfya-vid-pick { grid-row: auto; }
+}
+
+/* Notices of other plugins don't belong on our pages (WordPress moves them into our wrapper).
+   Our own notice, Freemius (licence, trial) and the results of saving our settings (API key) stay. */
+.vsfy-admin > .notice:not(.vsfy-own-notice):not(.fs-notice):not(.settings-error),
+.vsfy-admin > .error:not(.vsfy-own-notice):not(.fs-notice):not(.settings-error),
+.vsfy-admin > .updated:not(.vsfy-own-notice):not(.fs-notice):not(.settings-error),
+.vsfy-admin > .update-nag { display: none !important; }
+/* Filtered out stays out, also in the list view (which sets display). */
+.vsfya-lib-grid .vsfya-vid[hidden] { display: none; }
+
+/* Narrow screens: the filters fold away behind one button under the search. */
+.vsfya-lib-ftoggle { display: none; }
+@media (max-width: 960px) {
+	.vsfy-admin .vsfya-lib-ftoggle {
+		display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; margin-top: 10px; padding: 0 12px; border: 0; border-radius: 10px;
+		background: var(--dz-sunken); color: var(--a-ink); font: 600 13px/1 inherit; cursor: pointer;
+	}
+	.vsfya-lib-ftoggle .vsfya-icon { width: 16px; height: 16px; color: var(--a-muted); }
+	.vsfya-lib-ftoggle b { margin-left: auto; color: var(--a-accent); font-variant-numeric: tabular-nums; }
+	.vsfya-lib-ftoggle[aria-expanded="true"] { background: var(--dz-sunken-2); }
+	.vsfya-lib-side:not(.is-open) .vsfya-fgroup { display: none; }
+}
+
+/* "Your colors": colours picked with the colour field, per person. */
+.vsfya-mine { display: grid; gap: 6px; margin-top: 10px; }
+.vsfya-mine[hidden] { display: none; }
+.vsfya-mine-label { color: var(--a-muted); font-size: 11.5px; font-weight: 600; }
+
+/* Text colour: "Automatic" swatch. */
+.vsfya-swatch--auto { display: grid; place-items: center; background: var(--dz-surface, #fff); color: var(--a-muted, #64748b); font: 600 12px/1 inherit; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .16); }
+.vsfya-swatch--auto::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: linear-gradient(135deg, transparent 47%, rgba(15, 23, 42, .18) 47%, rgba(15, 23, 42, .18) 53%, transparent 53%); }
+.vsfya-swatch--auto.is-active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--a-ink, #1d2327); color: var(--a-ink, #1d2327); }
+.vsfya-row--stack .vsfya-mine:not([hidden]) { display: flex; flex-basis: 100%; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 0; }
+.vsfs .vsfya-row--stack .vsfya-mine:not([hidden]) { justify-content: flex-start; }
+/* The CSS hint closes the design fields quietly. */
+.vsfya-css-hint { margin: 4px 2px 0; opacity: .8; }
+
+/* Hover effect tiles: a small card that plays its effect while pointed at. */
+.vsfya-pick-art--hover { background: linear-gradient(180deg, #f1f4f9, #e6eaf2); }
+.vsfya-hv { position: absolute; inset: 9px 16px; border-radius: 6px; overflow: hidden; transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s; box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+.vsfya-hv .vsfya-scene { transition: transform .6s cubic-bezier(.2, .8, .2, 1); transform-origin: 35% 40%; }
+.vsfya-hv--shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .55) 48%, rgba(255, 255, 255, .12) 56%, transparent 70%); transform: translateX(-130%); }
+.vsfya-hv--none { filter: saturate(.85); }
+:is(.vsfya-pick:hover, .vsfs-tile:hover, .vsfya-pick input:focus-visible + .vsfya-pick-card) .vsfya-hv--zoom .vsfya-scene { transform: scale(1.12); }
+:is(.vsfya-pick:hover, .vsfs-tile:hover, .vsfya-pick input:focus-visible + .vsfya-pick-card) .vsfya-hv--drift .vsfya-scene { transform: scale(1.2) translate(-4%, -3%); transition: transform 2.6s cubic-bezier(.3, .1, .3, 1); }
+:is(.vsfya-pick:hover, .vsfs-tile:hover, .vsfya-pick input:focus-visible + .vsfya-pick-card) .vsfya-hv--shine::after { transform: translateX(130%); transition: transform .95s cubic-bezier(.4, .1, .3, 1); }
+:is(.vsfya-pick:hover, .vsfs-tile:hover, .vsfya-pick input:focus-visible + .vsfya-pick-card) .vsfya-hv--lift { transform: translateY(-4px); box-shadow: 0 9px 14px -8px rgba(15, 23, 42, .55); }
+@media (prefers-reduced-motion: reduce) { .vsfya-hv, .vsfya-hv .vsfya-scene, .vsfya-hv--shine::after { transition: none !important; } }
+
+/* Welcome steps: the text sits next to the icon. */
+.vsfy-admin .vsfya-wsteps a { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center; }
+.vsfya-wsteps .vsfya-wstep-ic { grid-row: 1 / 3; margin-bottom: 0; }
+.vsfya-wsteps a > strong { align-self: end; }
+.vsfya-wsteps a > span:not(.vsfya-wstep-ic) { align-self: start; }
+/* Narrow cards (two-column welcome on small screens): icon above the text again. */
+.vsfya-wsteps li { container-type: inline-size; }
+@container (max-width: 150px) {
+	.vsfy-admin .vsfya-wsteps a { display: block; }
+	.vsfya-wsteps .vsfya-wstep-ic { margin-bottom: 10px; }
+}
+
+/* Channel ID of another channel: three drawn steps. */
+.vsfya-idsteps { margin-top: 10px; border-radius: 12px; background: var(--dz-sunken, #f4f6fa); font-size: 12.5px; line-height: 1.45; }
+.vsfya-idsteps > summary { display: flex; align-items: center; gap: 7px; padding: 10px 12px; font-weight: 600; cursor: pointer; list-style: none; }
+.vsfya-idsteps > summary::-webkit-details-marker { display: none; }
+.vsfya-idsteps > summary::after { content: "+"; margin-left: auto; color: var(--a-muted); font-size: 16px; line-height: 1; transition: transform .2s; }
+.vsfya-idsteps[open] > summary::after { transform: rotate(45deg); }
+.vsfya-idsteps > summary .vsfya-icon { flex: none; width: 15px; height: 15px; color: var(--a-accent); }
+.vsfya-idsteps-lead { margin: -4px 12px 8px; color: var(--a-muted); }
+.vsfya-idsteps ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0 12px 12px; list-style: none; counter-reset: ids; }
+.vsfya-idsteps li { display: grid; align-content: start; gap: 8px; margin: 0; counter-increment: ids; }
+.vsfya-idsteps li { position: relative; }
+.vsfya-idsteps li::before { content: counter(ids); position: absolute; left: -5px; top: -5px; z-index: 1; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--a-accent); color: #fff; font-size: 10px; font-weight: 700; box-shadow: 0 0 0 2px var(--dz-sunken, #f4f6fa); }
+.vsfya-idsteps strong { color: var(--a-ink, inherit); }
+.vsfya-ids-art { position: relative; display: flex; align-items: center; gap: 8px; height: 64px; padding: 10px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .07); overflow: hidden; font-size: 10.5px; color: #0f0f0f; }
+.vsfya-ids-art u, .vsfya-ids-art b { display: block; height: 5px; border-radius: 3px; background: #e5e7eb; text-decoration: none; }
+.vsfya-ids-art b { width: 60%; height: 7px; background: #9ca3af; }
+.vsfya-ids-art .vsfya-ids-hl { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 999px; background: color-mix(in srgb, var(--a-accent) 14%, #fff); color: #0f0f0f; font-weight: 600; white-space: nowrap; box-shadow: 0 0 0 2px var(--a-accent); }
+.vsfya-ids-art .vsfya-ids-hl .vsfya-icon { width: 11px; height: 11px; }
+.vsfya-ids-ava { flex: none; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #5b6cff, #ff9a6b); }
+.vsfya-ids-art--1 > span { display: grid; flex: 1; gap: 5px; min-width: 0; }
+.vsfya-ids-art--1 u { width: 85%; }
+.vsfya-ids-art--1 em { display: flex; align-items: center; gap: 4px; font-style: normal; }
+.vsfya-ids-art--1 em u { flex: 1; width: auto; }
+.vsfya-ids-pop, .vsfya-ids-menu { display: grid; gap: 5px; width: 100%; padding: 7px 8px; border-radius: 8px; background: #fff; box-shadow: 0 4px 14px -6px rgba(15, 23, 42, .35); }
+.vsfya-ids-pop { align-self: flex-end; margin-bottom: -16px; }
+.vsfya-ids-pop .is-s { width: 55%; }
+.vsfya-ids-pop .vsfya-ids-hl, .vsfya-ids-menu .vsfya-ids-hl { justify-self: start; border-radius: 6px; }
+.vsfya-ids-art--3 { justify-content: center; }
+.vsfya-ids-menu { width: auto; min-width: 70%; }
+.vsfya-ids-menu u { width: 70%; }
+
+/* Help tab: one search above guides and questions. */
+.vsfya-help-main { display: grid; gap: 24px; min-width: 0; }
+.vsfya-help-main > .vsfya-card { margin: 0; }
+.vsfya-help-search { margin: 0; }
+.vsfya-help-search .vsfya-input { min-height: 46px; font-size: 14px; }
+/* Guides: tiles; the open one spans the row and shows its steps. */
+.vsfya-guides-lead { margin: -4px 0 14px; }
+.vsfya-guides { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.vsfya-guide { border-radius: 12px; background: #f8f9fc; box-shadow: var(--dz-hauch); transition: box-shadow .2s, background .2s; }
+.vsfya-guide[hidden] { display: none; }
+.vsfya-guide:hover { background: #fff; box-shadow: var(--a-shadow); }
+.vsfya-guide[open] { grid-column: 1 / -1; background: #fff; box-shadow: inset 0 0 0 1.5px var(--a-accent), var(--a-shadow); }
+.vsfya-guide > summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.vsfya-guide > summary::-webkit-details-marker { display: none; }
+.vsfya-guide > summary:focus-visible { outline: 0; box-shadow: var(--dz-halo); border-radius: 12px; }
+.vsfya-guide-ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--a-accent-soft); color: var(--a-accent); transition: background .2s, color .2s; }
+.vsfya-guide-ic .vsfya-icon { width: 18px; height: 18px; }
+.vsfya-guide[open] .vsfya-guide-ic { background: var(--a-accent); color: #fff; }
+.vsfya-guide-t { display: grid; gap: 1px; min-width: 0; }
+.vsfya-guide-t strong { font-size: 13.5px; }
+.vsfya-guide-t small { color: var(--a-muted); font-size: 12px; line-height: 1.4; }
+.vsfya-guide-body { padding: 0 16px 16px 62px; }
+.vsfya-guide-body ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: gstep; }
+.vsfya-guide-body li { position: relative; margin: 0; padding-left: 30px; font-size: 13px; line-height: 1.5; counter-increment: gstep; }
+.vsfya-guide-body li::before { content: counter(gstep); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--a-accent-soft); color: var(--a-accent); font-size: 11px; font-weight: 700; }
+.vsfya-guide-body .vsfya-btn-row { margin: 14px 0 0; }
+.vsfya-guide-body .vsfya-btn .vsfya-icon { width: 14px; height: 14px; margin-left: 2px; }
+.vsfya-guides-more { margin: 14px 0 0; }
+@media (max-width: 600px) { .vsfya-guide-body { padding-left: 16px; } }
+#vsfya-status.is-pointed { animation: vsfya-glow .9s ease-out 2; }
+
+/* Channel ID step 2: the window scrolled to its end. */
+.vsfya-ids-art--2 { height: 84px; align-items: stretch; padding: 8px 10px; }
+.vsfya-ids-art--2 .vsfya-ids-pop { position: relative; align-self: stretch; align-content: end; margin: 0; padding: 7px 16px 7px 8px; overflow: hidden; }
+.vsfya-ids-art--2 .vsfya-ids-pop::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 18px; background: linear-gradient(#fff, rgba(255, 255, 255, 0)); }
+.vsfya-ids-dim { display: block; padding-left: 6px; color: #6b7280; font-size: 10px; font-style: normal; }
+.vsfya-ids-bar { position: absolute; top: 6px; right: 5px; bottom: 6px; width: 4px; border-radius: 2px; background: #eef0f3; }
+.vsfya-ids-bar::after { content: ""; position: absolute; inset: auto 0 0; height: 38%; border-radius: 2px; background: #9ca3af; }
+.vsfya-ids-down { position: absolute; right: 22px; top: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--a-accent); color: #fff; box-shadow: 0 2px 6px -2px rgba(15, 23, 42, .4); animation: vsfya-ids-nudge 1.6s ease-in-out infinite; }
+.vsfya-ids-down .vsfya-icon { width: 13px; height: 13px; }
+@keyframes vsfya-ids-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .vsfya-ids-down { animation: none; } }
+/* Step 4: paste the ID right there. */
+.vsfya-ids-art--4 { height: auto; padding: 8px; }
+.vsfya-ids-art--4 .vsfya-input { width: 100%; min-height: 36px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.vsfya-ids-ok { display: flex; align-items: center; gap: 6px; color: #15803d; font-weight: 600; }
+.vsfya-ids-ok[hidden] { display: none; }
+.vsfya-ids-ok .vsfya-icon { width: 14px; height: 14px; }
+
+/* Image format in a layout with a fixed format: still adjustable (for slider and grid), but quieter, with a note. */
+.vsfya-ratio-note { flex-basis: 100%; margin: 0; }
+.vsfya-ratio-note[hidden] { display: none; }
+[data-vsfy-ratio-row].is-moot .vsfya-seg { opacity: .55; }
+
+/* Word fields: "Add ↵" while a word is typed. */
+.vsfy-admin .vsfya-tags-add { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-left: auto; padding: 0 6px 0 10px; border: 0; border-radius: 8px; background: var(--a-accent); color: #fff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.vsfy-admin .vsfya-tags-add[hidden] { display: none; }
+.vsfy-admin .vsfya-tags-add:hover { filter: brightness(1.08); }
+.vsfya-tags-add kbd { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 5px; background: rgba(255, 255, 255, .22); color: inherit; font: 600 12px/1 inherit; box-shadow: none; }
+
+/* ---- Each kind of design setting has its own form ---- */
+/* Segments with shape icons (image format, card size, title): icon above the label. */
+.vsfya-seg--shapes label > span { display: grid; justify-items: center; gap: 3px; min-width: 52px; padding: 6px 10px 5px; font-size: 11.5px; }
+.vsfya-seg--shapes .vsfya-icon { width: 20px; height: 20px; color: var(--dz-ink-3, #94a3b8); transition: color .15s; }
+.vsfya-seg--shapes input:checked + span .vsfya-icon { color: var(--a-accent); }
+.vsfya-seg--shapes .vsfya-icon rect { fill: currentColor; fill-opacity: .14; }
+.vsfya-seg--shapes input:checked + span .vsfya-icon rect { fill-opacity: .22; }
+/* Live glyphs at the sliders: a corner that rounds, two cards that move apart. */
+.vsfya-rg { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 2px; color: var(--a-accent); }
+.vsfya-rg--radius::before { content: ""; width: 15px; height: 15px; border: 2px solid currentColor; border-radius: calc(var(--v) / var(--max) * 8px); background: color-mix(in srgb, currentColor 14%, transparent); transition: border-radius .1s; }
+/* Spacing: two outlined cards (like the corner glyph) with a small measuring line between them. */
+.vsfya-rg--gap { gap: calc(1px + var(--v) / var(--max) * 7px); background: linear-gradient(currentColor, currentColor) center / calc(var(--v) / var(--max) * 7px) 1.5px no-repeat; }
+.vsfya-rg--gap::before, .vsfya-rg--gap::after { content: ""; width: 7px; height: 14px; border: 2px solid currentColor; border-radius: 2.5px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.vsfya-range label { gap: 8px; }
+
+/* Play button style: round swatches. */
+.vsfya-picks--play-style { grid-template-columns: repeat(auto-fill, 64px); }
+.vsfya-picks--play-style .vsfya-pick-card { align-items: center; padding: 6px 4px; background: transparent; }
+.vsfya-picks--play-style .vsfya-pick:hover .vsfya-pick-card { background: var(--dz-sunken); box-shadow: none; }
+.vsfya-picks--play-style .vsfya-pick input:checked + .vsfya-pick-card { background: transparent; box-shadow: none; }
+.vsfya-picks--play-style .vsfya-pick input:checked + .vsfya-pick-card::after { top: 2px; right: 6px; }
+.vsfya-pick-art--play-style { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5d6487, #23263a); box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(15, 23, 42, .12); }
+.vsfya-pick input:checked + .vsfya-pick-card .vsfya-pick-art--play-style { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--dz-ink); }
+.vsfya-pick-art--play-style .vsfya-pb { width: 30px; height: 30px; }
+.vsfya-pick-art--play-style .vsfya-pb svg { width: 12px; height: 12px; }
+
+/* Play button shape: the button large on a calm dark picture, so the shapes stand apart. */
+.vsfya-plain { position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, #4d5476, #1d2032 75%); }
+.vsfya-pick-art--play-shape .vsfya-pb { width: 32px; height: 32px; }
+.vsfya-pick-art--play-shape .vsfya-pb svg { width: 13px; height: 13px; }
+.vsfya-pick-art--play-shape .vsfya-pb--square { border-radius: 9px; }
+.vsfya-pick-art--play-shape .vsfya-pb--wide { width: 44px; height: 30px; border-radius: 10px; }
+.vsfya-pick-art--play-shape .vsfya-pb--bare svg { width: 24px; height: 24px; }
+
+/* Triangle: small chips with the shape and its name side by side. */
+.vsfya-picks--play-icon { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.vsfya-picks--play-icon .vsfya-pick-card { flex-direction: row; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; }
+.vsfya-picks--play-icon .vsfya-pick input:checked + .vsfya-pick-card::after { top: 50%; right: 8px; margin-top: -9px; }
+.vsfya-picks--play-icon .vsfya-pick-name { text-align: left; }
+.vsfya-pick-art--play-icon { flex: none; width: 32px; height: 32px; border-radius: 8px; background: var(--dz-surface, #fff); }
+.vsfya-tri { display: grid; place-items: center; color: var(--dz-ink, #0f172a); }
+.vsfya-tri svg { width: 18px; height: 18px; fill: currentColor; }
+.vsfya-tri.vsfya-pb-icon--outline svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+.vsfya-pick input:checked + .vsfya-pick-card .vsfya-tri { color: var(--a-accent); }
+
+/* Hover tiles: a mark that names the motion without pointing at them. */
+.vsfya-hv-mark { position: absolute; left: 5px; bottom: 5px; z-index: 2; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--dz-ink, #0f172a); box-shadow: 0 1px 4px rgba(15, 23, 42, .25); }
+.vsfya-hv-mark svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.vsfya-pick input:checked + .vsfya-pick-card .vsfya-hv-mark { background: var(--a-accent); color: #fff; }
+
+/* Empty gallery: the start card over the dashed slots. */
+.vsfya-empty.is-start { min-height: 300px; }
+.vsfya-start { position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; justify-items: center; gap: 6px; width: min(92%, 520px); padding: 22px 24px 18px; border-radius: 16px; background: var(--a-card, #fff); box-shadow: var(--dz-tief); transform: translate(-50%, -50%); text-align: center; }
+.vsfya-start .vsfya-empty-ic { flex: none; width: 38px; height: 38px; margin-bottom: 2px; }
+.vsfya-start strong { color: var(--a-ink); font-size: 16px; }
+.vsfya-start-text { margin: 0 0 6px; color: var(--a-muted); font-size: 13px; line-height: 1.5; }
+.vsfya-start-paste { display: flex; gap: 8px; width: 100%; }
+.vsfya-start-paste .vsfya-input { flex: 1; min-width: 0; min-height: 42px; }
+.vsfya-start-msg { margin: 2px 0 0; color: #b45309; font-size: 12.5px; line-height: 1.45; }
+.vsfya-start-msg[hidden] { display: none; }
+.vsfya-start-ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+.vsfya-start-ways > span { color: var(--a-muted); font-size: 12.5px; margin-right: 2px; }
+.vsfya-start-ways .vsfya-btn { gap: 6px; }
+.vsfya-start-ways .vsfya-icon { width: 15px; height: 15px; }
+@media (max-width: 600px) { .vsfya-empty.is-start { min-height: 380px; } .vsfya-start-paste { flex-direction: column; } }
+
+/* A link field with the plus button inside. */
+.vsfya-linkbox { display: flex; align-items: center; gap: 8px; width: 100%; height: 52px; padding: 0 6px 0 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px #dde2ec, 0 1px 2px rgba(15, 23, 42, .05); transition: box-shadow .15s; }
+.vsfya-linkbox:hover { box-shadow: inset 0 0 0 1.5px #c9d0de, 0 1px 2px rgba(15, 23, 42, .05); }
+.vsfya-linkbox:focus-within { box-shadow: inset 0 0 0 2px var(--a-accent), 0 0 0 4px color-mix(in srgb, var(--a-accent) 14%, transparent); }
+.vsfya-linkbox > .vsfya-icon { flex: none; width: 18px; height: 18px; color: var(--a-muted); }
+.vsfya-linkbox:focus-within > .vsfya-icon { color: var(--a-accent); }
+.vsfy-admin .vsfya-linkbox input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--a-ink); font: inherit; font-size: 14px; }
+.vsfy-admin .vsfya-linkbox input:focus { outline: 0; box-shadow: none; }
+.vsfy-admin .vsfya-linkbox button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 11px; background: var(--a-accent); color: #fff; cursor: pointer; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--a-accent) 70%, transparent); transition: transform .15s, opacity .15s, box-shadow .15s; }
+.vsfy-admin .vsfya-linkbox button:hover:not(:disabled) { transform: scale(1.06); }
+.vsfy-admin .vsfya-linkbox button:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.vsfya-linkbox button .vsfya-icon { width: 20px; height: 20px; stroke-width: 2.4; }
+
+/* The start card stands out from the page: the slots behind step back, the card gets a tint and depth. */
+.vsfya-empty.is-start .vsfya-empty-ghost { opacity: .4; }
+.vsfya-start { background: linear-gradient(180deg, color-mix(in srgb, var(--a-accent) 7%, #fff), #fff 60%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--a-accent) 16%, transparent), 0 28px 60px -24px rgba(15, 23, 42, .45); }
+.vsfya-start .vsfya-empty-ic { background: var(--a-accent); color: #fff; box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--a-accent) 80%, transparent); }
+.vsfya-start .vsfya-linkbox { margin-top: 4px; }
+
+/* "Own selection": empty slots invite the next video. */
+.vsfya-preview-inner.is-manual .vsfy-ghost { cursor: pointer; }
+.vsfya-preview-inner.is-manual .vsfy-ghost .vsfy-media, .vsfya-preview-inner.is-manual .vsfy-ghost .vsfy-item-thumb { transition: border-color .15s, background .15s; }
+.vsfya-preview-inner.is-manual .vsfy-ghost:hover .vsfy-media, .vsfya-preview-inner.is-manual .vsfy-ghost:hover .vsfy-item-thumb { border-color: var(--a-accent); background: color-mix(in srgb, var(--a-accent) 5%, transparent); }
+.vsfya-preview-inner.is-manual .vsfy-ghost-label { display: inline-flex; align-items: center; gap: 6px; transition: color .15s; }
+.vsfya-preview-inner.is-manual .vsfy-ghost-label .vsfya-icon { width: 16px; height: 16px; }
+.vsfya-preview-inner.is-manual .vsfy-ghost:hover .vsfy-ghost-label { color: var(--a-accent); }
+.vsfy .vsfy-ghost .is-adding { flex-direction: column; gap: 6px; padding: 12px; cursor: default; }
+.vsfy .vsfy-ghost .is-adding .vsfya-linkbox { height: 46px; }
+.vsfya-slot-msg { min-height: 1em; color: #b45309; font-size: 12px; }
+
+/* Sticky preview: on its own layer (nothing of the options paints over it), flush under the top bar. */
+.vsfya-preview { z-index: 20; top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--vsfya-bar-h, 56px)); }
+.vsfya-editor-main > .vsfya-tip:first-child { margin-top: 0; }
+@media (min-width: 1181px) {
+	/* Beside the options the whole preview fits the window; a tall grid scrolls inside it. */
+	.vsfya-preview .vsfya-stage { max-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - var(--vsfya-bar-h, 56px) - 130px); overflow: auto; }
+}
+@media (max-width: 1180px) {
+	/* Above the options: smaller, so enough of the options stays visible, and clearly lifted off them. */
+	.vsfya-preview { top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--vsfya-bar-h, 56px)); box-shadow: 0 0 0 1px rgba(15, 23, 42, .07), 0 22px 44px -18px rgba(15, 23, 42, .45); }
+	.vsfya-preview .vsfya-stage { max-height: 32vh; padding: 10px; }
+	.vsfya-preview .vsfya-frame { zoom: .5; }
+}
+@media (max-width: 782px) { .vsfya-preview { top: 0; } }
+
+/* Subscribe button settings: small buttons as tiles. */
+.vsfya-subcfg { display: grid; gap: 4px; margin-top: 6px; }
+.vsfya-picks--sub-icon, .vsfya-picks--sub-color { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.vsfya-pick-art--sub-icon, .vsfya-pick-art--sub-color { height: 44px; background: var(--dz-surface, #fff); }
+.vsfya-sb { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--dz-accent, #1739d6); color: #fff; }
+.vsfya-sb svg { width: 13px; height: 13px; }
+.vsfya-sb i { display: block; width: 22px; height: 4px; border-radius: 2px; background: currentColor; opacity: .85; }
+.vsfya-sb--red { background: #ff0033; }
+.vsfya-sb--dark { background: #0f0f0f; }
+.vsfya-sb--outline { background: transparent; color: var(--dz-accent, #1739d6); box-shadow: inset 0 0 0 2px currentColor; }
+.vsfya-subcfg.is-off { display: none; }
+/* Subscribe button settings: every row the same, the title above its choice. */
+.vsfya-subcfg > .vsfya-row { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 8px; align-items: start; }
+.vsfya-subcfg > .vsfya-row .vsfya-seg { justify-self: start; }
+.vsfya-subcfg > .vsfya-row .vsfya-input { width: 100%; }
+
+/* Videos tab: the selection bar always at the bottom in the middle of the video column. */
+.vsfya-lib-sel { position: fixed; left: var(--vsfya-sel-x, 50%); bottom: 18px; z-index: 50; margin: 0; max-width: calc(100vw - 40px); transform: translateX(-50%); }
+.vsfya-lib.has-picks .vsfya-lib-main { padding-bottom: 96px; }
+.vsfy-admin .vsfya-lib-all { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--a-accent); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.vsfy-admin .vsfya-lib-all:hover { background: var(--a-accent-soft); }
+.vsfya-lib-all[hidden] { display: none; }
+.vsfya-lib-all .vsfya-icon { width: 14px; height: 14px; }

@@ -33,28 +33,108 @@ trait Devenzi_Video_Admin_Library {
 		}
 
 		$sources = array();
-		$counts  = array(
-			'all'    => count( $lib ),
-			'used'   => 0,
-			'unused' => 0,
-			'hidden' => 0,
-		);
 		foreach ( $lib as $id => $v ) {
 			foreach ( $v['from'] as $key => $label ) {
 				$sources[ $key ] = isset( $sources[ $key ] ) && '' !== $sources[ $key ] ? $sources[ $key ] : $label;
 			}
-			++$counts[ isset( $in[ $id ] ) ? 'used' : 'unused' ];
-			if ( isset( $hidden[ $id ] ) ) {
-				++$counts['hidden'];
-			}
 		}
-		$shows = array(
-			'all'    => __( 'All', 'screenroom' ),
-			'used'   => __( 'In a gallery', 'screenroom' ),
-			'unused' => __( 'In no gallery', 'screenroom' ),
-			'hidden' => __( 'Hidden everywhere', 'screenroom' ),
+
+		/**
+		 * Plays per video on this website in the last 30 days, for filters and sorting.
+		 *
+		 * @param array|null $clicks Null: nothing counts plays (the group and the figure stay hidden).
+		 */
+		$clicks = apply_filters( 'devenzi_video_library_clicks', null );
+		$clicks = is_array( $clicks ) ? $clicks : null;
+
+		// Filter groups: value => [ label, icon ]. admin.js reads the matching data attributes of each video.
+		$groups       = array(
+			'status' => array(
+				'label'   => __( 'Status', 'screenroom' ),
+				'icon'    => 'check',
+				'options' => array(
+					'used'    => array( __( 'In a gallery', 'screenroom' ), '' ),
+					'unused'  => array( __( 'In no gallery', 'screenroom' ), '' ),
+					'onpage'  => array( __( 'On a page', 'screenroom' ), '' ),
+					'offpage' => array( __( 'On no page', 'screenroom' ), '' ),
+					'hidden'  => array( __( 'Hidden everywhere', 'screenroom' ), '' ),
+				),
+			),
+			'kind'   => array(
+				'label'   => __( 'Type', 'screenroom' ),
+				'icon'    => 'play',
+				'options' => array(
+					'video' => array( __( 'Videos', 'screenroom' ), '' ),
+					'short' => array( __( 'Shorts', 'screenroom' ), '' ),
+				),
+			),
 		);
-		$own   = array();
+		$gallery_opts = array();
+		foreach ( $galleries as $slug => $g ) {
+			$gallery_opts[ $slug ] = array( $g['name'] ? $g['name'] : $slug, '' );
+		}
+		if ( $gallery_opts ) {
+			$groups['gallery'] = array(
+				'label'   => __( 'Gallery', 'screenroom' ),
+				'icon'    => 'grid',
+				'options' => $gallery_opts,
+			);
+		}
+		$source_opts = array();
+		foreach ( $sources as $key => $label ) {
+			$src                 = self::library_source( $key, $label );
+			$source_opts[ $key ] = array( $src[1], $src[0] );
+		}
+		if ( count( $source_opts ) > 1 ) {
+			$groups['source'] = array(
+				'label'   => __( 'Source', 'screenroom' ),
+				'icon'    => 'link',
+				'options' => $source_opts,
+			);
+		}
+		$groups['date']  = array(
+			'label'   => __( 'Published', 'screenroom' ),
+			'icon'    => 'date',
+			'options' => array(
+				'd30'    => array( __( 'Last 30 days', 'screenroom' ), '' ),
+				'y1'     => array( __( 'Last 12 months', 'screenroom' ), '' ),
+				'older'  => array( __( 'Older', 'screenroom' ), '' ),
+				'nodate' => array( __( 'Date unknown', 'screenroom' ), '' ),
+			),
+		);
+		$groups['views'] = array(
+			'label'   => __( 'Views on YouTube', 'screenroom' ),
+			'icon'    => 'eye',
+			'options' => array(
+				'v1k'     => array( sprintf( /* translators: %s: number. */ __( 'Under %s', 'screenroom' ), number_format_i18n( 1000 ) ), '' ),
+				'v10k'    => array( sprintf( /* translators: 1: number, 2: number. */ __( '%1$s to %2$s', 'screenroom' ), number_format_i18n( 1000 ), number_format_i18n( 10000 ) ), '' ),
+				'v100k'   => array( sprintf( /* translators: 1: number, 2: number. */ __( '%1$s to %2$s', 'screenroom' ), number_format_i18n( 10000 ), number_format_i18n( 100000 ) ), '' ),
+				'vmore'   => array( sprintf( /* translators: %s: number. */ __( 'Over %s', 'screenroom' ), number_format_i18n( 100000 ) ), '' ),
+				'noviews' => array( __( 'Unknown', 'screenroom' ), '' ),
+			),
+		);
+		if ( null !== $clicks ) {
+			$groups['clicks'] = array(
+				'label'   => __( 'Plays on your website', 'screenroom' ),
+				'icon'    => 'cursor',
+				'options' => array(
+					'some' => array( __( 'Played in the last 30 days', 'screenroom' ), '' ),
+					'none' => array( __( 'Not played', 'screenroom' ), '' ),
+				),
+			);
+		}
+		$sorts = array(
+			'newest' => __( 'Newest first', 'screenroom' ),
+			'oldest' => __( 'Oldest first', 'screenroom' ),
+			'views'  => __( 'Most viewed', 'screenroom' ),
+			'likes'  => __( 'Most liked', 'screenroom' ),
+			'title'  => __( 'A–Z', 'screenroom' ),
+			'added'  => __( 'Recently added', 'screenroom' ),
+		);
+		if ( null !== $clicks ) {
+			$sorts['clicks'] = __( 'Most played here', 'screenroom' );
+		}
+		$own = array();
 		foreach ( $galleries as $slug => $g ) {
 			if ( 'manual' === $g['source'] ) {
 				$own[] = array(
@@ -83,35 +163,69 @@ trait Devenzi_Video_Admin_Library {
 		?>
 
 		<div class="vsfya-lib" data-vsfy-lib data-own="<?php echo esc_attr( wp_json_encode( $own ) ); ?>">
-			<div class="vsfya-card vsfya-lib-bar" id="vsfya-lib-bar">
+			<?php // Left: search and filters. admin.js counts each option against the other filters. ?>
+			<aside class="vsfya-card vsfya-lib-side" aria-label="<?php esc_attr_e( 'Filters', 'screenroom' ); ?>">
 				<label class="vsfya-lib-search">
 					<?php self::the_icon( 'search' ); ?>
 					<input type="search" data-vsfy-lib-q placeholder="<?php esc_attr_e( 'Search titles', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Search titles', 'screenroom' ); ?>">
 				</label>
-				<div class="vsfya-lib-chips" role="group" aria-label="<?php esc_attr_e( 'Show', 'screenroom' ); ?>">
-					<?php foreach ( $shows as $key => $label ) : ?>
-						<button type="button" class="vsfya-lib-chip<?php echo 'all' === $key ? ' is-on' : ''; ?>" data-vsfy-lib-show="<?php echo esc_attr( $key ); ?>" aria-pressed="<?php echo 'all' === $key ? 'true' : 'false'; ?>"<?php echo 'hidden' === $key && ! $counts['hidden'] ? ' hidden' : ''; ?>><?php echo esc_html( $label ); ?> <b><?php echo esc_html( number_format_i18n( $counts[ $key ] ) ); ?></b></button>
-					<?php endforeach; ?>
-				</div>
-				<?php if ( count( $sources ) > 1 ) : ?>
-					<div class="vsfya-lib-chips vsfya-lib-chips--src" role="group" aria-label="<?php esc_attr_e( 'Source', 'screenroom' ); ?>">
-						<?php foreach ( $sources as $key => $label ) : ?>
-							<?php $src = self::library_source( $key, $label ); ?>
-							<button type="button" class="vsfya-lib-chip" data-vsfy-lib-src="<?php echo esc_attr( $key ); ?>" aria-pressed="false"><?php self::the_icon( $src[0] ); ?><?php echo esc_html( $src[1] ); ?></button>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
-			</div>
+				<?php // Only on narrow screens: the groups fold away behind this button. ?>
+				<button type="button" class="vsfya-lib-ftoggle" data-vsfy-ftoggle aria-expanded="false"><?php self::the_icon( 'search' ); ?><?php esc_html_e( 'Filters', 'screenroom' ); ?><b data-vsfy-fcount></b></button>
+				<?php foreach ( $groups as $group => $info ) : ?>
+					<section class="vsfya-fgroup" data-vsfy-fgroup="<?php echo esc_attr( $group ); ?>">
+						<h3 class="vsfya-fgroup-h"><?php self::the_icon( $info['icon'] ); ?><?php echo esc_html( $info['label'] ); ?></h3>
+						<div class="vsfya-fopts" role="group" aria-label="<?php echo esc_attr( $info['label'] ); ?>">
+							<?php foreach ( $info['options'] as $value => $option ) : ?>
+								<button type="button" class="vsfya-fopt" data-vsfy-f="<?php echo esc_attr( $group . ':' . $value ); ?>" aria-pressed="false">
+									<span class="vsfya-fopt-box" aria-hidden="true"><?php self::the_icon( 'check' ); ?></span>
+									<?php if ( ! empty( $option[1] ) ) : ?>
+										<?php self::the_icon( $option[1] ); ?>
+									<?php endif; ?>
+									<span class="vsfya-fopt-name"><?php echo esc_html( $option[0] ); ?></span>
+									<b class="vsfya-fopt-n"></b>
+								</button>
+							<?php endforeach; ?>
+						</div>
+						<?php if ( count( $info['options'] ) > 6 ) : ?>
+							<?php /* translators: %d: number of entries. */ ?>
+							<button type="button" class="vsfya-fmore" data-vsfy-fmore aria-expanded="false"><?php echo esc_html( sprintf( __( 'Show all %d', 'screenroom' ), count( $info['options'] ) ) ); ?></button>
+						<?php endif; ?>
+					</section>
+				<?php endforeach; ?>
+			</aside>
 
-			<ul class="vsfya-lib-grid">
+			<div class="vsfya-lib-main">
+				<?php // Right: one row over the videos, level with the search. ?>
+				<div class="vsfya-lib-tools">
+					<span class="vsfya-lib-total"><b data-vsfy-lib-total><?php echo esc_html( number_format_i18n( count( $lib ) ) ); ?></b> <span data-vsfy-lib-word><?php echo esc_html( _n( 'video', 'videos', count( $lib ), 'screenroom' ) ); ?></span></span>
+					<?php // Picks every video the filters show; once all are picked it clears instead. ?>
+					<button type="button" class="vsfya-lib-all" data-vsfy-lib-do="all"><?php self::the_icon( 'check' ); ?><span><?php esc_html_e( 'Select all', 'screenroom' ); ?></span></button>
+					<div class="vsfya-lib-active" data-vsfy-lib-active></div>
+					<div class="vsfya-lib-sortwrap">
+						<button type="button" class="vsfya-lib-sort" data-vsfy-lib-sort aria-haspopup="true" aria-expanded="false"><?php self::the_icon( 'sort' ); ?><span data-vsfy-lib-sort-label><?php echo esc_html( $sorts['newest'] ); ?></span></button>
+						<div class="vsfya-lib-sortmenu" data-vsfy-lib-sortmenu role="menu" hidden>
+							<?php foreach ( $sorts as $key => $label ) : ?>
+								<button type="button" role="menuitemradio" data-vsfy-sort="<?php echo esc_attr( $key ); ?>" aria-checked="<?php echo 'newest' === $key ? 'true' : 'false'; ?>"><?php echo esc_html( $label ); ?></button>
+							<?php endforeach; ?>
+						</div>
+					</div>
+					<span class="vsfya-seg vsfya-seg--icons vsfya-lib-view" role="group" aria-label="<?php echo esc_attr_x( 'View', 'tiles or list', 'screenroom' ); ?>">
+						<button type="button" data-vsfy-view="grid" aria-pressed="true" title="<?php esc_attr_e( 'Tiles', 'screenroom' ); ?>"><?php self::the_icon( 'grid' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Tiles', 'screenroom' ); ?></span></button>
+						<button type="button" data-vsfy-view="list" aria-pressed="false" title="<?php esc_attr_e( 'List', 'screenroom' ); ?>"><?php self::the_icon( 'rows' ); ?><span class="screen-reader-text"><?php esc_html_e( 'List', 'screenroom' ); ?></span></button>
+					</span>
+				</div>
+
+			<ul class="vsfya-lib-grid" data-vsfy-lib-grid>
 				<?php
 				foreach ( $lib as $id => $v ) :
 					$used  = isset( $in[ $id ] ) ? $in[ $id ] : array();
 					$title = '' !== $v['title'] ? Devenzi_Video_Render::clean_title( $v['title'] ) : $id;
 					$thumb = Devenzi_Video_Thumbs::url( $id, 'small', true );
 					$n     = isset( $pages[ $id ] ) ? count( $pages[ $id ] ) : 0;
+					$likes = isset( $v['likes'] ) ? (int) $v['likes'] : 0;
+					$plays = null !== $clicks && isset( $clicks[ $id ] ) ? (int) $clicks[ $id ] : 0;
 					?>
-					<li class="vsfya-vid<?php echo isset( $hidden[ $id ] ) ? ' is-hidden' : ''; ?>" data-vsfy-vid="<?php echo esc_attr( $id ); ?>" data-q="<?php echo esc_attr( Devenzi_Video_Settings::lower( $title ) ); ?>" data-src="<?php echo esc_attr( implode( ' ', array_keys( $v['from'] ) ) ); ?>" data-used="<?php echo $used ? '1' : '0'; ?>" data-live="<?php echo $v['live'] ? '1' : '0'; ?>">
+					<li class="vsfya-vid<?php echo isset( $hidden[ $id ] ) ? ' is-hidden' : ''; ?>" data-vsfy-vid="<?php echo esc_attr( $id ); ?>" data-q="<?php echo esc_attr( Devenzi_Video_Settings::lower( $title ) ); ?>" data-src="<?php echo esc_attr( implode( ' ', array_keys( $v['from'] ) ) ); ?>" data-used="<?php echo $used ? '1' : '0'; ?>" data-live="<?php echo $v['live'] ? '1' : '0'; ?>" data-galleries="<?php echo esc_attr( implode( ' ', array_keys( $used ) ) ); ?>" data-gnames="<?php echo esc_attr( (string) wp_json_encode( array_values( $used ) ) ); ?>" data-pages="<?php echo esc_attr( (string) $n ); ?>" data-kind="<?php echo $v['short'] ? 'short' : 'video'; ?>" data-date="<?php echo esc_attr( (string) (int) $v['published'] ); ?>" data-views="<?php echo esc_attr( (string) (int) $v['views'] ); ?>" data-likes="<?php echo esc_attr( (string) $likes ); ?>" data-added="<?php echo esc_attr( (string) (int) ( $v['added'] ?? 0 ) ); ?>"<?php echo null !== $clicks ? ' data-clicks="' . esc_attr( (string) $plays ) . '"' : ''; ?>>
 						<button type="button" class="vsfya-vid-pick" aria-pressed="false">
 							<span class="vsfya-vid-thumb">
 								<?php if ( $thumb ) : ?>
@@ -134,6 +248,18 @@ trait Devenzi_Video_Admin_Library {
 									echo ' · ' . esc_html( sprintf( _n( 'on %d page', 'on %d pages', $n, 'screenroom' ), $n ) );
 								}
 								?>
+							</span>
+							<?php // Figures as far as known; the title of each says what it counts. ?>
+							<span class="vsfya-vid-stats">
+								<?php if ( $v['views'] ) : ?>
+									<span title="<?php esc_attr_e( 'Views on YouTube', 'screenroom' ); ?>"><?php self::the_icon( 'eye' ); ?><?php echo esc_html( self::short_number( (int) $v['views'] ) ); ?></span>
+								<?php endif; ?>
+								<?php if ( $likes ) : ?>
+									<span title="<?php esc_attr_e( 'Likes on YouTube', 'screenroom' ); ?>"><?php self::the_icon( 'heart' ); ?><?php echo esc_html( self::short_number( $likes ) ); ?></span>
+								<?php endif; ?>
+								<?php if ( null !== $clicks ) : ?>
+									<span title="<?php esc_attr_e( 'Plays on your website, last 30 days', 'screenroom' ); ?>"><?php self::the_icon( 'cursor' ); ?><?php echo esc_html( self::short_number( $plays ) ); ?></span>
+								<?php endif; ?>
 							</span>
 							<a class="vsfya-vid-yt" href="<?php echo esc_url( self::watch_url( $id ) ); ?>" target="_blank" rel="noopener" title="<?php esc_attr_e( 'Watch on YouTube', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Watch on YouTube', 'screenroom' ); ?>"><?php self::the_icon( 'next' ); ?></a>
 						</div>
@@ -162,8 +288,33 @@ trait Devenzi_Video_Admin_Library {
 				<button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-lib-do="forget" hidden><?php self::the_icon( 'trash' ); ?><?php esc_html_e( 'Remove from library', 'screenroom' ); ?></button>
 				<button type="button" class="vsfya-icon-btn" data-vsfy-lib-do="clear" title="<?php esc_attr_e( 'Clear selection', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Clear selection', 'screenroom' ); ?>"><?php self::the_icon( 'close' ); ?></button>
 			</div>
+			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Short figure for tight places: 950, 1.2K, 3.4M (the letters follow the site language).
+	 *
+	 * @param int $n Number.
+	 * @return string
+	 */
+	private static function short_number( $n ) {
+		if ( $n < 1000 ) {
+			return number_format_i18n( $n );
+		}
+		$unit = $n < 999500 ? 1000 : 1000000;
+		$v    = $n / $unit;
+		// One decimal only below 10 and only when it is not zero: 1K, 1.2K, 10K (not 1.0K or 10.0K).
+		$r   = round( $v, 1 );
+		$dec = $r < 10 && floor( $r ) !== $r ? 1 : 0;
+		$v   = round( $v, $dec );
+		if ( 1000 === $unit ) {
+			/* translators: %s: number of thousands, e.g. 1.2 for 1,200. */
+			return sprintf( _x( '%sK', 'thousands, short', 'screenroom' ), number_format_i18n( $v, $dec ) );
+		}
+		/* translators: %s: number of millions, e.g. 3.4 for 3,400,000. */
+		return sprintf( _x( '%sM', 'millions, short', 'screenroom' ), number_format_i18n( $v, $dec ) );
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: youtube, video gallery, video slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.4.1
+Stable tag: 2.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,8 @@ GDPR-friendly YouTube video gallery and slider: a channel’s newest videos, pla
 == Description ==
 
 Screenroom shows YouTube videos as a slider, a player with playlist, a grid, a Shorts wall, a list or a single video. Your website stays fast, and visitors are not connected to Google before they click play.
+
+https://www.youtube.com/watch?v=zMInyorzlmE
 
 Use it as a YouTube channel feed on your homepage, a video gallery for your portfolio, courses or products, a Shorts wall or a playlist player. You no longer embed videos one by one, and unlike other YouTube feed plugins it does not ask for an API key.
 
@@ -191,6 +193,21 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 2.4.2 =
+A smoother studio and a first tap that does something on phones.
+* Phones that block a video with sound after the tap (Safari on iPhone above all) now start it muted instead of waiting for a second tap; YouTube offers to turn the sound on.
+* “Own selection” is a list now: paste a link and press Enter, drag or use the arrow keys to sort, remove with undo. Sorting by date or views uses what Screenroom knows from your channels and playlists.
+* The studio preview keeps the chosen layout with only one or two videos and shows empty slots; “Try it” shows the gallery exactly as on the website.
+* Clicking a video in the studio shows a small card with what appears where, actions as cards, and a way to the style settings. “Reset” brings the design, or just one part, back to the defaults, with undo.
+* “Style of this gallery”: the shared style or its own; changing a style option switches to its own style by itself. Colors you pick are remembered under “Your colors”.
+* “Colors and shapes” is sorted into colors, cards, play button and motion. The text color is picked like the accent color (or left on “Automatic”), and the hover effects are tiles that play in the preview when you point at them.
+* The studio preview is as wide as a website, and “Try it” shows the gallery in a page column like most themes.
+* The “Subscribe” button can now be shown for playlists too (off until you switch it on), and its text, symbol, color and shape can be changed per gallery.
+* Videos tab: filters in a column (status, type, gallery, source, published, views), counts, sorting, tiles or list, and likes from YouTube.
+* Notices of other plugins no longer appear on Screenroom's pages.
+* Help & status has guides now: short steps for the most common tasks, a “Show me” button that opens the right place in the studio, and one search for guides and questions.
+* Finding the ID of someone else’s channel is explained step by step, with small drawings.
+
 = 2.4.1 =
 This release is about not losing work.
 * Deleted galleries stay under “Recently deleted” for 30 days and can be restored there.
@@ -260,6 +277,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.4.2 =
+Phones start a video on the first tap, a list for your own selection, filters on the Videos tab, reset buttons in the studio and guides under Help. Your galleries look as before.
 
 = 2.4.1 =
 Keeps your work safe: a trash for galleries, a question instead of overwriting from a second window, and fixes for feeds and pictures.

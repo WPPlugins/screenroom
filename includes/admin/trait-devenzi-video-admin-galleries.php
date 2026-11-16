@@ -272,9 +272,9 @@ trait Devenzi_Video_Admin_Galleries {
 	 */
 	public static function editor_source( array $g, $n ) {
 		?>
-				<section class="vsfs-sect">
-					<?php self::studio_sh( 'link', __( 'Source', 'screenroom' ), __( 'Where the videos come from', 'screenroom' ) ); ?>
-					<div class="vsfya-tiles" role="radiogroup" aria-label="<?php esc_attr_e( 'Source', 'screenroom' ); ?>">
+				<section class="vsfs-sect" data-vsfs-sect="source">
+					<?php self::studio_sh( 'link', __( 'Source', 'screenroom' ), __( 'Where the videos come from', 'screenroom' ), 'sources' ); ?>
+					<div class="vsfya-tiles vsfya-tiles--rows" role="radiogroup" aria-label="<?php esc_attr_e( 'Source', 'screenroom' ); ?>">
 						<?php
 						$sources = self::source_tiles();
 						// Keep an inactive Pro source selectable so its settings survive a save.
@@ -287,7 +287,7 @@ trait Devenzi_Video_Admin_Galleries {
 							?>
 							<label class="vsfya-tile<?php echo $key === $locked ? ' is-locked' : ''; ?>">
 								<input type="radio" name="<?php echo esc_attr( $n ); ?>[source]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $g['source'], $key ); ?> data-vsfy-source>
-								<span><?php self::the_icon( $key === $locked ? 'lock' : $info[0] ); ?><strong><?php self::the_label( $info[1] ); ?></strong><small><?php echo esc_html( $info[2] ); ?></small></span>
+								<span><span class="vsfya-tile-ic"><?php self::the_icon( $key === $locked ? 'lock' : $info[0] ); ?></span><strong><?php self::the_label( $info[1] ); ?></strong><small><?php echo esc_html( $info[2] ); ?></small></span>
 							</label>
 						<?php endforeach; ?>
 					</div>
@@ -298,18 +298,18 @@ trait Devenzi_Video_Admin_Galleries {
 					<?php endif; ?>
 
 					<div data-vsfy-panel="channel">
-						<?php self::studio_fh( 'user', __( 'YouTube channel', 'screenroom' ), __( 'The channel ID starting with “UC”, or a link that contains it.', 'screenroom' ), 'vsfy-channel' ); ?>
+						<?php self::studio_fh( 'user', __( 'YouTube channel', 'screenroom' ), __( 'Any channel: its ID or a link with it.', 'screenroom' ), 'vsfy-channel', __( 'Any channel, yours or someone else’s: its ID starting with “UC”, or a link that contains it.', 'screenroom' ) ); ?>
 						<input id="vsfy-channel" class="vsfya-input" type="text" name="<?php echo esc_attr( $n ); ?>[channel_input]" value="<?php echo esc_attr( $g['channel_input'] ); ?>" placeholder="UC…">
-						<p class="vsfya-hint"><a href="https://www.youtube.com/account_advanced" target="_blank" rel="noopener"><?php esc_html_e( 'Show my channel ID on YouTube', 'screenroom' ); ?> ↗</a></p>
+						<ul class="vsfya-hint vsfya-channel-ways">
+							<li><strong><?php esc_html_e( 'Your channel:', 'screenroom' ); ?></strong> <a href="https://www.youtube.com/account_advanced" target="_blank" rel="noopener"><?php esc_html_e( 'Show my channel ID on YouTube', 'screenroom' ); ?> ↗</a></li>
+						</ul>
+						<?php self::channel_id_steps( Devenzi_Video_Feed::is_handle( $g['channel_input'] ) ); ?>
 						<?php if ( ! Devenzi_Video_Feed::handles_resolvable() ) : ?>
 							<?php // Toggled by admin.js while the field holds an @handle. ?>
 							<div class="vsfya-handle-hint" data-vsfy-handle-hint <?php echo Devenzi_Video_Feed::is_handle( $g['channel_input'] ) ? '' : 'hidden'; ?>>
 								<strong><?php esc_html_e( 'Please use the channel ID instead of the @name', 'screenroom' ); ?></strong>
 								<p><?php esc_html_e( 'Without a YouTube API key the @name cannot be looked up – the feed of a channel needs its ID, which starts with “UC”.', 'screenroom' ); ?></p>
-								<ol>
-									<li><?php esc_html_e( 'Your own channel:', 'screenroom' ); ?> <a href="https://www.youtube.com/account_advanced" target="_blank" rel="noopener"><?php esc_html_e( 'Show my channel ID on YouTube', 'screenroom' ); ?> ↗</a></li>
-									<li><?php esc_html_e( 'Any channel: on its page under “more” → “Share channel” → “Copy channel ID”.', 'screenroom' ); ?></li>
-								</ol>
+								<p><?php esc_html_e( 'The steps under “Another channel” show where YouTube shows the ID.', 'screenroom' ); ?></p>
 								<p><?php esc_html_e( 'Or show a playlist or your own list of video links:', 'screenroom' ); ?>
 									<button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-use-source="playlist"><?php self::the_icon( 'list' ); ?><?php esc_html_e( 'Playlist', 'screenroom' ); ?></button>
 									<button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-use-source="manual"><?php self::the_icon( 'link' ); ?><?php esc_html_e( 'Video links', 'screenroom' ); ?></button>
@@ -318,12 +318,26 @@ trait Devenzi_Video_Admin_Galleries {
 						<?php endif; ?>
 					</div>
 					<div data-vsfy-panel="playlist">
-						<?php self::studio_fh( 'list', __( 'Playlist link', 'screenroom' ), __( 'Open the playlist on YouTube and copy the address from the browser. It contains “list=”.', 'screenroom' ), 'vsfy-playlist' ); ?>
+						<?php self::studio_fh( 'list', __( 'Playlist link', 'screenroom' ), __( 'The address of the playlist on YouTube.', 'screenroom' ), 'vsfy-playlist', __( 'Open the playlist on YouTube and copy the address from the browser. It contains “list=”.', 'screenroom' ) ); ?>
 						<input id="vsfy-playlist" class="vsfya-input" type="url" name="<?php echo esc_attr( $n ); ?>[playlist_input]" value="<?php echo esc_attr( $g['playlist_input'] ); ?>" placeholder="https://www.youtube.com/playlist?list=…">
 					</div>
 					<div data-vsfy-panel="manual">
-						<?php self::studio_fh( 'link', __( 'Video links', 'screenroom' ), __( 'One link per line, from any channel. Shorts links work too. A link with a start time (“&t=90s”) starts there.', 'screenroom' ), 'vsfy-videos' ); ?>
-						<textarea id="vsfy-videos" class="vsfya-input vsfya-code" rows="6" name="<?php echo esc_attr( $n ); ?>[videos]" placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…">
+						<?php self::studio_fh( 'link', __( 'Videos', 'screenroom' ), __( 'Paste a link and press Enter.', 'screenroom' ), 'vsfy-video-add', __( 'Paste a link from any channel and press Enter. Shorts links work too. A link with a start time (“&t=90s”) starts there.', 'screenroom' ) ); ?>
+						<?php // admin.js keeps the hidden field below in sync with this list; the field is what gets saved. ?>
+						<div class="vsfya-vadd">
+							<input id="vsfy-video-add" class="vsfya-input" type="text" data-vsfy-vadd placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+							<button type="button" class="vsfya-btn" data-vsfy-vadd-btn><?php esc_html_e( 'Add', 'screenroom' ); ?></button>
+							<?php // Picker for videos already loaded by other galleries. ?>
+							<button type="button" class="vsfya-btn vsfya-libpick-open" data-vsfy-libpick-open aria-expanded="false" title="<?php esc_attr_e( 'Pick from your videos', 'screenroom' ); ?>"><?php self::the_icon( 'image' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Pick from your videos', 'screenroom' ); ?></span></button>
+						</div>
+						<div class="vsfya-libpick" data-vsfy-libpick hidden>
+							<label class="vsfya-lib-search"><?php self::the_icon( 'search' ); ?><input type="search" data-vsfy-libpick-q placeholder="<?php esc_attr_e( 'Search your videos', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Search your videos', 'screenroom' ); ?>"></label>
+							<ul class="vsfya-libpick-list" data-vsfy-libpick-list></ul>
+						</div>
+						<p class="vsfya-found is-warn" data-vsfy-badlinks hidden></p>
+						<ol class="vsfya-vrows" data-vsfy-vrows></ol>
+						<p class="screen-reader-text" aria-live="polite" data-vsfy-vlive></p>
+						<textarea id="vsfy-videos" class="vsfya-input vsfya-code" rows="6" hidden name="<?php echo esc_attr( $n ); ?>[videos]" placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…">
 						<?php
 						$starts = isset( $g['starts'] ) ? (array) $g['starts'] : array();
 						echo esc_textarea(
@@ -339,14 +353,6 @@ trait Devenzi_Video_Admin_Galleries {
 						);
 						?>
 						</textarea>
-						<?php // admin.js flags lines that are not YouTube links; saving drops them. ?>
-						<p class="vsfya-found is-warn" data-vsfy-badlinks hidden></p>
-						<?php // Picker for videos already loaded by other galleries. ?>
-						<button type="button" class="vsfya-btn vsfya-btn--sm vsfya-libpick-open" data-vsfy-libpick-open aria-expanded="false"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Pick from your videos', 'screenroom' ); ?></button>
-						<div class="vsfya-libpick" data-vsfy-libpick hidden>
-							<label class="vsfya-lib-search"><?php self::the_icon( 'search' ); ?><input type="search" data-vsfy-libpick-q placeholder="<?php esc_attr_e( 'Search your videos', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Search your videos', 'screenroom' ); ?>"></label>
-							<ul class="vsfya-libpick-list" data-vsfy-libpick-list></ul>
-						</div>
 					</div>
 					<?php
 					/**
@@ -361,11 +367,11 @@ trait Devenzi_Video_Admin_Galleries {
 					<div class="vsfya-found" data-vsfy-found hidden></div>
 				</section>
 
-				<section class="vsfs-sect">
+				<section class="vsfs-sect" data-vsfs-sect="selection">
 					<?php self::studio_sh( 'slides', __( 'Selection', 'screenroom' ), __( 'How many videos and in which order', 'screenroom' ) ); ?>
 					<div data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?>">
 						<div class="vsfs-field">
-							<?php self::studio_fh( 'slides', __( 'Number of videos', 'screenroom' ), __( 'YouTube provides the 15 newest videos of a channel or playlist. Add older videos with “Own selection”.', 'screenroom' ) ); ?>
+							<?php self::studio_fh( 'slides', __( 'Number of videos', 'screenroom' ), __( 'Up to 15, the newest first.', 'screenroom' ), '', __( 'YouTube provides the 15 newest videos of a channel or playlist. Add older videos with “Own selection”.', 'screenroom' ) ); ?>
 							<span class="vsfya-stepper">
 								<button type="button" data-vsfy-step="-1" aria-label="<?php esc_attr_e( 'Fewer', 'screenroom' ); ?>">−</button>
 								<input type="number" min="1" max="<?php echo esc_attr( self::editor_max_count() ); ?>" name="<?php echo esc_attr( $n ); ?>[count]" value="<?php echo esc_attr( min( self::editor_max_count(), (int) $g['count'] ) ); ?>" aria-label="<?php esc_attr_e( 'Number of videos', 'screenroom' ); ?>">
@@ -375,12 +381,13 @@ trait Devenzi_Video_Admin_Galleries {
 					</div>
 					<div data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?> manual">
 						<div class="vsfs-field">
-							<?php self::studio_fh( 'refresh', __( 'Order', 'screenroom' ), __( 'How the videos are sorted. “Random” mixes them on each page view.', 'screenroom' ) ); ?>
+							<?php self::studio_fh( 'refresh', __( 'Order', 'screenroom' ), __( 'How the videos are sorted.', 'screenroom' ), '', __( 'How the videos are sorted. “Random” mixes them on each page view.', 'screenroom' ) ); ?>
 							<?php
 							self::segmented(
 								$n . '[order]',
 								array(
-									'source' => __( 'As in the source', 'screenroom' ),
+									// admin.js swaps the first label when the source changes.
+									'source' => 'manual' === $g['source'] ? __( 'As in your list', 'screenroom' ) : __( 'As in the source', 'screenroom' ),
 									'newest' => __( 'Newest first', 'screenroom' ),
 									'oldest' => __( 'Oldest first', 'screenroom' ),
 									'title'  => __( 'A–Z', 'screenroom' ),
@@ -388,33 +395,57 @@ trait Devenzi_Video_Admin_Galleries {
 									'random' => __( 'Random', 'screenroom' ),
 								),
 								$g['order'],
-								__( 'Order', 'screenroom' )
+								__( 'Order', 'screenroom' ),
+								array(
+									'source' => 'list',
+									'newest' => 'clock',
+									'oldest' => 'history',
+									'title'  => 'az',
+									'views'  => 'eye',
+									'random' => 'shuffle',
+								),
+								'grid'
 							);
 							?>
+							<?php // admin.js names the videos of "Own selection" whose date or views are unknown. ?>
+							<p class="vsfya-hint vsfya-order-note" data-vsfy-order-note hidden></p>
 						</div>
 					</div>
 					<div data-vsfy-panel="<?php echo esc_attr( implode( ' ', (array) apply_filters( 'devenzi_video_admin_content_sources', array( 'channel' ) ) ) ); ?>">
 						<div class="vsfs-field">
 							<?php self::studio_fh( 'play', __( 'Show', 'screenroom' ), __( 'Regular videos, Shorts or both.', 'screenroom' ) ); ?>
-							<?php self::segmented( $n . '[content]', self::content_labels(), $g['content'], __( 'Show', 'screenroom' ) ); ?>
+							<?php
+							self::segmented(
+								$n . '[content]',
+								self::content_labels(),
+								$g['content'],
+								__( 'Show', 'screenroom' ),
+								array(
+									'videos' => 'play',
+									'shorts' => 'phone',
+									'all'    => 'layers',
+								),
+								'fill'
+							);
+							?>
 						</div>
 					</div>
 
 				</section>
 
-				<section class="vsfs-sect" data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?>">
-					<?php self::studio_sh( 'search', __( 'Filter', 'screenroom' ), __( 'Optional: show only some of the videos', 'screenroom' ) ); ?>
+				<section class="vsfs-sect" data-vsfs-sect="filter" data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?>">
+					<?php self::studio_sh( 'search', __( 'Filter', 'screenroom' ), __( 'Optional: show only some of the videos', 'screenroom' ), 'filter' ); ?>
 						<div class="vsfya-filter-grid">
 							<div>
-								<?php self::studio_fh( 'check', __( 'Only titles with', 'screenroom' ), __( 'Shows only videos whose title contains one of these words. Type a word and press Enter.', 'screenroom' ), 'vsfy-include' ); ?>
+								<?php self::studio_fh( 'check', __( 'Only titles with', 'screenroom' ), __( 'Only videos with one of these words.', 'screenroom' ), 'vsfy-include', __( 'Shows only videos whose title contains one of these words. Type a word and press Enter.', 'screenroom' ) ); ?>
 								<input id="vsfy-include" class="vsfya-input" type="text" data-vsfy-tags name="<?php echo esc_attr( $n ); ?>[include_words]" value="<?php echo esc_attr( $g['include_words'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. tutorial', 'screenroom' ); ?>">
 							</div>
 							<div>
-								<?php self::studio_fh( 'ban', __( 'Without titles with', 'screenroom' ), __( 'Hides videos whose title contains one of these words, e.g. “live” or “trailer”.', 'screenroom' ), 'vsfy-exclude' ); ?>
+								<?php self::studio_fh( 'ban', __( 'Without titles with', 'screenroom' ), __( 'Hides videos with one of these words.', 'screenroom' ), 'vsfy-exclude', __( 'Hides videos whose title contains one of these words, e.g. “live” or “trailer”.', 'screenroom' ) ); ?>
 								<input id="vsfy-exclude" class="vsfya-input" type="text" data-vsfy-tags name="<?php echo esc_attr( $n ); ?>[exclude_words]" value="<?php echo esc_attr( $g['exclude_words'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. live', 'screenroom' ); ?>">
 							</div>
 						</div>
-						<?php self::studio_fh( 'eye', __( 'Hide single videos', 'screenroom' ), __( 'Click “Hide” on a video. Hidden videos stay out of the gallery until you bring them back.', 'screenroom' ) ); ?>
+						<?php self::studio_fh( 'eye', __( 'Hide single videos', 'screenroom' ), __( 'Click “Hide” on a video.', 'screenroom' ), '', __( 'Click “Hide” on a video. Hidden videos stay out of the gallery until you bring them back.', 'screenroom' ) ); ?>
 						<input type="hidden" name="<?php echo esc_attr( $n ); ?>[hidden][]" value="">
 						<div class="vsfya-hide-list" data-vsfy-hidden="<?php echo esc_attr( wp_json_encode( array_values( (array) $g['hidden'] ) ) ); ?>">
 							<?php foreach ( (array) $g['hidden'] as $id ) : ?>
@@ -527,7 +558,7 @@ trait Devenzi_Video_Admin_Galleries {
 						<span class="vsfya-set-ic"><?php self::the_icon( 'list' ); ?></span>
 						<div class="vsfya-setting-body">
 							<div class="vsfya-setting-head">
-								<span class="vsfya-toggle-text"><strong><?php esc_html_e( 'The list', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Below the player, the video gets the whole width. Visitors can switch with the theater button.', 'screenroom' ); ?></span></span>
+								<span class="vsfya-toggle-text"><strong><?php esc_html_e( 'The list', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Beside: next to the player when the gallery is wide enough, below it on phones. Below: the video gets the whole width. Visitors can switch with the theater button.', 'screenroom' ); ?></span></span>
 								<?php
 								self::segmented(
 									$n . '[list]',
@@ -536,7 +567,12 @@ trait Devenzi_Video_Admin_Galleries {
 										'below' => __( 'Below the player', 'screenroom' ),
 									),
 									$g['list'],
-									__( 'The list', 'screenroom' )
+									__( 'The list', 'screenroom' ),
+									array(
+										'side'  => 'plside',
+										'below' => 'plbelow',
+									),
+									'shapes'
 								);
 								?>
 							</div>
@@ -617,6 +653,68 @@ trait Devenzi_Video_Admin_Galleries {
 		?>
 					<div data-vsfy-panel="channel">
 						<?php self::toggle( $n . '[show_subscribe]', $g['show_subscribe'], __( '“Subscribe” button', 'screenroom' ), __( 'Takes visitors straight to your channel.', 'screenroom' ), 'bell' ); ?>
+					</div>
+					<div data-vsfy-panel="playlist">
+						<?php self::toggle( $n . '[pl_subscribe]', $g['pl_subscribe'], __( '“Subscribe” button', 'screenroom' ), __( 'Takes visitors to the channel the playlist belongs to.', 'screenroom' ), 'bell' ); ?>
+					</div>
+					<?php // How the subscribe button looks; the defaults are the button as it always was. ?>
+					<div class="vsfya-subcfg" data-vsfy-panel="channel playlist">
+						<div class="vsfya-row vsfya-row--stack">
+							<label class="vsfya-row-label" for="vsfy-sub-text"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Text', 'screenroom' ); ?></label>
+							<input id="vsfy-sub-text" class="vsfya-input" type="text" maxlength="40" name="<?php echo esc_attr( $n ); ?>[sub_text]" value="<?php echo esc_attr( $g['sub_text'] ); ?>" placeholder="<?php esc_attr_e( 'Subscribe', 'screenroom' ); ?>">
+						</div>
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'bell' ); ?><?php esc_html_e( 'Symbol', 'screenroom' ); ?></span>
+							<?php
+							self::pick_tiles(
+								$n . '[sub_icon]',
+								array(
+									'youtube' => __( 'YouTube', 'screenroom' ),
+									'bell'    => __( 'Bell', 'screenroom' ),
+									'none'    => __( 'None', 'screenroom' ),
+								),
+								$g['sub_icon'],
+								__( 'Symbol', 'screenroom' ),
+								'sub-icon'
+							);
+							?>
+						</div>
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'palette' ); ?><?php esc_html_e( 'Color', 'screenroom' ); ?></span>
+							<?php
+							self::pick_tiles(
+								$n . '[sub_color]',
+								array(
+									'accent'  => __( 'Accent', 'screenroom' ),
+									'red'     => __( 'YouTube red', 'screenroom' ),
+									'dark'    => __( 'Dark', 'screenroom' ),
+									'outline' => __( 'Outline', 'screenroom' ),
+								),
+								$g['sub_color'],
+								__( 'Color', 'screenroom' ),
+								'sub-color'
+							);
+							?>
+						</div>
+						<div class="vsfya-row">
+							<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Shape', 'screenroom' ); ?></span>
+							<?php
+							self::segmented(
+								$n . '[sub_shape]',
+								array(
+									'pill'    => __( 'Pill', 'screenroom' ),
+									'rounded' => __( 'Rounded', 'screenroom' ),
+								),
+								$g['sub_shape'],
+								__( 'Shape', 'screenroom' ),
+								array(
+									'pill'    => 'pill',
+									'rounded' => 'roundsq',
+								),
+								'shapes'
+							);
+							?>
+						</div>
 					</div>
 					<?php
 					/**

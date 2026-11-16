@@ -30,6 +30,13 @@ final class Devenzi_Video_Render {
 	private static $instance = 0;
 
 	/**
+	 * Empty slots the studio preview adds after the videos, so a short list already shows the full layout.
+	 *
+	 * @var int
+	 */
+	private static $ghosts = 0;
+
+	/**
 	 * Strips hashtags from a title, keeping the original if nothing would remain.
 	 *
 	 * @param string $title Raw title.
@@ -222,10 +229,12 @@ final class Devenzi_Video_Render {
 	 * @return string
 	 */
 	public static function play_svg( $icon ) {
+		// Each triangle has its area centroid at the centre (12, 12), so it sits optically in the middle of any
+		// button shape without CSS nudging; the rounded one already does.
 		$paths = array(
-			'solid'   => 'M7 4.5v15l13-7.5z',
+			'solid'   => 'M7.67 4.5v15l13-7.5z',
 			'round'   => 'M7.5 6.1c0-1.2 1.3-1.9 2.3-1.3l9.2 5.9c.9.6.9 2 0 2.6l-9.2 5.9c-1 .6-2.3-.1-2.3-1.3z',
-			'slim'    => 'M8.5 3.5v17l9.5-8.5z',
+			'slim'    => 'M8.83 3.5v17l9.5-8.5z',
 			'outline' => 'M7.5 6.1c0-1.2 1.3-1.9 2.3-1.3l9.2 5.9c.9.6.9 2 0 2.6l-9.2 5.9c-1 .6-2.3-.1-2.3-1.3z',
 		);
 		$path  = isset( $paths[ $icon ] ) ? $paths[ $icon ] : $paths['solid'];
@@ -288,7 +297,11 @@ final class Devenzi_Video_Render {
 			$a['ratio'] = '9x16';
 		}
 
-		if ( 1 === count( $items ) && in_array( $layout, array( 'playlist', 'slider' ), true ) ) {
+		// On the site a single video is shown as the single player. The studio's design mode keeps the
+		// chosen layout and fills it up with empty slots instead, so the layout can be judged with one video.
+		$ghosts       = $preview && ! empty( $opts['ghosts'] );
+		self::$ghosts = $ghosts ? self::ghost_count( $g, $layout, count( $items ) ) : 0;
+		if ( ! $ghosts && 1 === count( $items ) && in_array( $layout, array( 'playlist', 'slider' ), true ) ) {
 			$layout = 'single';
 		}
 
@@ -402,7 +415,8 @@ final class Devenzi_Video_Render {
 					$inner = self::layout_cards( $g, $items, $allow_remote, $layout );
 			}
 		}
-		$html .= $inner;
+		$html        .= $inner;
+		self::$ghosts = 0;
 
 		/**
 		 * Extra markup at the end of the gallery, inside the root element.
@@ -433,14 +447,91 @@ final class Devenzi_Video_Render {
 	 * @return string
 	 */
 	private static function subscribe( array $g ) {
-		if ( empty( $g['show_subscribe'] ) || 'channel' !== $g['source'] || empty( $g['channel_id'] ) ) {
+		$channel = '';
+		if ( 'channel' === $g['source'] && ! empty( $g['show_subscribe'] ) ) {
+			$channel = (string) $g['channel_id'];
+		} elseif ( 'playlist' === $g['source'] && ! empty( $g['pl_subscribe'] ) ) {
+			// The channel the playlist belongs to, as named by its feed.
+			$key     = Devenzi_Video_Sources::feed_key( $g );
+			$channel = $key ? Devenzi_Video_Feed::channel( $key ) : '';
+		}
+		if ( '' === $channel ) {
 			return '';
 		}
+		$g['channel_id'] = $channel;
+		$g               = wp_parse_args( $g, Devenzi_Video_Settings::gallery_defaults() );
+		$text            = '' !== trim( (string) $g['sub_text'] ) ? $g['sub_text'] : __( 'Subscribe', 'screenroom' );
 		return sprintf(
-			'<a class="vsfy-subscribe" href="%1$s" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>%2$s</a>',
+			'<a class="vsfy-subscribe vsfy-subscribe--%3$s vsfy-subscribe--%4$s" href="%1$s" target="_blank" rel="noopener">%5$s<span>%2$s</span></a>',
 			esc_url( 'https://www.youtube.com/channel/' . $g['channel_id'] . '?sub_confirmation=1' ),
-			esc_html__( 'Subscribe', 'screenroom' )
+			esc_html( $text ),
+			esc_attr( $g['sub_color'] ),
+			esc_attr( $g['sub_shape'] ),
+			self::subscribe_icon( $g['sub_icon'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG markup.
 		);
+	}
+
+	/**
+	 * Symbol of the subscribe button.
+	 *
+	 * @param string $icon youtube, bell or none.
+	 * @return string Static SVG markup.
+	 */
+	public static function subscribe_icon( $icon ) {
+		if ( 'bell' === $icon ) {
+			return '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>';
+		}
+		if ( 'none' === $icon ) {
+			return '';
+		}
+		return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>';
+	}
+
+	/**
+	 * Number of empty slots the studio preview adds, so a short list shows the layout as it will look.
+	 * Feeds stop at the chosen number of videos; "Own selection" fills the layout.
+	 *
+	 * @param array  $g      Gallery.
+	 * @param string $layout Layout.
+	 * @param int    $count  Videos shown.
+	 * @return int
+	 */
+	private static function ghost_count( array $g, $layout, $count ) {
+		$fill = array(
+			'slider'   => 6,
+			'playlist' => 5,
+			'grid'     => 6,
+			'shorts'   => 6,
+			'list'     => 4,
+		);
+		if ( empty( $fill[ $layout ] ) ) {
+			return 0;
+		}
+		$target = $fill[ $layout ];
+		if ( 'manual' !== $g['source'] && ! empty( $g['count'] ) ) {
+			$target = min( $target, (int) $g['count'] );
+		}
+		return max( 0, $target - (int) $count );
+	}
+
+	/**
+	 * Empty slots after the cards of the studio preview.
+	 *
+	 * @param array $g     Gallery.
+	 * @param int   $first Position of the first slot.
+	 * @return string
+	 */
+	private static function ghost_cards( array $g, $first ) {
+		$html = '';
+		for ( $i = 0; $i < self::$ghosts; $i++ ) {
+			$html .= sprintf(
+				'<div class="vsfy-card vsfy-ghost" aria-hidden="true"><div class="vsfy-media"><span class="vsfy-ghost-label">%1$s</span></div>%2$s</div>',
+				/* translators: %d: position of the video in the list. */
+				esc_html( sprintf( __( 'Video %d', 'screenroom' ), $first + $i ) ),
+				$g['show_title'] ? '<div class="vsfy-card-body"><span class="vsfy-ghost-line"></span><span class="vsfy-ghost-line is-short"></span></div>' : ''
+			);
+		}
+		return $html;
 	}
 
 	/**
@@ -488,6 +579,7 @@ final class Devenzi_Video_Render {
 			);
 		}
 
+		$cards    .= self::ghost_cards( $g, count( $items ) + 1 );
 		$subscribe = self::subscribe( $g );
 
 		if ( 'grid' === $layout || 'shorts' === $layout ) {
@@ -595,6 +687,13 @@ final class Devenzi_Video_Render {
 				esc_html( $t ? $t : sprintf( __( 'Video %d', 'screenroom' ), $i + 1 ) ),
 				$m ? '<span class="vsfy-item-date">' . esc_html( $m ) . '</span>' : '',
 				( ! empty( $g['show_desc'] ) && ! empty( $item['desc'] ) ? ' data-desc="' . esc_attr( $item['desc'] ) . '"' : '' ) . self::start_attr( $item )
+			);
+		}
+		for ( $i = 0; $i < self::$ghosts; $i++ ) {
+			$list .= sprintf(
+				'<li class="vsfy-ghost-row" aria-hidden="true"><span class="vsfy-item vsfy-ghost"><span class="vsfy-item-thumb"></span><span class="vsfy-item-text"><span class="vsfy-item-title">%s</span><span class="vsfy-ghost-line is-short"></span></span></span></li>',
+				/* translators: %d: position of the video in the list. */
+				esc_html( sprintf( __( 'Video %d', 'screenroom' ), count( $items ) + 1 + $i ) )
 			);
 		}
 

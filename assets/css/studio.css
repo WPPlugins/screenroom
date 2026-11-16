@@ -165,17 +165,25 @@ body.is-resizing .vsfs-stage { pointer-events: none; }
 .vsfs .vsfs-page { position: relative; }
 .is-design .vsfs-page [data-vsfy-preview] { cursor: default; }
 .is-design .vsfs-page [data-vsfy-preview] * { cursor: default !important; }
-.vsfs-outline { position: absolute; z-index: 20; pointer-events: none; border-radius: 10px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--dz-accent) 55%, transparent); }
+/* The outline sits 4 px around the element with its corners (studio.js sets the radius). */
+.vsfs-outline { position: absolute; z-index: 20; pointer-events: none; border-radius: 10px; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--dz-accent) 45%, transparent); }
 .vsfs-outline[hidden] { display: none; }
-.vsfs-outline.is-sel { box-shadow: 0 0 0 2.5px var(--dz-accent), 0 0 0 6px color-mix(in srgb, var(--dz-accent) 16%, transparent); }
-.vsfs-outline-tag {
-	position: absolute; left: -2px; top: -24px; padding: 3px 8px; border-radius: 7px 7px 7px 2px;
-	background: var(--dz-accent); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+.vsfs-outline.is-sel {
+	box-shadow: 0 0 0 2px var(--dz-accent), 0 0 0 6px color-mix(in srgb, var(--dz-accent) 12%, transparent), 0 14px 32px -16px color-mix(in srgb, var(--dz-accent) 55%, transparent);
+	animation: vsfs-outline-in .18s cubic-bezier(.2, .8, .2, 1);
 }
-.vsfs-outline.is-hover .vsfs-outline-tag { background: color-mix(in srgb, var(--dz-accent) 75%, #fff); }
+@keyframes vsfs-outline-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+/* The name floats as a pill on the top edge. */
+.vsfs-outline-tag {
+	position: absolute; left: 12px; top: 0; transform: translateY(-50%); padding: 3px 10px; border-radius: 999px;
+	background: var(--dz-accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 1.35; white-space: nowrap;
+	box-shadow: 0 4px 12px -4px rgba(15, 23, 42, .35);
+}
+.vsfs-outline.is-hover .vsfs-outline-tag { background: #fff; color: var(--dz-accent); box-shadow: 0 2px 8px -2px rgba(15, 23, 42, .25), 0 0 0 1px color-mix(in srgb, var(--dz-accent) 25%, transparent); }
+@media (prefers-reduced-motion: reduce) { .vsfs-outline.is-sel { animation: none; } }
 
 .vsfs-bar {
-	position: absolute; z-index: 25; width: max-content; max-width: min(460px, calc(100% - 16px));
+	position: absolute; z-index: 25; width: max-content; min-width: min(440px, calc(100vw - 32px)); max-width: min(460px, calc(100vw - 32px));
 	padding: 10px 12px 12px; border-radius: 14px; background: #fff; color: var(--dz-ink);
 	box-shadow: 0 18px 44px -12px rgba(15, 23, 42, .32), 0 0 0 1px rgba(15, 23, 42, .06);
 	animation: vsfs-bar-in .18s ease-out;
@@ -203,7 +211,9 @@ body.is-resizing .vsfs-stage { pointer-events: none; }
 	padding: 10px 16px; border-radius: 12px; background: var(--dz-ink, #0f172a); color: #fff; font: 600 13px/1.4 ui-sans-serif, system-ui, sans-serif;
 	box-shadow: 0 16px 40px -12px rgba(15, 23, 42, .4); transition: opacity .2s, transform .2s; pointer-events: none;
 }
-.vsfs-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.vsfs-toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.vsfs-toast .vsfs-toast-undo { margin-left: 12px; padding: 4px 10px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .14); color: #fff; font: inherit; cursor: pointer; }
+.vsfs-toast .vsfs-toast-undo:hover { background: rgba(255, 255, 255, .24); }
 @media (max-width: 980px) {
 	.vsfs-mode { order: 3; }
 }
@@ -312,3 +322,150 @@ body.is-trying .vsfs .vsfs-page { container-type: inline-size; }
 .vsfs-left .vsfya-hide-item b { position: static; grid-area: 1 / 3; background: var(--dz-sunken); color: var(--dz-ink); font-weight: 600; }
 .vsfs-left .vsfya-hide-item input:checked ~ b { background: #c0263c; color: #fff; }
 .vsfs-left .vsfya-hide-item input:checked ~ span { color: var(--a-muted); text-decoration: line-through; }
+/* Hover says what a click does: "Hide" turns dark with white text, "Hidden" turns a deeper red and the picture comes back a little. */
+.vsfs-left .vsfya-hide-item { transition: background .15s, box-shadow .15s; }
+.vsfs-left .vsfya-hide-item b { transition: background .15s, color .15s; }
+.vsfs-left .vsfya-hide-item:hover { background: var(--dz-sunken); }
+.vsfs-left .vsfya-hide-item:hover input:not(:checked) ~ b { background: var(--dz-ink); color: #fff; }
+.vsfs-left .vsfya-hide-item:hover input:checked ~ b { background: #9b1c30; color: #fff; }
+.vsfs-left .vsfya-hide-item:hover input:checked ~ img { opacity: .6; filter: grayscale(.4); }
+
+/* Topics without content for the chosen source are hidden by admin.js. */
+.vsfs .vsfs-rail button[hidden], .vsfs-sect[hidden] { display: none; }
+
+/* Field heads: a short line under the title, the whole explanation in the "?" bubble.
+   The bubble opens below the title, so the panel's scroll area never cuts it off. */
+.vsfs-fh-title { position: relative; display: flex; align-items: center; gap: 6px; }
+.vsfs-fh .vsfya-help { position: static; width: 16px; height: 16px; font-size: 10.5px; }
+.vsfs-fh .vsfya-help:hover::after, .vsfs-fh .vsfya-help:focus::after { left: 0; right: auto; top: calc(100% + 6px); bottom: auto; transform: none; width: 240px; max-width: calc(100vw - 48px); }
+
+/* Element bar: groups with a small head, so it is clear what applies to all videos and what to this one. */
+.vsfs-bar-sec { margin-top: 12px; }
+.vsfs-bar-sec + .vsfs-bar-sec { margin-top: 16px; }
+.vsfs-bar-sec-h { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; font-weight: 650; color: var(--dz-ink-2); }
+.vsfs-bar-sec-h .vsfya-icon { width: 15px; height: 15px; color: var(--dz-ink-3); }
+.vsfs-bar-sec .vsfs-bar-row { margin-top: 0; }
+.vsfs .vsfs-chip .vsfya-icon, .vsfs .vsfs-act .vsfya-icon { width: 15px; height: 15px; margin-right: 6px; flex: none; }
+
+
+/* The look section flashes when the bar leads there. */
+.vsfs-sect.is-flash { animation: vsfya-flash 1.5s cubic-bezier(.2, .8, .2, 1); border-radius: 14px; }
+
+/* "Shown with every video": one table. Left the parts of a small card, right their switches, row by row. */
+.vsfs-shown { display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+.vsfs-shown-part { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 3px 7px; background: var(--dz-sunken); }
+.vsfs-shown-part.is-first { padding-top: 7px; border-radius: 10px 10px 0 0; }
+.vsfs-shown-part.is-last { padding-bottom: 8px; border-radius: 0 0 10px 10px; }
+.vsfs-shown-sws { display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 3px 0; min-height: 8px; }
+.vsfs-shown [data-part] { transition: background .15s, box-shadow .15s, opacity .15s, color .15s; border-radius: 4px; }
+.vsfs-shown [data-part].is-click { cursor: pointer; }
+.vsfs-shown .vsfs-mini-img { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 6px; background: linear-gradient(135deg, #cbd5e1, #94a3b8); }
+.vsfs-shown .vsfs-mini-img b { position: absolute; left: 4px; top: 4px; padding: 0 4px; border-radius: 4px; background: var(--dz-accent); color: #fff; font-size: 7.5px; line-height: 12px; font-weight: 700; }
+.vsfs-shown .vsfs-mini-title { display: grid; gap: 3px; padding: 2px; }
+.vsfs-shown .vsfs-mini-title i, .vsfs-shown .vsfs-mini-desc i { display: block; height: 5px; border-radius: 3px; background: var(--dz-ink); }
+.vsfs-shown .vsfs-mini-title i:last-child { width: 60%; }
+.vsfs-shown .vsfs-mini-meta { display: flex; gap: 4px; padding: 2px; }
+.vsfs-shown .vsfs-mini-meta span { display: inline-grid; place-items: center; width: 24px; height: 14px; color: var(--dz-ink-2); background: #fff; }
+.vsfs-shown .vsfs-mini-meta .vsfya-icon { width: 10px; height: 10px; }
+.vsfs-shown .vsfs-mini-desc { display: grid; gap: 3px; padding: 2px; }
+.vsfs-shown .vsfs-mini-desc i { height: 3px; background: var(--dz-ink-3); }
+.vsfs-shown .vsfs-mini-desc i:last-child { width: 70%; }
+/* Off: only a trace remains. */
+.vsfs-shown .is-off { opacity: .6; }
+.vsfs-shown .is-off i { background: var(--dz-sunken-2); }
+.vsfs-shown .vsfs-mini-meta .is-off { background: var(--dz-sunken-2); color: var(--dz-ink-3); }
+.vsfs-shown .vsfs-mini-img b.is-off { background: rgba(255, 255, 255, .45); color: transparent; }
+/* Hover on a part or its switch marks both. */
+.vsfs-shown [data-part].is-hot { opacity: 1; box-shadow: 0 0 0 2px var(--dz-accent); }
+.vsfs-shown [data-part].is-hot i { background: var(--dz-accent); box-shadow: none; }
+.vsfs-shown .vsfs-mini-meta .is-hot { color: var(--dz-accent); outline: 0; }
+
+/* Switch rows: icon, name, small switch. */
+.vsfs .vsfs-sw {
+	display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 8px; border: 0; border-radius: 9px;
+	background: none; color: var(--dz-ink-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s;
+}
+.vsfs .vsfs-sw:hover, .vsfs .vsfs-sw.is-hot { background: color-mix(in srgb, var(--dz-accent) 8%, transparent); color: var(--dz-ink); }
+.vsfs .vsfs-sw .vsfya-icon { width: 15px; height: 15px; color: var(--dz-ink-3); }
+.vsfs .vsfs-sw[aria-checked="true"] { color: var(--dz-ink); }
+.vsfs .vsfs-sw[aria-checked="true"] .vsfya-icon { color: var(--dz-accent); }
+.vsfs-sw-track { position: relative; width: 26px; height: 15px; border-radius: 999px; background: var(--dz-sunken-2); transition: background .15s; }
+.vsfs-sw-track i { position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .25); transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+.vsfs-sw[aria-checked="true"] .vsfs-sw-track { background: var(--dz-accent); }
+.vsfs-sw[aria-checked="true"] .vsfs-sw-track i { transform: translateX(11px); }
+.vsfs .vsfs-sw--solo { margin-top: 8px; margin-left: 122px; }
+
+/* Actions as cards: icon tile, title, one line. */
+.vsfs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.vsfs .vsfs-card {
+	display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 0; border-radius: 12px;
+	background: var(--dz-sunken); color: var(--dz-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background .15s, box-shadow .15s, transform .15s;
+}
+.vsfs .vsfs-card:hover { background: #fff; box-shadow: var(--dz-tief); transform: translateY(-1px); color: var(--dz-ink); }
+.vsfs-card-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #fff; color: var(--dz-ink-2); box-shadow: var(--dz-hauch); }
+.vsfs-card-ic .vsfya-icon { width: 16px; height: 16px; }
+.vsfs .vsfs-card:hover .vsfs-card-ic { color: var(--dz-accent); }
+.vsfs-card-text { display: grid; gap: 2px; min-width: 0; }
+.vsfs-card-text strong { font-size: 12.5px; font-weight: 650; line-height: 1.3; }
+.vsfs-card-text small { color: var(--a-muted, #64748b); font-size: 11.5px; line-height: 1.35; }
+.vsfs .vsfs-card--go { position: relative; padding-right: 30px; }
+.vsfs .vsfs-card--go::after { content: "→"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--dz-ink-3); }
+@media (prefers-reduced-motion: reduce) { .vsfs .vsfs-card:hover { transform: none; } }
+
+/* Reset: in the design panel head and as "Default" in a bar head. */
+.vsfs-head .vsfs-reset { margin-left: auto; }
+.vsfs .vsfs-reset, .vsfs .vsfs-bar-reset {
+	display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px;
+	background: var(--dz-sunken); color: var(--dz-ink-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s;
+}
+.vsfs .vsfs-reset:hover, .vsfs .vsfs-bar-reset:hover { background: var(--dz-sunken-2); color: var(--dz-ink); }
+.vsfs .vsfs-reset .vsfya-icon, .vsfs .vsfs-bar-reset .vsfya-icon { width: 14px; height: 14px; }
+.vsfs .vsfs-reset[hidden] { display: none; }
+.vsfs-bar-head .vsfs-bar-reset { margin-left: auto; }
+.vsfs-bar-head .vsfs-bar-reset + .vsfs-bar-x { margin-left: 4px; }
+
+/* Changing a panel's width: the panel's own edge lights up in the accent and runs round its corners
+   (as in Map Studio), instead of a loose line next to it. An overlay, so the panel's content cannot cover it. */
+.vsfs-grip::after { display: none; }
+.vsfs-panel::after {
+	content: ""; position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none;
+	opacity: 0; transition: opacity .15s;
+}
+.vsfs-left::after { box-shadow: inset -3px 0 0 var(--dz-accent); }
+.vsfs-right::after { box-shadow: inset 3px 0 0 var(--dz-accent); }
+.vsfs-panel:has(> .vsfs-grip:hover)::after, .vsfs-panel:has(> .vsfs-grip:focus-visible)::after, .vsfs-panel.is-edge::after { opacity: 1; }
+
+/* Cards that are links get the same keyboard halo as buttons. */
+.vsfs .vsfs-card:focus-visible { outline: 0; box-shadow: var(--dz-halo), var(--dz-tief); text-decoration: none; }
+/* The toast hangs on body, outside the admin wrapper: its own reduced motion. */
+@media (prefers-reduced-motion: reduce) { .vsfs-toast { transition: none; } }
+
+/* The preview is as wide as a website, not as the screen: on wide monitors the design preview stops at 1200 px,
+   and "Try it" shows a browser window with the site's content in a centred column, like most themes. */
+.vsfs .vsfs-page { max-width: min(100%, 1200px); }
+body.is-trying .vsfs .vsfs-page { max-width: min(100%, 1360px); }
+body.is-trying .vsfs-site-head,
+body.is-trying .vsfs-site-hero,
+body.is-trying .vsfs .vsfs-page .vsfya-preview-inner,
+body.is-trying .vsfs-site-cols { box-sizing: border-box; max-width: 1140px; margin-left: auto; margin-right: auto; }
+
+/* Note under the switches when "Own selection" has videos without date, views or description. */
+.vsfs .vsfs-shown-note { display: flex; gap: 7px; margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--dz-sunken); color: var(--a-muted, #64748b); font-size: 11.5px; line-height: 1.45; }
+.vsfs-shown-note .vsfya-icon { flex: none; width: 15px; height: 15px; margin-top: 1px; }
+
+/* Section heads link to their guide in the help tab. */
+.vsfs-sh > div { flex: 1; min-width: 0; }
+.vsfs-sh-guide { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: var(--a-muted); transition: background .15s, color .15s; }
+.vsfs-sh-guide:hover, .vsfs-sh-guide:focus-visible { background: var(--dz-sunken); color: var(--dz-accent); }
+.vsfs-sh-guide .vsfya-icon { width: 16px; height: 16px; }
+/* "Show me" from a guide: the part glows twice. */
+.vsfs-pointed { border-radius: 12px; animation: vsfs-pointed 1.2s ease-out 2; }
+@keyframes vsfs-pointed { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dz-accent) 45%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+
+/* The mode switch sits over the middle of the stage, not of the window: the panels have different widths. */
+@media (min-width: 981px) {
+	.vsfs-top { position: relative; }
+	.vsfs-mode { position: absolute; top: 50%; left: calc(var(--vsfs-lw, 340px) + 14px + (100% - var(--vsfs-lw, 340px) - var(--vsfs-rw, 410px) - 28px) / 2); transform: translate(-50%, -50%); transition: left .4s cubic-bezier(.2, .7, .2, 1); }
+	.vsfs-titlebar { max-width: calc(var(--vsfs-lw, 340px) + 14px + (100% - var(--vsfs-lw, 340px) - var(--vsfs-rw, 410px) - 28px) / 2 - 130px); }
+	body.is-trying .vsfs-mode { left: 50%; }
+}

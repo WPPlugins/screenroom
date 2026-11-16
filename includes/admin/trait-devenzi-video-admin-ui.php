@@ -54,6 +54,7 @@ trait Devenzi_Video_Admin_Ui {
 			'home'    => '<path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z"/>',
 			'ban'     => '<circle cx="10" cy="10" r="7.5"/><path d="m4.8 4.8 10.4 10.4"/>',
 			'info'    => '<circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.1"/>',
+			'share'   => '<path d="M11.5 4.5 17 9.5l-5.5 5v-3c-4 0-6.5 1.2-8.5 4 .6-4.6 3.3-7.6 8.5-8z"/>',
 			'image'   => '<rect x="2.5" y="3.5" width="15" height="13" rx="2"/><circle cx="7" cy="8" r="1.4"/><path d="m3 15 4.5-4.5 3 3 2-2 4.5 4.5"/>',
 			'doc'     => '<path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/>',
 			'lock'    => '<rect x="4" y="9" width="12" height="8.5" rx="2"/><path d="M6.8 9V6.5a3.2 3.2 0 0 1 6.4 0V9"/>',
@@ -64,14 +65,36 @@ trait Devenzi_Video_Admin_Ui {
 			'bell'    => '<path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13zM8.5 17.5h3"/>',
 			'pip'     => '<rect x="2.5" y="3.5" width="15" height="12" rx="2"/><rect x="9.5" y="9.5" width="6" height="4" rx="1"/>',
 			'up'      => '<path d="m5 12.5 5-5 5 5"/>',
+			'down'    => '<path d="m5 7.5 5 5 5-5"/>',
 			'refresh' => '<path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2"/>',
 			'chat'    => '<path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-4 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5z"/>',
 			'bolt'    => '<path d="M11 2.5 4.5 11H10l-1 6.5L15.5 9H10z"/>',
 			'edit'    => '<path d="M12.5 4.5l3 3L7 16H4v-3z"/><path d="m11 6 3 3"/>',
 			'slides'  => '<rect x="5.5" y="4.5" width="9" height="11" rx="1.5"/><path d="M2.5 6.5v7M17.5 6.5v7"/>',
+			'r16x9'   => '<rect x="1.5" y="5.5" width="17" height="9.5" rx="1.5"/>',
+			'plside'  => '<rect x="1" y="4.5" width="9.5" height="11" rx="1.5"/><path d="M13.5 6h5.5M13.5 9h3.5M13.5 12h5.5M13.5 15h3"/>',
+			'pill'    => '<rect x="2" y="6.5" width="16" height="7" rx="3.5"/>',
+			'roundsq' => '<rect x="2" y="6" width="16" height="8" rx="2"/>',
+			'plbelow' => '<rect x="2.5" y="1" width="15" height="8.5" rx="1.5"/><path d="M2.5 12.5h15M2.5 15.5h9M2.5 18.5h12"/>',
+			'r4x3'    => '<rect x="3" y="4.5" width="14" height="10.5" rx="1.5"/>',
+			'r1x1'    => '<rect x="4" y="4" width="12" height="12" rx="1.5"/>',
+			'r9x16'   => '<rect x="5.5" y="1.5" width="9" height="17" rx="1.5"/>',
+			'dense-s' => '<rect x="1" y="7" width="3.4" height="6" rx=".8"/><rect x="5.9" y="7" width="3.4" height="6" rx=".8"/><rect x="10.8" y="7" width="3.4" height="6" rx=".8"/><rect x="15.7" y="7" width="3.4" height="6" rx=".8"/>',
+			'dense-m' => '<rect x="1.5" y="6" width="4.6" height="8" rx="1"/><rect x="7.7" y="6" width="4.6" height="8" rx="1"/><rect x="13.9" y="6" width="4.6" height="8" rx="1"/>',
+			'dense-l' => '<rect x="1.5" y="4.5" width="7.8" height="11" rx="1.2"/><rect x="10.7" y="4.5" width="7.8" height="11" rx="1.2"/>',
+			'cap-low' => '<rect x="3" y="2.5" width="14" height="9" rx="1.5"/><path d="M3 14.5h11M3 17.5h7"/>',
+			'cap-on'  => '<rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M5.5 11.5h9M5.5 14.5h6"/>',
 			'tabs'    => '<rect x="2.5" y="7" width="15" height="10" rx="1.5"/><path d="M2.5 8.5V5a1 1 0 0 1 1-1h4l1.5 3M9 4h3.5l1.5 3"/>',
 			'layers'  => '<rect x="6" y="4" width="8" height="12" rx="1.5"/><path d="M3.5 6l-1 1v6l1 1M16.5 6l1 1v6l-1 1"/>',
 			'link'    => '<path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.9.9M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.9-.9"/>',
+			'clock'   => '<circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l2.8 1.8"/>',
+			'sort'    => '<path d="M6 4v12M3.5 13.5 6 16l2.5-2.5M14 16V4M11.5 6.5 14 4l2.5 2.5"/>',
+			'rows'    => '<rect x="3" y="4" width="5" height="4" rx="1"/><rect x="3" y="12" width="5" height="4" rx="1"/><path d="M11 6h6M11 14h6"/>',
+			'youtube' => '<rect x="2.5" y="4.5" width="15" height="11" rx="3"/><path d="m8.5 7.8 3.8 2.2-3.8 2.2z"/>',
+			'heart'   => '<path d="M10 16.5s-6.5-3.9-6.5-8.3A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 6.5 2.2c0 4.4-6.5 8.3-6.5 8.3z"/>',
+			'history' => '<path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3.3 3.5v2.8h2.8M10 6.5V10l2.5 1.6"/>',
+			'az'      => '<path d="m2.5 15.5 3.3-11 3.3 11M3.7 11.8h4.2M11.5 4.5h5.5l-5.5 11h5.5"/>',
+			'shuffle' => '<path d="M2.5 6H5c2 0 3 1 4.5 4s2.5 4 4.5 4h3M2.5 14H5c1.3 0 2.2-.5 3-1.6M11 7.6C11.8 6.5 12.7 6 14 6h3M15 4l2 2-2 2M15 12l2 2-2 2"/>',
 		);
 		return '<svg class="vsfya-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">' . ( isset( $paths[ $name ] ) ? $paths[ $name ] : '' ) . '</svg>';
 	}
@@ -140,16 +163,19 @@ trait Devenzi_Video_Admin_Ui {
 	 * @param array  $options [ value => label ].
 	 * @param string $current Selected value.
 	 * @param string $label   Accessible label.
+	 * @param array  $icons   Optional [ value => icon name ], shown before each label.
+	 * @param string $mod     Optional modifier: "grid" (two columns) or "fill" (full width).
 	 */
-	public static function segmented( $name, array $options, $current, $label ) {
-		echo '<span class="vsfya-seg" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
+	public static function segmented( $name, array $options, $current, $label, array $icons = array(), $mod = '' ) {
+		echo '<span class="vsfya-seg' . ( $icons ? ' vsfya-seg--icons' : '' ) . ( $mod ? ' vsfya-seg--' . esc_attr( $mod ) : '' ) . '" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
 		foreach ( $options as $value => $text ) {
 			printf(
-				'<label><input type="radio" name="%1$s" value="%2$s" %3$s><span>%4$s</span></label>',
+				'<label><input type="radio" name="%1$s" value="%2$s" %3$s><span>%5$s%4$s</span></label>',
 				esc_attr( $name ),
 				esc_attr( $value ),
 				checked( (string) $current, (string) $value, false ),
-				esc_html( $text )
+				esc_html( $text ),
+				isset( $icons[ $value ] ) ? self::icon( $icons[ $value ] ) : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG markup.
 			);
 		}
 		echo '</span>';
@@ -162,7 +188,7 @@ trait Devenzi_Video_Admin_Ui {
 	 * @param array  $options value => label.
 	 * @param string $current Current value.
 	 * @param string $label   Group label.
-	 * @param string $art     Preview kind: play-style, play-shape, play-icon, nav-place, nav-style, nav-size, nav-progress.
+	 * @param string $art     Preview kind: play-style, play-shape, play-icon, hover, nav-place, nav-style, nav-size, nav-progress.
 	 */
 	public static function pick_tiles( $name, array $options, $current, $label, $art ) {
 		echo '<span class="vsfya-picks vsfya-picks--' . esc_attr( $art ) . '" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
@@ -193,11 +219,27 @@ trait Devenzi_Video_Admin_Ui {
 		$scene = '<i class="vsfya-scene"></i>';
 		switch ( $art ) {
 			case 'play-style':
-				return $scene . '<b class="vsfya-pb vsfya-pb--' . esc_attr( $value ) . ' vsfya-pb--circle">' . Devenzi_Video_Render::play_svg( 'solid' ) . '</b>';
+				// A round swatch: the button on a dark picture, as it looks on a thumbnail.
+				return '<b class="vsfya-pb vsfya-pb--' . esc_attr( $value ) . ' vsfya-pb--circle">' . Devenzi_Video_Render::play_svg( 'solid' ) . '</b>';
 			case 'play-shape':
-				return $scene . '<b class="vsfya-pb vsfya-pb--glass vsfya-pb--' . esc_attr( $value ) . '">' . Devenzi_Video_Render::play_svg( 'solid' ) . '</b>';
+				return '<i class="vsfya-plain"></i><b class="vsfya-pb vsfya-pb--glass vsfya-pb--' . esc_attr( $value ) . '">' . Devenzi_Video_Render::play_svg( 'solid' ) . '</b>';
 			case 'play-icon':
-				return $scene . '<b class="vsfya-pb vsfya-pb--glass vsfya-pb--circle vsfya-pb-icon--' . esc_attr( $value ) . '">' . Devenzi_Video_Render::play_svg( $value ) . '</b>';
+				return '<b class="vsfya-tri vsfya-pb-icon--' . esc_attr( $value ) . '">' . Devenzi_Video_Render::play_svg( $value ) . '</b>';
+			case 'hover':
+				// A small card; admin.css plays the effect while the tile is pointed at.
+				$marks = array(
+					'zoom'  => '<path d="M3.5 8V3.5H8M16.5 8V3.5H12M3.5 12v4.5H8M16.5 12v4.5H12"/>',
+					'drift' => '<path d="M5 15 15 5M9 5h6v6"/>',
+					'shine' => '<path d="M5.5 17 13 3M10.5 17 15.5 8"/>',
+					'lift'  => '<path d="M10 14V4M6 8l4-4 4 4M5 17h10"/>',
+					'none'  => '<circle cx="10" cy="10" r="6.5"/><path d="m5.4 14.6 9.2-9.2"/>',
+				);
+				$mark  = isset( $marks[ $value ] ) ? '<b class="vsfya-hv-mark"><svg viewBox="0 0 20 20">' . $marks[ $value ] . '</svg></b>' : '';
+				return '<span class="vsfya-hv vsfya-hv--' . esc_attr( $value ) . '">' . $scene . '</span>' . $mark;
+			case 'sub-icon':
+				return '<b class="vsfya-sb">' . Devenzi_Video_Render::subscribe_icon( $value ) . '<i></i></b>';
+			case 'sub-color':
+				return '<b class="vsfya-sb vsfya-sb--' . esc_attr( $value ) . '">' . Devenzi_Video_Render::subscribe_icon( 'youtube' ) . '<i></i></b>';
 			case 'nav-style':
 				return ( 'glass' === $value ? $scene : '' ) . '<span class="vsfya-na vsfya-na--' . esc_attr( $value ) . '"><b>' . $prev . '</b><b>' . $next . '</b></span>';
 			case 'nav-size':

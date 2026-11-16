@@ -6,6 +6,7 @@
 	var YT_ORIGIN = 'https://www.youtube-nocookie.com';
 	var facades = typeof WeakMap === 'function' ? new WeakMap() : null;
 	var endHandlers = [];
+	var startWatch = [];
 	var playerId = 0;
 	var consentedThisPage = false;
 
@@ -236,6 +237,20 @@
 			return;
 		}
 		var state = data.event === 'onStateChange' ? data.info : ( data.info && data.info.playerState );
+		// Playing (1) or buffering (3): the tap started the video, no muted fallback needed.
+		// Unstarted (-1) or cued (5): the player answers but waits, which is what a blocked start looks like.
+		if ( typeof state === 'number' ) {
+			startWatch.forEach( function ( w ) {
+				if ( w.frame.contentWindow === e.source ) {
+					w.last = state;
+					if ( state === 1 || state === 3 ) {
+						w.started = true;
+					} else if ( ( state === -1 || state === 5 ) && ! w.timer ) {
+						w.arm();
+					}
+				}
+			} );
+		}
 		if ( state !== 0 ) {
 			return;
 		}
@@ -246,14 +261,43 @@
 		} );
 	} );
 
+	// Phones (Safari above all) do not let a player loaded after the tap start with sound: YouTube then waits for a
+	// second tap on its own play button. A script cannot tap for the visitor, but it can see that the player
+	// reported waiting and never started, and start the video muted, which every browser allows; YouTube then offers
+	// "Tap to unmute" in the player. Without any answer from the player (blocked messages, slow start) nothing is
+	// muted, so a video that does play keeps its sound.
+	var MUTED_FALLBACK_MS = 2500;
+	function watchStart( iframe, send ) {
+		var w = { frame: iframe, started: false, last: null, timer: 0 };
+		// The wait starts with the player's first "waiting" answer, not with the iframe, so a slow load does not count.
+		w.arm = function () {
+			w.timer = setTimeout( function () {
+				if ( ! w.started && ( w.last === -1 || w.last === 5 ) && document.contains( iframe ) ) {
+					send( { event: 'command', func: 'mute', args: [] } );
+					send( { event: 'command', func: 'playVideo', args: [] } );
+				}
+				startWatch = startWatch.filter( function ( x ) { return x !== w; } );
+			}, MUTED_FALLBACK_MS );
+		};
+		startWatch = startWatch.filter( function ( x ) { return document.contains( x.frame ); } );
+		startWatch.push( w );
+		// Without any answer the watch ends quietly after a while.
+		setTimeout( function () {
+			if ( ! w.timer ) {
+				startWatch = startWatch.filter( function ( x ) { return x !== w; } );
+			}
+		}, 4 * MUTED_FALLBACK_MS );
+	}
+
 	function makeIframe( id, title, onEnd, start, root ) {
 		var iframe = document.createElement( 'iframe' );
 		var origin = encodeURIComponent( window.location.origin );
 		var extra = start > 0 ? '&start=' + Math.floor( start ) : '';
+		var muted = root && root.getAttribute( 'data-muted' ) === '1';
 		if ( root && root.getAttribute( 'data-captions' ) === '1' ) {
 			extra += '&cc_load_policy=1&cc_lang_pref=' + encodeURIComponent( ( document.documentElement.lang || 'en' ).split( '-' )[ 0 ] );
 		}
-		if ( root && root.getAttribute( 'data-muted' ) === '1' ) {
+		if ( muted ) {
 			extra += '&mute=1';
 		}
 		iframe.className = 'vsfy-frame';
@@ -275,6 +319,9 @@
 				};
 				send( { event: 'listening', id: pid, channel: 'widget' } );
 				send( { event: 'command', func: 'addEventListener', args: [ 'onStateChange' ], id: pid, channel: 'widget' } );
+				if ( ! muted ) {
+					watchStart( iframe, send );
+				}
 			} );
 		}
 		return iframe;
@@ -332,7 +379,7 @@
 		card.setAttribute( 'role', 'status' );
 		card.innerHTML =
 			'<span class="vsfy-next-ring"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="18" pathLength="100"/><circle class="vsfy-next-bar" cx="20" cy="20" r="18" pathLength="100"/></svg>' +
-			'<svg class="vsfy-next-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span>' +
+			'<svg class="vsfy-next-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.67 4.5v15l13-7.5z"/></svg></span>' +
 			'<span class="vsfy-next-text"><span class="vsfy-next-label"></span><span class="vsfy-next-title"></span></span>' +
 			'<button type="button" class="vsfy-next-now"></button><button type="button" class="vsfy-next-cancel"></button>';
 		card.querySelector( '.vsfy-next-label' ).textContent = root.getAttribute( 'data-label-upnext' ) || 'Up next';
@@ -1304,7 +1351,7 @@
 			if ( ! playTpl ) {
 				playIcon.className = 'vsfy-play';
 				playIcon.setAttribute( 'aria-hidden', 'true' );
-				playIcon.innerHTML = '<svg viewBox="0 0 24 24" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg>';
+				playIcon.innerHTML = '<svg viewBox="0 0 24 24" focusable="false"><path d="M7.67 4.5v15l13-7.5z"/></svg>';
 			}
 			facade.appendChild( playIcon );
 

@@ -111,6 +111,8 @@ trait Devenzi_Video_Admin_Actions {
 		$layout = sanitize_key( (string) $request->get_param( 'layout' ) );
 		$opts   = array(
 			'preview'    => true,
+			// Empty slots only while designing a gallery; "Try it" and the Design tab show it as on the site.
+			'ghosts'     => null !== $request->get_param( 'gallery' ) && ! $request->get_param( 'site' ),
 			'appearance' => $a_raw ? Devenzi_Video_Settings::sanitize_appearance( $a_raw ) : Devenzi_Video_Settings::appearance_for( $g ? $g : array() ),
 			'privacy'    => $p_raw ? Devenzi_Video_Settings::sanitize_privacy( $p_raw ) : Devenzi_Video_Settings::privacy(),
 		);
@@ -163,7 +165,14 @@ trait Devenzi_Video_Admin_Actions {
 		}
 
 		// Fetching an uncached feed synchronously is acceptable here, in the admin only.
-		$key = Devenzi_Video_Sources::feed_key( $g );
+		$key   = Devenzi_Video_Sources::feed_key( $g );
+		$tried = 'devenzi_video_channel_tried_' . md5( (string) $key );
+		if ( $key && null !== Devenzi_Video_Feed::cached( $key ) && 'playlist' === $g['source'] && ! empty( $g['pl_subscribe'] ) && '' === Devenzi_Video_Feed::channel( $key ) && ! get_transient( $tried ) ) {
+			// Playlists cached before the feed's channel was stored learn it once the button is switched on;
+			// a failed fetch keeps the cached videos, and the next try waits an hour, so the preview stays quick.
+			set_transient( $tried, 1, HOUR_IN_SECONDS );
+			Devenzi_Video_Feed::refresh( $key );
+		}
 		if ( $key && null === Devenzi_Video_Feed::cached( $key ) ) {
 			$result = Devenzi_Video_Feed::refresh( $key );
 			if ( is_wp_error( $result ) ) {
@@ -182,6 +191,7 @@ trait Devenzi_Video_Admin_Actions {
 		}
 		if ( 'manual' === $g['source'] ) {
 			Devenzi_Video_Feed::fetch_meta( (array) $g['videos'], 10 );
+			Devenzi_Video_Library::lend_stats( (array) $g['videos'] );
 		}
 
 		$all    = (array) Devenzi_Video_Sources::items( $g, false );
@@ -191,16 +201,22 @@ trait Devenzi_Video_Admin_Actions {
 			'count' => count( $all ),
 			'items' => array(),
 		);
+		// Date and views as far as known (for "Own selection" from the library), so the studio can say what cannot be sorted.
+		$lib = 'manual' === $g['source'] ? Devenzi_Video_Library::entries() : array();
 		foreach ( $all as $item ) {
+			$known             = isset( $lib[ $item['id'] ] ) ? $lib[ $item['id'] ] : array();
 			$source['items'][] = array(
 				'id'    => $item['id'],
 				'title' => Devenzi_Video_Render::clean_title( $item['title'] ),
 				'thumb' => Devenzi_Video_Thumbs::url( $item['id'], 'small', true ),
+				'dated' => ! empty( $item['published'] ) || ! empty( $known['published'] ),
+				'views' => ! empty( $item['views'] ) || ! empty( $known['views'] ),
 			);
 		}
 
 		$items = Devenzi_Video_Sources::items( $g );
 		if ( ! $items ) {
+			$notice = $all ? 'info' : 'start'; // "start": the studio shows ways to add videos instead.
 			if ( $all ) {
 				$message = __( 'All videos are filtered out. Check the filters and hidden videos.', 'screenroom' );
 			} elseif ( 'manual' === $g['source'] ) {
@@ -212,6 +228,7 @@ trait Devenzi_Video_Admin_Actions {
 				array(
 					'html'    => '',
 					'message' => $message,
+					'notice'  => $notice,
 					'source'  => $source,
 				)
 			);
@@ -316,6 +333,12 @@ trait Devenzi_Video_Admin_Actions {
 			$clean = Devenzi_Video_Settings::sanitize_general( $raw );
 			update_option( Devenzi_Video_Settings::OPT_GENERAL, $clean );
 			return self::stored( Devenzi_Video_Settings::OPT_GENERAL, $clean );
+		}
+		if ( 'prefs' === $group && isset( $raw['colors'] ) ) {
+			// Own colours, per person: newest first, at most 10, only valid hex values.
+			$colors = array_slice( array_values( array_unique( array_filter( array_map( 'strtolower', array_map( 'sanitize_hex_color', (array) $raw['colors'] ) ) ) ) ), 0, 10 );
+			update_user_meta( get_current_user_id(), 'devenzi_video_colors', $colors );
+			return rest_ensure_response( array( 'saved' => array( 'colors' => $colors ) ) );
 		}
 		if ( 'prefs' === $group ) {
 			$ask = ! empty( $raw['confirm_delete'] );

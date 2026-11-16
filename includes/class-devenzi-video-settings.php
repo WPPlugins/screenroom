@@ -23,6 +23,9 @@ final class Devenzi_Video_Settings {
 	const LAYOUTS    = array( 'slider', 'playlist', 'grid', 'shorts', 'list', 'single' );
 	const OPEN_MODES = array( 'inline', 'stage', 'lightbox' );
 	const LIST_SIDES = array( 'side', 'below' ); // Playlist position in the player layout.
+	const SUB_ICONS  = array( 'youtube', 'bell', 'none' ); // Subscribe button.
+	const SUB_COLORS = array( 'accent', 'red', 'dark', 'outline' );
+	const SUB_SHAPES = array( 'pill', 'rounded' );
 
 	/* Slider navigation options. */
 	const NAV_PLACES   = array( 'left', 'center', 'right', 'split', 'sides' );
@@ -114,6 +117,11 @@ final class Devenzi_Video_Settings {
 			'show_new'       => 0,
 			'show_desc'      => 0,
 			'show_subscribe' => 1,
+			'pl_subscribe'   => 0, // Playlists: off until switched on, so existing playlist galleries do not change.
+			'sub_text'       => '', // Empty: "Subscribe" in the site's language.
+			'sub_icon'       => 'youtube',
+			'sub_color'      => 'accent',
+			'sub_shape'      => 'pill',
 			'open'           => 'inline',
 			'autonext'       => 1,
 			'list'           => 'side',
@@ -409,6 +417,10 @@ final class Devenzi_Video_Settings {
 		$g['layout']         = self::choice( $in, 'layout', self::layouts(), $g['layout'] );
 		$g['open']           = self::choice( $in, 'open', self::OPEN_MODES, $g['open'] );
 		$g['list']           = self::choice( $in, 'list', self::LIST_SIDES, $g['list'] );
+		$g['sub_icon']       = self::choice( $in, 'sub_icon', self::SUB_ICONS, $g['sub_icon'] );
+		$g['sub_color']      = self::choice( $in, 'sub_color', self::SUB_COLORS, $g['sub_color'] );
+		$g['sub_shape']      = self::choice( $in, 'sub_shape', self::SUB_SHAPES, $g['sub_shape'] );
+		$g['sub_text']       = isset( $in['sub_text'] ) ? mb_substr( self::text( $in['sub_text'] ), 0, 40 ) : $g['sub_text'];
 		$g['nav_place']      = self::choice( $in, 'nav_place', self::NAV_PLACES, $g['nav_place'] );
 		$g['nav_style']      = self::choice( $in, 'nav_style', self::NAV_STYLES, $g['nav_style'] );
 		$g['nav_size']       = self::choice( $in, 'nav_size', self::NAV_SIZES, $g['nav_size'] );
@@ -417,7 +429,7 @@ final class Devenzi_Video_Settings {
 		$g['include_words']  = isset( $in['include_words'] ) ? self::text( $in['include_words'] ) : $g['include_words'];
 		$g['exclude_words']  = isset( $in['exclude_words'] ) ? self::text( $in['exclude_words'] ) : $g['exclude_words'];
 
-		foreach ( array( 'show_title', 'show_date', 'show_views', 'show_new', 'show_desc', 'show_subscribe', 'autonext', 'captions', 'muted' ) as $flag ) {
+		foreach ( array( 'show_title', 'show_date', 'show_views', 'show_new', 'show_desc', 'show_subscribe', 'pl_subscribe', 'autonext', 'captions', 'muted' ) as $flag ) {
 			$g[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
 		}
 

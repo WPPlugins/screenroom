@@ -49,6 +49,8 @@ trait Devenzi_Video_Admin_Help {
 		 */
 		$faq = (array) apply_filters( 'devenzi_video_admin_faq', $faq );
 
+		$guides = self::guides();
+
 		$topics = array(
 			''        => array( 'help', __( 'All', 'screenroom' ) ),
 			'embed'   => array( 'block', __( 'Embedding', 'screenroom' ) ),
@@ -59,17 +61,49 @@ trait Devenzi_Video_Admin_Help {
 
 		?>
 		<div class="vsfya-help-grid">
+			<div class="vsfya-help-main">
+			<div class="vsfya-search vsfya-help-search">
+				<?php self::the_icon( 'search' ); ?>
+				<label class="screen-reader-text" for="vsfy-faq-search"><?php esc_html_e( 'Search guides and questions', 'screenroom' ); ?></label>
+				<input id="vsfy-faq-search" class="vsfya-input" type="search" placeholder="<?php esc_attr_e( 'What do you want to do? e.g. “Shorts”, “shortcode” or “privacy”', 'screenroom' ); ?>" data-vsfy-faq-search>
+			</div>
+
+			<section class="vsfya-card vsfya-block" id="vsfya-guides">
+				<h3 class="vsfya-block-h"><?php esc_html_e( 'Guides', 'screenroom' ); ?></h3>
+				<p class="vsfya-hint vsfya-guides-lead"><?php esc_html_e( 'Short steps for the most common tasks. “Show me” opens the right place.', 'screenroom' ); ?></p>
+				<div class="vsfya-guides" data-vsfy-guides>
+					<?php foreach ( $guides as $key => $guide ) : ?>
+						<details class="vsfya-guide" id="vsfya-guide-<?php echo esc_attr( $key ); ?>" data-vsfy-guide>
+							<summary>
+								<span class="vsfya-guide-ic"><?php self::the_icon( $guide[0] ); ?></span>
+								<span class="vsfya-guide-t"><strong><?php echo esc_html( $guide[1] ); ?></strong><small><?php echo esc_html( $guide[2] ); ?></small></span>
+							</summary>
+							<div class="vsfya-guide-body">
+								<ol>
+									<?php foreach ( $guide[3] as $step ) : ?>
+										<li><?php echo esc_html( $step ); ?></li>
+									<?php endforeach; ?>
+								</ol>
+								<?php if ( ! empty( $guide[4] ) ) : ?>
+									<p class="vsfya-btn-row">
+										<?php foreach ( $guide[4] as $i => $link ) : ?>
+											<a class="vsfya-btn vsfya-btn--sm<?php echo 0 === $i ? ' vsfya-btn--primary' : ''; ?>" href="<?php echo esc_url( $link[1] ); ?>"><?php echo esc_html( $link[0] ); ?><?php self::the_icon( 'arrow' ); ?></a>
+										<?php endforeach; ?>
+									</p>
+								<?php endif; ?>
+							</div>
+						</details>
+					<?php endforeach; ?>
+				</div>
+				<p class="vsfya-hint vsfya-guides-more"><?php esc_html_e( 'More detail, with pictures:', 'screenroom' ); ?> <a href="<?php echo esc_url( self::guide_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Screenroom explained on devenzi.com', 'screenroom' ); ?> ↗</a></p>
+			</section>
+
 			<section class="vsfya-card vsfya-block" id="vsfya-faq">
 				<h3 class="vsfya-block-h"><?php esc_html_e( 'Frequently asked questions', 'screenroom' ); ?></h3>
 				<div class="vsfya-topics" role="group" aria-label="<?php esc_attr_e( 'Topics', 'screenroom' ); ?>">
 					<?php foreach ( $topics as $key => $t ) : ?>
 						<button type="button" data-vsfy-topic="<?php echo esc_attr( $key ); ?>" aria-pressed="<?php echo '' === $key ? 'true' : 'false'; ?>"><?php self::the_icon( $t[0] ); ?><?php echo esc_html( $t[1] ); ?></button>
 					<?php endforeach; ?>
-				</div>
-				<div class="vsfya-search">
-					<?php self::the_icon( 'search' ); ?>
-					<label class="screen-reader-text" for="vsfy-faq-search"><?php esc_html_e( 'Search the questions', 'screenroom' ); ?></label>
-					<input id="vsfy-faq-search" class="vsfya-input" type="search" placeholder="<?php esc_attr_e( 'What are you looking for? e.g. “Shorts” or “privacy”', 'screenroom' ); ?>" data-vsfy-faq-search>
 				</div>
 				<div class="vsfya-faq" data-vsfy-faq>
 					<?php
@@ -81,6 +115,7 @@ trait Devenzi_Video_Admin_Help {
 				</div>
 				<p class="vsfya-hint" data-vsfy-faq-empty hidden><?php esc_html_e( 'Nothing found. Feel free to ask us directly – see “Need help?”.', 'screenroom' ); ?></p>
 			</section>
+			</div>
 
 			<aside>
 				<section class="vsfya-card vsfya-block" id="vsfya-status">
@@ -154,5 +189,149 @@ trait Devenzi_Video_Admin_Help {
 			</aside>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The long guide on devenzi.com, in German for German admins.
+	 *
+	 * @return string
+	 */
+	private static function guide_url() {
+		return 0 === strpos( get_user_locale(), 'de' ) ? 'https://devenzi.com/de/screenroom.html#guide' : 'https://devenzi.com/screenroom.html#guide';
+	}
+
+	/**
+	 * Short guides for the help tab: steps for one task and a way to the right place.
+	 *
+	 * @return array[] Key => array( icon, title, summary, steps, links ); a link is array( label, url ).
+	 */
+	private static function guides() {
+		// "Show me" opens the gallery edited last (or a new one) and points at the part.
+		$galleries = Devenzi_Video_Settings::galleries();
+		uasort(
+			$galleries,
+			static function ( $a, $b ) {
+				return (int) ( isset( $b['modified'] ) ? $b['modified'] : 0 ) - (int) ( isset( $a['modified'] ) ? $a['modified'] : 0 );
+			}
+		);
+		$last  = $galleries ? (string) key( $galleries ) : '';
+		$feeds = explode( ' ', self::feed_like_sources() );
+		$feed  = $last; // The filter exists only for channels and playlists.
+		foreach ( $galleries as $slug => $g ) {
+			if ( isset( $g['source'] ) && in_array( $g['source'], $feeds, true ) ) {
+				$feed = (string) $slug;
+				break;
+			}
+		}
+		$show = static function ( $part, $slug = null ) use ( $last ) {
+			return add_query_arg( 'show', $part, self::studio_url( null === $slug ? $last : $slug ) );
+		};
+
+		$guides = array(
+			'first'   => array(
+				'plus',
+				__( 'Your first gallery', 'screenroom' ),
+				__( 'From the videos to the page in two minutes.', 'screenroom' ),
+				array(
+					__( 'Click “New gallery” at the top right. The studio opens.', 'screenroom' ),
+					__( 'On the left under “Source”, choose a channel, a playlist or your own selection and paste the address.', 'screenroom' ),
+					__( 'On the right, pick a layout. The preview in the middle shows every change at once – everything is saved by itself.', 'screenroom' ),
+					__( 'Click “Add to a page” at the top and choose the page, or copy the shortcode.', 'screenroom' ),
+				),
+				array( array( __( 'Create a gallery', 'screenroom' ), self::studio_url() ) ),
+			),
+			'sources' => array(
+				'link',
+				__( 'Channel, playlist or your own selection', 'screenroom' ),
+				__( 'Which source fits, and where to find the address.', 'screenroom' ),
+				array(
+					__( 'Channel: always shows the newest videos. It needs the channel ID starting with “UC” – the studio shows under the field how to find it, for other people’s channels too.', 'screenroom' ),
+					__( 'Playlist: open the playlist on YouTube and copy the address from the browser. It contains “list=”.', 'screenroom' ),
+					__( 'Own selection: paste video links one by one and sort them by dragging.', 'screenroom' ),
+					__( 'Channels and playlists show the 15 newest videos. For older ones, use your own selection.', 'screenroom' ),
+				),
+				array( array( __( 'Show me', 'screenroom' ), $show( 'source' ) ) ),
+			),
+			'layout'  => array(
+				'grid',
+				__( 'Choose a layout', 'screenroom' ),
+				__( 'Slider, player with playlist, grid and more.', 'screenroom' ),
+				array(
+					__( 'In the studio, open “Layout” on the right.', 'screenroom' ),
+					__( 'Point at a layout to see it in the preview, click to keep it. Videos and settings stay as they are.', 'screenroom' ),
+					__( 'Below the layouts are the matching options, e.g. arrows and progress for the slider.', 'screenroom' ),
+				),
+				array( array( __( 'Show me', 'screenroom' ), $show( 'layout' ) ) ),
+			),
+			'style'   => array(
+				'palette',
+				__( 'Colors and style', 'screenroom' ),
+				__( 'One style for all galleries, or one of its own.', 'screenroom' ),
+				array(
+					__( 'Under “Design” you set the shared style: colors, cards, play button and effects. It applies to every gallery.', 'screenroom' ),
+					__( 'A quick start style sets matching values in one click. Afterwards you can adjust everything.', 'screenroom' ),
+					__( 'A single gallery gets a style of its own in the studio under “Colors and shapes” – change any option there and it switches by itself.', 'screenroom' ),
+				),
+				array(
+					array( __( 'Open Design', 'screenroom' ), self::url( 'appearance' ) ),
+					array( __( 'In the studio', 'screenroom' ), $show( 'look' ) ),
+				),
+			),
+			'embed'   => array(
+				'block',
+				__( 'Put a gallery on a page', 'screenroom' ),
+				__( 'Block editor, shortcode, Elementor, Divi.', 'screenroom' ),
+				array(
+					__( 'Block editor: add the “Screenroom” block and pick the gallery on the right.', 'screenroom' ),
+					__( 'Elementor, Divi, BeTheme and other page builders: paste the shortcode. The studio shows it under “Add to a page”.', 'screenroom' ),
+					__( 'The overview shows which galleries are not on any page yet.', 'screenroom' ),
+				),
+				array( array( __( 'Show me the shortcode', 'screenroom' ), $show( 'embed' ) ) ),
+			),
+			'filter'  => array(
+				'search',
+				__( 'Show only some videos', 'screenroom' ),
+				__( 'Filter by words or hide single videos.', 'screenroom' ),
+				array(
+					__( 'In the studio, go to “Filter” on the left (for channels and playlists).', 'screenroom' ),
+					__( '“Only titles with” keeps videos with one of the words, “Without titles with” leaves them out – type a word and press Enter.', 'screenroom' ),
+					__( 'Click “Hide” on a video to leave it out. It stays hidden after updates until you bring it back.', 'screenroom' ),
+				),
+				array( array( __( 'Show me', 'screenroom' ), $show( 'filter', $feed ) ) ),
+			),
+			'privacy' => array(
+				'shield',
+				__( 'Privacy and cookie banner', 'screenroom' ),
+				__( 'Nothing reaches YouTube before the click.', 'screenroom' ),
+				array(
+					__( 'Visitors first see a thumbnail from your own server. YouTube only loads after the click.', 'screenroom' ),
+					__( 'Under “Privacy” you choose whether a click plays right away, asks first or follows your cookie banner.', 'screenroom' ),
+					__( 'There you also find a text for your privacy policy.', 'screenroom' ),
+				),
+				array( array( __( 'Open Privacy', 'screenroom' ), self::url( 'privacy' ) ) ),
+			),
+			'trouble' => array(
+				'warn',
+				__( 'When something does not work', 'screenroom' ),
+				__( 'A missing video, “Error 153”, an empty gallery.', 'screenroom' ),
+				array(
+					__( 'A new video is missing: lists refresh every hour. “Refresh now” under the status updates them at once.', 'screenroom' ),
+					__( 'A video shows “Error 153”: a security rule of your site holds back the YouTube player. The status shows the rule, the questions below explain the fix.', 'screenroom' ),
+					__( 'Still stuck: copy the diagnostics and write to us in the support forum.', 'screenroom' ),
+				),
+				array( array( __( 'Show the status', 'screenroom' ), '#vsfya-status' ) ),
+			),
+		);
+
+		if ( ! current_user_can( self::CAP ) ) {
+			unset( $guides['style'], $guides['privacy'] );
+		}
+
+		/**
+		 * Filters the guides of the help tab.
+		 *
+		 * @param array $guides Key => array( icon, title, summary, steps, links ); a link is array( label, url ).
+		 */
+		return (array) apply_filters( 'devenzi_video_admin_guides', $guides );
 	}
 }

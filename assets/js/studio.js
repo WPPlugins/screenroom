@@ -98,6 +98,8 @@
 			select( null );
 		}
 		hover( null );
+		// admin.js renders the preview again: with empty slots while designing, as on the site in "Try it".
+		document.dispatchEvent( new CustomEvent( 'vsfs:mode', { detail: mode } ) );
 	}
 	modeButtons.forEach( function ( b ) {
 		b.addEventListener( 'click', function () {
@@ -165,6 +167,12 @@
 		page.appendChild( b );
 		return b;
 	}
+	// The outline keeps a small gap and follows the element's own corners, so it runs parallel to the edge.
+	var GAP = 4;
+	function cornerOf( el ) {
+		var shape = el.matches( '[data-vsfy-card], [data-vsfy-item]' ) ? el.querySelector( '.vsfy-media, .vsfy-item-thumb' ) || el : el;
+		return parseFloat( window.getComputedStyle( shape ).borderTopLeftRadius ) || 0;
+	}
 	function place( b, el, label ) {
 		if ( ! el || ! el.isConnected ) {
 			b.hidden = true;
@@ -172,10 +180,11 @@
 		}
 		var p = page.getBoundingClientRect();
 		var r = el.getBoundingClientRect();
-		b.style.left = ( r.left - p.left ) + 'px';
-		b.style.top = ( r.top - p.top ) + 'px';
-		b.style.width = r.width + 'px';
-		b.style.height = r.height + 'px';
+		b.style.left = ( r.left - p.left - GAP ) + 'px';
+		b.style.top = ( r.top - p.top - GAP ) + 'px';
+		b.style.width = ( r.width + 2 * GAP ) + 'px';
+		b.style.height = ( r.height + 2 * GAP ) + 'px';
+		b.style.borderRadius = ( cornerOf( el ) + GAP ) + 'px';
 		b.firstChild.textContent = label || '';
 		b.hidden = false;
 	}
@@ -196,21 +205,36 @@
 	function field( name ) {
 		return form.querySelectorAll( '[name="' + N + '[' + name.replace( '.', '][' ) + ']"]' );
 	}
+	// "Like the website | Its own style" (radios 0 / 1).
+	function lookRadio( value ) {
+		return Array.prototype.filter.call( field( 'look_own' ), function ( r ) {
+			return r.value === value;
+		} )[ 0 ] || null;
+	}
 	function ownLook() {
-		var box = field( 'look_own' );
-		box = box.length ? box[ box.length - 1 ] : null;
-		return box && box.checked ? box : null;
+		var own = lookRadio( '1' );
+		return own && own.checked ? own : null;
 	}
 	function toLook( switchOn ) {
-		var box = field( 'look_own' );
-		box = box.length ? box[ box.length - 1 ] : null;
-		if ( switchOn && box && ! box.checked ) {
-			box.click();
+		var own = lookRadio( '1' );
+		if ( switchOn && own && ! own.checked ) {
+			own.click();
 		}
 		var rail = document.querySelector( '[data-rail="look"]' );
 		if ( rail ) {
 			rail.click();
 		}
+		var sect = document.querySelector( '[data-topic="look"]' );
+		if ( sect ) {
+			sect.classList.remove( 'is-flash' );
+			void sect.offsetWidth;
+			sect.classList.add( 'is-flash' );
+		}
+	}
+	// Channels and playlists have their own "Subscribe" switch.
+	function subscribeField() {
+		var source = document.querySelector( '[data-vsfy-source]:checked' );
+		return source && 'playlist' === source.value ? 'pl_subscribe' : 'show_subscribe';
 	}
 	// Proxies the real checkbox, so the form's own handlers (saving, preview) still fire.
 	function chip( name, text ) {
@@ -264,6 +288,7 @@
 			tried.root.className = tried.cls;
 		}
 		tried = null;
+		positionBar(); // back where the arrows are now
 	}
 	function tiles( name ) {
 		var radios = Array.prototype.slice.call( field( name ) ).filter( function ( r ) {
@@ -377,15 +402,176 @@
 		a.textContent = text + ' ↗';
 		return a;
 	}
-	function shownRow( all ) {
-		return row( L.show, [
-			chip( 'show_title', L.showTitle ),
-			chip( 'show_date', L.showDate ),
-			chip( 'show_views', L.showViews ),
-			chip( 'show_desc', L.showDesc ),
-			all ? chip( 'show_new', L.showNew ) : null,
-			all ? chip( 'show_subscribe', L.subscribe ) : null
-		] );
+	// A group in the bar: small icon and name over its content.
+	function section( title, iconName, parts ) {
+		var s = document.createElement( 'div' );
+		s.className = 'vsfs-bar-sec';
+		var h = document.createElement( 'span' );
+		h.className = 'vsfs-bar-sec-h';
+		h.innerHTML = ( data.icons || {} )[ iconName ] || '';
+		h.appendChild( document.createTextNode( title ) );
+		s.appendChild( h );
+		parts.forEach( function ( p ) {
+			if ( p ) {
+				s.appendChild( p );
+			}
+		} );
+		return s.children.length > 1 ? s : null;
+	}
+	function qsa( sel, root ) {
+		return Array.prototype.slice.call( ( root || document ).querySelectorAll( sel ) );
+	}
+	// What the last preview said about the videos (admin.js sends it): which ones have a known date.
+	var lastItems = [];
+	document.addEventListener( 'vsfy:source', function ( e ) {
+		lastItems = e.detail && e.detail.items ? e.detail.items : [];
+	} );
+	function lastField( name ) {
+		var input = field( name );
+		return input.length ? input[ input.length - 1 ] : null;
+	}
+	// A compact switch row: icon, name, switch. Proxies the real checkbox like chip().
+	function switchRow( name, text ) {
+		var input = lastField( name );
+		if ( ! input || 'checkbox' !== input.type ) {
+			return null;
+		}
+		var b = document.createElement( 'button' );
+		b.type = 'button';
+		b.className = 'vsfs-sw';
+		b.setAttribute( 'role', 'switch' );
+		b.innerHTML = ( ( data.icons || {} )[ name ] || '' ) + '<span class="vsfs-sw-name"></span><span class="vsfs-sw-track" aria-hidden="true"><i></i></span>';
+		b.querySelector( '.vsfs-sw-name' ).textContent = text;
+		b.setAttribute( 'aria-checked', input.checked ? 'true' : 'false' );
+		b.addEventListener( 'click', function () {
+			input.click();
+			b.setAttribute( 'aria-checked', input.checked ? 'true' : 'false' );
+		} );
+		return b;
+	}
+	// What the cards show, as one table: each row has the part of a small card on the left and its switch
+	// on the right. Hovering either marks both; clicking the part switches it too. Every bar shows all switches:
+	// a part that is switched off has nothing left to click in the preview, so this is the way back.
+	function shownRow() {
+		var icons = data.icons || {};
+		var rows = [
+			{ part: '<span class="vsfs-mini-img"><b data-part="show_new">' + ( L.newBadge || 'New' ) + '</b></span>', names: [ [ 'show_new', L.showNew ] ] },
+			{ part: '<span class="vsfs-mini-title" data-part="show_title"><i></i><i></i></span>', names: [ [ 'show_title', L.showTitle ] ] },
+			{ part: '<span class="vsfs-mini-meta"><span data-part="show_date">' + ( icons.meta || '' ) + '</span><span data-part="show_views">' + ( icons.views || '' ) + '</span></span>', names: [ [ 'show_date', L.showDate ], [ 'show_views', L.showViews ] ] },
+			{ part: '<span class="vsfs-mini-desc" data-part="show_desc"><i></i><i></i><i></i></span>', names: [ [ 'show_desc', L.showDesc ] ] }
+		];
+		var table = document.createElement( 'div' );
+		table.className = 'vsfs-shown';
+		var any = false;
+		function sync() {
+			qsa( '[data-part]', table ).forEach( function ( el ) {
+				var input = lastField( el.getAttribute( 'data-part' ) );
+				el.classList.toggle( 'is-off', ! input || ! input.checked );
+			} );
+		}
+		function mark( name, on ) {
+			qsa( '[data-part="' + name + '"], [data-sw="' + name + '"]', table ).forEach( function ( el ) {
+				el.classList.toggle( 'is-hot', on );
+			} );
+		}
+		rows.forEach( function ( r, i ) {
+			var left = document.createElement( 'div' );
+			left.className = 'vsfs-shown-part' + ( 0 === i ? ' is-first' : '' ) + ( rows.length - 1 === i ? ' is-last' : '' );
+			left.setAttribute( 'aria-hidden', 'true' );
+			left.innerHTML = r.part;
+			var right = document.createElement( 'div' );
+			right.className = 'vsfs-shown-sws';
+			r.names.forEach( function ( n ) {
+				var sw = switchRow( n[ 0 ], n[ 1 ] );
+				if ( ! sw ) {
+					return;
+				}
+				any = true;
+				sw.setAttribute( 'data-sw', n[ 0 ] );
+				[ 'mouseenter', 'focus' ].forEach( function ( type ) {
+					sw.addEventListener( type, function () { mark( n[ 0 ], true ); } );
+				} );
+				[ 'mouseleave', 'blur' ].forEach( function ( type ) {
+					sw.addEventListener( type, function () { mark( n[ 0 ], false ); } );
+				} );
+				sw.addEventListener( 'click', sync );
+				right.appendChild( sw );
+			} );
+			qsa( '[data-part]', left ).forEach( function ( el ) {
+				var name = el.getAttribute( 'data-part' );
+				var sw = qsa( '[data-sw="' + name + '"]', right )[ 0 ];
+				if ( ! sw ) {
+					return;
+				}
+				el.classList.add( 'is-click' );
+				el.addEventListener( 'mouseenter', function () { mark( name, true ); } );
+				el.addEventListener( 'mouseleave', function () { mark( name, false ); } );
+				el.addEventListener( 'click', function () { sw.click(); } );
+			} );
+			table.appendChild( left );
+			table.appendChild( right );
+		} );
+		if ( ! any ) {
+			return null;
+		}
+		sync();
+		var parts = [ table ];
+		// Videos only added by link bring just their title: say so where the switches seem to do nothing.
+		var source = document.querySelector( '[data-vsfy-source]:checked' );
+		var known = lastItems.filter( function ( item ) {
+			return item.dated;
+		} ).length;
+		if ( source && 'manual' === source.value && lastItems.length && known < lastItems.length ) {
+			var note = document.createElement( 'p' );
+			note.className = 'vsfs-shown-note';
+			note.innerHTML = ( data.icons || {} ).info || '';
+			note.appendChild( document.createTextNode( L.linkOnly || '' ) );
+			parts.push( note );
+		}
+		var sub = switchRow( subscribeField(), L.subscribe );
+		if ( sub ) {
+			sub.classList.add( 'vsfs-sw--solo' );
+			parts.push( sub );
+		}
+		return section( L.showAll, 'eye', parts );
+	}
+	// An action as a card: icon tile, title and one line on what it does.
+	function actionCard( iconName, title, line, run, href ) {
+		var c = document.createElement( href ? 'a' : 'button' );
+		c.className = 'vsfs-card';
+		if ( href ) {
+			c.href = href;
+			c.target = '_blank';
+			c.rel = 'noopener';
+		} else {
+			c.type = 'button';
+			c.addEventListener( 'click', run );
+		}
+		c.innerHTML = '<span class="vsfs-card-ic">' + ( ( data.icons || {} )[ iconName ] || '' ) + '</span><span class="vsfs-card-text"><strong></strong><small></small></span>';
+		c.querySelector( 'strong' ).textContent = title + ( href ? ' ↗' : '' );
+		c.querySelector( 'small' ).textContent = line || '';
+		return c;
+	}
+	function cards( list ) {
+		list = list.filter( Boolean );
+		if ( ! list.length ) {
+			return null;
+		}
+		var wrap = document.createElement( 'div' );
+		wrap.className = 'vsfs-cards';
+		list.forEach( function ( c ) {
+			wrap.appendChild( c );
+		} );
+		return wrap;
+	}
+	// Leads to the style settings instead of mixing them into the bar.
+	function lookRow() {
+		var c = actionCard( 'palette', L.lookGo, L.lookLine, function () {
+			select( null );
+			toLook( false );
+		} );
+		c.classList.add( 'vsfs-card--go' );
+		return section( L.moreLook, 'palette', [ cards( [ c ] ) ] );
 	}
 	function clickRow() {
 		return row( L.onClick, [ seg( 'open', { inline: L.inline, stage: L.stage, lightbox: L.lightbox } ) ] );
@@ -405,7 +591,7 @@
 		var acts = [];
 		var hideBox = form.querySelector( '[data-vsfy-hidden] input[value="' + hit.id + '"]' );
 		if ( hideBox ) {
-			acts.push( action( L.hide, function () {
+			acts.push( actionCard( 'ban', L.hide, L.hideLine, function () {
 				if ( ! hideBox.checked ) {
 					hideBox.click();
 				}
@@ -415,7 +601,7 @@
 		}
 		var quote = form.querySelector( '.vsfya-quotes [name="' + N + '[quotes][' + hit.id + '][quote]"]' );
 		if ( quote ) {
-			acts.push( action( L.quote, function () {
+			acts.push( actionCard( 'chat', L.quote, L.quoteLine, function () {
 				var det = quote.closest( 'details' );
 				if ( det ) {
 					det.open = true;
@@ -425,10 +611,12 @@
 			} ) );
 		}
 		if ( hit.id ) {
-			acts.push( link( L.youtube, 'https://www.youtube.com/watch?v=' + encodeURIComponent( hit.id ) ) );
+			acts.push( actionCard( 'youtube', L.youtube, L.youtubeLine, null, 'https://www.youtube.com/watch?v=' + encodeURIComponent( hit.id ) ) );
 		}
 		rows.push( shownRow() );
-		rows.push( row( '', acts ) );
+		var only = cards( acts );
+		rows.push( only ? section( L.thisVideo, 'play', [ only ] ) : null );
+		rows.push( lookRow() );
 		return rows;
 	}
 
@@ -438,11 +626,29 @@
 				return videoRows( hit );
 			case 'title':
 			case 'meta':
-				return [ shownRow() ];
+				return [ shownRow(), lookRow() ];
 			case 'badge':
 				return [ row( L.show, [ chip( 'show_new', L.showNew ) ] ) ];
 			case 'subscribe':
-				return [ row( '', [ chip( 'show_subscribe', L.subscribe ) ] ) ];
+				return [
+					row( '', [ chip( subscribeField(), L.subscribe ) ] ),
+					row( L.subIcon, [ tiles( 'sub_icon' ) ] ),
+					row( L.subColor, [ tiles( 'sub_color' ) ] ),
+					row( L.subShape, [ seg( 'sub_shape', { pill: L.subPill, rounded: L.subRounded } ) ] ),
+					row( '', [ action( L.subText, function () {
+						var input = document.getElementById( 'vsfy-sub-text' );
+						var topic = document.querySelector( '.vsfs-rail [data-rail="extras"]' );
+						if ( topic ) {
+							topic.click();
+						}
+						if ( input ) {
+							setTimeout( function () {
+								input.scrollIntoView( { block: 'center' } );
+								input.focus();
+							}, 300 );
+						}
+					} ) ] )
+				];
 			case 'play':
 				if ( ownLook() ) {
 					return [
@@ -466,9 +672,7 @@
 					row( L.navProgress, [ tiles( 'nav_progress' ) ] ),
 				];
 			default:
-				return [ layoutRow(), shownRow( true ), clickRow(), row( '', [ action( ownLook() ? L.moreLook : L.ownLook, function () {
-					toLook( true );
-				} ) ] ) ];
+				return [ layoutRow(), shownRow(), clickRow(), lookRow() ];
 		}
 	}
 	function layoutRow() {
@@ -478,6 +682,119 @@
 			opts[ r.value ] = names[ r.value ] || r.value;
 		} );
 		return row( L.layout, [ seg( 'layout', opts ) ] );
+	}
+
+	// Reset to defaults: gallery defaults, the website style for the style fields. "resetting" keeps the
+	// style switch (lookSwitch) from turning on "Its own style" while the fields are put back.
+	var resetting = false;
+	function fieldKey( input ) {
+		return input.name.slice( N.length + 1, -1 ).replace( '][', '.' );
+	}
+	function defaultFor( key ) {
+		if ( 'look_own' === key ) {
+			return 0;
+		}
+		if ( 0 === key.indexOf( 'look.' ) ) {
+			return ( data.siteLook || {} )[ key.slice( 5 ) ];
+		}
+		return ( data.defaults || {} )[ key ];
+	}
+	// Form controls of a scope that have a default; checked radios stand for their group.
+	function resettable( list ) {
+		return list.filter( function ( input ) {
+			if ( ! input.name || 0 !== input.name.indexOf( N + '[' ) || 'hidden' === input.type || /\[\]$/.test( input.name ) || /_toggles\]$/.test( input.name ) ) {
+				return false;
+			}
+			var def = defaultFor( fieldKey( input ) );
+			return undefined !== def && null !== def && 'object' !== typeof def;
+		} );
+	}
+	function isDefault( input ) {
+		var def = defaultFor( fieldKey( input ) );
+		if ( 'checkbox' === input.type ) {
+			return input.checked === !! +def;
+		}
+		if ( 'radio' === input.type ) {
+			return ! input.checked || String( input.value ) === String( def );
+		}
+		return String( input.value ).toLowerCase() === String( def ).toLowerCase();
+	}
+	function offDefault( list ) {
+		var own = ownLook();
+		return resettable( list ).some( function ( input ) {
+			// Hidden options (another source's or layout's) do not count: resetting them would change nothing visible.
+			if ( input.closest( '[hidden]' ) ) {
+				return false;
+			}
+			// Style fields only count while the gallery has a style of its own.
+			if ( ! own && 0 === fieldKey( input ).indexOf( 'look.' ) ) {
+				return false;
+			}
+			return ! isDefault( input );
+		} );
+	}
+	function snapshot( list ) {
+		return resettable( list ).map( function ( input ) {
+			return { el: input, checked: input.checked, value: input.value };
+		} );
+	}
+	function putBack( states ) {
+		resetting = true;
+		states.forEach( function ( s ) {
+			var changed = 'checkbox' === s.el.type || 'radio' === s.el.type ? s.el.checked !== s.checked : s.el.value !== s.value;
+			if ( ! changed ) {
+				return;
+			}
+			s.el.checked = s.checked;
+			s.el.value = s.value;
+			s.el.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			s.el.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		} );
+		resetting = false;
+	}
+	function toDefaults( list ) {
+		putBack( resettable( list ).map( function ( input ) {
+			var def = defaultFor( fieldKey( input ) );
+			if ( 'checkbox' === input.type ) {
+				return { el: input, checked: !! +def, value: input.value };
+			}
+			if ( 'radio' === input.type ) {
+				return { el: input, checked: String( input.value ) === String( def ), value: input.value };
+			}
+			return { el: input, checked: input.checked, value: String( def ) };
+		} ) );
+	}
+	// Resets a list of controls with "Undo" in the toast; after() runs after both.
+	function resetWithUndo( list, after ) {
+		var before = snapshot( list );
+		toDefaults( list );
+		if ( after ) {
+			after();
+		}
+		toast( L.resetDone, function () {
+			putBack( before );
+			if ( after ) {
+				after();
+			}
+		} );
+	}
+	// The fields a bar shows, by kind.
+	function barFields( kind ) {
+		var names = {
+			video: [ 'show_title', 'show_date', 'show_views', 'show_desc' ],
+			title: [ 'show_title', 'show_date', 'show_views', 'show_desc' ],
+			meta: [ 'show_title', 'show_date', 'show_views', 'show_desc' ],
+			play: ( ownLook() ? [ 'look.play_style', 'look.play_shape', 'look.play_icon' ] : [] ).concat( [ 'open' ] ),
+			controls: [ 'nav_place', 'nav_style', 'nav_size', 'nav_progress' ],
+			gallery: [ 'layout', 'show_title', 'show_date', 'show_views', 'show_desc', 'show_new', subscribeField(), 'open' ]
+		}[ kind ] || [];
+		var out = [];
+		names.forEach( function ( name ) {
+			Array.prototype.forEach.call( field( name ), function ( input ) {
+				out.push( input );
+			} );
+		} );
+		return out;
 	}
 
 	function showBar( hit ) {
@@ -499,6 +816,29 @@
 		head.querySelector( 'button' ).addEventListener( 'click', function () {
 			select( null );
 		} );
+		// "Default" in the head while something here differs from the defaults.
+		var fields = barFields( hit.kind );
+		if ( offDefault( fields ) ) {
+			var def = document.createElement( 'button' );
+			def.type = 'button';
+			def.className = 'vsfs-bar-reset';
+			def.innerHTML = ( data.icons || {} ).undo || '';
+			def.appendChild( document.createTextNode( L.resetShort || 'Default' ) );
+			def.title = L.resetHere || '';
+			def.addEventListener( 'click', function () {
+				resetWithUndo( fields, function () {
+					if ( picked ) {
+						showBar( picked );
+						// The button is gone with the old bar: keep the keyboard in the bar.
+						var x = bar.querySelector( '.vsfs-bar-x' );
+						if ( x ) {
+							x.focus();
+						}
+					}
+				} );
+			} );
+			head.insertBefore( def, head.querySelector( '.vsfs-bar-x' ) );
+		}
 		bar.setAttribute( 'aria-label', label( hit.kind ) );
 		bar.appendChild( head );
 		rowsFor( hit ).forEach( function ( r ) {
@@ -517,7 +857,8 @@
 		var r = picked.el.getBoundingClientRect();
 		var w = bar.offsetWidth;
 		var h = bar.offsetHeight;
-		var left = Math.max( 8, Math.min( r.left - p.left, p.width - w - 8 ) );
+		// In the phone and tablet view the page is narrower than the bar: the bar keeps its size and centres on the page.
+		var left = w > p.width - 16 ? ( p.width - w ) / 2 : Math.max( 8, Math.min( r.left - p.left, p.width - w - 8 ) );
 		var top = r.top - p.top - h - 10;
 		if ( r.top - h - 10 < 70 ) {
 			top = r.bottom - p.top + 10;
@@ -576,7 +917,7 @@
 	}
 
 	var toastEl = null;
-	function toast( text ) {
+	function toast( text, undo ) {
 		toastEl = toastEl || ( function () {
 			var t = document.createElement( 'div' );
 			t.className = 'vsfs-toast';
@@ -585,14 +926,93 @@
 			return t;
 		}() );
 		toastEl.textContent = text;
+		if ( undo ) {
+			var u = document.createElement( 'button' );
+			u.type = 'button';
+			u.className = 'vsfs-toast-undo';
+			u.textContent = L.undoIt || 'Undo';
+			u.addEventListener( 'click', function () {
+				undo();
+				toastEl.classList.remove( 'is-on' );
+			} );
+			toastEl.appendChild( u );
+		}
 		toastEl.classList.add( 'is-on' );
 		clearTimeout( toastEl.vsfyT );
 		toastEl.vsfyT = setTimeout( function () {
 			toastEl.classList.remove( 'is-on' );
-		}, 2600 );
+		}, undo ? 6000 : 2600 );
 	}
 
 	if ( page && preview && form ) {
+		// The style fields are always shown. Changing one while the gallery looks like the website gives it
+		// a style of its own, with "Undo" in the toast.
+		var lookSwitch = function ( e ) {
+			var name = e.target.name || '';
+			if ( resetting || form.vsfyRestoring || name.indexOf( N + '[look][' ) !== 0 || /\[_toggles\]$/.test( name ) || ownLook() ) {
+				return;
+			}
+			var own = lookRadio( '1' );
+			var site = lookRadio( '0' );
+			if ( ! own ) {
+				return;
+			}
+			own.click();
+			toast( L.ownOn, site ? function () {
+				site.click();
+			} : null );
+		};
+		form.addEventListener( 'input', lookSwitch, true );
+		form.addEventListener( 'change', lookSwitch, true );
+
+		// A bar's switches follow the form, also when the same option changes in the panel or by Ctrl+Z.
+		form.addEventListener( 'change', function () {
+			if ( ! bar || bar.hidden ) {
+				return;
+			}
+			qsa( '[data-sw]', bar ).forEach( function ( sw ) {
+				var input = lastField( sw.getAttribute( 'data-sw' ) );
+				sw.setAttribute( 'aria-checked', input && input.checked ? 'true' : 'false' );
+			} );
+			qsa( '[data-part]', bar ).forEach( function ( el ) {
+				var input = lastField( el.getAttribute( 'data-part' ) );
+				el.classList.toggle( 'is-off', ! input || ! input.checked );
+			} );
+		} );
+
+		// "Reset" in the design panel head: shown while the design differs from the defaults.
+		var resetBtn = document.querySelector( '[data-vsfs-reset]' );
+		var designPanel = document.querySelector( '.vsfs-right' );
+		var designControls = function () {
+			return designPanel ? qsa( 'input, select, textarea', designPanel ) : [];
+		};
+		var updateReset = function () {
+			if ( resetBtn ) {
+				resetBtn.hidden = ! offDefault( designControls() );
+			}
+		};
+		if ( resetBtn ) {
+			form.addEventListener( 'input', updateReset );
+			form.addEventListener( 'change', updateReset );
+			updateReset();
+			resetBtn.addEventListener( 'click', function () {
+				resetWithUndo( designControls(), function () {
+					updateReset();
+					if ( picked ) {
+						showBar( picked );
+					}
+				} );
+			} );
+		}
+
+		// A bar closes on a click anywhere else; a click in the preview picks something new instead.
+		document.addEventListener( 'mousedown', function ( e ) {
+			var t = e.target;
+			if ( ! bar || bar.hidden || bar.contains( t ) || preview.contains( t ) || ( toastEl && toastEl.contains( t ) ) ) {
+				return;
+			}
+			select( null );
+		} );
 		var VARS = { accent: [ '--vsfy-accent', '' ], radius: [ '--vsfy-radius', 'px' ], gap: [ '--vsfy-gap', 'px' ] };
 		form.addEventListener( 'input', function ( e ) {
 			var m = ( e.target.name || '' ).match( /\[look\]\[(accent|radius|gap)\]$/ );
@@ -605,7 +1025,8 @@
 		} );
 		// Capture phase, so it runs before the gallery's own handlers: in design mode nothing plays, opens or scrolls.
 		preview.addEventListener( 'click', function ( e ) {
-			if ( ! designing() ) {
+			// The start card of an empty gallery is no part of the gallery: its buttons work as usual.
+			if ( ! designing() || e.target.closest( '.vsfya-start, .vsfya-linkbox' ) ) {
 				return;
 			}
 			e.preventDefault();
@@ -614,7 +1035,8 @@
 		}, true );
 		preview.addEventListener( 'mousemove', function ( e ) {
 			if ( designing() ) {
-				hover( resolve( e.target ) );
+				// Empty slots of "Own selection" add a video; they are no video to pick.
+				hover( preview.classList.contains( 'is-manual' ) && e.target.closest( '.vsfy-ghost' ) ? null : resolve( e.target ) );
 			}
 		} );
 		preview.addEventListener( 'mouseleave', function () {
@@ -633,7 +1055,11 @@
 		var redraw = function () {
 			if ( picked && picked.el.isConnected ) {
 				place( selBox, picked.el, label( picked.kind ) );
-				positionBar();
+				// While a tile is tried on, the bar stays put: following the moving arrows would pull the
+				// tile away from under the mouse, end the try-on and start it again – it would flicker.
+				if ( ! tried ) {
+					positionBar();
+				}
 			}
 		};
 		var stage = document.querySelector( '.vsfs-stage' );
@@ -863,6 +1289,7 @@
 				e.preventDefault();
 				grip.setPointerCapture( e.pointerId );
 				body.classList.add( 'is-resizing' );
+				panel.classList.add( 'is-edge' );
 				var move = function ( ev ) {
 					setWidth( side, 'l' === side ? w0 + ev.clientX - x0 : w0 - ( ev.clientX - x0 ) );
 				};
@@ -871,6 +1298,7 @@
 					grip.removeEventListener( 'pointerup', up );
 					grip.removeEventListener( 'pointercancel', up );
 					body.classList.remove( 'is-resizing' );
+					panel.classList.remove( 'is-edge' );
 					keepWidths();
 				};
 				grip.addEventListener( 'pointermove', move );
@@ -930,5 +1358,38 @@
 			done.disabled = true;
 			form.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
 		} );
+	}
+
+	// "Show me" in the guides of the help tab: ?show=<part> points at that part of the studio.
+	var showPart = ( new URLSearchParams( location.search ).get( 'show' ) || '' ).replace( /[^a-z]/g, '' );
+	if ( showPart ) {
+		history.replaceState( null, '', location.href.replace( /&show=[a-z]+/, '' ) );
+		setTimeout( function () {
+			var el = null;
+			var railButton = document.querySelector( '.vsfs-rail [data-rail="' + showPart + '"]' );
+			if ( railButton ) {
+				railButton.click();
+				el = document.querySelector( '[data-vsfs-topics] [data-topic="' + showPart + '"]' );
+			} else if ( 'embed' === showPart ) {
+				el = document.querySelector( '[data-vsfs-embed]' );
+				if ( el ) {
+					el.click();
+				}
+			} else {
+				el = document.querySelector( '[data-vsfs-sect="' + showPart + '"]' );
+				var box = el && el.offsetParent ? el.closest( '.vsfs-scroll' ) : null;
+				if ( box ) {
+					box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+				} else {
+					el = null;
+				}
+			}
+			if ( el ) {
+				el.classList.add( 'vsfs-pointed' );
+				setTimeout( function () {
+					el.classList.remove( 'vsfs-pointed' );
+				}, 2600 );
+			}
+		}, 350 );
 	}
 } )();

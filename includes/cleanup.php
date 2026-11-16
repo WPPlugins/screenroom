@@ -28,6 +28,12 @@ function devenzi_video_cleanup() {
 	delete_transient( 'devenzi_video_loopback' );
 	delete_transient( 'devenzi_video_usage' );
 	delete_option( 'devenzi_video_usage_index' );
+	// Hour-long marks of a playlist whose channel could not be read yet (one per playlist).
+	global $wpdb;
+	$marks = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_devenzi_video_channel_tried_' ) . '%', $wpdb->esc_like( '_transient_timeout_devenzi_video_channel_tried_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- this plugin's transients.
+	foreach ( $marks as $mark ) {
+		delete_option( $mark );
+	}
 
 	$general = (array) get_option( 'devenzi_video_general', array() );
 	$privacy = (array) get_option( 'devenzi_video_privacy', array() );

@@ -294,18 +294,30 @@ final class Devenzi_Video_Plugin {
 	}
 
 	/**
+	 * Version for an asset URL: the plugin version plus the file's change time,
+	 * so a changed file never comes from an old browser cache (also while testing a version).
+	 *
+	 * @param string $rel Path below the plugin folder.
+	 * @return string
+	 */
+	public static function asset_ver( $rel ) {
+		$file = DEVENZI_VIDEO_DIR . $rel;
+		return DEVENZI_VIDEO_VERSION . ( file_exists( $file ) ? '.' . filemtime( $file ) : '' );
+	}
+
+	/**
 	 * Registers front-end assets (enqueued only where a gallery is shown).
 	 */
 	public static function register_assets() {
 		if ( wp_style_is( 'devenzi-video-frontend', 'registered' ) ) {
 			return;
 		}
-		wp_register_style( 'devenzi-video-frontend', DEVENZI_VIDEO_URL . 'assets/css/frontend.css', array(), DEVENZI_VIDEO_VERSION );
+		wp_register_style( 'devenzi-video-frontend', DEVENZI_VIDEO_URL . 'assets/css/frontend.css', array(), self::asset_ver( 'assets/css/frontend.css' ) );
 		wp_register_script(
 			'devenzi-video-frontend',
 			DEVENZI_VIDEO_URL . 'assets/js/frontend.js',
 			array(),
-			DEVENZI_VIDEO_VERSION,
+			self::asset_ver( 'assets/js/frontend.js' ),
 			array(
 				'in_footer' => true,
 				'strategy'  => 'defer',

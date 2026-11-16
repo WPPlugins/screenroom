@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Devenzi_Video_Library {
 
-	const OPT        = 'devenzi_video_library'; // [ video id => [ title, published, short, views, from => [ key => label ], added ] ].
+	const OPT        = 'devenzi_video_library'; // [ video id => [ title, published, short, views, likes, from => [ key => label ], added ] ].
 	const OPT_HIDDEN = 'devenzi_video_hidden';  // Video IDs that no gallery shows.
 	const MAX        = 3000;                    // Oldest entries are dropped beyond this.
 
@@ -81,11 +81,13 @@ final class Devenzi_Video_Library {
 				'published' => 0,
 				'short'     => false,
 				'views'     => 0,
+				'likes'     => 0,
+				'desc'      => '',
 				'from'      => array(),
 				'added'     => time(),
 			);
 			$new = $old;
-			foreach ( array( 'title', 'published', 'short', 'views' ) as $field ) {
+			foreach ( array( 'title', 'published', 'short', 'views', 'likes', 'desc' ) as $field ) {
 				if ( ! empty( $seen[ $field ] ) ) {
 					$new[ $field ] = $seen[ $field ];
 				}
@@ -155,6 +157,49 @@ final class Devenzi_Video_Library {
 	}
 
 	/**
+	 * Copies known date, views and description into the video meta cache, so "Own selection" can show and sort
+	 * them on page views without loading the library. Videos only ever added by link stay without them.
+	 *
+	 * @param string[] $ids Video IDs.
+	 */
+	public static function lend_stats( array $ids ) {
+		$lib     = get_option( self::OPT, array() );
+		$meta    = get_option( Devenzi_Video_Feed::OPT_META, array() );
+		$changed = false;
+		foreach ( $ids as $id ) {
+			if ( empty( $lib[ $id ] ) ) {
+				continue;
+			}
+			// A link whose title is not fetched yet gets its entry now; fetch_meta() still asks for the title.
+			if ( ! isset( $meta[ $id ] ) ) {
+				$meta[ $id ] = array(
+					'title'   => (string) ( $lib[ $id ]['title'] ?? '' ),
+					'checked' => 0,
+				);
+				$changed     = true;
+			}
+			foreach ( array(
+				'published' => 'sort_published',
+				'views'     => 'sort_views',
+			) as $from => $to ) {
+				$value = isset( $lib[ $id ][ $from ] ) ? (int) $lib[ $id ][ $from ] : 0;
+				if ( $value && ( ! isset( $meta[ $id ][ $to ] ) || (int) $meta[ $id ][ $to ] !== $value ) ) {
+					$meta[ $id ][ $to ] = $value;
+					$changed            = true;
+				}
+			}
+			$desc = isset( $lib[ $id ]['desc'] ) ? (string) $lib[ $id ]['desc'] : '';
+			if ( '' !== $desc && ( $meta[ $id ]['desc'] ?? '' ) !== $desc ) {
+				$meta[ $id ]['desc'] = $desc;
+				$changed             = true;
+			}
+		}
+		if ( $changed ) {
+			update_option( Devenzi_Video_Feed::OPT_META, $meta, false );
+		}
+	}
+
+	/**
 	 * Video IDs hidden in every gallery.
 	 *
 	 * @return string[]
@@ -199,6 +244,8 @@ final class Devenzi_Video_Library {
 						'published' => isset( $item['published'] ) ? (int) $item['published'] : 0,
 						'short'     => ! empty( $item['short'] ),
 						'views'     => isset( $item['views'] ) ? (int) $item['views'] : 0,
+						'likes'     => isset( $item['likes'] ) ? (int) $item['likes'] : 0,
+						'desc'      => isset( $item['desc'] ) ? (string) $item['desc'] : '',
 						'from'      => array(),
 					);
 				}
@@ -220,6 +267,7 @@ final class Devenzi_Video_Library {
 						'published' => 0,
 						'short'     => false,
 						'views'     => 0,
+						'likes'     => 0,
 						'from'      => array(),
 					);
 				}

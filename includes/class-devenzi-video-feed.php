@@ -235,9 +235,10 @@ final class Devenzi_Video_Feed {
 	 * @return array|WP_Error Items or error.
 	 */
 	public static function refresh( $key ) {
-		$title = '';
-		$items = self::fetch( self::url_for_key( $key ), false !== strpos( $key, '|shorts' ), $title );
-		$feeds = get_option( self::OPT_FEEDS, array() );
+		$title   = '';
+		$channel = '';
+		$items   = self::fetch( self::url_for_key( $key ), false !== strpos( $key, '|shorts' ), $title, $channel );
+		$feeds   = get_option( self::OPT_FEEDS, array() );
 
 		if ( ! isset( $feeds[ $key ] ) ) {
 			$feeds[ $key ] = array(
@@ -263,6 +264,7 @@ final class Devenzi_Video_Feed {
 			$feeds[ $key ]['fetched'] = time();
 			$feeds[ $key ]['error']   = '';
 			$feeds[ $key ]['title']   = $title;
+			$feeds[ $key ]['channel'] = $channel;
 		}
 
 		update_option( self::OPT_FEEDS, $feeds, false );
@@ -294,14 +296,26 @@ final class Devenzi_Video_Feed {
 	}
 
 	/**
+	 * ID of the channel a cached feed belongs to (for a playlist: its owner), or '' before the next fetch.
+	 *
+	 * @param string $key Cache key.
+	 * @return string
+	 */
+	public static function channel( $key ) {
+		$feeds = get_option( self::OPT_FEEDS, array() );
+		return isset( $feeds[ $key ]['channel'] ) ? (string) $feeds[ $key ]['channel'] : '';
+	}
+
+	/**
 	 * Downloads and parses a feed.
 	 *
 	 * @param string $url       Feed URL.
 	 * @param bool   $all_short Mark every item as a Short.
 	 * @param string $title     Receives the channel or playlist name.
+	 * @param string $channel   Receives the ID of the channel the feed belongs to.
 	 * @return array|WP_Error
 	 */
-	public static function fetch( $url, $all_short = false, &$title = '' ) {
+	public static function fetch( $url, $all_short = false, &$title = '', &$channel = '' ) {
 		$response = wp_remote_get(
 			$url,
 			array(
@@ -319,7 +333,7 @@ final class Devenzi_Video_Feed {
 			return self::http_error( $url, $code );
 		}
 
-		return self::parse( wp_remote_retrieve_body( $response ), $all_short, $title );
+		return self::parse( wp_remote_retrieve_body( $response ), $all_short, $title, $channel );
 	}
 
 	/**
@@ -354,9 +368,10 @@ final class Devenzi_Video_Feed {
 	 * @param string $xml       Feed body.
 	 * @param bool   $all_short Mark every item as a Short.
 	 * @param string $title     Receives the channel or playlist name.
+	 * @param string $channel   Receives the ID of the channel the feed belongs to.
 	 * @return array|WP_Error List of [ id, title, published, short, views ].
 	 */
-	public static function parse( $xml, $all_short = false, &$title = '' ) {
+	public static function parse( $xml, $all_short = false, &$title = '', &$channel = '' ) {
 		if ( ! function_exists( 'simplexml_load_string' ) ) {
 			return new WP_Error( 'devenzi_video_xml', __( 'The PHP extension SimpleXML is missing on this server.', 'screenroom' ) );
 		}
@@ -377,11 +392,17 @@ final class Devenzi_Video_Feed {
 		}
 		$title = wp_strip_all_tags( $title );
 
+		// Channel and playlist feeds name the channel they belong to.
+		$own     = $feed->children( 'http://www.youtube.com/xml/schemas/2015' );
+		$channel = isset( $own->channelId ) && preg_match( '~^UC[A-Za-z0-9_-]{22}$~', (string) $own->channelId ) ? (string) $own->channelId : ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+
 		$items = array();
 		foreach ( $feed->entry as $entry ) {
 			$yt   = $entry->children( 'http://www.youtube.com/xml/schemas/2015' );
 			$rss  = $entry->children( 'http://search.yahoo.com/mrss/' );
 			$stat = isset( $rss->group->community->statistics ) ? $rss->group->community->statistics->attributes() : null;
+			// The feed's star rating counts the likes.
+			$star = isset( $rss->group->community->starRating ) ? $rss->group->community->starRating->attributes() : null; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 			$id   = (string) $yt->videoId; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 			$href = isset( $entry->link ) ? (string) $entry->link->attributes()->href : '';
 
@@ -396,6 +417,7 @@ final class Devenzi_Video_Feed {
 				'published' => $published ? $published : 0,
 				'short'     => $all_short || false !== strpos( $href, '/shorts/' ),
 				'views'     => $stat && isset( $stat['views'] ) ? (int) $stat['views'] : 0,
+				'likes'     => $star && isset( $star['count'] ) ? (int) $star['count'] : 0,
 				'desc'      => self::excerpt( isset( $rss->group->description ) ? (string) $rss->group->description : '' ),
 				'chapters'  => self::chapters( isset( $rss->group->description ) ? (string) $rss->group->description : '' ),
 			);
@@ -498,10 +520,13 @@ final class Devenzi_Video_Feed {
 			// Private or deleted videos are noted too, with the time, so they are asked again only later. A busy
 			// YouTube (429, 5xx) changes nothing that was known.
 			$old         = isset( $meta[ $id ] ) ? (array) $meta[ $id ] : array();
-			$meta[ $id ] = array(
-				'title'       => 200 === $code && ! empty( $data['title'] ) ? Devenzi_Video_Settings::text( $data['title'] ) : (string) ( $old['title'] ?? '' ),
-				'unavailable' => 200 === $code ? false : ( in_array( $code, array( 401, 403, 404 ), true ) ? true : ! empty( $old['unavailable'] ) ),
-				'checked'     => time(),
+			$meta[ $id ] = array_merge(
+				$old,
+				array(
+					'title'       => 200 === $code && ! empty( $data['title'] ) ? Devenzi_Video_Settings::text( $data['title'] ) : (string) ( $old['title'] ?? '' ),
+					'unavailable' => 200 === $code ? false : ( in_array( $code, array( 401, 403, 404 ), true ) ? true : ! empty( $old['unavailable'] ) ),
+					'checked'     => time(),
+				)
 			);
 			$changed     = true;
 		}

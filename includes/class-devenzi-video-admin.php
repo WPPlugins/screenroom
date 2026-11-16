@@ -162,8 +162,8 @@ final class Devenzi_Video_Admin {
 		Devenzi_Video_Plugin::register_assets();
 		wp_enqueue_style( 'devenzi-video-frontend' );
 		wp_enqueue_script( 'devenzi-video-frontend' );
-		wp_enqueue_style( 'devenzi-video-admin', DEVENZI_VIDEO_URL . 'assets/css/admin.css', array(), DEVENZI_VIDEO_VERSION );
-		wp_enqueue_script( 'devenzi-video-admin', DEVENZI_VIDEO_URL . 'assets/js/admin.js', array( 'devenzi-video-frontend' ), DEVENZI_VIDEO_VERSION, true );
+		wp_enqueue_style( 'devenzi-video-admin', DEVENZI_VIDEO_URL . 'assets/css/admin.css', array(), Devenzi_Video_Plugin::asset_ver( 'assets/css/admin.css' ) );
+		wp_enqueue_script( 'devenzi-video-admin', DEVENZI_VIDEO_URL . 'assets/js/admin.js', array( 'devenzi-video-frontend' ), Devenzi_Video_Plugin::asset_ver( 'assets/js/admin.js' ), true );
 		wp_localize_script(
 			'devenzi-video-admin',
 			'devenziVideoAdmin',
@@ -172,6 +172,7 @@ final class Devenzi_Video_Admin {
 				'restUrl'       => rest_url( 'devenzi-video/v1/' ),
 				'listUrl'       => self::url(),
 				'maxManual'     => Devenzi_Video_Settings::MAX_MANUAL,
+				'libCount'      => count( Devenzi_Video_Library::entries() ),
 				'confirmDelete' => self::confirm_delete(),
 				'nonce'         => wp_create_nonce( 'wp_rest' ),
 				// Core endpoint for renewing the REST nonce in long-lived tabs.
@@ -183,6 +184,10 @@ final class Devenzi_Video_Admin {
 					'copied'        => __( 'Copied!', 'screenroom' ),
 					'diagSelect'    => __( 'Selected – press Ctrl+C (⌘+C on a Mac) to copy.', 'screenroom' ),
 					'leave'         => __( 'You have unsaved changes. Leave anyway?', 'screenroom' ),
+					'leaveTitle'    => __( 'The last change is not saved', 'screenroom' ),
+					'leaveText'     => __( 'Saving did not work just now. If you leave, the last change is lost.', 'screenroom' ),
+					'leaveStay'     => __( 'Stay and try again', 'screenroom' ),
+					'leaveGo'       => __( 'Leave anyway', 'screenroom' ),
 					'savedShort'    => __( 'Saved.', 'screenroom' ),
 					'gallerySaved'  => __( 'Gallery saved.', 'screenroom' ),
 					'deleted'       => __( 'Gallery deleted.', 'screenroom' ),
@@ -195,6 +200,35 @@ final class Devenzi_Video_Admin {
 					'stateError'    => __( 'Not saved – trying again with the next change', 'screenroom' ),
 					/* translators: %s: the lines of the "Video links" field that are no YouTube video, separated by commas. */
 					'badLinks'      => __( 'Left out – not a YouTube video link: %s', 'screenroom' ),
+					/* translators: %s: links that are already in the list, separated by commas. */
+					'dupLinks'      => __( 'Already in the list: %s', 'screenroom' ),
+					'removeVideo'   => __( 'Remove from the list', 'screenroom' ),
+					'videoRemoved'  => __( 'Removed from the list.', 'screenroom' ),
+					/* translators: %s: title of the video. */
+					'moveShort'     => __( 'Move: %s', 'screenroom' ),
+					/* translators: %s: title of the video. */
+					'removeShort'   => __( 'Remove: %s', 'screenroom' ),
+					/* translators: 1: position of the video, 2: number of videos. */
+					'position'      => __( 'Position %1$d of %2$d', 'screenroom' ),
+					'moveVideo'     => __( 'Drag to change the order, or use the arrow keys', 'screenroom' ),
+					/* translators: %s: start time, e.g. 1:30. */
+					'startsAt'      => __( 'starts at %s', 'screenroom' ),
+					'noVideosYet'   => __( 'No videos yet. Paste a YouTube link above.', 'screenroom' ),
+					/* translators: %d: position of the video in the list. */
+					'videoN'        => __( 'Video %d', 'screenroom' ),
+					/* translators: %s: name of a filter, e.g. "Shorts". */
+					'libUnfilter'   => __( 'Remove filter: %s', 'screenroom' ),
+					'libReset'      => __( 'Reset all', 'screenroom' ),
+					'libVideoForms' => array(
+						1 => _n( 'video', 'videos', 1, 'screenroom' ),
+						2 => _n( 'video', 'videos', 2, 'screenroom' ),
+						5 => _n( 'video', 'videos', 5, 'screenroom' ),
+					),
+					'libLess'       => __( 'Show fewer', 'screenroom' ),
+					'orderSource'   => __( 'As in the source', 'screenroom' ),
+					'orderList'     => __( 'As in your list', 'screenroom' ),
+					'noDate'        => __( 'Videos without a known date stay at the end. Screenroom knows the date of videos that were in one of your channels or playlists.', 'screenroom' ),
+					'noViews'       => __( 'Videos without a known view count stay at the end. Screenroom knows it for videos that were in one of your channels or playlists.', 'screenroom' ),
 					/* translators: %s: name of the gallery. */
 					'askDelete'     => __( 'Delete “%s”?', 'screenroom' ),
 					'askDeleteText' => __( 'Pages that show it will show nothing. It stays under “Recently deleted” for 30 days.', 'screenroom' ),
@@ -215,10 +249,23 @@ final class Devenzi_Video_Admin {
 					'hide'          => __( 'Hide', 'screenroom' ),
 					'hidden'        => __( 'Hidden', 'screenroom' ),
 					'previewTitle'  => __( 'Your preview appears here', 'screenroom' ),
+					'startTitle'    => __( 'Which videos should play here?', 'screenroom' ),
+					'startText'     => __( 'Paste a link from YouTube – a channel, a playlist or a single video. Screenroom recognises which it is.', 'screenroom' ),
+					'startUse'      => __( 'Use', 'screenroom' ),
+					'slotAdd'       => __( 'Add a video', 'screenroom' ),
+					'slotPh'        => __( 'Paste a video link', 'screenroom' ),
+					'slotBad'       => __( 'That is no YouTube video link.', 'screenroom' ),
+					'startOr'       => __( 'Or choose:', 'screenroom' ),
+					'startChannel'  => __( 'Channel', 'screenroom' ),
+					'startPlaylist' => __( 'Playlist', 'screenroom' ),
+					/* translators: %d: number of videos Screenroom already knows. */
+					'startLib'      => __( 'From your videos (%d)', 'screenroom' ),
+					'startUnknown'  => __( 'That does not look like a YouTube link. Copy the address of a channel, a playlist or a video from the browser.', 'screenroom' ),
 					'warnTitle'     => __( 'Nothing to show yet', 'screenroom' ),
 					/* translators: %s: a word of the filter. */
 					'removeWord'    => __( 'Remove “%s”', 'screenroom' ),
 					'addWord'       => __( 'Type a word, press Enter', 'screenroom' ),
+					'addIt'         => __( 'Add', 'screenroom' ),
 					/* translators: 1: number of videos, 2: name of the gallery. */
 					'libAdded'      => __( '%1$d added to “%2$s”.', 'screenroom' ),
 					/* translators: 1: videos that did not fit, 2: videos a hand-picked gallery holds */
@@ -229,6 +276,17 @@ final class Devenzi_Video_Admin {
 					'libShow'       => __( 'Show again', 'screenroom' ),
 					'libHide'       => __( 'Hide everywhere', 'screenroom' ),
 					'libRemoved'    => __( 'Removed from the library.', 'screenroom' ),
+					'libAll'        => __( 'Select all', 'screenroom' ),
+					'libUnpick'     => __( 'Clear selection', 'screenroom' ),
+					/* translators: %d: number of videos. */
+					'libUsedTitle'  => __( '%d of them are in galleries', 'screenroom' ),
+					'libUsedOne'    => __( 'A gallery shows this video', 'screenroom' ),
+					/* translators: %s: names of galleries. */
+					'libUsedText'   => __( 'They are shown in %s.', 'screenroom' ),
+					'libUsedHow'    => __( 'As long as a gallery shows them, they stay on this list. To remove them, take them out of the gallery first – or hide them everywhere.', 'screenroom' ),
+					/* translators: %d: number of videos. */
+					'libRemoveRest' => __( 'Remove the other %d', 'screenroom' ),
+					'okay'          => __( 'Okay', 'screenroom' ),
 					'libPickTo'     => __( 'Add to which gallery?', 'screenroom' ),
 					'libNoOwn'      => __( 'Videos go into galleries with “Own selection”. You have none yet – make one with “New gallery”.', 'screenroom' ),
 					/* translators: %d: number of videos. */
@@ -296,6 +354,16 @@ final class Devenzi_Video_Admin {
 			'help'       => 30,
 			'pro'        => 39,
 		);
+	}
+
+	/**
+	 * Colours this person picked with the colour field, newest first.
+	 *
+	 * @return string[]
+	 */
+	public static function my_colors() {
+		$colors = get_user_meta( get_current_user_id(), 'devenzi_video_colors', true );
+		return array_values( array_filter( array_map( 'sanitize_hex_color', is_array( $colors ) ? $colors : array() ) ) );
 	}
 
 	/**
