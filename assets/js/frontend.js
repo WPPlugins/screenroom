@@ -360,20 +360,74 @@
 		emit( root, media.getAttribute( 'data-video' ), 'inline', media );
 	}
 
-	// Fires 'vsfy:end' on root, detail { id, host, replay(), next() }; next is null on the last video. preventDefault()
-	// stops the plugin from moving on, e.g. to show an end card. Returns whether it may move on.
+	// Fires 'vsfy:end' on root, detail { id, host, replay(), next(), below( card ) }; next is null on the last video.
+	// below() shows a card under the player and returns a function that removes it. preventDefault() stops the plugin
+	// from moving on, e.g. to show an end card. Returns whether it may move on.
 	function ended( root, id, host, replay, next ) {
 		if ( typeof CustomEvent !== 'function' ) {
 			return true;
 		}
-		var e = new CustomEvent( 'vsfy:end', { bubbles: true, cancelable: true, detail: { id: id, host: host, replay: replay, next: next } } );
+		var below = function ( card ) {
+			return placeBelow( host, card );
+		};
+		var e = new CustomEvent( 'vsfy:end', { bubbles: true, cancelable: true, detail: { id: id, host: host, replay: replay, next: next, below: below } } );
 		root.dispatchEvent( e );
 		return ! e.defaultPrevented;
 	}
 
+	// YouTube allows nothing in front of its player, also after a video ended, so what follows a video sits below it.
+	// The card leaves with the player it belongs to. Returns a function that removes it.
+	function placeBelow( host, card, onGone ) {
+		if ( host.vsfyBelow ) {
+			host.vsfyBelow();
+		}
+		var player = host.querySelector( 'iframe:not(.vsfy-leaving)' );
+		var anchor = host.closest( '.vsfy-lb-frame, .vsfy-stage' ) || host;
+		var wrap = document.createElement( 'div' );
+		var watcher = null;
+		wrap.className = 'vsfy-below';
+		wrap.appendChild( card );
+
+		function remove() {
+			if ( host.vsfyBelow !== remove ) {
+				return;
+			}
+			host.vsfyBelow = null;
+			if ( watcher ) {
+				watcher.disconnect();
+			}
+			detach( wrap );
+			if ( onGone ) {
+				onGone();
+			}
+		}
+
+		// The floating mini player has left its place in the page, so the card floats right above it.
+		function fit() {
+			var r = host.classList.contains( 'vsfy-mini' ) ? host.getBoundingClientRect() : null;
+			wrap.classList.toggle( 'is-floating', !! r );
+			wrap.style.right = r ? ( document.documentElement.clientWidth - r.right ) + 'px' : '';
+			wrap.style.bottom = r ? ( window.innerHeight - r.top + 8 ) + 'px' : '';
+			wrap.style.width = r ? r.width + 'px' : '';
+		}
+
+		host.vsfyBelow = remove;
+		anchor.parentNode.insertBefore( wrap, anchor.nextSibling );
+		fit();
+		if ( typeof MutationObserver === 'function' ) {
+			watcher = new MutationObserver( function () {
+				if ( ! player || ! host.contains( player ) || ! document.contains( host ) || player.classList.contains( 'vsfy-leaving' ) || host.classList.contains( 'is-leaving' ) ) {
+					remove();
+				} else {
+					fit();
+				}
+			} );
+			watcher.observe( host, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'class' ] } );
+		}
+		return remove;
+	}
+
 	function upNext( root, host, next, go ) {
-		var old = host.querySelector( '.vsfy-next' );
-		detach( old );
 		var card = document.createElement( 'div' );
 		card.className = 'vsfy-next';
 		card.setAttribute( 'role', 'status' );
@@ -392,17 +446,45 @@
 			card.style.setProperty( '--vsfy-next-thumb', 'url("' + next.thumb.replace( /["\\]/g, '' ) + '")' );
 		}
 
-		var timer = setTimeout( function () {
-			// Skip if something else was picked meanwhile (the card left with its video).
-			if ( document.contains( card ) && ! card.closest( '.vsfy-leaving, .is-leaving' ) ) {
-				detach( card );
-				go();
+		// YouTube: no automatic start unless more than half of the player is visible. The countdown waits for that.
+		var left = 5000;
+		var since = 0;
+		var timer = 0;
+		var inView = false;
+		var seer = null;
+		var ring = card.querySelector( '.vsfy-next-bar' );
+		ring.style.animationPlayState = 'paused';
+
+		function sync() {
+			var run = inView && ! document.hidden;
+			ring.style.animationPlayState = run ? 'running' : 'paused';
+			if ( run && ! timer ) {
+				since = Date.now();
+				timer = setTimeout( function () {
+					timer = 0;
+					remove();
+					go();
+				}, left );
+			} else if ( ! run && timer ) {
+				clearTimeout( timer );
+				timer = 0;
+				left = Math.max( 0, left - ( Date.now() - since ) );
 			}
-		}, 5000 );
-		var leave = function ( start ) {
+		}
+
+		function stop() {
 			clearTimeout( timer );
+			timer = 0;
+			if ( seer ) {
+				seer.disconnect();
+			}
+			document.removeEventListener( 'visibilitychange', sync );
+		}
+
+		var leave = function ( start ) {
+			stop();
 			after( animate( card, [ { opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' } ], { duration: 200, easing: EASE } ), function () {
-				detach( card );
+				remove();
 			} );
 			if ( start ) {
 				go();
@@ -416,7 +498,15 @@
 			e.stopPropagation();
 			leave( false );
 		} );
-		host.appendChild( card );
+		var remove = placeBelow( host, card, stop );
+		document.addEventListener( 'visibilitychange', sync );
+		if ( typeof IntersectionObserver === 'function' ) {
+			seer = new IntersectionObserver( function ( entries ) {
+				inView = entries[ entries.length - 1 ].intersectionRatio > 0.5;
+				sync();
+			}, { threshold: [ 0, 0.51, 1 ] } );
+			seer.observe( host );
+		}
 	}
 
 	// Fires 'vsfy:play' on root: root.addEventListener( 'vsfy:play', e => e.detail.id ).
@@ -558,6 +648,9 @@
 		box.setAttribute( 'role', 'dialog' );
 		box.setAttribute( 'aria-modal', 'true' );
 		box.style.setProperty( '--vsfy-accent', getComputedStyle( root ).getPropertyValue( '--vsfy-accent' ) );
+		if ( getComputedStyle( root ).getPropertyValue( '--vsfy-fill' ) ) {
+			box.style.setProperty( '--vsfy-fill', getComputedStyle( root ).getPropertyValue( '--vsfy-fill' ) );
+		}
 		box.innerHTML =
 			'<div class="vsfy-lb-frame"></div><p class="vsfy-lb-title"></p>' +
 			'<button type="button" class="vsfy-lb-close">' + svg( 'M5 5l10 10M15 5L5 15' ) + '</button>' +
@@ -650,7 +743,7 @@
 			}
 			closing = true;
 			document.removeEventListener( 'keydown', onKey );
-			Array.prototype.forEach.call( frame.querySelectorAll( 'iframe, .vsfy-consent, .vsfy-next' ), detach );
+			Array.prototype.forEach.call( frame.querySelectorAll( 'iframe, .vsfy-consent' ), detach );
 			var home = onScreen( list[ index ].home );
 			var fly = flight( frame, home, true ) ||
 				animate( frame, [ { transform: 'none', opacity: 1 }, { transform: 'scale(.96)', opacity: 0 } ], { duration: 220, easing: 'ease-in', fill: 'both' } );
@@ -1468,7 +1561,8 @@
 		Array.prototype.forEach.call( ( scope || document ).querySelectorAll( '[data-vsfy-player].is-playing' ), reset );
 	}
 
-	window.DevenziVideo = { init: init, stop: stop, lightbox: openLightbox };
+	// below( host, card, onGone ): shows a card under a playing video and returns a function that removes it.
+	window.DevenziVideo = { init: init, stop: stop, lightbox: openLightbox, below: placeBelow };
 
 	// One video per page: a starting video pauses (rather than resets) the others, across galleries too.
 	document.addEventListener( 'vsfy:play', function ( e ) {

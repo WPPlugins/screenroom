@@ -4,7 +4,7 @@ Tags: youtube, video gallery, video slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.4.2
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,7 +40,7 @@ Show them as they come, newest or oldest first, A–Z, most viewed first or in r
 **Design**
 
 * Four styles to start from (Modern, Classic, Minimal and Cinema), for the whole website or as a style of its own for one gallery
-* Any accent color, light or dark scheme, corner radius, spacing
+* Any accent color, also as a gradient of two colors, light or dark scheme, corner radius, spacing
 * Image formats 16:9, 4:3, 1:1 and 9:16 for Shorts
 * Title below or on the image, hover effects (zoom, drift, shine, lift)
 * Play button in three colors, four shapes (circle, rounded square, wide or just the triangle) and four triangle styles
@@ -75,7 +75,7 @@ Video lists are loaded in the background about once an hour and cached, so pages
 
 **Pro version**
 
-Everything above is free, without limits on galleries. An optional Pro version adds coverflow, stories, bento, spotlight and testimonial layouts, smart galleries that fill themselves by rules, chapters and a course mode, “Show more” for long galleries, an end card with a call to action, galleries as tabs or as a shelf of tiles, a search field, a link to each video, several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, a mini player, a call-to-action button, video SEO, click statistics without cookies, and an Elementor widget and Divi module. The free version works fully on its own.
+Everything above is free, without limits on galleries. An optional Pro version adds coverflow, stories, bento, spotlight and testimonial layouts, smart galleries that fill themselves by rules, chapters and a course mode, “Show more” for long galleries, an end card with a call to action, moments that show a note, a button, a coupon or a form below the video at a set second, a page of its own for every video that Google can find, the style worlds Neon, Glass, Editorial and Retro TV, the Aura hover effect, galleries as tabs or as a shelf of tiles, a search field, a link to each video, several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, a mini player, a call-to-action button, video SEO, statistics without cookies on starts, how far each video is watched and what visitors click, and an Elementor widget and Divi module. The free version works fully on its own.
 
 == Installation ==
 
@@ -193,6 +193,17 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 2.5.0 =
+A big update: nothing on top of the YouTube player any more, a color gradient for everyone and five new Pro features.
+* The “Up next” card now appears below the player instead of on it, as YouTube’s rules ask. With the title on the image, the title steps aside while a video plays in its card.
+* The next video starts by itself only while the player is in view and the browser tab is open.
+* New: a color gradient. A second color turns the play button, buttons and badges into a gradient, in the direction you choose.
+* Pro: Moments. At a set second, a note, a button, a coupon or a form appears below the video. Visitors can close it.
+* Pro: video pages. Every video can get a page of its own that Google can find, with the player, chapters and description. Off until you switch it on.
+* Pro: the style worlds Neon, Glass, Editorial and Retro TV, and the Aura hover effect, where each video glows in its own colors.
+* Pro: the statistics show how far visitors watch each video and what they click.
+* Pro: the end card also sits below the player, the close button of the mini player has a strip of its own, stories move on only while the tab is open, and the video SEO data no longer contains a wrong content URL.
+
 = 2.4.2 =
 A smoother studio and a first tap that does something on phones.
 * Phones that block a video with sound after the tap (Safari on iPhone above all) now start it muted instead of waiting for a second tap; YouTube offers to turn the sound on.
@@ -277,6 +288,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.5.0 =
+Cards after a video now appear below the player, as YouTube’s rules ask. New: a color gradient. Pro adds moments, video pages, style worlds, Aura and viewing statistics.
 
 = 2.4.2 =
 Phones start a video on the first tap, a list for your own selection, filters on the Videos tab, reset buttons in the studio and guides under Help. Your galleries look as before.

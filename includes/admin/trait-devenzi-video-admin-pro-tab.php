@@ -38,6 +38,10 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	public static function pro_features() {
 		return array(
 			'coverflow' => array( 'layers', __( 'Coverflow', 'screenroom' ), __( 'A 3D carousel that puts the current video center stage.', 'screenroom' ), __( 'Gallery → How should they look?', 'screenroom' ) ),
+			'styles'    => array( 'palette', __( 'Style worlds', 'screenroom' ), __( 'Neon, Glass, Editorial and Retro TV: a complete look with one click.', 'screenroom' ), __( 'Design → Quick start', 'screenroom' ) ),
+			'aura'      => array( 'sparkle', __( 'Aura', 'screenroom' ), __( 'Each video glows in its own colors when visitors point at it, and the light moves softly.', 'screenroom' ), __( 'Design → On hover', 'screenroom' ) ),
+			'pages'     => array( 'doc', __( 'Video pages', 'screenroom' ), __( 'Every video gets a page of its own that Google can find – made automatically.', 'screenroom' ), __( 'Pro → Video pages', 'screenroom' ) ),
+			'moments'   => array( 'clock', __( 'Moments', 'screenroom' ), __( 'At the right second, a note, a button, a coupon or your newsletter form appears below the video.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'tabs'      => array( 'tabs', __( 'Galleries as tabs', 'screenroom' ), __( 'Several galleries on one page, sorted by topic.', 'screenroom' ), __( 'Gallery → Source “Tabs”', 'screenroom' ) ),
 			'multi'     => array( 'grid', __( 'Several channels in one gallery', 'screenroom' ), __( 'Mixed by date – ideal for teams and networks.', 'screenroom' ), __( 'Gallery → Source “Several channels”', 'screenroom' ) ),
 			'smart'     => array( 'sparkle', __( 'Smart gallery', 'screenroom' ), __( 'Fills itself from your videos by rules – e.g. the newest of all channels, or everything about a topic.', 'screenroom' ), __( 'Gallery → Source “Smart gallery”', 'screenroom' ) ),

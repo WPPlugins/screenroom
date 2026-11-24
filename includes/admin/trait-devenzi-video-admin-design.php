@@ -46,11 +46,19 @@ trait Devenzi_Video_Admin_Design {
 	 * @param bool   $studio Render as studio groups instead of cards.
 	 */
 	public static function appearance_fields( array $a, $opt, $studio ) {
-		$presets  = array(
-			'modern'    => array( __( 'Modern', 'screenroom' ), __( 'Soft corners, glass play button', 'screenroom' ) ),
-			'classic'   => array( __( 'Classic', 'screenroom' ), __( 'Subtle, white play button', 'screenroom' ) ),
-			'minimal'   => array( __( 'Minimal', 'screenroom' ), __( 'Sharp edges, no shadows', 'screenroom' ) ),
-			'cinematic' => array( __( 'Cinema', 'screenroom' ), __( 'Title on the image, color play button', 'screenroom' ) ),
+		/**
+		 * Filters the style tiles as key => [ name, description ].
+		 *
+		 * @param array $presets Tiles.
+		 */
+		$presets  = (array) apply_filters(
+			'devenzi_video_admin_presets',
+			array(
+				'modern'    => array( __( 'Modern', 'screenroom' ), __( 'Soft corners, glass play button', 'screenroom' ) ),
+				'classic'   => array( __( 'Classic', 'screenroom' ), __( 'Subtle, white play button', 'screenroom' ) ),
+				'minimal'   => array( __( 'Minimal', 'screenroom' ), __( 'Sharp edges, no shadows', 'screenroom' ) ),
+				'cinematic' => array( __( 'Cinema', 'screenroom' ), __( 'Title on the image, color play button', 'screenroom' ) ),
+			)
 		);
 		$swatches = array(
 			'#0f2d7a' => __( 'Navy', 'screenroom' ),
@@ -58,6 +66,9 @@ trait Devenzi_Video_Admin_Design {
 			'#0a5a66' => __( 'Petrol', 'screenroom' ),
 			'#8a1538' => __( 'Bordeaux', 'screenroom' ),
 			'#ff4f1a' => __( 'Signal orange', 'screenroom' ),
+			'#ff2e88' => __( 'Pink', 'screenroom' ),
+			'#00b3a4' => __( 'Turquoise', 'screenroom' ),
+			'#ffb800' => __( 'Amber', 'screenroom' ),
 			'#111318' => __( 'Black', 'screenroom' ),
 		);
 		$inks     = array(
@@ -74,7 +85,7 @@ trait Devenzi_Video_Admin_Design {
 					<div class="vsfya-presets" role="radiogroup" aria-label="<?php esc_attr_e( 'Style', 'screenroom' ); ?>">
 						<?php foreach ( $presets as $key => $info ) : ?>
 							<label class="vsfya-preset">
-								<input type="radio" name="<?php echo esc_attr( $opt ); ?>[preset]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $a['preset'], $key ); ?> data-vsfy-preset>
+								<input type="radio" name="<?php echo esc_attr( $opt ); ?>[preset]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $a['preset'], $key ); ?> data-vsfy-preset<?php echo in_array( $key, Devenzi_Video_Settings::PRESETS, true ) ? '' : ' data-vsfy-preset-keep'; ?>>
 								<span><span class="vsfya-preset-art vsfya-preset-art--<?php echo esc_attr( $key ); ?>" aria-hidden="true"><?php echo str_repeat( '<span class="vsfya-pa-card"><span class="vsfya-pa-img"><i></i></span><span class="vsfya-pa-line"></span><span class="vsfya-pa-line vsfya-pa-line--s"></span></span>', 2 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?></span><strong><?php echo esc_html( $info[0] ); ?></strong><small><?php echo esc_html( $info[1] ); ?></small></span>
 							</label>
 						<?php endforeach; ?>
@@ -83,27 +94,82 @@ trait Devenzi_Video_Admin_Design {
 				<?php self::look_group_end( $studio ); ?>
 
 				<?php self::look_group( __( 'Colors', 'screenroom' ), $studio, 'vsfya-design-color' ); ?>
-					<div class="vsfya-row vsfya-row--stack">
-						<span class="vsfya-row-label"><?php self::the_icon( 'palette' ); ?><?php esc_html_e( 'Accent color', 'screenroom' ); ?> <?php self::help( __( 'For the play button, progress and badges. Tip: use the main color of your website.', 'screenroom' ) ); ?></span>
-						<div class="vsfya-swatches">
-							<?php foreach ( $swatches as $hex => $label ) : ?>
-								<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>"></button>
-							<?php endforeach; ?>
-							<label class="vsfya-swatch vsfya-swatch--custom" title="<?php esc_attr_e( 'Pick your own color', 'screenroom' ); ?>">
-								<span class="screen-reader-text"><?php esc_html_e( 'Pick your own color', 'screenroom' ); ?></span>
-								<input type="color" name="<?php echo esc_attr( $opt ); ?>[accent]" value="<?php echo esc_attr( $a['accent'] ); ?>" data-vsfy-accent>
-							</label>
-							<code class="vsfya-hex" data-vsfy-hex><?php echo esc_html( $a['accent'] ); ?></code>
+					<?php // admin.js: "Gradient" shows the preview with the two color slots and the directions; the swatches color the chosen slot. ?>
+					<div class="vsfya-row vsfya-row--stack vsfya-colorbox<?php echo $a['accent2'] ? ' is-grad' : ''; ?>" data-vsfy-colorbox style="--a1:<?php echo esc_attr( $a['accent'] ); ?>;--a2:<?php echo esc_attr( $a['accent2'] ? $a['accent2'] : '#ff2e88' ); ?>">
+						<span class="vsfya-row-label"><?php self::the_icon( 'palette' ); ?><?php esc_html_e( 'Accent color', 'screenroom' ); ?> <?php self::help( __( 'For the play button, buttons and badges. Tip: use the main color of your website. As a gradient, it flows from color 1 to color 2.', 'screenroom' ) ); ?></span>
+						<div class="vsfya-cmodes" role="group" aria-label="<?php esc_attr_e( 'Single color or gradient', 'screenroom' ); ?>">
+							<button type="button" class="vsfya-cmode" data-vsfy-mode="solid" aria-pressed="<?php echo $a['accent2'] ? 'false' : 'true'; ?>">
+								<span class="vsfya-cmode-art vsfya-cmode-art--solid" aria-hidden="true"></span>
+								<strong><?php esc_html_e( 'Single color', 'screenroom' ); ?></strong>
+								<small><?php esc_html_e( 'One color for everything', 'screenroom' ); ?></small>
+							</button>
+							<button type="button" class="vsfya-cmode" data-vsfy-mode="grad" aria-pressed="<?php echo $a['accent2'] ? 'true' : 'false'; ?>">
+								<span class="vsfya-cmode-art vsfya-cmode-art--grad" aria-hidden="true"></span>
+								<strong><?php esc_html_e( 'Gradient', 'screenroom' ); ?></strong>
+								<small><?php esc_html_e( 'Two colors flow into each other', 'screenroom' ); ?></small>
+							</button>
 						</div>
-						<?php $mine_accent = array_values( array_diff( $mine, array_keys( $swatches ) ) ); ?>
-						<div class="vsfya-mine" data-vsfy-mine data-colors="<?php echo esc_attr( wp_json_encode( $mine ) ); ?>"<?php echo $mine_accent ? '' : ' hidden'; ?>>
-							<span class="vsfya-mine-label"><?php esc_html_e( 'Your colors', 'screenroom' ); ?></span>
-							<div class="vsfya-swatches vsfya-swatches--mine" data-vsfy-mine-list>
-								<?php foreach ( $mine_accent as $hex ) : ?>
-									<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $hex ); ?>" aria-label="<?php echo esc_attr( $hex ); ?>"></button>
-								<?php endforeach; ?>
+						<div class="vsfya-cpanel">
+							<div class="vsfya-gpreview">
+								<span class="vsfya-gbar" aria-hidden="true"><i></i></span>
+								<div class="vsfya-slots" data-vsfy-slots>
+									<button type="button" class="vsfya-slot is-on" data-vsfy-slot="1"><i class="vsfya-slot-c vsfya-slot-c--1" aria-hidden="true"></i><span><?php esc_html_e( 'Color 1', 'screenroom' ); ?><code data-vsfy-slot-hex="1"><?php echo esc_html( $a['accent'] ); ?></code></span></button>
+									<button type="button" class="vsfya-slot" data-vsfy-slot="2"><i class="vsfya-slot-c vsfya-slot-c--2" aria-hidden="true"></i><span><?php esc_html_e( 'Color 2', 'screenroom' ); ?><code data-vsfy-slot-hex="2"><?php echo esc_html( $a['accent2'] ? $a['accent2'] : '#ff2e88' ); ?></code></span></button>
+								</div>
+							</div>
+							<div class="vsfya-csec">
+								<p class="vsfya-csec-head">
+									<span class="vsfya-csec-t vsfya-csec-t--solid"><?php esc_html_e( 'Color', 'screenroom' ); ?></span>
+									<span class="vsfya-csec-t vsfya-csec-t--1"><?php esc_html_e( 'Choose color 1', 'screenroom' ); ?></span>
+									<span class="vsfya-csec-t vsfya-csec-t--2"><?php esc_html_e( 'Choose color 2', 'screenroom' ); ?></span>
+									<code class="vsfya-hex" data-vsfy-hex><?php echo esc_html( $a['accent'] ); ?></code>
+								</p>
+								<div class="vsfya-swatches">
+									<?php foreach ( $swatches as $hex => $label ) : ?>
+										<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>"></button>
+									<?php endforeach; ?>
+									<label class="vsfya-swatch vsfya-swatch--custom vsfya-pick-1" title="<?php esc_attr_e( 'Pick your own color', 'screenroom' ); ?>">
+										<span class="screen-reader-text"><?php esc_html_e( 'Pick your own color', 'screenroom' ); ?></span>
+										<input type="color" name="<?php echo esc_attr( $opt ); ?>[accent]" value="<?php echo esc_attr( $a['accent'] ); ?>" data-vsfy-accent>
+									</label>
+									<label class="vsfya-swatch vsfya-swatch--custom vsfya-pick-2" title="<?php esc_attr_e( 'Pick your own color', 'screenroom' ); ?>">
+										<span class="screen-reader-text"><?php esc_html_e( 'Pick your own color', 'screenroom' ); ?></span>
+										<input type="color" value="<?php echo esc_attr( $a['accent2'] ? $a['accent2'] : '#ff2e88' ); ?>" data-vsfy-grad-pick>
+									</label>
+								</div>
+								<?php $mine_accent = array_values( array_diff( $mine, array_keys( $swatches ) ) ); ?>
+								<div class="vsfya-mine" data-vsfy-mine data-colors="<?php echo esc_attr( wp_json_encode( $mine ) ); ?>"<?php echo $mine_accent ? '' : ' hidden'; ?>>
+									<span class="vsfya-mine-label"><?php esc_html_e( 'Your colors', 'screenroom' ); ?></span>
+									<div class="vsfya-swatches vsfya-swatches--mine" data-vsfy-mine-list>
+										<?php foreach ( $mine_accent as $hex ) : ?>
+											<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $hex ); ?>" aria-label="<?php echo esc_attr( $hex ); ?>"></button>
+										<?php endforeach; ?>
+									</div>
+								</div>
+							</div>
+							<div class="vsfya-csec vsfya-dirs">
+								<p class="vsfya-csec-head"><span><?php esc_html_e( 'Direction', 'screenroom' ); ?></span></p>
+								<div class="vsfya-dir-list" role="radiogroup" aria-label="<?php esc_attr_e( 'Direction of the gradient', 'screenroom' ); ?>">
+									<?php
+									$dirs = array(
+										'135'    => __( 'Diagonal', 'screenroom' ),
+										'90'     => __( 'From left', 'screenroom' ),
+										'180'    => __( 'From top', 'screenroom' ),
+										'45'     => __( 'Upwards', 'screenroom' ),
+										'radial' => __( 'Round', 'screenroom' ),
+									);
+									foreach ( $dirs as $value => $label ) :
+										?>
+										<label class="vsfya-dir">
+											<input type="radio" name="<?php echo esc_attr( $opt ); ?>[grad_dir]" value="<?php echo esc_attr( $value ); ?>" <?php checked( (string) $a['grad_dir'], (string) $value ); ?>>
+											<span class="vsfya-dir-art vsfya-dir-art--<?php echo esc_attr( $value ); ?>" aria-hidden="true"></span>
+											<span class="vsfya-dir-name"><?php echo esc_html( $label ); ?></span>
+										</label>
+									<?php endforeach; ?>
+								</div>
 							</div>
 						</div>
+						<input type="text" class="screen-reader-text" tabindex="-1" aria-hidden="true" name="<?php echo esc_attr( $opt ); ?>[accent2]" value="<?php echo esc_attr( $a['accent2'] ); ?>" data-vsfy-grad>
 					</div>
 					<div class="vsfya-row vsfya-row--stack">
 						<span class="vsfya-row-label"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Text color', 'screenroom' ); ?> <?php self::help( __( '“Automatic” takes the text color of your theme, so the gallery fits light and dark pages.', 'screenroom' ) ); ?></span>
@@ -233,7 +299,7 @@ trait Devenzi_Video_Admin_Design {
 							array(
 								'glass'  => __( 'Glass', 'screenroom' ),
 								'white'  => __( 'White', 'screenroom' ),
-								'accent' => __( 'Color', 'screenroom' ),
+								'accent' => __( 'Accent color', 'screenroom' ),
 							),
 							$a['play_style'],
 							__( 'Play button', 'screenroom' ),
@@ -283,12 +349,15 @@ trait Devenzi_Video_Admin_Design {
 						<?php
 						self::pick_tiles(
 							$opt . '[hover]',
-							array(
-								'zoom'  => __( 'Zoom', 'screenroom' ),
-								'drift' => __( 'Drift', 'screenroom' ),
-								'shine' => __( 'Shine', 'screenroom' ),
-								'lift'  => __( 'Lift', 'screenroom' ),
-								'none'  => __( 'Nothing', 'screenroom' ),
+							(array) apply_filters(
+								'devenzi_video_admin_hovers',
+								array(
+									'zoom'  => __( 'Zoom', 'screenroom' ),
+									'drift' => __( 'Drift', 'screenroom' ),
+									'shine' => __( 'Shine', 'screenroom' ),
+									'lift'  => __( 'Lift', 'screenroom' ),
+									'none'  => __( 'Nothing', 'screenroom' ),
+								)
 							),
 							$a['hover'],
 							__( 'On hover', 'screenroom' ),

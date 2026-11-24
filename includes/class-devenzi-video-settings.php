@@ -542,6 +542,8 @@ final class Devenzi_Video_Settings {
 		return array(
 			'preset'     => 'modern',
 			'accent'     => '#0f2d7a',
+			'accent2'    => '', // Second color of a gradient; empty: a plain color.
+			'grad_dir'   => '135', // Gradient direction: an angle, or "radial".
 			'scheme'     => 'auto',
 			'text_color' => '',
 			'radius'     => 14,
@@ -560,11 +562,39 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
+	 * Available style keys.
+	 *
+	 * @return string[]
+	 */
+	public static function preset_keys() {
+		/**
+		 * Filters the available styles. Each becomes the class vsfy--style-{key}.
+		 *
+		 * @param string[] $keys Style keys, "custom" included.
+		 */
+		return (array) apply_filters( 'devenzi_video_presets', self::PRESETS );
+	}
+
+	/**
 	 * Values each preset sets.
 	 *
 	 * @return array
 	 */
 	public static function presets() {
+		/**
+		 * Filters the values each style sets.
+		 *
+		 * @param array $values [ style => [ field => value ] ].
+		 */
+		return (array) apply_filters( 'devenzi_video_preset_values', self::core_presets() );
+	}
+
+	/**
+	 * Values of the built-in styles.
+	 *
+	 * @return array
+	 */
+	private static function core_presets() {
 		return array(
 			'modern'    => array(
 				'radius'     => 14,
@@ -629,6 +659,20 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
+	 * Available hover effects.
+	 *
+	 * @return string[]
+	 */
+	public static function hovers() {
+		/**
+		 * Filters the available hover effects.
+		 *
+		 * @param string[] $hovers Effect keys; each becomes the class vsfy--hover-{key}.
+		 */
+		return (array) apply_filters( 'devenzi_video_hovers', self::HOVERS );
+	}
+
+	/**
 	 * Effective appearance of a gallery: its own look, else the site-wide one.
 	 *
 	 * @param array $g Gallery.
@@ -653,7 +697,7 @@ final class Devenzi_Video_Settings {
 		$in  = (array) $in;
 		$out = null === $base ? self::appearance() : $base;
 
-		$out['preset']     = self::choice( $in, 'preset', self::PRESETS, $out['preset'] );
+		$out['preset']     = self::choice( $in, 'preset', self::preset_keys(), $out['preset'] );
 		$out['scheme']     = self::choice( $in, 'scheme', self::SCHEMES, $out['scheme'] );
 		$out['ratio']      = self::choice( $in, 'ratio', self::RATIOS, $out['ratio'] );
 		$out['card_size']  = self::choice( $in, 'card_size', self::SIZES, $out['card_size'] );
@@ -661,11 +705,16 @@ final class Devenzi_Video_Settings {
 		$out['play_style'] = self::choice( $in, 'play_style', self::PLAYS, $out['play_style'] );
 		$out['play_shape'] = self::choice( $in, 'play_shape', self::SHAPES, $out['play_shape'] );
 		$out['play_icon']  = self::choice( $in, 'play_icon', self::ICONS, $out['play_icon'] );
-		$out['hover']      = self::choice( $in, 'hover', self::HOVERS, $out['hover'] );
+		$out['hover']      = self::choice( $in, 'hover', self::hovers(), $out['hover'] );
 
 		if ( isset( $in['accent'] ) ) {
 			$color         = sanitize_hex_color( $in['accent'] );
 			$out['accent'] = $color ? $color : $out['accent'];
+		}
+		$out['grad_dir'] = self::choice( $in, 'grad_dir', array( '135', '90', '180', '45', 'radial' ), isset( $out['grad_dir'] ) ? (string) $out['grad_dir'] : '135' );
+		if ( isset( $in['accent2'] ) ) {
+			$color          = sanitize_hex_color( $in['accent2'] );
+			$out['accent2'] = $color ? $color : '';
 		}
 		if ( isset( $in['text_color'] ) ) {
 			$color             = sanitize_hex_color( $in['text_color'] );

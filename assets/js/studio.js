@@ -528,6 +528,15 @@
 			note.appendChild( document.createTextNode( L.linkOnly || '' ) );
 			parts.push( note );
 		}
+		// With the title on the image the cards leave the description out (see frontend.css).
+		var descOn = document.querySelector( 'input[type="checkbox"][name$="[show_desc]"]' );
+		if ( descOn && descOn.checked && document.querySelector( '.vsfy--cap-overlay' ) ) {
+			var onImage = document.createElement( 'p' );
+			onImage.className = 'vsfs-shown-note';
+			onImage.innerHTML = ( data.icons || {} ).info || '';
+			onImage.appendChild( document.createTextNode( L.descImage || '' ) );
+			parts.push( onImage );
+		}
 		var sub = switchRow( subscribeField(), L.subscribe );
 		if ( sub ) {
 			sub.classList.add( 'vsfs-sw--solo' );

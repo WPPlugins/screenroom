@@ -2526,13 +2526,13 @@
 				return;
 			}
 			// e.g. gallery[look][accent] (a gallery's own style)
-			var sub = name.match( /^([a-z_]+)\[([a-z_]+)\]\[([a-z_]+)\]$/ );
+			var sub = name.match( /^([a-z_]+)\[([a-z_]+)\]\[([a-z0-9_]+)\]$/ );
 			if ( sub && sub[ 1 ] === prefix ) {
 				out[ sub[ 2 ] ] = out[ sub[ 2 ] ] || {};
 				out[ sub[ 2 ] ][ sub[ 3 ] ] = value;
 				return;
 			}
-			var m = name.match( /^([a-z_]+)\[([a-z_]+)\](\[\])?$/ );
+			var m = name.match( /^([a-z_]+)\[([a-z0-9_]+)\](\[\])?$/ );
 			if ( ! m || m[ 1 ] !== prefix ) {
 				return;
 			}
@@ -3081,16 +3081,89 @@
 			form.dispatchEvent( new Event( 'vsfy-change' ) );
 		};
 
+		// Single color or gradient. A gradient has two color slots; the swatches color the slot that is chosen.
+		var box = $( '[data-vsfy-colorbox]', form );
+		var grad = $( '[data-vsfy-grad]', form );
+		var gradPick = $( '[data-vsfy-grad-pick]', form );
+		var slot = 1;
+		var lastGrad = ( grad && grad.value ) || '#ff2e88';
+		var isGrad = function () {
+			return !! ( grad && grad.value );
+		};
+		var paintBox = function () {
+			if ( ! box ) {
+				return;
+			}
+			var on = isGrad();
+			box.classList.toggle( 'is-grad', on );
+			box.classList.toggle( 'is-slot2', on && 2 === slot );
+			box.style.setProperty( '--a1', accent.value );
+			box.style.setProperty( '--a2', grad.value || lastGrad );
+			$$( '[data-vsfy-mode]', box ).forEach( function ( b ) {
+				b.setAttribute( 'aria-pressed', ( 'grad' === b.getAttribute( 'data-vsfy-mode' ) ) === on ? 'true' : 'false' );
+			} );
+			$$( '[data-vsfy-slot]', box ).forEach( function ( b ) {
+				b.classList.toggle( 'is-on', +b.getAttribute( 'data-vsfy-slot' ) === slot );
+			} );
+			$( '[data-vsfy-slot-hex="1"]', box ).textContent = accent.value;
+			$( '[data-vsfy-slot-hex="2"]', box ).textContent = grad.value || lastGrad;
+		};
+		var setGrad = function ( value ) {
+			grad.value = value;
+			if ( value ) {
+				lastGrad = value;
+				gradPick.value = value;
+			}
+			syncSwatches();
+			grad.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			grad.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			schedule( 50 );
+			form.dispatchEvent( new Event( 'vsfy-change' ) );
+		};
+		if ( box && grad ) {
+			$$( '[data-vsfy-mode]', box ).forEach( function ( b ) {
+				b.addEventListener( 'click', function () {
+					var toGrad = 'grad' === b.getAttribute( 'data-vsfy-mode' );
+					if ( toGrad === isGrad() ) {
+						return;
+					}
+					slot = toGrad ? 2 : 1;
+					setGrad( toGrad ? lastGrad : '' );
+				} );
+			} );
+			$$( '[data-vsfy-slot]', box ).forEach( function ( b ) {
+				b.addEventListener( 'click', function () {
+					slot = +b.getAttribute( 'data-vsfy-slot' );
+					syncSwatches();
+				} );
+			} );
+			gradPick.addEventListener( 'input', function () {
+				grad.value = gradPick.value.toLowerCase();
+				lastGrad = grad.value;
+				syncSwatches();
+				grad.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			} );
+			gradPick.addEventListener( 'change', function () {
+				setGrad( gradPick.value.toLowerCase() );
+			} );
+			accent.addEventListener( 'input', paintBox );
+		}
+
 		var syncSwatches = function () {
-			var value = accent.value.toLowerCase();
+			var second = isGrad() && 2 === slot;
+			var value = ( second ? grad.value : accent.value ).toLowerCase();
 			var known = false;
 			$$( '[data-vsfy-swatch]', form ).forEach( function ( s ) {
 				var on = s.getAttribute( 'data-vsfy-swatch' ) === value;
 				s.classList.toggle( 'is-active', on );
 				known = known || on;
 			} );
-			accent.parentNode.classList.toggle( 'is-active', ! known );
+			accent.parentNode.classList.toggle( 'is-active', ! known && ! second );
+			if ( gradPick ) {
+				gradPick.parentNode.classList.toggle( 'is-active', ! known && second );
+			}
 			hex.textContent = value;
+			paintBox();
 		};
 
 		var setField = function ( name, value ) {
@@ -3123,6 +3196,10 @@
 			}
 			var s = e.target.closest( '[data-vsfy-swatch]' );
 			if ( ! s ) {
+				return;
+			}
+			if ( isGrad() && 2 === slot ) {
+				setGrad( s.getAttribute( 'data-vsfy-swatch' ) );
 				return;
 			}
 			accent.value = s.getAttribute( 'data-vsfy-swatch' );
@@ -3210,9 +3287,11 @@
 			if ( card ) {
 				card.classList.add( 'is-demo' );
 			}
+			root.dispatchEvent( new CustomEvent( 'vsfy:hover-demo', { bubbles: true, detail: { card: card } } ) );
 			hoverTry = {
 				pick: pick,
 				end: function () {
+					root.dispatchEvent( new CustomEvent( 'vsfy:hover-demo', { bubbles: true, detail: { card: null } } ) );
 					root.className = cls;
 					if ( card ) {
 						card.classList.remove( 'is-demo' );
@@ -3250,6 +3329,11 @@
 		// Any manual change turns the preset into "custom".
 		form.addEventListener( 'change', function ( e ) {
 			if ( applying || form.vsfyRestoring || e.target.matches( '[data-vsfy-preset], [data-vsfy-accent]' ) ) {
+				return;
+			}
+			// A style world (Pro) is a look of its own on top of the values: it stays when one value changes.
+			var current = form.querySelector( '[data-vsfy-preset]:checked' );
+			if ( current && current.hasAttribute( 'data-vsfy-preset-keep' ) ) {
 				return;
 			}
 			if ( /\[(radius|play_style|hover|shadow|caption)\]/.test( e.target.name || '' ) ) {

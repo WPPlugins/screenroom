@@ -232,6 +232,7 @@ trait Devenzi_Video_Admin_Ui {
 					'drift' => '<path d="M5 15 15 5M9 5h6v6"/>',
 					'shine' => '<path d="M5.5 17 13 3M10.5 17 15.5 8"/>',
 					'lift'  => '<path d="M10 14V4M6 8l4-4 4 4M5 17h10"/>',
+					'aura'  => '<circle cx="10" cy="10" r="3"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>',
 					'none'  => '<circle cx="10" cy="10" r="6.5"/><path d="m5.4 14.6 9.2-9.2"/>',
 				);
 				$mark  = isset( $marks[ $value ] ) ? '<b class="vsfya-hv-mark"><svg viewBox="0 0 20 20">' . $marks[ $value ] . '</svg></b>' : '';

@@ -126,6 +126,14 @@ final class Devenzi_Video_Render {
 		if ( $a['text_color'] ) {
 			$vars['--vsfy-ink'] = $a['text_color'];
 		}
+		// A second color turns every filled accent surface into a gradient; --vsfy-fill falls back to the accent.
+		if ( ! empty( $a['accent2'] ) ) {
+			$vars['--vsfy-accent-2'] = $a['accent2'];
+			$dir                     = isset( $a['grad_dir'] ) ? (string) $a['grad_dir'] : '135';
+			$vars['--vsfy-fill']     = 'radial' === $dir
+				? 'radial-gradient(circle at 50% 40%, ' . $a['accent'] . ', ' . $a['accent2'] . ')'
+				: 'linear-gradient(' . (int) $dir . 'deg, ' . $a['accent'] . ', ' . $a['accent2'] . ')';
+		}
 
 		$css = '';
 		foreach ( $vars as $name => $value ) {
@@ -312,6 +320,7 @@ final class Devenzi_Video_Render {
 			'vsfy--shape-' . $a['play_shape'],
 			'vsfy--icon-' . $a['play_icon'],
 			'vsfy--hover-' . $a['hover'],
+			'vsfy--style-' . sanitize_html_class( $a['preset'] ),
 			'vsfy--cap-' . ( 'list' === $layout ? 'below' : $a['caption'] ), // List rows always place text beside the image.
 			'vsfy--size-' . $a['card_size'],
 		);

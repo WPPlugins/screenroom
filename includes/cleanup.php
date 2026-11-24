@@ -70,6 +70,9 @@ function devenzi_video_cleanup() {
 		'devenzi_video_pro_stats',
 		'devenzi_video_pro_stats_db',
 		'devenzi_video_paid',
+		'devenzi_video_pages', // Video pages themselves are posts: they stay, as the site's own content.
+		'devenzi_video_pages_map',
+		'devenzi_video_pages_flush',
 	);
 	foreach ( $options as $option ) {
 		delete_option( $option );
@@ -81,8 +84,10 @@ function devenzi_video_cleanup() {
 	}
 
 	global $wpdb;
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drops the plugin's own stats table.
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drops the plugin's own stats tables.
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'devenzi_video_stats' ) );
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'devenzi_video_clicks' ) );
+	// phpcs:enable
 
 	$uploads = wp_upload_dir( null, false );
 	$dir     = trailingslashit( $uploads['basedir'] ) . 'vsfy-thumbs';
