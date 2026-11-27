@@ -133,9 +133,7 @@ trait Devenzi_Video_Admin_Actions {
 				)
 			);
 		}
-		if ( in_array( $layout, Devenzi_Video_Settings::layouts(), true ) ) {
-			$g['layout'] = $layout;
-		}
+		$g = Devenzi_Video_Settings::with_layout( $g, $layout );
 		// Match the front end: after the trial, Pro sources fall back to their free stand-in.
 		$g = Devenzi_Video_Settings::as_shown( $g );
 
@@ -192,16 +190,17 @@ trait Devenzi_Video_Admin_Actions {
 				);
 			}
 		}
-		if ( 'manual' === $g['source'] ) {
-			Devenzi_Video_Feed::fetch_meta( (array) $g['videos'], 10 );
-			Devenzi_Video_Library::lend_stats( (array) $g['videos'] );
+		if ( Devenzi_Video_Sources::single_ids( $g ) ) {
+			Devenzi_Video_Feed::fetch_meta( Devenzi_Video_Sources::single_ids( $g ), 10 );
+			Devenzi_Video_Library::lend_stats( Devenzi_Video_Sources::single_ids( $g ) );
 		}
 
 		$all    = (array) Devenzi_Video_Sources::items( $g, false );
 		$source = array(
 			'ok'    => (bool) $all,
 			'label' => (string) apply_filters( 'devenzi_video_source_title', $key ? Devenzi_Video_Feed::title( $key ) : '', $g ),
-			'count' => count( $all ),
+			// What the source itself brings: the single videos of a channel or playlist are listed next to it.
+			'count' => 'manual' === $g['source'] ? count( $all ) : count( $all ) - count( array_intersect( wp_list_pluck( $all, 'id' ), Devenzi_Video_Sources::single_ids( $g ) ) ),
 			'items' => array(),
 		);
 		// Date and views as far as known (for "Own selection" from the library), so the studio can say what cannot be sorted.
@@ -304,19 +303,42 @@ trait Devenzi_Video_Admin_Actions {
 		}
 		Devenzi_Video_Settings::save_gallery( $slug, $g );
 
-		// Warm the first thumbnails now so visitors never wait for WP-Cron; the rest load in the background.
-		if ( 'saved' === $notice ) {
-			Devenzi_Video_Sources::warm( Devenzi_Video_Settings::gallery( $slug ), self::SAVE_BUDGET );
+		// A switch like "Show dates" changes how the videos look, not which ones there are: such a save neither
+		// downloads pictures nor asks YouTube again, so the studio answers at once.
+		$same_videos = $old && self::video_part( $old ) === self::video_part( $g );
+		if ( ! $same_videos ) {
+			// Warm the first thumbnails now so visitors never wait for WP-Cron; the rest load in the background.
+			if ( 'saved' === $notice ) {
+				Devenzi_Video_Sources::warm( Devenzi_Video_Settings::gallery( $slug ), self::SAVE_BUDGET );
+			}
+			Devenzi_Video_Plugin::refresh_now();
 		}
 		// Page cache purge is deferred to the end of the request.
 		Devenzi_Video_Purge::galleries( array( $slug ) );
-		Devenzi_Video_Plugin::refresh_now();
 
 		return array(
 			'slug'    => $slug,
 			'notice'  => $notice,
 			'message' => $message,
 		);
+	}
+
+	/**
+	 * The part of a gallery that decides which videos it has: everything but the settings known to change only
+	 * how they are shown. A setting this list does not know (an extension's) counts as deciding, to stay safe.
+	 *
+	 * @param array $g Gallery.
+	 * @return array
+	 */
+	private static function video_part( array $g ) {
+		$display = array(
+			'name', 'modified', 'rev', 'layout', 'look_own', 'look', 'captions', 'muted', 'autonext', 'open', 'list',
+			'show_title', 'show_date', 'show_views', 'show_new', 'show_desc', 'show_subscribe',
+			'sub_text', 'sub_icon', 'sub_color', 'sub_shape', 'nav_place', 'nav_style', 'nav_size', 'nav_progress',
+		);
+		$part    = array_diff_key( $g, array_flip( $display ) );
+		ksort( $part );
+		return $part;
 	}
 
 	/**

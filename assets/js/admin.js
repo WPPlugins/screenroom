@@ -2455,11 +2455,21 @@
 		}
 		var key = order && { newest: 'dated', oldest: 'dated', views: 'views' }[ order.value ];
 		var items = lastSource && lastSource.items ? lastSource.items : [];
-		var missing = key && source && 'manual' === source.value && items.some( function ( item ) {
-			return ! item[ key ];
+		// The videos of a channel or playlist bring both; only the ones added by hand can lack them.
+		var list = $( 'textarea[name$="[videos]"]', form );
+		var byHand = list ? list.value : '';
+		var missing = key && source && items.some( function ( item ) {
+			return ! item[ key ] && ( 'manual' === source.value || byHand.indexOf( item.id ) >= 0 );
 		} );
 		note.hidden = ! missing;
 		note.textContent = missing ? ( 'views' === key ? i18n.noViews : i18n.noDate ) || '' : '';
+		// Under the list of videos added by hand: why some show no date or description.
+		var bare = $( '[data-vsfy-singles-bare]', form );
+		if ( bare ) {
+			bare.hidden = ! ( source && items.some( function ( item ) {
+				return ! item.dated && ( 'manual' === source.value || byHand.indexOf( item.id ) >= 0 );
+			} ) );
+		}
 	}
 	form.addEventListener( 'change', function ( e ) {
 		if ( e.target.matches( 'input[name$="[order]"], [data-vsfy-source]' ) ) {
@@ -2491,8 +2501,108 @@
 				rail.hidden = empty;
 			}
 		} );
+		dockFound();
+	}
+	// What YouTube found belongs right under the field it was typed into: the message moves to the field of the
+	// chosen source (or to the end of its panel when that has no field).
+	function dockFound() {
+		var found = $( '[data-vsfy-found]', form );
+		var panel = $$( '[data-vsfy-src-box] > [data-vsfy-panel]', form ).filter( function ( p ) {
+			return ! p.hidden;
+		} )[ 0 ];
+		if ( ! found || ! panel ) {
+			return;
+		}
+		var field = $( '.vsfya-input', panel );
+		if ( field && field.nextElementSibling !== found ) {
+			field.parentNode.insertBefore( found, field.nextSibling );
+		} else if ( ! field && found.parentNode !== panel ) {
+			panel.appendChild( found );
+		}
 	}
 	updatePanels();
+
+	// The source is a state, not three tabs side by side: once the gallery has videos, only the chosen source
+	// shows, with "Change". The three choices come back for changing it, with a word on what that replaces.
+	var srcNow = $( '[data-vsfy-src-now]', form );
+	var srcTiles = $( '[data-vsfy-src-tiles]', form );
+	var srcWarn = $( '[data-vsfy-src-warn]', form );
+	var srcBtn = $( '[data-vsfy-src-change]', form );
+	var srcChoosing = false;
+	function paintSource() {
+		var checked = $( '[data-vsfy-source]:checked', form );
+		if ( ! srcNow || ! srcTiles || ! checked ) {
+			return;
+		}
+		var settled = !! form.getAttribute( 'data-slug' ) || sourceOk;
+		srcNow.hidden = ! settled;
+		srcTiles.hidden = settled && ! srcChoosing;
+		// The field, its help and what was found always stay in view: nothing in the frame goes away.
+		var srcBox = $( '[data-vsfy-src-box]', form );
+		if ( srcBox ) {
+			srcBox.classList.toggle( 'is-settled', settled );
+			srcBox.classList.toggle( 'is-choosing', settled && srcChoosing );
+		}
+		if ( srcWarn ) {
+			srcWarn.hidden = ! ( settled && srcChoosing );
+		}
+		// A channel or playlist first needs its own videos; single videos on top come after that.
+		var singles = $( '[data-vsfy-singles]', form );
+		if ( singles ) {
+			singles.classList.toggle( 'is-waiting', ! settled && 'manual' !== checked.value );
+		}
+		if ( ! settled ) {
+			return;
+		}
+		var tile = checked.closest( 'label' );
+		var ic = $( '.vsfya-tile-ic', tile );
+		$( '[data-vsfy-src-ic]', srcNow ).innerHTML = ic ? ic.innerHTML : '';
+		// While choosing, the three tiles below name the sources: the line only says what is being done.
+		$( '[data-vsfy-src-name]', srcNow ).textContent = srcChoosing ? i18n.srcPick || '' : $( 'strong', tile ).textContent;
+		var what = '';
+		if ( lastSource && lastSource.ok ) {
+			what = 'manual' === checked.value
+				? ( 1 === lastSource.count ? i18n.srcOne || '' : i18n.srcMany || '' ).replace( '%d', lastSource.count )
+				: lastSource.label || '';
+		}
+		$( '[data-vsfy-src-what]', srcNow ).textContent = srcChoosing ? '' : what || $( 'small', tile ).textContent;
+		if ( srcBtn ) {
+			srcBtn.textContent = srcChoosing ? i18n.srcCancel || 'Cancel' : i18n.srcChange || 'Change';
+			srcBtn.setAttribute( 'aria-expanded', srcChoosing ? 'true' : 'false' );
+		}
+	}
+	if ( srcBtn ) {
+		srcBtn.addEventListener( 'click', function () {
+			srcChoosing = ! srcChoosing;
+			paintSource();
+			var checked = $( '[data-vsfy-source]:checked', form );
+			if ( srcChoosing && checked ) {
+				checked.focus();
+			}
+		} );
+	}
+	// Picking the source that is chosen already is an answer too: the choices close.
+	if ( srcTiles ) {
+		srcTiles.addEventListener( 'click', function ( e ) {
+			if ( srcChoosing && e.target.closest( 'label' ) ) {
+				setTimeout( function () {
+					if ( srcChoosing ) {
+						srcChoosing = false;
+						paintSource();
+					}
+				}, 0 );
+			}
+		} );
+	}
+	form.addEventListener( 'change', function ( e ) {
+		if ( e.target.matches( '[data-vsfy-source]' ) ) {
+			// The answer about the old source no longer describes this one.
+			lastSource = null;
+			srcChoosing = false;
+			paintSource();
+		}
+	} );
+	paintSource();
 
 	var handleHint = $( '[data-vsfy-handle-hint]', form );
 	function isHandle( value ) {
@@ -2662,6 +2772,10 @@
 	function pointAt( el ) {
 		if ( ! el ) {
 			return;
+		}
+		// What is pointed at may sit in a closed "More …" fold (2.8.0): open it first.
+		for ( var fold = el.closest( 'details:not([open])' ); fold; fold = fold.parentElement && fold.parentElement.closest( 'details:not([open])' ) ) {
+			fold.open = true;
 		}
 		var box = el.closest( '.vsfs-scroll' );
 		if ( box ) {
@@ -3029,6 +3143,7 @@
 		} );
 	}
 
+	var dimTimer = 0;
 	function refreshPreview() {
 		if ( ! preview ) {
 			return;
@@ -3057,7 +3172,12 @@
 			controller.abort();
 		}
 		controller = typeof AbortController === 'function' ? new AbortController() : null;
-		preview.classList.add( 'is-loading' );
+		// Not "is-loading": the gallery's own stylesheet turns the play button of a loading card into a spinner.
+		// Dimmed only when the answer takes a moment, so a quick switch does not flicker.
+		clearTimeout( dimTimer );
+		dimTimer = setTimeout( function () {
+			preview.classList.add( 'is-refreshing' );
+		}, 300 );
 		if ( ! preview.children.length ) {
 			message( i18n.loading, 'loading' );
 		}
@@ -3072,7 +3192,34 @@
 			return res.json();
 		} ).then( function ( res ) {
 			if ( res && res.html ) {
+				// The pictures that are already painted move into the new preview, so a switch does not make every
+				// thumbnail blink while the browser loads and decodes it again.
+				var painted = {};
+				$$( 'img', preview ).forEach( function ( img ) {
+					var src = img.getAttribute( 'src' );
+					if ( src && img.complete && img.naturalWidth ) {
+						( painted[ src ] = painted[ src ] || [] ).push( img );
+					}
+				} );
 				preview.innerHTML = res.html;
+				$$( 'img', preview ).forEach( function ( img ) {
+					var old = ( painted[ img.getAttribute( 'src' ) ] || [] ).shift();
+					if ( ! old ) {
+						return;
+					}
+					// The new markup decides every attribute; only the decoded picture is kept.
+					Array.prototype.slice.call( old.attributes ).forEach( function ( a ) {
+						if ( ! img.hasAttribute( a.name ) ) {
+							old.removeAttribute( a.name );
+						}
+					} );
+					Array.prototype.slice.call( img.attributes ).forEach( function ( a ) {
+						if ( old.getAttribute( a.name ) !== a.value ) {
+							old.setAttribute( a.name, a.value );
+						}
+					} );
+					img.parentNode.replaceChild( old, img );
+				} );
 				if ( window.DevenziVideo ) {
 					window.DevenziVideo.init( preview );
 				}
@@ -3092,12 +3239,15 @@
 				document.dispatchEvent( new CustomEvent( 'vsfy:source', { detail: ( res && res.source ) || null } ) );
 				lastSource = ( res && res.source ) || null;
 				orderNote();
+				paintSource();
 			}
-			preview.classList.remove( 'is-loading' );
+			clearTimeout( dimTimer );
+			preview.classList.remove( 'is-refreshing' );
 		} ).catch( function ( err ) {
 			if ( ! err || err.name !== 'AbortError' ) {
 				message( i18n.error, 'warn' );
-				preview.classList.remove( 'is-loading' );
+				clearTimeout( dimTimer );
+				preview.classList.remove( 'is-refreshing' );
 			}
 		} );
 	}
@@ -3123,6 +3273,13 @@
 		}
 	} );
 	form.addEventListener( 'change', function ( e ) {
+		// The compact list starts with the description on (it is most of a row); the switch turns it off again.
+		if ( /\[layout\]$/.test( e.target.name || '' ) && 'list' === e.target.value && e.target.checked ) {
+			var desc = $( 'input[type=checkbox][name$="[show_desc]"]', form );
+			if ( desc && ! desc.checked ) {
+				desc.checked = true;
+			}
+		}
 		markDirty( 400 );
 		changed = e.target.name || '';
 		if ( e.target.matches( '[data-vsfy-source]' ) ) {

@@ -136,7 +136,7 @@ trait Devenzi_Video_Admin_Library {
 		}
 		$own = array();
 		foreach ( $galleries as $slug => $g ) {
-			if ( 'manual' === $g['source'] ) {
+			if ( in_array( $g['source'], Devenzi_Video_Settings::SINGLE_SOURCES, true ) ) {
 				$own[] = array(
 					'slug'  => $slug,
 					'name'  => $g['name'] ? $g['name'] : $slug,
@@ -389,8 +389,8 @@ trait Devenzi_Video_Admin_Library {
 			case 'add':
 				$slug = sanitize_key( (string) $request->get_param( 'slug' ) );
 				$g    = Devenzi_Video_Settings::gallery( $slug );
-				if ( ! $g || 'manual' !== $g['source'] ) {
-					return new WP_Error( 'devenzi_video_gallery', __( 'Videos can only be added to a gallery with “Own selection”.', 'screenroom' ), array( 'status' => 400 ) );
+				if ( ! $g || ! in_array( $g['source'], Devenzi_Video_Settings::SINGLE_SOURCES, true ) ) {
+					return new WP_Error( 'devenzi_video_gallery', __( 'Videos cannot be added to this kind of gallery.', 'screenroom' ), array( 'status' => 400 ) );
 				}
 				$new = array_values( array_diff( $ids, (array) $g['videos'] ) );
 				// A hand-picked list holds MAX_MANUAL videos; what does not fit is named, not dropped silently.

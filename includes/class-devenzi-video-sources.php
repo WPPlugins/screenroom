@@ -85,28 +85,11 @@ final class Devenzi_Video_Sources {
 			if ( false === $custom ) {
 				return null;
 			}
-			return $filtered ? array_slice( self::order( self::filter( (array) $custom, $g ), $g ), 0, max( 1, (int) $g['count'] ) ) : (array) $custom;
+			return self::with_singles( (array) $custom, $g, $filtered );
 		}
 
 		if ( 'manual' === $g['source'] ) {
-			$items  = array();
-			$hidden = array_flip( Devenzi_Video_Library::hidden() );
-			foreach ( (array) $g['videos'] as $id ) {
-				$meta = Devenzi_Video_Feed::meta( $id );
-				if ( ! empty( $meta['unavailable'] ) || ( $filtered && isset( $hidden[ $id ] ) ) ) {
-					continue;
-				}
-				$items[] = array(
-					'id'        => $id,
-					'title'     => isset( $meta['title'] ) ? $meta['title'] : '',
-					// Known when the video was in one of the site's channel or playlist feeds (see Library::lend_stats()).
-					'published' => isset( $meta['sort_published'] ) ? (int) $meta['sort_published'] : 0,
-					'short'     => false,
-					'views'     => isset( $meta['sort_views'] ) ? (int) $meta['sort_views'] : 0,
-					'desc'      => isset( $meta['desc'] ) ? (string) $meta['desc'] : '',
-					'start'     => isset( $g['starts'][ $id ] ) ? (int) $g['starts'][ $id ] : 0,
-				);
-			}
+			$items = self::single_items( $g, $filtered );
 			// "count" only limits feeds; manual lists show every video.
 			return $filtered ? self::order( $items, $g ) : $items;
 		}
@@ -117,10 +100,83 @@ final class Devenzi_Video_Sources {
 		}
 
 		$items = Devenzi_Video_Feed::cached( $key );
-		if ( null === $items || ! $filtered ) {
+		if ( null === $items ) {
 			return $items;
 		}
-		return array_slice( self::order( self::filter( $items, $g ), $g ), 0, max( 1, (int) $g['count'] ) );
+		return self::with_singles( $items, $g, $filtered );
+	}
+
+	/**
+	 * Video IDs added to a gallery one by one: all of "Own selection", and the single videos a channel or
+	 * playlist gallery shows on top of its source.
+	 *
+	 * @param array $g Gallery.
+	 * @return string[]
+	 */
+	public static function single_ids( array $g ) {
+		if ( ! in_array( $g['source'] ?? '', Devenzi_Video_Settings::SINGLE_SOURCES, true ) ) {
+			return array();
+		}
+		return array_values( array_filter( (array) ( $g['videos'] ?? array() ), 'is_string' ) );
+	}
+
+	/**
+	 * The single videos of a gallery as items; they only bring what the video meta cache knows.
+	 *
+	 * @param array $g        Gallery.
+	 * @param bool  $filtered Leave out videos hidden everywhere.
+	 * @return array
+	 */
+	private static function single_items( array $g, $filtered ) {
+		$items  = array();
+		$hidden = array_flip( Devenzi_Video_Library::hidden() );
+		foreach ( self::single_ids( $g ) as $id ) {
+			$meta = Devenzi_Video_Feed::meta( $id );
+			if ( ! empty( $meta['unavailable'] ) || ( $filtered && isset( $hidden[ $id ] ) ) ) {
+				continue;
+			}
+			$items[] = array(
+				'id'        => $id,
+				'title'     => isset( $meta['title'] ) ? $meta['title'] : '',
+				// Known when the video was in one of the site's channel or playlist feeds (see Library::lend_stats()).
+				'published' => isset( $meta['sort_published'] ) ? (int) $meta['sort_published'] : 0,
+				'short'     => false,
+				'views'     => isset( $meta['sort_views'] ) ? (int) $meta['sort_views'] : 0,
+				'desc'      => isset( $meta['desc'] ) ? (string) $meta['desc'] : '',
+				'start'     => isset( $g['starts'][ $id ] ) ? (int) $g['starts'][ $id ] : 0,
+			);
+		}
+		return $items;
+	}
+
+	/**
+	 * The videos of a source with the gallery's single videos in front. The word filters and "hide in this
+	 * gallery" only reach the source: a video added by hand was picked on purpose. A video that is in both
+	 * shows once, as the single one. With "As in the source" the single videos stay first; any other order
+	 * sorts them with the rest. "Number of videos" counts them all.
+	 *
+	 * @param array $feed     Videos of the source.
+	 * @param array $g        Gallery.
+	 * @param bool  $filtered Apply filters, order and the number of videos.
+	 * @return array
+	 */
+	private static function with_singles( array $feed, array $g, $filtered ) {
+		$singles = self::single_items( $g, $filtered );
+		if ( $singles ) {
+			$taken = array_flip( wp_list_pluck( $singles, 'id' ) );
+			$feed  = array_values(
+				array_filter(
+					$feed,
+					static function ( $item ) use ( $taken ) {
+						return ! isset( $taken[ $item['id'] ] );
+					}
+				)
+			);
+		}
+		if ( ! $filtered ) {
+			return array_merge( $singles, $feed );
+		}
+		return array_slice( self::order( array_merge( $singles, self::filter( $feed, $g ) ), $g ), 0, max( 1, (int) $g['count'] ) );
 	}
 
 	/**
@@ -291,8 +347,9 @@ final class Devenzi_Video_Sources {
 		$keys      = self::feed_keys( $galleries );
 
 		foreach ( $galleries as $g ) {
-			if ( ! self::feed_key( $g ) && 'manual' === $g['source'] ) {
-				Devenzi_Video_Feed::fetch_meta( (array) $g['videos'] );
+			// Titles of the videos added one by one ("Own selection", and the single videos of a channel or playlist).
+			if ( self::single_ids( $g ) ) {
+				Devenzi_Video_Feed::fetch_meta( self::single_ids( $g ) );
 			}
 		}
 
@@ -317,8 +374,8 @@ final class Devenzi_Video_Sources {
 		Devenzi_Video_Library::remember();
 		// Date and views for sorting "Own selection", from what the feeds told the library.
 		foreach ( $galleries as $g ) {
-			if ( 'manual' === $g['source'] ) {
-				Devenzi_Video_Library::lend_stats( (array) $g['videos'] );
+			if ( self::single_ids( $g ) ) {
+				Devenzi_Video_Library::lend_stats( self::single_ids( $g ) );
 			}
 		}
 

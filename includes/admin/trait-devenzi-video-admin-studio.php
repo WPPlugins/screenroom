@@ -101,10 +101,13 @@ trait Devenzi_Video_Admin_Studio {
 	 * @param string $icon  Icon name.
 	 * @param string $title Title.
 	 * @param string $sub   Subtitle.
+	 * @param string $guide    Anchor of the guide on the help page, or ''.
+	 * @param bool   $optional Marks a section that can be left as it is.
+	 * @param string $panel    Sources this heading is for (data-vsfy-panel), or '' for all.
 	 */
-	private static function studio_sh( $icon, $title, $sub, $guide = '' ) {
+	private static function studio_sh( $icon, $title, $sub, $guide = '', $optional = false, $panel = '' ) {
 		?>
-		<div class="vsfs-sh"><span class="vsfs-sh-ic"><?php self::the_icon( $icon ); ?></span><div><h3><?php echo esc_html( $title ); ?></h3><small><?php echo esc_html( $sub ); ?></small></div>
+		<div class="vsfs-sh"<?php echo $panel ? ' data-vsfy-panel="' . esc_attr( $panel ) . '"' : ''; ?>><span class="vsfs-sh-ic"><?php self::the_icon( $icon ); ?></span><div><h3><?php echo esc_html( $title ); ?><?php if ( $optional ) : ?> <em class="vsfs-opt"><?php esc_html_e( 'optional', 'screenroom' ); ?></em><?php endif; ?></h3><small><?php echo esc_html( $sub ); ?></small></div>
 			<?php if ( $guide ) : ?>
 				<a class="vsfs-sh-guide" href="<?php echo esc_url( self::url( 'help' ) . '#vsfya-guide-' . $guide ); ?>" target="_blank" rel="noopener" title="<?php esc_attr_e( 'How it works – the guide opens in a new tab', 'screenroom' ); ?>"><?php self::the_icon( 'help' ); ?><span class="screen-reader-text"><?php esc_html_e( 'How it works – the guide opens in a new tab', 'screenroom' ); ?></span></a>
 			<?php endif; ?>
@@ -185,7 +188,7 @@ trait Devenzi_Video_Admin_Studio {
 	 * @param string $field ID of the field the title labels, or ''.
 	 * @param string $tip   Optional longer explanation, shown in a "?" bubble next to the title.
 	 */
-	private static function studio_fh( $icon, $title, $desc, $field = '', $tip = '' ) {
+	private static function studio_fh( $icon, $title, $desc, $field = '', $tip = '', array $link = array() ) {
 		?>
 		<div class="vsfs-fh">
 			<span class="vsfya-set-ic"><?php self::the_icon( $icon ); ?></span>
@@ -199,6 +202,10 @@ trait Devenzi_Video_Admin_Studio {
 				<?php
 				if ( $tip ) {
 					self::help( $tip );
+				}
+				// A link that belongs to the field, at the right of its title: [ url, label, what it does ].
+				if ( $link ) {
+					printf( '<a class="vsfya-fh-link" href="%1$s" target="_blank" rel="noopener" title="%3$s">%2$s <span aria-hidden="true">↗</span></a>', esc_url( $link[0] ), esc_html( $link[1] ), esc_attr( $link[2] ) );
 				}
 				?>
 				</span>
@@ -320,16 +327,16 @@ trait Devenzi_Video_Admin_Studio {
 					'quote'      => __( 'Edit the quote', 'screenroom' ),
 					'look'       => __( 'Shared style under “Design”', 'screenroom' ),
 					'ownLook'    => __( 'Give this gallery its own style', 'screenroom' ),
-					'moreLook'   => __( 'Colors and shapes', 'screenroom' ),
+					'moreLook'   => __( 'Cards and effects', 'screenroom' ),
 					'showAll'    => __( 'Shown with every video', 'screenroom' ),
 					'thisVideo'  => __( 'Only this video', 'screenroom' ),
-					'lookGo'     => __( 'Change corners, colors and play button', 'screenroom' ),
+					'lookGo'     => __( 'Change corners and play button', 'screenroom' ),
 					'resetDone'  => __( 'Back to the defaults.', 'screenroom' ),
 					'linkOnly'   => __( 'Videos added only by link bring just their title. Date, views and description appear for videos that are also in one of your channels or playlists.', 'screenroom' ),
 					'descImage'  => __( 'With the title on the image, the cards leave the description out, so the picture stays free.', 'screenroom' ),
 					'resetShort' => __( 'Reset', 'screenroom' ),
 					'resetHere'  => __( 'Put what you see here back to the defaults', 'screenroom' ),
-					'lookLine'   => __( 'Opens “Colors and shapes” on the right.', 'screenroom' ),
+					'lookLine'   => __( 'Opens “Cards and effects” on the right.', 'screenroom' ),
 					'hideLine'   => __( 'Stays out of this gallery. Bring it back under “Filter”.', 'screenroom' ),
 					'quoteLine'  => __( 'The quote shown with this video.', 'screenroom' ),
 					'youtubeLine' => __( 'Opens the video in a new tab.', 'screenroom' ),
@@ -351,18 +358,43 @@ trait Devenzi_Video_Admin_Studio {
 					'undone'     => __( 'Undone', 'screenroom' ),
 					'redone'     => __( 'Redone', 'screenroom' ),
 					'panelWidth' => __( 'Drag to change the width – double-click: back to normal', 'screenroom' ),
+					// The step-by-step guide of a new gallery (studio.js).
+					'guideTag'   => __( 'Step by step', 'screenroom' ),
+					'guideAll'   => __( 'Show all settings', 'screenroom' ),
+					'guide1'     => __( 'Videos', 'screenroom' ),
+					'guide2'     => __( 'Look', 'screenroom' ),
+					'guide3'     => __( 'On a page', 'screenroom' ),
+					'guideNext'  => __( 'Next', 'screenroom' ),
+					'guideBack'  => __( 'Back', 'screenroom' ),
+					'guideDone'  => __( 'Done', 'screenroom' ),
+					'g1Title'    => __( 'Which videos should play?', 'screenroom' ),
+					'g1Text'     => __( 'Paste a link from YouTube into the field in the preview: your channel, a playlist or a single video. Your videos appear right away.', 'screenroom' ),
+					'g1Wait'     => __( 'Waiting for a link …', 'screenroom' ),
+					'g1Help'     => __( 'Show me where to find the channel ID', 'screenroom' ),
+					/* translators: %d: number of videos. */
+					'guideCount' => __( '%d videos in the preview.', 'screenroom' ),
+					'g2Title'    => __( 'How should it look?', 'screenroom' ),
+					'g2Text'     => __( 'Every click shows in the preview at once. You can change all of it later.', 'screenroom' ),
+					'gLayout'    => __( 'Layout', 'screenroom' ),
+					'gStyle'     => __( 'Style', 'screenroom' ),
+					'gColor'     => __( 'Color', 'screenroom' ),
+					'g3Title'    => __( 'Put it on your website', 'screenroom' ),
+					'g3Text'     => __( 'Your gallery is saved. Its name is at the top – change it if you like. Then put it on a page:', 'screenroom' ),
+					'g3Embed'    => __( 'Your gallery is saved. Click “Done” and it goes into your page.', 'screenroom' ),
+					'guideDoneToast' => __( 'Done! Titles, playback and extras wait in the panels on the left and right.', 'screenroom' ),
 				),
 			)
 		);
 
 		$topics = array(
-			'layout'   => array( 'grid', __( 'Layout', 'screenroom' ), __( 'How the videos are arranged', 'screenroom' ) ),
-			'look'     => array( 'palette', __( 'Colors and shapes', 'screenroom' ), __( 'Color, corners, play button, effects', 'screenroom' ) ),
+			'layout'   => array( 'grid', __( 'Layout and style', 'screenroom' ), __( 'Arrangement, style and color', 'screenroom' ) ),
+			'look'     => array( 'palette', __( 'Cards and effects', 'screenroom' ), __( 'Corners, play button, hover', 'screenroom' ) ),
 			'shown'    => array( 'eye', __( 'What is shown', 'screenroom' ), __( 'Titles, dates, badges, description', 'screenroom' ) ),
 			'playback' => array( 'play', __( 'Playback', 'screenroom' ), __( 'What happens on a click', 'screenroom' ) ),
 			'extras'   => array( 'sparkle', __( 'Extras', 'screenroom' ), __( 'More for your visitors', 'screenroom' ) ),
 		);
 		$name   = $g['name'] ? $g['name'] : __( 'New gallery', 'screenroom' );
+		$look   = Devenzi_Video_Settings::appearance_for( array_merge( $g, array( 'look_own' => 1 ) ) );
 		?>
 		<!doctype html>
 <html <?php language_attributes(); ?>>
@@ -460,44 +492,36 @@ trait Devenzi_Video_Admin_Studio {
 			<section class="vsfs-sect" data-topic="layout">
 				<?php self::studio_sh( $topics['layout'][0], $topics['layout'][1], $topics['layout'][2], 'layout' ); ?>
 				<?php self::editor_layout( $g, $n ); ?>
+				<?php // Style and color right under the layout: the two choices that change the most. ?>
+				<div class="vsfs-look vsfs-look--quick">
+					<?php self::appearance_fields( $look, $n . '[look]', true, 'quick' ); ?>
+				</div>
+				<?php // "Shared or own style" is no question up front: changing a style field gives the gallery its own (studio.js). ?>
+				<div class="vsfs-look-mode">
+					<input type="radio" class="screen-reader-text" tabindex="-1" aria-hidden="true" name="<?php echo esc_attr( $n ); ?>[look_own]" value="0" <?php checked( empty( $g['look_own'] ) ); ?>>
+					<input type="radio" class="screen-reader-text" tabindex="-1" aria-hidden="true" name="<?php echo esc_attr( $n ); ?>[look_own]" value="1" <?php checked( ! empty( $g['look_own'] ) ); ?>>
+					<p class="vsfs-look-line is-shared"><?php self::the_icon( 'home' ); ?><span><?php esc_html_e( 'Uses the shared style of all galleries.', 'screenroom' ); ?> <a href="<?php echo esc_url( self::url( 'appearance' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Change it under Design', 'screenroom' ); ?></a></span></p>
+					<p class="vsfs-look-line is-own"><?php self::the_icon( 'palette' ); ?><span><?php esc_html_e( 'This gallery has a style of its own.', 'screenroom' ); ?> <button type="button" data-vsfs-look-shared><?php esc_html_e( 'Use the shared style again', 'screenroom' ); ?></button></span></p>
+				</div>
 			</section>
 			<section class="vsfs-sect" data-topic="look">
-				<?php self::studio_sh( $topics['look'][0], $topics['look'][1], $topics['look'][2], 'style' ); ?>
-				<div class="vsfs-field vsfs-look-mode">
-					<?php self::studio_fh( 'palette', __( 'Style of this gallery', 'screenroom' ), __( 'The same for all galleries, or its own.', 'screenroom' ), '', __( 'Color, corners, play button and effects. “Shared style” is the style under Screenroom → Design, the same for every gallery without a style of its own. Change anything below and this gallery gets a style of its own. Titles, dates and the like are under “What is shown”.', 'screenroom' ) ); ?>
-					<?php
-					self::segmented(
-						$n . '[look_own]',
-						array(
-							'0' => __( 'Shared style', 'screenroom' ),
-							'1' => __( 'Its own style', 'screenroom' ),
-						),
-						empty( $g['look_own'] ) ? '0' : '1',
-						__( 'Style of this gallery', 'screenroom' ),
-						array(
-							'0' => 'home',
-							'1' => 'palette',
-						),
-						'fill'
-					);
-					?>
-				</div>
-				<?php // Always visible: changing a value switches to "Its own style" (studio.js). ?>
+				<?php self::studio_sh( $topics['look'][0], $topics['look'][1], $topics['look'][2], 'style', true ); ?>
+				<?php // Changing a value here gives the gallery a style of its own (studio.js); the line under "Layout and style" says which. ?>
 				<div class="vsfs-look">
 					<input type="hidden" name="<?php echo esc_attr( $n ); ?>[look][_toggles]" value="1">
-					<?php self::appearance_fields( Devenzi_Video_Settings::appearance_for( array_merge( $g, array( 'look_own' => 1 ) ) ), $n . '[look]', true ); ?>
+					<?php self::appearance_fields( $look, $n . '[look]', true, 'rest' ); ?>
 				</div>
 			</section>
 			<section class="vsfs-sect" data-topic="shown">
-				<?php self::studio_sh( $topics['shown'][0], $topics['shown'][1], $topics['shown'][2] ); ?>
+				<?php self::studio_sh( $topics['shown'][0], $topics['shown'][1], $topics['shown'][2], '', true ); ?>
 				<?php self::editor_shown( $g, $n ); ?>
 			</section>
 			<section class="vsfs-sect" data-topic="playback">
 				<?php self::studio_sh( $topics['playback'][0], $topics['playback'][1], $topics['playback'][2] ); ?>
-				<?php self::editor_playback( $g, $n ); ?>
+				<?php self::editor_playback( $g, $n, $look ); ?>
 			</section>
 			<section class="vsfs-sect" data-topic="extras">
-				<?php self::studio_sh( $topics['extras'][0], $topics['extras'][1], $topics['extras'][2] ); ?>
+				<?php self::studio_sh( $topics['extras'][0], $topics['extras'][1], $topics['extras'][2], '', true ); ?>
 				<?php self::editor_extras( $g, $n ); ?>
 			</section>
 		</div>

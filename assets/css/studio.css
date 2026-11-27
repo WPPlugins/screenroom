@@ -50,11 +50,14 @@ body.vsfs-body {
 .vsfs .vsfs-btn {
 	display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 0; border-radius: 14px;
 	background: #fff; color: var(--dz-ink); font: inherit; font-weight: 650; cursor: pointer; box-shadow: var(--dz-schwebe);
-	transition: transform .15s;
+	transition: transform .12s;
 }
-.vsfs .vsfs-btn:hover { transform: translateY(-1px); }
+.vsfs .vsfs-btn:active { transform: scale(.97); }
 .vsfs .vsfs-btn[aria-expanded="true"] { background: var(--dz-ink); color: #fff; }
-.vsfs .vsfs-btn--done { background: linear-gradient(135deg, var(--dz-accent), #3d5bb0); color: #fff; }
+/* "Done" is the main button: navy, a lighter bar runs through on hover. */
+.vsfs .vsfs-btn--done { position: relative; isolation: isolate; overflow: hidden; background: var(--dz-fill); color: #fff; }
+.vsfs .vsfs-btn--done::before { content: ""; position: absolute; z-index: -1; inset: 0 -14px; background: var(--dz-fill-hover); transform: translateX(-105%) skewX(-16deg); transition: transform .26s cubic-bezier(.4, 0, .6, 1); }
+.vsfs .vsfs-btn--done:not(:disabled):is(:hover, :focus-visible)::before { transform: translateX(0) skewX(-16deg); transition: transform .38s cubic-bezier(.2, .8, .2, 1); }
 .vsfs .vsfs-btn--done:disabled { opacity: .6; cursor: progress; transform: none; }
 .vsfs .vsfs-dock button:disabled { opacity: .35; cursor: default; background: transparent; }
 .vsfs-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: min(480px, calc(100vw - 28px)); padding: 18px 20px; }
@@ -292,7 +295,7 @@ body.is-trying .vsfs .vsfs-page { container-type: inline-size; }
 	position: relative; display: flex; flex-direction: column; gap: 6px; padding: 5px 5px 7px; border: 0; border-radius: 12px;
 	background: var(--dz-sunken); font: inherit; text-align: center; cursor: pointer; transition: background .15s, box-shadow .15s, transform .15s cubic-bezier(.2, .8, .2, 1);
 }
-.vsfs .vsfs-tile:hover { background: #fff; box-shadow: var(--dz-tief); transform: translateY(-1px); }
+.vsfs .vsfs-tile:hover { background: #fff; box-shadow: var(--dz-tief); }
 .vsfs .vsfs-tile[aria-pressed="true"] { background: #fff; box-shadow: inset 0 0 0 2px var(--dz-ink); }
 .vsfs .vsfs-tile[aria-pressed="true"]::after {
 	content: ""; position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 50%;
@@ -399,7 +402,7 @@ body.is-trying .vsfs .vsfs-page { container-type: inline-size; }
 .vsfs .vsfs-sw[aria-checked="true"] .vsfya-icon { color: var(--dz-accent); }
 .vsfs-sw-track { position: relative; width: 26px; height: 15px; border-radius: 999px; background: var(--dz-sunken-2); transition: background .15s; }
 .vsfs-sw-track i { position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .25); transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
-.vsfs-sw[aria-checked="true"] .vsfs-sw-track { background: var(--dz-accent); }
+.vsfs-sw[aria-checked="true"] .vsfs-sw-track { background: var(--dz-on); }
 .vsfs-sw[aria-checked="true"] .vsfs-sw-track i { transform: translateX(11px); }
 .vsfs .vsfs-sw--solo { margin-top: 8px; margin-left: 122px; }
 
@@ -409,7 +412,7 @@ body.is-trying .vsfs .vsfs-page { container-type: inline-size; }
 	display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 0; border-radius: 12px;
 	background: var(--dz-sunken); color: var(--dz-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background .15s, box-shadow .15s, transform .15s;
 }
-.vsfs .vsfs-card:hover { background: #fff; box-shadow: var(--dz-tief); transform: translateY(-1px); color: var(--dz-ink); }
+.vsfs .vsfs-card:hover { background: #fff; box-shadow: var(--dz-tief); color: var(--dz-ink); }
 .vsfs-card-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #fff; color: var(--dz-ink-2); box-shadow: var(--dz-hauch); }
 .vsfs-card-ic .vsfya-icon { width: 16px; height: 16px; }
 .vsfs .vsfs-card:hover .vsfs-card-ic { color: var(--dz-accent); }
@@ -483,3 +486,69 @@ body.is-trying .vsfs .vsfs-page .vsfya-preview-inner { max-width: calc(var(--vsf
 	.vsfs-titlebar { max-width: calc(var(--vsfs-lw, 340px) + 14px + (100% - var(--vsfs-lw, 340px) - var(--vsfs-rw, 410px) - 28px) / 2 - 130px); }
 	body.is-trying .vsfs-mode { left: 50%; }
 }
+
+/* Step by step (2.7.0): a new gallery starts with a guide in place of the panels – videos, look, on a page. */
+.vsfs-guide { display: none; }
+body.is-guided .vsfs-guide { display: flex; flex-direction: column; grid-column: 1; grid-row: 2 / 4; min-height: 0; }
+body.is-guided .vsfs-left, body.is-guided .vsfs-right, body.is-guided .vsfs-mode, body.is-guided .vsfs-embedwrap, body.is-guided .vsfs-outline { display: none !important; }
+@media (min-width: 981px) {
+	body.is-guided .vsfy-admin.vsfs { grid-template-columns: 380px minmax(0, 1fr) 0; column-gap: 14px; }
+}
+.vsfs-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px 0; }
+.vsfs-guide-tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dz-ink-3); }
+.vsfs .vsfs-guide-all { padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--dz-ink-2); font: 600 12.5px/1.3 var(--dz-font); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.vsfs .vsfs-guide-all:hover { background: var(--dz-sunken); color: var(--dz-ink); }
+.vsfs-guide-steps { display: flex; gap: 6px; margin: 12px 20px 0; padding: 0; list-style: none; }
+.vsfs-guide-steps li { flex: 1 1 0; margin: 0; }
+.vsfs .vsfs-guide-steps button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 8px; border: 0; border-radius: 10px; background: var(--dz-sunken); color: var(--dz-ink-2); font: 600 12.5px/1.2 var(--dz-font); cursor: pointer; text-align: left; }
+.vsfs .vsfs-guide-steps button:disabled { cursor: default; opacity: .55; }
+.vsfs-guide-steps b, .vsfs-guide-steps i { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--dz-ink-2); font-size: 11px; font-style: normal; }
+.vsfs-guide-steps i { display: none; background: #d9f3e3; color: #12804a; }
+.vsfs-guide-steps i svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.vsfs-guide-steps .is-done b { display: none; }
+.vsfs-guide-steps .is-done i { display: grid; }
+.vsfs .vsfs-guide-steps .is-on button { background: var(--dz-fill); color: #fff; }
+.vsfs-guide-steps .is-on b { background: rgba(255, 255, 255, .14); color: var(--dz-spark-soft); }
+.vsfs-guide-body { flex: 1 1 auto; min-height: 0; overflow: auto; margin-top: 12px; padding: 16px 20px 8px; border-top: 1px solid var(--a-line); scrollbar-width: thin; }
+.vsfs-guide-body h2 { margin: 0 0 6px; font-size: 20px; font-weight: 700; line-height: 1.25; outline: 0; }
+.vsfs-guide-body > p { margin: 0 0 14px; color: var(--dz-ink-2); font-size: 13.5px; line-height: 1.5; }
+.vsfs-guide-body .vsfs-guide-note { display: flex; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--dz-sunken); color: var(--dz-ink-2); font-size: 13px; }
+.vsfs-guide-body .vsfs-guide-note.is-ok { background: #e9f7ef; color: #12603a; }
+.vsfs-guide-body .vsfs-guide-note.is-warn { background: #fff4e5; color: #8a4b00; }
+.vsfs .vsfs-guide-link { margin: 8px 0 0; padding: 0; border: 0; background: none; color: var(--dz-accent); font: 600 13px/1.4 var(--dz-font); text-decoration: underline; cursor: pointer; }
+.vsfs-guide-group { margin: 0 0 18px; }
+.vsfs-guide-group h3 { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dz-ink-3); }
+.vsfs-guide-group .vsfya-layout small { display: none; }
+.vsfs-guide-group .vsfya-layouts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vsfs-guide-group .vsfya-presets { gap: 8px; }
+.vsfs-guide-tiles > :focus-visible { outline: none; box-shadow: var(--dz-halo); border-radius: 12px; }
+.vsfs-guide-body [data-vsfy-embed] { margin-top: 4px; }
+.vsfs-guide-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; border-top: 1px solid var(--a-line); }
+.vsfs-guide-foot [data-guide-back][hidden] { display: none; }
+@media (max-width: 980px) {
+	body.is-guided .vsfs-guide { order: 0; grid-row: auto; }
+	body.is-guided .vsfs-dock { display: none; }
+	.vsfs-guide-body { overflow: visible; }
+}
+@media (max-width: 480px) {
+	.vsfs-guide-steps span { display: none; }
+	.vsfs .vsfs-guide-steps button { justify-content: center; }
+	.vsfs-guide-group .vsfya-layouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* "font: … inherit" is not valid shorthand, so WebKit dropped it and showed buttons in a serif font. */
+.vsfs :where(button, input, select, textarea) { font-family: inherit; }
+.vsfs .vsfs-guide-foot [data-guide-next]:disabled { opacity: .45; cursor: not-allowed; }
+.vsfs .vsfs-guide-foot [data-guide-next]:disabled::before { display: none; }
+
+/* 2.8.0: simpler studio – "optional" on sections that can stay as they are, the style line, what a closed fold holds. */
+.vsfs-sh h3 .vsfs-opt { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--dz-sunken-2); color: var(--dz-ink-2); font-size: 10.5px; font-style: normal; font-weight: 600; letter-spacing: .02em; vertical-align: 2px; }
+.vsfs-look--quick { margin-top: 18px; }
+.vsfs-look-mode { margin: 14px 0 0; }
+.vsfs-look-line { display: none; align-items: flex-start; gap: 8px; margin: 0; padding: 9px 12px; border-radius: 10px; background: var(--dz-sunken); color: var(--dz-ink-2); font-size: 12.5px; line-height: 1.45; }
+.vsfs-look-line .vsfya-icon { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--dz-ink-3); }
+.vsfs-look-mode:has(input[value="0"]:checked) .is-shared, .vsfs-look-mode:has(input[value="1"]:checked) .is-own { display: flex; }
+.vsfs .vsfs-look-line button, .vsfs .vsfs-look-line a { padding: 0; border: 0; background: none; color: var(--dz-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.vsfya-fold > summary .vsfya-fold-now { display: block; flex-basis: 100%; margin: 2px 0 0 24px; color: var(--dz-ink-3); font-size: 11.5px; font-weight: 500; line-height: 1.35; }
+.vsfya-fold > summary .vsfya-fold-now:empty { display: none; }
+.vsfs .vsfya-fold > summary { flex-wrap: wrap; }
+.vsfs .vsfya-fold > summary > span { flex: 1 1 0; min-width: 0; }

@@ -1,22 +1,26 @@
-=== Screenroom – Video Gallery & Slider for YouTube ===
+=== Screenroom – YouTube Video Gallery & Slider ===
 Contributors: devenzi
-Tags: youtube, video gallery, video slider, youtube shorts, gdpr
+Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.6.0
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-GDPR-friendly YouTube video gallery and slider: a channel’s newest videos, playlists and Shorts. No API key, nothing from Google before the click.
+Gallery and slider for YouTube videos: a channel’s newest videos, playlists and Shorts. No API key, nothing from Google before the click.
 
 == Description ==
 
-Screenroom shows YouTube videos as a slider, a player with playlist, a grid, a Shorts wall, a list or a single video. Your website stays fast, and visitors are not connected to Google before they click play.
+Screenroom is made for YouTube videos: it shows a YouTube channel’s newest videos, a playlist or your own pick as a slider, a player with playlist, a grid, a Shorts wall, a list or a single video. Your website stays fast, and visitors are not connected to Google before they click play.
+
+Looking for a slider of pictures or of videos stored on your own website? Screenroom is not that: it shows YouTube videos only.
 
 https://www.youtube.com/watch?v=zMInyorzlmE
 
 Use it as a YouTube channel feed on your homepage, a video gallery for your portfolio, courses or products, a Shorts wall or a playlist player. You no longer embed videos one by one, and unlike other YouTube feed plugins it does not ask for an API key.
+
+**Step by step:** a new gallery starts with three short steps – paste a YouTube link, pick a layout, a style and your color, put it on a page. All other settings wait until you want them.
 
 **Try it first:** click **Live Preview** above. The studio opens in your browser with four demo galleries of the Blender open movies, and there is nothing to install.
 
@@ -75,7 +79,7 @@ Video lists are loaded in the background about once an hour and cached, so pages
 
 **Pro version**
 
-Everything above is free, without limits on galleries. An optional Pro version adds coverflow, stories, bento, spotlight and testimonial layouts, smart galleries that fill themselves by rules, chapters and a course mode, “Show more” for long galleries, an end card with a call to action, moments that show a note, a button, a coupon or a form below the video at a set second, a page of its own for every video that Google can find, the style worlds Neon, Glass, Editorial, Retro TV, Film reel and Polaroid, the hover effects Aura, Aura in your colors and Room light, galleries as tabs or as a shelf of tiles, a search field, a link to each video, several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, a mini player, a call-to-action button, video SEO, statistics without cookies on starts, how far each video is watched and what visitors click, and an Elementor widget and Divi module. The free version works fully on its own.
+Everything above is free, without limits on galleries. An optional Pro version adds coverflow, stories, bento, spotlight and testimonial layouts, smart galleries that fill themselves by rules, chapters and a course mode, “Show more” for long galleries, an end card with a call to action, moments that show a note, a button, a coupon or a form below the video at a set second, a page of its own for every video that Google can find, the style worlds Neon, Frosted, Editorial, Retro TV, Film reel and Polaroid, the hover effects Aura, Aura in your colors and Room light, galleries as tabs or as a shelf of tiles, a search field, a link to each video, several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, a mini player, a call-to-action button, video SEO, statistics without cookies on starts, how far each video is watched and what visitors click, and an Elementor widget and Divi module. The free version works fully on its own.
 
 == Installation ==
 
@@ -190,7 +194,7 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Screenshots ==
 
-1. Slider with swipe, arrows and page dots. The thumbnails come from your own website.
+1. YouTube videos in a slider, with swipe, arrows and page dots. Visitors play each YouTube video right on your page; the thumbnails come from your own website.
 2. Player with playlist: one large player with a soft ambient glow, the other videos beside it.
 3. Grid with a large lead video; videos open in a lightbox that grows from the card.
 4. The studio: the real gallery in the middle, its videos on the left and its design on the right.
@@ -199,6 +203,35 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.9.0 =
+One clear source per gallery, single videos on top, and a studio that answers at once.
+* New: add single videos to a channel or playlist – an older video the channel no longer lists, or one from another channel. They come first and count towards the number of videos.
+* The source is one line now: the studio shows the source the gallery uses, and “Change” brings the three choices back. No more wondering which one counts.
+* “Show the description” now counts in the compact list too. Lists you already have keep it switched on.
+* Faster studio: a switch like “Show dates” saves at once instead of waiting for thumbnails, and the play buttons no longer turn into spinners while the preview reloads.
+* The Design tab names the galleries a change reaches and says how many keep a style of their own.
+* “New galleries start with” is folded away and says that it only applies to galleries you create from now on.
+* Block editor: a pasted shortcode becomes the Screenroom block, and the block can be aligned left or right so text flows around it.
+* Deactivating: “I’m just pausing it” instead of “Only for a moment”.
+
+= 2.8.0 =
+A calmer studio: the basics in view, the fine-tuning folded away.
+* Layout, style and color now sit together at the top of the design panel – the three choices that change the most.
+* Rarely changed settings wait under “More …”: order and Shorts, the slider’s arrows, the playback switches, the filter. A closed “More …” says what is chosen inside, and opens by itself where you changed something.
+* Sections you can leave as they are carry an “optional” tag.
+* “Shared or own style” is no longer a question up front: change the style and the gallery gets its own; one line says which it uses and brings the shared style back.
+* “Slider moves on by itself” and the glow behind the player moved to “Playback”, where they belong.
+
+= 2.7.0 =
+Step by step to your first gallery, a clearer name and a calmer look.
+* New: a new gallery starts step by step – your YouTube link, then layout, style and color, then onto a page. The panels with all other settings wait until you click “Show all settings” or “Done”.
+* The plugin is now called “Screenroom – YouTube Video Gallery & Slider”, so it is clear at first sight that it shows YouTube videos. Nothing else changes.
+* When you deactivate Screenroom and pick a reason, the optional text field asks a matching question, for example “Which feature were you looking for?”. Pro asks the same in its deactivation form.
+* Each hover effect tile shows its effect at rest: zoom, drift, shine, lift, aura and room light are told apart at a glance.
+* Buttons and switches follow the new Devenzi style: a night-blue main button, a clear edge on the other buttons, green switches. Nothing jumps on hover any more. Buttons use the plugin’s own font in Safari too.
+* The small pictures in the design tiles are grey-blue instead of lilac, so the tiles no longer compete with your preview. Tiles for the accent color show the color of your gallery.
+* Pro: the style world “Glass” is now called “Frosted”, so “Glass” only means the glass look of arrows and the play button. Your galleries keep their style.
 
 = 2.6.0 =
 Easier to start, calmer to design, and new looks for Pro.
@@ -308,6 +341,15 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.9.0 =
+Single videos on top of a channel or playlist, one clear source per gallery, a faster studio.
+
+= 2.8.0 =
+A calmer studio: layout, style and color together, the fine-tuning folded away.
+
+= 2.7.0 =
+New galleries start step by step: link, look, page. Plus a clearer name and a calmer admin.
 
 = 2.6.0 =
 Pin videos, put a gallery on a new page in one click, and a calmer design panel. Small cards play in the lightbox, as YouTube’s minimum player size asks.

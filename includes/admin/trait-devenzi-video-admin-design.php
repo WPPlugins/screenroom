@@ -28,7 +28,7 @@ trait Devenzi_Video_Admin_Design {
 
 			<div class="vsfya-editor-main">
 				<?php // Inside the column: as its own grid item it took the second column and pushed the options under the preview. ?>
-				<p class="vsfya-tip vsfya-tip--flush"><?php self::the_icon( 'bulb' ); ?><span><?php esc_html_e( 'The shared style: it applies to every gallery without a style of its own. A gallery gets its own style in the studio, under “Colors and shapes”.', 'screenroom' ); ?></span></p>
+				<p class="vsfya-tip vsfya-tip--flush" data-vsfy-shared-note><?php self::the_icon( 'bulb' ); ?><span><?php echo esc_html( self::shared_style_note() ); ?></span></p>
 				<?php self::appearance_fields( $a, $opt, false ); ?>
 				<p class="vsfya-hint vsfya-autosave-hint"><?php esc_html_e( 'Every change is saved right away.', 'screenroom' ); ?></p>
 			</div>
@@ -39,13 +39,80 @@ trait Devenzi_Video_Admin_Design {
 	}
 
 	/**
+	 * Says which galleries a change on the Design tab reaches, by name: the shared style is not a preset for new
+	 * galleries only, and it leaves galleries with a style of their own alone.
+	 *
+	 * @return string
+	 */
+	public static function shared_style_note() {
+		$shared = array();
+		$own    = array();
+		foreach ( Devenzi_Video_Settings::galleries() as $slug => $g ) {
+			$name = '' !== (string) $g['name'] ? (string) $g['name'] : (string) $slug;
+			if ( ! empty( $g['look_own'] ) ) {
+				$own[] = $name;
+			} else {
+				$shared[] = $name;
+			}
+		}
+		$where = __( 'A gallery gets a style of its own in the studio, under “Layout and style”.', 'screenroom' );
+		if ( ! $shared && ! $own ) {
+			return __( 'The shared style: every gallery uses it until it gets a style of its own.', 'screenroom' ) . ' ' . $where;
+		}
+		if ( ! $shared ) {
+			return _n(
+				'Your gallery has a style of its own, so a change here does not show on it. It shows once the gallery uses the shared style again – in the studio, under “Layout and style”.',
+				'All your galleries have a style of their own, so a change here does not show on them. It shows once a gallery uses the shared style again – in the studio, under “Layout and style”.',
+				count( $own ),
+				'screenroom'
+			);
+		}
+		$total = count( $shared ) + count( $own );
+		if ( ! $own ) {
+			$text = 1 === $total
+				/* translators: %s: name of the gallery. */
+				? sprintf( __( 'A change here changes your gallery “%s”.', 'screenroom' ), $shared[0] )
+				/* translators: 1: number of galleries, 2: their names. */
+				: sprintf( __( 'A change here changes all %1$d galleries: %2$s.', 'screenroom' ), $total, self::name_list( $shared ) );
+			return $text . ' ' . $where;
+		}
+		/* translators: 1: how many galleries use the shared style, 2: number of all galleries, 3: their names. */
+		$text = sprintf( __( 'A change here changes %1$d of %2$d galleries: %3$s.', 'screenroom' ), count( $shared ), $total, self::name_list( $shared ) );
+		/* translators: %d: number of galleries with a style of their own. */
+		return $text . ' ' . sprintf( _n( 'The other one has a style of its own and stays as it is.', 'The other %d have a style of their own and stay as they are.', count( $own ), 'screenroom' ), count( $own ) );
+	}
+
+	/**
+	 * Up to four names in a row, the rest as a number.
+	 *
+	 * @param string[] $names Names.
+	 * @return string
+	 */
+	private static function name_list( array $names ) {
+		$quoted = array_map(
+			function ( $name ) {
+				return '“' . $name . '”';
+			},
+			array_slice( $names, 0, 4 )
+		);
+		$list   = implode( ', ', $quoted );
+		$more   = count( $names ) - count( $quoted );
+		/* translators: 1: names of galleries, 2: how many more there are. */
+		return $more > 0 ? sprintf( _n( '%1$s and %2$d more', '%1$s and %2$d more', $more, 'screenroom' ), $list, $more ) : $list;
+	}
+
+	/**
 	 * Design fields, shared by the Design tab (site-wide style) and the studio (per-gallery style).
 	 *
 	 * @param array  $a      Appearance.
 	 * @param string $opt    Field name prefix, e.g. devenzi_video_appearance or devenzi_video_gallery[look].
 	 * @param bool   $studio Render as studio groups instead of cards.
+	 * In the studio the fields come in two parts: 'quick' (style and color, under the layout) and 'rest' (cards,
+	 * play button, hover); the design tab shows 'all'.
+	 *
+	 * @param string $part all, quick or rest.
 	 */
-	public static function appearance_fields( array $a, $opt, $studio ) {
+	public static function appearance_fields( array $a, $opt, $studio, $part = 'all' ) {
 		/**
 		 * Filters the style tiles as key => [ name, description ].
 		 *
@@ -90,6 +157,7 @@ trait Devenzi_Video_Admin_Design {
 			return false;
 		};
 		?>
+				<?php if ( 'rest' !== $part ) : ?>
 				<?php self::look_group( __( 'Quick start: pick a style', 'screenroom' ), $studio, 'vsfya-design-styles' ); ?>
 					<p class="vsfya-lead vsfya-lead--flush"><?php esc_html_e( 'One click sets matching values. Afterwards you can adjust everything.', 'screenroom' ); ?></p>
 					<div class="vsfya-presets" role="radiogroup" aria-label="<?php esc_attr_e( 'Style', 'screenroom' ); ?>">
@@ -224,7 +292,9 @@ trait Devenzi_Video_Admin_Design {
 					</div>
 					<?php self::more_close(); ?>
 				<?php self::look_group_end( $studio ); ?>
+				<?php endif; ?>
 
+				<?php if ( 'quick' !== $part ) : ?>
 				<?php self::look_group( __( 'Cards', 'screenroom' ), $studio ); ?>
 					<div class="vsfya-row" data-vsfy-ratio-row>
 						<span class="vsfya-row-label"><?php self::the_icon( 'image' ); ?><?php esc_html_e( 'Image format', 'screenroom' ); ?> <?php self::help( __( 'For slider and grid. Portrait 9:16 suits Shorts perfectly – the thumbnails are cropped automatically.', 'screenroom' ) ); ?></span>
@@ -389,10 +459,13 @@ trait Devenzi_Video_Admin_Design {
 						</div>
 					<?php endif; ?>
 					<?php
-					self::toggle( $opt . '[ambient]', $a['ambient'], __( 'Glow behind the player', 'screenroom' ), __( 'While a video plays, its colors glow softly behind it – like the cinema mode on YouTube.', 'screenroom' ) );
-					self::toggle( $opt . '[autoplay]', $a['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ) );
+					// In the studio these two are behaviour, not look: they sit under "Playback" (motion_toggles()).
+					if ( ! $studio ) {
+						self::motion_toggles( $a, $opt );
+					}
 					?>
 				<?php self::look_group_end( $studio ); ?>
+				<?php endif; ?>
 
 				<?php if ( ! $studio ) : ?>
 					<p class="vsfya-hint vsfya-css-hint">
@@ -406,6 +479,17 @@ trait Devenzi_Video_Admin_Design {
 					</p>
 				<?php endif; ?>
 		<?php
+	}
+
+	/**
+	 * The glow behind the player and the slider moving on by itself – style fields that act while the gallery plays.
+	 *
+	 * @param array  $a   Appearance.
+	 * @param string $opt Field name prefix.
+	 */
+	public static function motion_toggles( array $a, $opt ) {
+		self::toggle( $opt . '[ambient]', $a['ambient'], __( 'Glow behind the player', 'screenroom' ), __( 'While a video plays, its colors glow softly behind it – like the cinema mode on YouTube.', 'screenroom' ), 'sparkle' );
+		self::toggle( $opt . '[autoplay]', $a['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ), 'next' );
 	}
 
 	/**

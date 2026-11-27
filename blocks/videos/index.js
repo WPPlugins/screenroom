@@ -59,7 +59,82 @@
 		}
 	}
 
+	// What a shortcode says, as block attributes. Sources typed into the shortcode itself (ids, channel, playlist)
+	// and galleries this site does not have stay a shortcode: the block could not show them.
+	function fromShortcode( text ) {
+		var m = /\[(?:devenzi_video|vsfy_videos)\b([^\]]*)\]/.exec( text || '' );
+		if ( ! m ) {
+			return null;
+		}
+		var named = {};
+		var re = /([a-z_]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'\]]+))/gi;
+		var a;
+		while ( ( a = re.exec( m[ 1 ] ) ) ) {
+			named[ a[ 1 ].toLowerCase() ] = undefined !== a[ 2 ] ? a[ 2 ] : ( undefined !== a[ 3 ] ? a[ 3 ] : a[ 4 ] );
+		}
+		return blockAttributes( named );
+	}
+	function blockAttributes( named ) {
+		named = named || {};
+		var slug = named.gallery || 'default';
+		var known = data.galleries.some( function ( g ) {
+			return g.slug === slug;
+		} );
+		if ( named.ids || named.channel || named.playlist || ! known ) {
+			return null;
+		}
+		var layouts = [ 'slider', 'playlist', 'grid', 'shorts', 'list', 'single' ];
+		return {
+			gallery: slug,
+			layout: layouts.indexOf( named.layout ) >= 0 ? named.layout : '',
+			count: Math.max( 0, parseInt( named.count, 10 ) || 0 )
+		};
+	}
+
 	wp.blocks.registerBlockType( 'screenroom/videos', {
+		transforms: {
+			from: [
+				// A shortcode pasted or typed into the editor becomes the block, with its preview.
+				{
+					type: 'shortcode',
+					tag: [ 'devenzi_video', 'vsfy_videos' ],
+					isMatch: function ( attrs ) {
+						return !! blockAttributes( attrs && attrs.named );
+					},
+					attributes: {
+						gallery: {
+							type: 'string',
+							shortcode: function ( attrs ) {
+								return ( blockAttributes( attrs.named ) || {} ).gallery || 'default';
+							}
+						},
+						layout: {
+							type: 'string',
+							shortcode: function ( attrs ) {
+								return ( blockAttributes( attrs.named ) || {} ).layout || '';
+							}
+						},
+						count: {
+							type: 'number',
+							shortcode: function ( attrs ) {
+								return ( blockAttributes( attrs.named ) || {} ).count || 0;
+							}
+						}
+					}
+				},
+				// A "Shortcode" block that is already on the page: "Transform to" offers Screenroom.
+				{
+					type: 'block',
+					blocks: [ 'core/shortcode' ],
+					isMatch: function ( attrs ) {
+						return !! fromShortcode( attrs.text );
+					},
+					transform: function ( attrs ) {
+						return wp.blocks.createBlock( 'screenroom/videos', fromShortcode( attrs.text ) );
+					}
+				}
+			]
+		},
 		example: data.galleries.length ? { attributes: { gallery: data.galleries[ 0 ].slug } } : undefined,
 		edit: function ( props ) {
 			var a = props.attributes;

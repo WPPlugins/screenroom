@@ -334,6 +334,12 @@ trait Devenzi_Video_Admin_Ui {
 	 * @return string
 	 */
 	private static function source_label( array $g ) {
+		$singles = 'manual' === $g['source'] ? 0 : count( Devenzi_Video_Sources::single_ids( $g ) );
+		if ( $singles ) {
+			$g['videos'] = array();
+			/* translators: 1: the source, e.g. "Channel · Blender", 2: number of videos added one by one. */
+			return sprintf( _n( '%1$s + %2$d single video', '%1$s + %2$d single videos', $singles, 'screenroom' ), self::source_label( $g ), $singles );
+		}
 		switch ( $g['source'] ) {
 			case 'playlist':
 				$key   = Devenzi_Video_Sources::feed_key( $g );

@@ -78,8 +78,9 @@ trait Devenzi_Video_Admin_Settings {
 				</section>
 
 				<section class="vsfya-card vsfya-block" id="vsfya-set-new">
-					<?php self::settings_head( 'plus', __( 'New galleries start with', 'screenroom' ), __( 'Saves a few clicks when your galleries look alike. Each gallery can change it.', 'screenroom' ) ); ?>
-					<div class="vsfya-set-layouts" role="radiogroup" aria-label="<?php esc_attr_e( 'Layout', 'screenroom' ); ?>">
+					<?php self::settings_head( 'plus', __( 'New galleries start with', 'screenroom' ), __( 'Only for galleries you create from now on: your existing galleries and the design stay as they are. Saves a few clicks when your galleries look alike.', 'screenroom' ) ); ?>
+					<?php self::more_open( __( 'Change: layout, number of videos, click, titles and dates', 'screenroom' ) ); ?>
+					<div class="vsfya-set-layouts" id="vsfya-set-new-first" role="radiogroup" aria-label="<?php esc_attr_e( 'Layout', 'screenroom' ); ?>">
 						<?php foreach ( $layouts as $key => $info ) : ?>
 							<label>
 								<input type="radio" name="<?php echo esc_attr( $opt ); ?>[new_layout]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $s['new_layout'], $key ); ?>>
@@ -118,6 +119,7 @@ trait Devenzi_Video_Admin_Settings {
 					<?php
 					self::toggle( $opt . '[new_title]', $s['new_title'], __( 'Show titles', 'screenroom' ), '', 'type' );
 					self::toggle( $opt . '[new_date]', $s['new_date'], __( 'Show dates', 'screenroom' ), '', 'date' );
+					self::more_close();
 					?>
 				</section>
 
@@ -224,6 +226,8 @@ trait Devenzi_Video_Admin_Settings {
 			array(
 				'plugin'     => 'screenroom',
 				'version'    => DEVENZI_VIDEO_VERSION,
+				// The video list of a channel or playlist gallery is meant: its single videos (see import).
+				'singles'    => 1,
 				'galleries'  => $galleries,
 				'appearance' => Devenzi_Video_Settings::appearance(),
 			),
@@ -253,6 +257,11 @@ trait Devenzi_Video_Admin_Settings {
 			}
 			$raw = map_deep( $raw, array( 'Devenzi_Video_Settings', 'area' ) );
 			$g   = Devenzi_Video_Settings::sanitize_gallery( $raw, array() );
+			// An export from before single videos: the list of a channel or playlist gallery was an unseen leftover.
+			if ( empty( $data['singles'] ) && 'manual' !== $g['source'] ) {
+				$g['videos'] = array();
+				$g['starts'] = array();
+			}
 			// The export lists video IDs; their start times ("t=") come along separately.
 			if ( isset( $raw['starts'] ) && is_array( $raw['starts'] ) ) {
 				foreach ( $raw['starts'] as $id => $sec ) {

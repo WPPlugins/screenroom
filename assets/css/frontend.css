@@ -184,6 +184,26 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy .vsfy-consent-ok:hover,
 .vsfy-lightbox .vsfy-consent-ok:hover { transform: scale(1.04); }
 .vsfy-consent label { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; opacity: .85; cursor: pointer; }
+/* The block aligned left or right: half the column, so text flows around it. A float needs a width of its own
+   (the gallery measures its container), and on a phone it takes the full width again. */
+.wp-block-screenroom-videos.alignleft,
+.wp-block-screenroom-videos.alignright,
+.wp-block[data-align="left"] > .wp-block-screenroom-videos,
+.wp-block[data-align="right"] > .wp-block-screenroom-videos { width: min(50%, 560px); max-width: 100%; margin-top: .3em; margin-bottom: 1em; }
+.wp-block-screenroom-videos.alignleft { float: left; margin-inline: 0 1.6em; }
+.wp-block-screenroom-videos.alignright { float: right; margin-inline: 1.6em 0; }
+.wp-block-screenroom-videos.alignleft > .vsfy,
+.wp-block-screenroom-videos.alignright > .vsfy { margin-bottom: 0; }
+/* In the editor the server's answer brings the wrapper a second time, inside the block: only the outer one floats. */
+.wp-block-screenroom-videos .wp-block-screenroom-videos.wp-block-screenroom-videos { float: none; width: 100%; margin: 0; }
+@media (max-width: 600px) {
+	/* The class twice: themes float ".alignleft" with the same weight, later in the page. */
+	.wp-block-screenroom-videos.wp-block-screenroom-videos.alignleft,
+	.wp-block-screenroom-videos.wp-block-screenroom-videos.alignright,
+	.wp-block[data-align="left"] > .wp-block-screenroom-videos,
+	.wp-block[data-align="right"] > .wp-block-screenroom-videos { float: none; width: 100%; margin-inline: 0; }
+}
+
 @container vsfy-media (max-width: 300px) {
 	.vsfy-consent { font-size: 11.5px; gap: 8px; padding: 5%; }
 	.vsfy-consent p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }

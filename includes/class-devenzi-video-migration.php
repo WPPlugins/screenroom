@@ -17,6 +17,8 @@ final class Devenzi_Video_Migration {
 	const OPT_RENAMED    = 'devenzi_video_renamed';           // Set once the "vsfy" prefix has been migrated.
 	const OPT_OLD_TAG    = 'devenzi_video_old_shortcode';     // Keeps [vsfy_videos] registered where it was used.
 	const OPT_SCREENROOM = 'devenzi_video_screenroom';        // Set once blocks are renamed to screenroom/videos.
+	const OPT_LIST_DESC  = 'devenzi_video_list_desc';         // Set once compact lists got their description switch.
+	const OPT_SINGLES    = 'devenzi_video_singles';           // Set once old video lists of channel/playlist galleries are parked.
 
 	// Former block names, without the "wp:" prefix.
 	const OLD_BLOCKS = array( 'vsfy/videos', 'video-slider-for-youtube/videos' );
@@ -51,6 +53,14 @@ final class Devenzi_Video_Migration {
 		if ( ! get_option( self::OPT_SCREENROOM ) ) {
 			self::move_block( 'video-slider-for-youtube/videos' );
 			update_option( self::OPT_SCREENROOM, 1, true );
+		}
+		if ( ! get_option( self::OPT_LIST_DESC ) ) {
+			self::list_desc();
+			update_option( self::OPT_LIST_DESC, 1, true );
+		}
+		if ( ! get_option( self::OPT_SINGLES ) ) {
+			self::park_old_lists();
+			update_option( self::OPT_SINGLES, 1, true );
 		}
 		if ( get_option( self::OPT_DB_VERSION ) === DEVENZI_VIDEO_VERSION ) {
 			return;
@@ -146,6 +156,55 @@ final class Devenzi_Video_Migration {
 	 */
 	public static function old_shortcode() {
 		return (bool) get_option( self::OPT_OLD_TAG );
+	}
+
+	/**
+	 * Until 2.8.0 the compact list showed the description whatever the switch said. Now the switch counts, so
+	 * galleries saved as a list get it switched on once: they look as before, and the switch can turn it off.
+	 */
+	public static function list_desc() {
+		$changed = false;
+		foreach ( array( Devenzi_Video_Settings::OPT_GALLERIES, Devenzi_Video_Settings::OPT_TRASH ) as $opt ) {
+			$all = get_option( $opt, array() );
+			if ( ! is_array( $all ) ) {
+				continue;
+			}
+			$changed = false;
+			foreach ( $all as $slug => $g ) {
+				if ( is_array( $g ) && 'list' === ( $g['layout'] ?? '' ) && empty( $g['show_desc'] ) ) {
+					$all[ $slug ]['show_desc'] = 1;
+					$changed                   = true;
+				}
+			}
+			if ( $changed ) {
+				update_option( $opt, $all );
+			}
+		}
+	}
+
+	/**
+	 * A channel or playlist gallery now shows the videos of its list "videos" in front of its source. Before,
+	 * that list only counted for "Own selection", and a gallery switched to a channel kept its old list unseen.
+	 * Such a list must not appear on the website with the update: it moves to "videos_before" (kept, shown nowhere).
+	 */
+	public static function park_old_lists() {
+		foreach ( array( Devenzi_Video_Settings::OPT_GALLERIES, Devenzi_Video_Settings::OPT_TRASH ) as $opt ) {
+			$all = get_option( $opt, array() );
+			if ( ! is_array( $all ) ) {
+				continue;
+			}
+			$changed = false;
+			foreach ( $all as $slug => $g ) {
+				if ( is_array( $g ) && 'manual' !== ( $g['source'] ?? 'manual' ) && ! empty( $g['videos'] ) ) {
+					$all[ $slug ]['videos_before'] = array_values( (array) $g['videos'] );
+					$all[ $slug ]['videos']        = array();
+					$changed                       = true;
+				}
+			}
+			if ( $changed ) {
+				update_option( $opt, $all );
+			}
+		}
 	}
 
 	/**

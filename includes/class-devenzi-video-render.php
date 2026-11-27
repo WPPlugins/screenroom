@@ -566,8 +566,8 @@ final class Devenzi_Video_Render {
 			if ( $meta ) {
 				$body .= '<p class="vsfy-card-meta">' . esc_html( $meta ) . '</p>';
 			}
-			// The list layout always shows the description excerpt.
-			if ( ( 'list' === $layout || ! empty( $g['show_desc'] ) ) && ! empty( $item['desc'] ) ) {
+			// The compact list comes with the description switched on (see Settings::with_layout()), and obeys the switch.
+			if ( ! empty( $g['show_desc'] ) && ! empty( $item['desc'] ) ) {
 				$body .= '<p class="vsfy-card-desc">' . self::linkify( $item['desc'] ) . '</p>';
 			}
 

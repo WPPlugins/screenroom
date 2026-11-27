@@ -460,9 +460,7 @@ final class Devenzi_Video_Plugin {
 			$g = Devenzi_Video_Settings::as_shown( $g );
 		}
 
-		if ( in_array( $atts['layout'], Devenzi_Video_Settings::layouts(), true ) ) {
-			$g['layout'] = $atts['layout'];
-		}
+		$g = Devenzi_Video_Settings::with_layout( $g, $atts['layout'] );
 		if ( '' !== $atts['count'] && absint( $atts['count'] ) > 0 ) {
 			$g['count'] = min( Devenzi_Video_Settings::max_count(), absint( $atts['count'] ) );
 		}

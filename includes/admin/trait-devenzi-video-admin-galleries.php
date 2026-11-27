@@ -275,7 +275,16 @@ trait Devenzi_Video_Admin_Galleries {
 		?>
 				<section class="vsfs-sect" data-vsfs-sect="source">
 					<?php self::studio_sh( 'link', __( 'Source', 'screenroom' ), __( 'Where the videos come from', 'screenroom' ), 'sources' ); ?>
-					<div class="vsfya-tiles vsfya-tiles--rows" role="radiogroup" aria-label="<?php esc_attr_e( 'Source', 'screenroom' ); ?>">
+					<?php // The source is a state, not three tabs: once the gallery has videos, admin.js shows only the chosen one here. ?>
+					<?php // One frame around all that belongs to the source: its line, its field, what was found. ?>
+					<div class="vsfya-src-box" data-vsfy-src-box>
+					<div class="vsfya-src-now" data-vsfy-src-now hidden>
+						<span class="vsfya-tile-ic" data-vsfy-src-ic></span>
+						<span class="vsfya-src-now-text"><strong data-vsfy-src-name></strong><small data-vsfy-src-what></small></span>
+						<button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-src-change aria-expanded="false" aria-controls="vsfya-src-tiles"><?php esc_html_e( 'Change', 'screenroom' ); ?></button>
+					</div>
+					<p class="vsfya-hint vsfya-src-warn" data-vsfy-src-warn hidden><?php esc_html_e( 'With another source, its videos replace the current ones. Videos you added one by one stay.', 'screenroom' ); ?></p>
+					<div class="vsfya-tiles vsfya-tiles--rows" id="vsfya-src-tiles" data-vsfy-src-tiles role="radiogroup" aria-label="<?php esc_attr_e( 'Source', 'screenroom' ); ?>">
 						<?php
 						$sources = self::source_tiles();
 						// Keep an inactive Pro source selectable so its settings survive a save.
@@ -299,11 +308,10 @@ trait Devenzi_Video_Admin_Galleries {
 					<?php endif; ?>
 
 					<div data-vsfy-panel="channel">
-						<?php self::studio_fh( 'user', __( 'YouTube channel', 'screenroom' ), __( 'Any channel: its ID or a link with it.', 'screenroom' ), 'vsfy-channel', __( 'Any channel, yours or someone else’s: its ID starting with “UC”, or a link that contains it.', 'screenroom' ) ); ?>
+						<?php // The way to one's own channel ID is a link: it sits in the head of the field, not as a line of its own. ?>
+						<?php self::studio_fh( 'user', __( 'YouTube channel', 'screenroom' ), __( 'Any channel: its ID or a link with it.', 'screenroom' ), 'vsfy-channel', __( 'Any channel, yours or someone else’s: its ID starting with “UC”, or a link that contains it.', 'screenroom' ), array( 'https://www.youtube.com/account_advanced', __( 'My ID', 'screenroom' ), __( 'Show my channel ID on YouTube', 'screenroom' ) ) ); ?>
+						<?php // admin.js docks the "Found" message right under the field of the chosen source. ?>
 						<input id="vsfy-channel" class="vsfya-input" type="text" name="<?php echo esc_attr( $n ); ?>[channel_input]" value="<?php echo esc_attr( $g['channel_input'] ); ?>" placeholder="UC…">
-						<ul class="vsfya-hint vsfya-channel-ways">
-							<li><strong><?php esc_html_e( 'Your channel:', 'screenroom' ); ?></strong> <a href="https://www.youtube.com/account_advanced" target="_blank" rel="noopener"><?php esc_html_e( 'Show my channel ID on YouTube', 'screenroom' ); ?> ↗</a></li>
-						</ul>
 						<?php if ( ! Devenzi_Video_Feed::handles_resolvable() ) : ?>
 							<?php // Toggled by admin.js while the field holds an @handle. ?>
 							<div class="vsfya-handle-hint" data-vsfy-handle-hint <?php echo Devenzi_Video_Feed::is_handle( $g['channel_input'] ) ? '' : 'hidden'; ?>>
@@ -323,8 +331,30 @@ trait Devenzi_Video_Admin_Galleries {
 						<?php self::studio_fh( 'list', __( 'Playlist link', 'screenroom' ), __( 'The address of the playlist on YouTube.', 'screenroom' ), 'vsfy-playlist', __( 'Open the playlist on YouTube and copy the address from the browser. It contains “list=”.', 'screenroom' ) ); ?>
 						<input id="vsfy-playlist" class="vsfya-input" type="url" name="<?php echo esc_attr( $n ); ?>[playlist_input]" value="<?php echo esc_attr( $g['playlist_input'] ); ?>" placeholder="https://www.youtube.com/playlist?list=…">
 					</div>
-					<div data-vsfy-panel="manual">
-						<?php self::studio_fh( 'link', __( 'Videos', 'screenroom' ), __( 'Paste a link and press Enter.', 'screenroom' ), 'vsfy-video-add', __( 'Paste a link from any channel and press Enter. Shorts links work too. A link with a start time (“&t=90s”) starts there.', 'screenroom' ) ); ?>
+					<?php
+					/**
+					 * Fires to add input fields for extra sources (wrap them in data-vsfy-panel="source-key").
+					 *
+					 * @param array  $g Gallery.
+					 * @param string $n Field name prefix.
+					 */
+					do_action( 'devenzi_video_admin_source_panels', $g, $n );
+					?>
+
+					<div class="vsfya-found" data-vsfy-found hidden></div>
+					</div>
+				</section>
+
+				<?php // A section of its own, apart from the source: the videos added by hand – all of "Own selection", or the single videos on top of a channel or playlist. They stay when the source changes. ?>
+				<section class="vsfs-sect" data-vsfs-sect="singles" data-vsfy-singles data-vsfy-panel="<?php echo esc_attr( implode( ' ', Devenzi_Video_Settings::SINGLE_SOURCES ) ); ?>">
+					<?php self::studio_sh( 'play', __( 'Your videos', 'screenroom' ), __( 'The videos of this gallery, in your order', 'screenroom' ), '', false, 'manual' ); ?>
+					<?php self::studio_sh( 'plus', __( 'Single videos', 'screenroom' ), __( 'On top of the source – they stay when you change it', 'screenroom' ), '', true, 'channel playlist' ); ?>
+						<div data-vsfy-panel="manual">
+							<?php self::studio_fh( 'link', __( 'Add a video', 'screenroom' ), __( 'Paste a link and press Enter.', 'screenroom' ), 'vsfy-video-add', __( 'Paste a link from any channel and press Enter. Shorts links work too. A link with a start time (“&t=90s”) starts there.', 'screenroom' ) ); ?>
+						</div>
+						<div data-vsfy-panel="channel playlist">
+							<?php self::studio_fh( 'link', __( 'Add a video', 'screenroom' ), __( 'Paste a link and press Enter.', 'screenroom' ), 'vsfy-video-add', __( 'Any video from any channel, on top of the videos of this source – for example an older video the channel no longer lists, or one from another channel. Single videos come first; with another order (under “Selection”) they are sorted with the rest. They count towards the number of videos.', 'screenroom' ) ); ?>
+						</div>
 						<?php // admin.js keeps the hidden field below in sync with this list; the field is what gets saved. ?>
 						<div class="vsfya-vadd">
 							<input id="vsfy-video-add" class="vsfya-input" type="text" data-vsfy-vadd placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
@@ -355,25 +385,17 @@ trait Devenzi_Video_Admin_Galleries {
 						);
 						?>
 						</textarea>
-					</div>
-					<?php
-					/**
-					 * Fires to add input fields for extra sources (wrap them in data-vsfy-panel="source-key").
-					 *
-					 * @param array  $g Gallery.
-					 * @param string $n Field name prefix.
-					 */
-					do_action( 'devenzi_video_admin_source_panels', $g, $n );
-					?>
-
-					<div class="vsfya-found" data-vsfy-found hidden></div>
+						<?php // Only the videos added by hand are in this list; says where the others are and how they are sorted. ?>
+						<p class="vsfya-hint vsfya-singles-note" data-vsfy-panel="channel playlist"><?php esc_html_e( 'They come first, in this order – drag to sort. The videos of the source follow; their order is set under “Selection”.', 'screenroom' ); ?></p>
+						<?php // Shown by admin.js while a video in the list brings only its title. ?>
+						<p class="vsfya-hint vsfya-singles-bare" data-vsfy-singles-bare hidden><?php self::the_icon( 'info' ); ?><span><?php esc_html_e( 'A video added by link brings only its title: YouTube gives date, views and description only for videos that are in one of your channels or playlists.', 'screenroom' ); ?></span></p>
 				</section>
 
 				<section class="vsfs-sect" data-vsfs-sect="selection">
 					<?php self::studio_sh( 'slides', __( 'Selection', 'screenroom' ), __( 'How many videos and in which order', 'screenroom' ) ); ?>
 					<div data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?>">
 						<div class="vsfs-field">
-							<?php self::studio_fh( 'slides', __( 'Number of videos', 'screenroom' ), __( 'Up to 15, the newest first.', 'screenroom' ), '', __( 'YouTube provides the 15 newest videos of a channel or playlist. Add older videos with “Own selection”.', 'screenroom' ) ); ?>
+							<?php self::studio_fh( 'slides', __( 'Number of videos', 'screenroom' ), __( 'Up to 15, the newest first.', 'screenroom' ), '', __( 'YouTube provides the 15 newest videos of a channel or playlist. Add older ones as single videos, under “Source”.', 'screenroom' ) ); ?>
 							<span class="vsfya-stepper">
 								<button type="button" data-vsfy-step="-1" aria-label="<?php esc_attr_e( 'Fewer', 'screenroom' ); ?>">−</button>
 								<input type="number" min="1" max="<?php echo esc_attr( self::editor_max_count() ); ?>" name="<?php echo esc_attr( $n ); ?>[count]" value="<?php echo esc_attr( min( self::editor_max_count(), (int) $g['count'] ) ); ?>" aria-label="<?php esc_attr_e( 'Number of videos', 'screenroom' ); ?>">
@@ -381,6 +403,10 @@ trait Devenzi_Video_Admin_Galleries {
 							</span>
 						</div>
 					</div>
+					<?php
+					$sel_defaults = Devenzi_Video_Settings::gallery_defaults();
+					self::more_open( __( 'More: order, pinned videos, videos or Shorts', 'screenroom' ), (string) $g['order'] !== (string) $sel_defaults['order'] || (string) $g['content'] !== (string) $sel_defaults['content'] || array_filter( (array) $g['pinned'] ) );
+					?>
 					<div data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?> manual">
 						<div class="vsfs-field">
 							<?php self::studio_fh( 'refresh', __( 'Order', 'screenroom' ), __( 'How the videos are sorted.', 'screenroom' ), '', __( 'How the videos are sorted. “Random” mixes them on each page view.', 'screenroom' ) ); ?>
@@ -442,11 +468,14 @@ trait Devenzi_Video_Admin_Galleries {
 							?>
 						</div>
 					</div>
+					<?php self::more_close(); ?>
 
 				</section>
 
 				<section class="vsfs-sect" data-vsfs-sect="filter" data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?>">
-					<?php self::studio_sh( 'search', __( 'Filter', 'screenroom' ), __( 'Optional: show only some of the videos', 'screenroom' ), 'filter' ); ?>
+					<?php self::studio_sh( 'search', __( 'Filter', 'screenroom' ), __( 'Show only some of the videos', 'screenroom' ), 'filter', true ); ?>
+						<?php $hidden_count = count( array_filter( (array) $g['hidden'] ) ); ?>
+						<?php self::more_open( __( 'Words in titles, hide single videos', 'screenroom' ), '' !== trim( (string) $g['include_words'] ) || '' !== trim( (string) $g['exclude_words'] ) || $hidden_count > 0 ); ?>
 						<div class="vsfya-filter-grid">
 							<div>
 								<?php self::studio_fh( 'check', __( 'Only titles with', 'screenroom' ), __( 'Only videos with one of these words.', 'screenroom' ), 'vsfy-include', __( 'Shows only videos whose title contains one of these words. Type a word and press Enter.', 'screenroom' ) ); ?>
@@ -459,7 +488,6 @@ trait Devenzi_Video_Admin_Galleries {
 						</div>
 						<?php self::studio_fh( 'eye', __( 'Hide single videos', 'screenroom' ), __( 'Click “Hide” on a video.', 'screenroom' ), '', __( 'Click “Hide” on a video. Hidden videos stay out of the gallery until you bring them back.', 'screenroom' ) ); ?>
 						<input type="hidden" name="<?php echo esc_attr( $n ); ?>[hidden][]" value="">
-						<?php $hidden_count = count( array_filter( (array) $g['hidden'] ) ); ?>
 						<?php self::more_open( __( 'Choose videos to hide', 'screenroom' ), $hidden_count > 0 ); ?>
 							<div class="vsfya-hide-list" data-vsfy-hidden="<?php echo esc_attr( wp_json_encode( array_values( (array) $g['hidden'] ) ) ); ?>">
 								<?php foreach ( (array) $g['hidden'] as $id ) : ?>
@@ -467,6 +495,7 @@ trait Devenzi_Video_Admin_Galleries {
 								<?php endforeach; ?>
 								<p class="vsfya-hint"><?php esc_html_e( 'The videos appear here as soon as the preview has loaded.', 'screenroom' ); ?></p>
 							</div>
+						<?php self::more_close(); ?>
 						<?php self::more_close(); ?>
 				</section>
 		<?php
@@ -499,6 +528,14 @@ trait Devenzi_Video_Admin_Galleries {
 						</div>
 					<?php endif; ?>
 					<div class="vsfya-navset" data-vsfy-show-if="<?php echo esc_attr( $n ); ?>[layout]=slider">
+						<?php
+						$nav_defaults = Devenzi_Video_Settings::gallery_defaults();
+						$nav_changed  = false;
+						foreach ( array( 'nav_place', 'nav_style', 'nav_size', 'nav_progress' ) as $nav_key ) {
+							$nav_changed = $nav_changed || (string) $g[ $nav_key ] !== (string) $nav_defaults[ $nav_key ];
+						}
+						self::more_open( __( 'More: arrows and progress of the slider', 'screenroom' ), $nav_changed );
+						?>
 						<div class="vsfya-row vsfya-row--tiles">
 							<span class="vsfya-row-label"><?php self::the_icon( 'next' ); ?><?php esc_html_e( 'Arrows and progress', 'screenroom' ); ?></span>
 							<?php
@@ -534,10 +571,6 @@ trait Devenzi_Video_Admin_Galleries {
 							);
 							?>
 						</div>
-						<?php
-						$nav_defaults = Devenzi_Video_Settings::gallery_defaults();
-						self::more_open( __( 'More: arrow size, progress', 'screenroom' ), $g['nav_size'] !== $nav_defaults['nav_size'] || $g['nav_progress'] !== $nav_defaults['nav_progress'] );
-						?>
 						<div class="vsfya-row vsfya-row--tiles">
 							<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Arrow size', 'screenroom' ); ?></span>
 							<?php
@@ -625,7 +658,7 @@ trait Devenzi_Video_Admin_Galleries {
 	 * @param array  $g Gallery.
 	 * @param string $n Field name prefix.
 	 */
-	public static function editor_playback( array $g, $n ) {
+	public static function editor_playback( array $g, $n, $look = null ) {
 		?>
 					<div class="vsfya-setting vsfya-setting--first">
 						<span class="vsfya-set-ic"><?php self::the_icon( 'cursor' ); ?></span>
@@ -648,9 +681,23 @@ trait Devenzi_Video_Admin_Galleries {
 						</div>
 					</div>
 					<?php
+					$play_defaults = Devenzi_Video_Settings::gallery_defaults();
+					$play_changed  = false;
+					foreach ( array( 'autonext', 'captions', 'muted' ) as $play_key ) {
+						$play_changed = $play_changed || (int) $g[ $play_key ] !== (int) $play_defaults[ $play_key ];
+					}
+					if ( is_array( $look ) ) {
+						$site_look    = Devenzi_Video_Settings::appearance();
+						$play_changed = $play_changed || (int) $look['ambient'] !== (int) $site_look['ambient'] || (int) $look['autoplay'] !== (int) $site_look['autoplay'];
+					}
+					self::more_open( __( 'More: next video, subtitles, sound, motion', 'screenroom' ), $play_changed );
 					self::toggle( $n . '[autonext]', $g['autonext'], __( 'Play the next video automatically', 'screenroom' ), __( 'In the player with playlist and in the lightbox.', 'screenroom' ), 'next' );
 					self::toggle( $n . '[captions]', $g['captions'], __( 'Subtitles on', 'screenroom' ), __( 'In the language of the page, where the video has them – good for accessibility and quiet offices.', 'screenroom' ), 'doc' );
 					self::toggle( $n . '[muted]', $g['muted'], __( 'Start muted', 'screenroom' ), __( 'Visitors turn the sound on in the player – e.g. for trade fairs or shop windows.', 'screenroom' ), 'ban' );
+					if ( is_array( $look ) ) {
+						self::motion_toggles( $look, $n . '[look]' );
+					}
+					self::more_close();
 
 					/**
 					 * Fires to add playback options.

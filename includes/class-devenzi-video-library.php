@@ -253,10 +253,7 @@ final class Devenzi_Video_Library {
 			}
 		}
 		foreach ( Devenzi_Video_Settings::galleries() as $g ) {
-			if ( 'manual' !== $g['source'] ) {
-				continue;
-			}
-			foreach ( (array) $g['videos'] as $id ) {
+			foreach ( Devenzi_Video_Sources::single_ids( $g ) as $id ) {
 				$meta = Devenzi_Video_Feed::meta( $id );
 				if ( ! empty( $meta['unavailable'] ) ) {
 					continue;

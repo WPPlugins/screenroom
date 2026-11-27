@@ -227,6 +227,13 @@ final class Devenzi_Video_Admin {
 						5 => _n( 'video', 'videos', 5, 'screenroom' ),
 					),
 					'libLess'       => __( 'Show fewer', 'screenroom' ),
+					'srcChange'     => __( 'Change', 'screenroom' ),
+					'srcCancel'     => __( 'Cancel', 'screenroom' ),
+					'srcPick'       => __( 'Choose a source', 'screenroom' ),
+					/* translators: %d: number of videos. */
+					'srcOne'        => _n( '%d video', '%d videos', 1, 'screenroom' ),
+					/* translators: %d: number of videos. */
+					'srcMany'       => _n( '%d video', '%d videos', 2, 'screenroom' ),
 					'orderSource'   => __( 'As in the source', 'screenroom' ),
 					'orderList'     => __( 'As in your list', 'screenroom' ),
 					'noDate'        => __( 'Videos without a known date stay at the end. Screenroom knows the date of videos that were in one of your channels or playlists.', 'screenroom' ),

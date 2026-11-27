@@ -35,6 +35,9 @@ final class Devenzi_Video_Settings {
 	const ORDERS     = array( 'source', 'newest', 'oldest', 'title', 'views', 'random' );
 	const MAX_MANUAL = 50;
 
+	// Sources whose gallery takes videos added one by one (the list "videos").
+	const SINGLE_SOURCES = array( 'manual', 'channel', 'playlist' );
+
 	/**
 	 * Deleted galleries, kept for TRASH_DAYS: slug => [ gallery, deleted (timestamp) ].
 	 */
@@ -911,6 +914,31 @@ final class Devenzi_Video_Settings {
 		$g['open']       = $s['new_open'];
 		$g['show_title'] = (int) $s['new_title'];
 		$g['show_date']  = (int) $s['new_date'];
+		// The compact list starts with the description: it is what makes a row more than a thumbnail.
+		if ( 'list' === $g['layout'] ) {
+			$g['show_desc'] = 1;
+		}
+		return $g;
+	}
+
+	/**
+	 * A gallery shown in another layout than the saved one (shortcode or block attribute, the Design tab's preview).
+	 *
+	 * A gallery turned into a compact list this way shows the description, as the list always did before the
+	 * switch counted there (2.9.0); a gallery saved as a list keeps what its switch says.
+	 *
+	 * @param array  $g      Gallery.
+	 * @param string $layout Layout to show it in.
+	 * @return array
+	 */
+	public static function with_layout( array $g, $layout ) {
+		if ( ! in_array( $layout, self::layouts(), true ) ) {
+			return $g;
+		}
+		if ( 'list' === $layout && 'list' !== ( $g['layout'] ?? '' ) ) {
+			$g['show_desc'] = 1;
+		}
+		$g['layout'] = $layout;
 		return $g;
 	}
 

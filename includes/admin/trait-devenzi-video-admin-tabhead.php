@@ -88,7 +88,7 @@ trait Devenzi_Video_Admin_Tabhead {
 				return array(
 					'palette',
 					__( 'Design', 'screenroom' ),
-					__( 'One look for all galleries – the preview shows every change.', 'screenroom' ),
+					__( 'The shared style of your galleries – the preview shows every change.', 'screenroom' ),
 					array(
 						/* translators: %s: name of the style, e.g. "Modern". */
 						'text'  => isset( $names[ $a['preset'] ] ) ? sprintf( __( 'Style: %s', 'screenroom' ), $names[ $a['preset'] ] ) : __( 'Your own style', 'screenroom' ),
@@ -140,7 +140,7 @@ trait Devenzi_Video_Admin_Tabhead {
 					),
 					array(
 						array( 'refresh', __( 'Updates from YouTube', 'screenroom' ), '#vsfya-set-refresh', __( 'How soon new videos show up.', 'screenroom' ) ),
-						array( 'plus', __( 'New galleries start with', 'screenroom' ), '#vsfya-set-new', __( 'Layout, number and what a click does.', 'screenroom' ) ),
+						array( 'plus', __( 'New galleries start with', 'screenroom' ), '#vsfya-set-new-first', __( 'Only for galleries you create from now on.', 'screenroom' ) ),
 						array( 'layers', __( 'Move to another website', 'screenroom' ), '#vsfya-set-move', __( 'Export and import galleries and design.', 'screenroom' ) ),
 					),
 				);

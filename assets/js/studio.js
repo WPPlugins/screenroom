@@ -195,7 +195,7 @@
 
 	function hover( hit ) {
 		hoverBox = hoverBox || boxFor( 'is-hover' );
-		if ( ! hit || ( picked && hit.el === picked.el ) ) {
+		if ( ! hit || body.classList.contains( 'is-guided' ) || ( picked && hit.el === picked.el ) ) {
 			hoverBox.hidden = true;
 			return;
 		}
@@ -518,11 +518,12 @@
 		sync();
 		var parts = [ table ];
 		// Videos only added by link bring just their title: say so where the switches seem to do nothing.
+		// That is all of "Own selection", or the single videos on top of a channel or playlist.
 		var source = document.querySelector( '[data-vsfy-source]:checked' );
 		var known = lastItems.filter( function ( item ) {
 			return item.dated;
 		} ).length;
-		if ( source && 'manual' === source.value && lastItems.length && known < lastItems.length ) {
+		if ( source && lastItems.length && known < lastItems.length ) {
 			var note = document.createElement( 'p' );
 			note.className = 'vsfs-shown-note';
 			note.innerHTML = ( data.icons || {} ).info || '';
@@ -896,6 +897,10 @@
 	}
 
 	function select( hit ) {
+		// The step-by-step guide keeps the preview free of bars that point into hidden panels.
+		if ( hit && body.classList.contains( 'is-guided' ) ) {
+			hit = null;
+		}
 		selBox = selBox || boxFor( 'is-sel' );
 		picked = hit;
 		if ( ! hit ) {
@@ -986,6 +991,10 @@
 				return;
 			}
 			own.click();
+			// In the step-by-step guide "shared or own style" is not a question yet: no toast about it there.
+			if ( body.classList.contains( 'is-guided' ) ) {
+				return;
+			}
 			toast( L.ownOn, site ? function () {
 				site.click();
 			} : null );
@@ -1420,4 +1429,315 @@
 			}
 		}, 350 );
 	}
+
+	// 2.8.0: "Use the shared style again" in the line under "Layout and style".
+	if ( form ) {
+		var sharedBtn = form.querySelector( '[data-vsfs-look-shared]' );
+		if ( sharedBtn ) {
+			sharedBtn.addEventListener( 'click', function () {
+				var site = lookRadio( '0' );
+				if ( site && ! site.checked ) {
+					site.click();
+				}
+			} );
+		}
+	}
+
+	// 2.8.0: a closed "More …" fold says what is chosen inside, e.g. "As in the source · Both", so nobody has to open
+	// it to know. Only choices that show as a word count: the checked tile of each group and the switches that are on.
+	( function () {
+		if ( ! form ) {
+			return;
+		}
+		var folds = Array.prototype.slice.call( form.querySelectorAll( '.vsfs-panel details.vsfya-fold' ) );
+		function words( el ) {
+			var t = el.querySelector( 'strong, .vsfya-pick-name' ) || el;
+			return ( t.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+		}
+		function now( d ) {
+			var body = d.querySelector( '.vsfya-fold-body' );
+			var out = [];
+			var seen = {};
+			if ( ! body ) {
+				return '';
+			}
+			Array.prototype.forEach.call( body.querySelectorAll( 'input' ), function ( i ) {
+				// Nested folds speak for themselves; parts for another source or layout are hidden.
+				if ( i.closest( 'details' ) !== d || i.closest( '[hidden]' ) || ! i.name ) {
+					return;
+				}
+				if ( 'radio' === i.type && i.checked && ! seen[ i.name ] ) {
+					seen[ i.name ] = true;
+					var label = i.closest( 'label' );
+					var w = label ? words( label ) : '';
+					if ( w ) {
+						out.push( w );
+					}
+				} else if ( 'checkbox' === i.type && i.checked ) {
+					var row = i.closest( '.vsfya-toggle' );
+					if ( row ) {
+						out.push( words( row ) );
+					}
+				}
+			} );
+			return out.slice( 0, 4 ).join( ' · ' ) + ( out.length > 4 ? ' …' : '' );
+		}
+		function paint() {
+			folds.forEach( function ( d ) {
+				var sum = d.querySelector( 'summary' );
+				if ( ! sum ) {
+					return;
+				}
+				var small = sum.querySelector( '.vsfya-fold-now' );
+				if ( ! small ) {
+					small = document.createElement( 'small' );
+					small.className = 'vsfya-fold-now';
+					sum.appendChild( small );
+				}
+				small.textContent = d.open ? '' : now( d );
+			} );
+		}
+		folds.forEach( function ( d ) {
+			d.addEventListener( 'toggle', paint );
+		} );
+		form.addEventListener( 'change', function () {
+			setTimeout( paint, 0 );
+		} );
+		paint();
+	}() );
+
+	// Step by step (2.7.0): a new gallery starts with a short guide instead of the full studio – videos, look, on a
+	// page. The panels stay out of sight until "Show all settings" or "Done". Every choice in the guide clicks the real
+	// field in the panels, so saving, the preview and undo work as everywhere else.
+	( function () {
+		if ( ! form || ! preview || form.getAttribute( 'data-slug' ) || /[?&]guide=0\b/.test( window.location.search ) ) {
+			return;
+		}
+		var step = 0;
+		var card = document.createElement( 'aside' );
+		card.className = 'vsfs-panel vsfs-guide';
+		card.setAttribute( 'aria-label', L.guideTag || 'Step by step' );
+		var names = [ L.guide1 || 'Videos', L.guide2 || 'Look', L.guide3 || 'On a page' ];
+		var CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10.5 3.2 3.2L15 7"/></svg>';
+		card.innerHTML = '<div class="vsfs-guide-head"><span class="vsfs-guide-tag"></span>'
+			+ '<button type="button" class="vsfs-guide-all" data-guide-all></button></div>'
+			+ '<ol class="vsfs-guide-steps">' + names.map( function ( n, i ) {
+				return '<li><button type="button" data-guide-go="' + i + '"><b>' + ( i + 1 ) + '</b><i>' + CHECK + '</i><span></span></button></li>';
+			} ).join( '' ) + '</ol>'
+			+ '<div class="vsfs-guide-body" data-guide-body></div>'
+			+ '<div class="vsfs-guide-foot"><button type="button" class="vsfya-btn" data-guide-back></button>'
+			+ '<button type="button" class="vsfya-btn vsfya-btn--primary" data-guide-next></button></div>';
+		card.querySelector( '.vsfs-guide-tag' ).textContent = L.guideTag || 'Step by step';
+		card.querySelector( '[data-guide-all]' ).textContent = L.guideAll || 'Show all settings';
+		card.querySelector( '[data-guide-back]' ).textContent = L.guideBack || 'Back';
+		names.forEach( function ( n, i ) {
+			card.querySelector( '[data-guide-go="' + i + '"] span' ).textContent = n;
+		} );
+		form.insertBefore( card, form.querySelector( '.vsfs-left' ) );
+		body.classList.add( 'is-guided' );
+		select( null );
+
+		var bodyEl = card.querySelector( '[data-guide-body]' );
+		var next = card.querySelector( '[data-guide-next]' );
+		var back = card.querySelector( '[data-guide-back]' );
+		var embedPop = form.querySelector( '[data-vsfs-embed-pop]' );
+		var embedBox = form.querySelector( '[data-vsfy-embed]' );
+
+		function ready() {
+			return !! preview.querySelector( '.vsfy' ) && ! preview.querySelector( '.vsfya-start' );
+		}
+		function el( tag, cls, text ) {
+			var e = document.createElement( tag );
+			if ( cls ) {
+				e.className = cls;
+			}
+			if ( text ) {
+				e.textContent = text;
+			}
+			return e;
+		}
+		// A copy of real tiles; a click on the copy clicks the original, so admin.js and the undo history see it.
+		function proxies( selector, skip, cls ) {
+			var wrap = el( 'div', 'vsfs-guide-tiles ' + cls );
+			Array.prototype.forEach.call( form.querySelectorAll( selector ), function ( orig ) {
+				if ( skip && skip( orig ) ) {
+					return;
+				}
+				var copy = orig.cloneNode( true );
+				Array.prototype.forEach.call( copy.querySelectorAll( 'input' ), function ( i ) {
+					i.removeAttribute( 'name' );
+					i.removeAttribute( 'id' );
+					i.tabIndex = -1;
+				} );
+				copy.removeAttribute( 'data-vsfy-swatch' );
+				copy.removeAttribute( 'id' );
+				var input = orig.matches( 'input' ) ? orig : orig.querySelector( 'input' );
+				// cloneNode copies the checked attribute of the page load, not the current choice.
+				var copyInput = copy.querySelector( 'input' );
+				if ( copyInput && input ) {
+					copyInput.checked = input.checked;
+				}
+				if ( 'BUTTON' !== copy.tagName ) {
+					copy.setAttribute( 'role', 'radio' );
+					copy.setAttribute( 'aria-checked', input && input.checked ? 'true' : 'false' );
+					copy.tabIndex = 0;
+				}
+				copy.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					e.stopPropagation();
+					( input || orig ).click();
+					setTimeout( draw, 60 );
+				} );
+				copy.addEventListener( 'keydown', function ( e ) {
+					if ( 'Enter' === e.key || ' ' === e.key ) {
+						e.preventDefault();
+						copy.click();
+					}
+				} );
+				wrap.appendChild( copy );
+			} );
+			return wrap;
+		}
+		function group( title, content, cls ) {
+			var g = el( 'div', 'vsfs-guide-group' + ( cls ? ' ' + cls : '' ) );
+			g.appendChild( el( 'h3', '', title ) );
+			g.appendChild( content );
+			return g;
+		}
+		function found() {
+			var box = form.querySelector( '[data-vsfy-found]' );
+			if ( box && ! box.hidden && box.textContent.trim() ) {
+				// The box sits in the hidden panel, so innerText has no line breaks: its parts are joined with a dash.
+				var parts = Array.prototype.map.call( box.querySelectorAll( 'strong, span, small, p' ), function ( c ) {
+					return c.children.length ? '' : c.textContent.trim();
+				} ).filter( Boolean );
+				return { text: parts.length ? parts.join( ' – ' ) : box.textContent.trim(), warn: box.classList.contains( 'is-warn' ) };
+			}
+			var n = preview.querySelectorAll( '[data-video]' ).length;
+			return ready() ? { text: ( L.guideCount || '%d videos in the preview.' ).replace( '%d', n ), warn: false } : null;
+		}
+
+		function draw() {
+			Array.prototype.forEach.call( card.querySelectorAll( '[data-guide-go]' ), function ( b, i ) {
+				b.parentNode.className = i === step ? 'is-on' : ( i < step ? 'is-done' : '' );
+				b.disabled = i > 0 && ! ready();
+				if ( i === step ) {
+					b.setAttribute( 'aria-current', 'step' );
+				} else {
+					b.removeAttribute( 'aria-current' );
+				}
+			} );
+			// The embed box only visits step 3; it belongs in the popover, where admin.js refreshes it.
+			if ( embedBox && embedPop && bodyEl.contains( embedBox ) ) {
+				embedPop.appendChild( embedBox );
+			}
+			bodyEl.innerHTML = '';
+			back.hidden = 0 === step;
+			if ( 0 === step ) {
+				bodyEl.appendChild( el( 'h2', '', L.g1Title || 'Which videos should play?' ) );
+				bodyEl.appendChild( el( 'p', '', L.g1Text || '' ) );
+				var f = found();
+				var note = el( 'p', 'vsfs-guide-note' + ( f ? ( f.warn ? ' is-warn' : ' is-ok' ) : '' ), f ? f.text : ( L.g1Wait || '' ) );
+				bodyEl.appendChild( note );
+				if ( f && f.warn ) {
+					var help = el( 'button', 'vsfs-guide-link', L.g1Help || '' );
+					help.type = 'button';
+					help.addEventListener( 'click', leave );
+					bodyEl.appendChild( help );
+				}
+				next.textContent = L.guideNext || 'Next';
+				next.disabled = ! ready();
+			} else if ( 1 === step ) {
+				bodyEl.appendChild( el( 'h2', '', L.g2Title || 'How should it look?' ) );
+				bodyEl.appendChild( el( 'p', '', L.g2Text || '' ) );
+				bodyEl.appendChild( group( L.gLayout || 'Layout', proxies( '.vsfs-right .vsfya-layout', function ( o ) {
+					return o.classList.contains( 'is-locked' ) || ( o.querySelector( 'input' ) || {} ).disabled;
+				}, 'vsfya-layouts' ), 'is-layouts' ) );
+				bodyEl.appendChild( group( L.gStyle || 'Style', proxies( '.vsfs-right .vsfya-presets .vsfya-preset', function ( o ) {
+					var i = o.querySelector( 'input' );
+					return ! i || i.disabled || o.classList.contains( 'is-locked' ) || !! o.querySelector( '.vsfya-pro-tag' );
+				}, 'vsfya-presets' ), 'is-styles' ) );
+				bodyEl.appendChild( group( L.gColor || 'Color', proxies( '.vsfs-right [data-vsfy-colorbox] .vsfya-swatches:not(.vsfya-swatches--mine) [data-vsfy-swatch]', null, 'vsfya-swatches' ), 'is-colors' ) );
+				next.textContent = L.guideNext || 'Next';
+				next.disabled = false;
+			} else {
+				bodyEl.appendChild( el( 'h2', '', L.g3Title || 'Put it on your website' ) );
+				bodyEl.appendChild( el( 'p', '', data.embed ? ( L.g3Embed || '' ) : ( L.g3Text || '' ) ) );
+				if ( embedBox && ! data.embed ) {
+					bodyEl.appendChild( embedBox );
+				}
+				next.textContent = L.guideDone || 'Done';
+				next.disabled = false;
+			}
+		}
+		function go( i ) {
+			if ( i > 0 && ! ready() ) {
+				return;
+			}
+			step = Math.max( 0, Math.min( 2, i ) );
+			draw();
+			var h = bodyEl.querySelector( 'h2' );
+			if ( h ) {
+				h.tabIndex = -1;
+				h.focus( { preventScroll: true } );
+			}
+		}
+		// Back to the full studio; what was chosen stays.
+		function leave() {
+			if ( embedBox && embedPop && embedBox.parentNode !== embedPop ) {
+				embedPop.appendChild( embedBox );
+			}
+			card.remove();
+			body.classList.remove( 'is-guided' );
+			observer.disconnect();
+		}
+		next.addEventListener( 'click', function () {
+			if ( step < 2 ) {
+				go( step + 1 );
+				return;
+			}
+			leave();
+			if ( data.embed ) {
+				var done = document.querySelector( '[data-vsfs-done]' );
+				if ( done ) {
+					done.click();
+				}
+				return;
+			}
+			toast( L.guideDoneToast || '' );
+		} );
+		back.addEventListener( 'click', function () {
+			go( step - 1 );
+		} );
+		card.querySelector( '[data-guide-all]' ).addEventListener( 'click', leave );
+		Array.prototype.forEach.call( card.querySelectorAll( '[data-guide-go]' ), function ( b ) {
+			b.addEventListener( 'click', function () {
+				go( +b.getAttribute( 'data-guide-go' ) );
+			} );
+		} );
+		// Copies of tiles must not reach admin.js as changes of their own.
+		[ 'input', 'change' ].forEach( function ( type ) {
+			card.addEventListener( type, function ( e ) {
+				if ( ! e.target.name ) {
+					e.stopPropagation();
+				}
+			} );
+		} );
+		// The first step follows the preview: the start card, the found videos or a problem with the link.
+		var wait = 0;
+		var observer = new MutationObserver( function () {
+			clearTimeout( wait );
+			wait = setTimeout( function () {
+				if ( 0 === step || ( 1 === step && ! card.contains( document.activeElement ) ) ) {
+					draw();
+				}
+			}, 120 );
+		} );
+		observer.observe( preview, { childList: true, subtree: false } );
+		var foundBox = form.querySelector( '[data-vsfy-found]' );
+		if ( foundBox ) {
+			observer.observe( foundBox, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [ 'hidden', 'class' ] } );
+		}
+		draw();
+	}() );
 } )();

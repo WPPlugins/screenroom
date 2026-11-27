@@ -158,14 +158,16 @@
 			}
 			e.preventDefault();
 			var href = link.href;
+			// Each reason asks its own question in the text field; the field stays optional.
 			var reasons = [
-				[ 'hard', __( 'Too complicated', 'screenroom' ) ],
-				[ 'missing', __( 'A feature is missing', 'screenroom' ) ],
-				[ 'bug', __( 'Something did not work', 'screenroom' ) ],
-				[ 'testing', __( 'I was only trying it out', 'screenroom' ) ],
-				[ 'other', __( 'I chose another plugin', 'screenroom' ) ],
-				[ 'temp', __( 'Only for a moment', 'screenroom' ) ]
+				[ 'hard', __( 'Too complicated', 'screenroom' ), __( 'Where did you get stuck? (optional)', 'screenroom' ) ],
+				[ 'missing', __( 'A feature is missing', 'screenroom' ), __( 'Which feature were you looking for? (optional)', 'screenroom' ) ],
+				[ 'bug', __( 'Something did not work', 'screenroom' ), __( 'What did not work? One sentence helps us fix it. (optional)', 'screenroom' ) ],
+				[ 'testing', __( 'I was only trying it out', 'screenroom' ), __( 'What were you looking for? (optional)', 'screenroom' ) ],
+				[ 'other', __( 'I chose another plugin', 'screenroom' ), __( 'Which plugin, and what does it do better? (optional)', 'screenroom' ) ],
+				[ 'temp', __( 'I’m just pausing it', 'screenroom' ), __( 'What should we know? (optional)', 'screenroom' ) ]
 			];
+			var ask = __( 'What should we know? (optional)', 'screenroom' );
 			var wrap = document.createElement( 'div' );
 			wrap.className = 'dvf-modal';
 			wrap.innerHTML = '<div class="dvf-panel" role="dialog" aria-modal="true" aria-labelledby="dvf-q">'
@@ -174,7 +176,7 @@
 				+ '<div class="dvf-reasons">' + reasons.map( function ( r ) {
 					return '<label><input type="radio" name="dvf-reason" value="' + r[ 0 ] + '"><span>' + esc( r[ 1 ] ) + '</span></label>';
 				} ).join( '' ) + '</div>'
-				+ '<textarea class="dvf-text" rows="3" maxlength="5000" placeholder="' + esc( __( 'What should we know? (optional)', 'screenroom' ) ) + '"></textarea>'
+				+ '<textarea class="dvf-text" rows="3" maxlength="5000" placeholder="' + esc( ask ) + '" aria-label="' + esc( ask ) + '"></textarea>'
 				+ '<small class="dvf-note">' + esc( __( 'Sent with it: Screenroom and WordPress version, language and your browser – not your site address.', 'screenroom' ) ) + '</small>'
 				+ '<div class="dvf-foot"><button type="button" class="dvf-skip">' + esc( __( 'Skip and deactivate', 'screenroom' ) ) + '</button>'
 				+ '<button type="button" class="dvf-send">' + esc( __( 'Send and deactivate', 'screenroom' ) ) + '</button></div></div>';
@@ -183,6 +185,14 @@
 				window.location.href = href;
 			};
 			wrap.querySelector( 'input' ).focus();
+			wrap.querySelector( '.dvf-reasons' ).addEventListener( 'change', function ( ev ) {
+				var q = reasons.filter( function ( r ) {
+					return r[ 0 ] === ev.target.value;
+				} )[ 0 ];
+				var field = wrap.querySelector( '.dvf-text' );
+				field.placeholder = q ? q[ 2 ] : ask;
+				field.setAttribute( 'aria-label', field.placeholder );
+			} );
 			wrap.addEventListener( 'click', function ( ev ) {
 				if ( ev.target === wrap ) {
 					wrap.remove();
