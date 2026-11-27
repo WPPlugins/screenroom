@@ -51,7 +51,7 @@ trait Devenzi_Video_Admin_Design {
 		 *
 		 * @param array $presets Tiles.
 		 */
-		$presets  = (array) apply_filters(
+		$presets  = self::mark_pro( (array) apply_filters(
 			'devenzi_video_admin_presets',
 			array(
 				'modern'    => array( __( 'Modern', 'screenroom' ), __( 'Soft corners, glass play button', 'screenroom' ) ),
@@ -59,7 +59,7 @@ trait Devenzi_Video_Admin_Design {
 				'minimal'   => array( __( 'Minimal', 'screenroom' ), __( 'Sharp edges, no shadows', 'screenroom' ) ),
 				'cinematic' => array( __( 'Cinema', 'screenroom' ), __( 'Title on the image, color play button', 'screenroom' ) ),
 			)
-		);
+		), Devenzi_Video_Settings::PRESETS, 0 );
 		$swatches = array(
 			'#0f2d7a' => __( 'Navy', 'screenroom' ),
 			'#1739d6' => __( 'Royal blue', 'screenroom' ),
@@ -79,6 +79,16 @@ trait Devenzi_Video_Admin_Design {
 		);
 		// Colours picked with a colour field, remembered per person (newest first, at most 10); admin.js adds new ones.
 		$mine = self::my_colors();
+		// Rarely changed settings sit under "More …"; they stay open where they differ from the defaults.
+		$defaults = Devenzi_Video_Settings::appearance_defaults();
+		$changed  = function ( array $keys ) use ( $a, $defaults ) {
+			foreach ( $keys as $key ) {
+				if ( isset( $a[ $key ] ) && (string) $a[ $key ] !== (string) $defaults[ $key ] ) {
+					return true;
+				}
+			}
+			return false;
+		};
 		?>
 				<?php self::look_group( __( 'Quick start: pick a style', 'screenroom' ), $studio, 'vsfya-design-styles' ); ?>
 					<p class="vsfya-lead vsfya-lead--flush"><?php esc_html_e( 'One click sets matching values. Afterwards you can adjust everything.', 'screenroom' ); ?></p>
@@ -86,7 +96,7 @@ trait Devenzi_Video_Admin_Design {
 						<?php foreach ( $presets as $key => $info ) : ?>
 							<label class="vsfya-preset">
 								<input type="radio" name="<?php echo esc_attr( $opt ); ?>[preset]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $a['preset'], $key ); ?> data-vsfy-preset<?php echo in_array( $key, Devenzi_Video_Settings::PRESETS, true ) ? '' : ' data-vsfy-preset-keep'; ?>>
-								<span><span class="vsfya-preset-art vsfya-preset-art--<?php echo esc_attr( $key ); ?>" aria-hidden="true"><?php echo str_repeat( '<span class="vsfya-pa-card"><span class="vsfya-pa-img"><i></i></span><span class="vsfya-pa-line"></span><span class="vsfya-pa-line vsfya-pa-line--s"></span></span>', 2 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?></span><strong><?php echo esc_html( $info[0] ); ?></strong><small><?php echo esc_html( $info[1] ); ?></small></span>
+								<span><span class="vsfya-preset-art vsfya-preset-art--<?php echo esc_attr( $key ); ?>" aria-hidden="true"><?php echo str_repeat( '<span class="vsfya-pa-card"><span class="vsfya-pa-img"><i></i></span><span class="vsfya-pa-line"></span><span class="vsfya-pa-line vsfya-pa-line--s"></span></span>', 2 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?></span><strong><?php self::the_label( $info[0] ); ?></strong><small><?php echo esc_html( $info[1] ); ?></small></span>
 							</label>
 						<?php endforeach; ?>
 						<input type="radio" name="<?php echo esc_attr( $opt ); ?>[preset]" value="custom" <?php checked( $a['preset'], 'custom' ); ?> data-vsfy-preset-custom hidden>
@@ -171,6 +181,7 @@ trait Devenzi_Video_Admin_Design {
 						</div>
 						<input type="text" class="screen-reader-text" tabindex="-1" aria-hidden="true" name="<?php echo esc_attr( $opt ); ?>[accent2]" value="<?php echo esc_attr( $a['accent2'] ); ?>" data-vsfy-grad>
 					</div>
+					<?php self::more_open( __( 'More: text color, light or dark', 'screenroom' ), $changed( array( 'text_color', 'scheme' ) ) ); ?>
 					<div class="vsfya-row vsfya-row--stack">
 						<span class="vsfya-row-label"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Text color', 'screenroom' ); ?> <?php self::help( __( '“Automatic” takes the text color of your theme, so the gallery fits light and dark pages.', 'screenroom' ) ); ?></span>
 						<?php // admin.js keeps the text field below in sync with these swatches; empty means the theme's text color. ?>
@@ -211,6 +222,7 @@ trait Devenzi_Video_Admin_Design {
 						);
 						?>
 					</div>
+					<?php self::more_close(); ?>
 				<?php self::look_group_end( $studio ); ?>
 
 				<?php self::look_group( __( 'Cards', 'screenroom' ), $studio ); ?>
@@ -260,6 +272,7 @@ trait Devenzi_Video_Admin_Design {
 						);
 						?>
 					</div>
+					<?php self::more_open( __( 'More: corners, spacing, shadow', 'screenroom' ), $changed( array( 'radius', 'gap', 'shadow' ) ) ); ?>
 					<div class="vsfya-range">
 						<label for="vsfy-radius"><i class="vsfya-rg vsfya-rg--radius" data-vsfy-glyph="vsfy-radius" style="--v:<?php echo esc_attr( $a['radius'] ); ?>;--max:<?php echo esc_attr( Devenzi_Video_Settings::MAX_RADIUS ); ?>" aria-hidden="true"></i><?php esc_html_e( 'Corners', 'screenroom' ); ?> <output data-vsfy-output="vsfy-radius"><?php echo esc_html( $a['radius'] ); ?></output> px</label>
 						<input id="vsfy-radius" type="range" min="0" max="<?php echo esc_attr( Devenzi_Video_Settings::MAX_RADIUS ); ?>" name="<?php echo esc_attr( $opt ); ?>[radius]" value="<?php echo esc_attr( $a['radius'] ); ?>">
@@ -268,6 +281,8 @@ trait Devenzi_Video_Admin_Design {
 						<label for="vsfy-gap"><i class="vsfya-rg vsfya-rg--gap" data-vsfy-glyph="vsfy-gap" style="--v:<?php echo esc_attr( $a['gap'] ); ?>;--max:40" aria-hidden="true"></i><?php esc_html_e( 'Space between videos', 'screenroom' ); ?> <output data-vsfy-output="vsfy-gap"><?php echo esc_html( $a['gap'] ); ?></output> px</label>
 						<input id="vsfy-gap" type="range" min="4" max="40" name="<?php echo esc_attr( $opt ); ?>[gap]" value="<?php echo esc_attr( $a['gap'] ); ?>">
 					</div>
+					<?php self::toggle( $opt . '[shadow]', $a['shadow'], __( 'Shadow and depth', 'screenroom' ), __( 'A light shadow and a gradient over the image.', 'screenroom' ) ); ?>
+					<?php self::more_close(); ?>
 					<div class="vsfya-row">
 						<span class="vsfya-row-label"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Title', 'screenroom' ); ?></span>
 						<?php
@@ -287,7 +302,6 @@ trait Devenzi_Video_Admin_Design {
 						);
 						?>
 					</div>
-					<?php self::toggle( $opt . '[shadow]', $a['shadow'], __( 'Shadow and depth', 'screenroom' ), __( 'A light shadow and a gradient over the image.', 'screenroom' ) ); ?>
 				<?php self::look_group_end( $studio ); ?>
 
 				<?php self::look_group( __( 'Play button', 'screenroom' ), $studio ); ?>
@@ -307,6 +321,7 @@ trait Devenzi_Video_Admin_Design {
 						);
 						?>
 					</div>
+					<?php self::more_open( __( 'More: button shape, play icon', 'screenroom' ), $changed( array( 'play_shape', 'play_icon' ) ) ); ?>
 					<div class="vsfya-row vsfya-row--tiles">
 						<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Button shape', 'screenroom' ); ?></span>
 						<?php
@@ -316,7 +331,7 @@ trait Devenzi_Video_Admin_Design {
 								'circle' => __( 'Circle', 'screenroom' ),
 								'square' => __( 'Rounded square', 'screenroom' ),
 								'wide'   => __( 'Wide', 'screenroom' ),
-								'bare'   => __( 'Triangle only', 'screenroom' ),
+								'bare'   => __( 'No button', 'screenroom' ),
 							),
 							$a['play_shape'],
 							__( 'Button shape', 'screenroom' ),
@@ -325,7 +340,7 @@ trait Devenzi_Video_Admin_Design {
 						?>
 					</div>
 					<div class="vsfya-row vsfya-row--tiles">
-						<span class="vsfya-row-label"><?php self::the_icon( 'next' ); ?><?php esc_html_e( 'Triangle', 'screenroom' ); ?></span>
+						<span class="vsfya-row-label"><?php self::the_icon( 'next' ); ?><?php esc_html_e( 'Play icon', 'screenroom' ); ?></span>
 						<?php
 						self::pick_tiles(
 							$opt . '[play_icon]',
@@ -336,51 +351,92 @@ trait Devenzi_Video_Admin_Design {
 								'outline' => __( 'Outline', 'screenroom' ),
 							),
 							$a['play_icon'],
-							__( 'Triangle', 'screenroom' ),
+							__( 'Play icon', 'screenroom' ),
 							'play-icon'
 						);
 						?>
 					</div>
+					<?php self::more_close(); ?>
 				<?php self::look_group_end( $studio ); ?>
 
 				<?php self::look_group( __( 'Motion and effects', 'screenroom' ), $studio ); ?>
-					<div class="vsfya-row vsfya-row--tiles">
-						<span class="vsfya-row-label"><?php self::the_icon( 'cursor' ); ?><?php esc_html_e( 'On hover', 'screenroom' ); ?> <?php self::help( __( 'What happens when visitors move the mouse over a video. Point at a tile to see it. Phones have no hover effect.', 'screenroom' ) ); ?></span>
-						<?php
-						self::pick_tiles(
-							$opt . '[hover]',
-							(array) apply_filters(
-								'devenzi_video_admin_hovers',
-								array(
-									'zoom'  => __( 'Zoom', 'screenroom' ),
-									'drift' => __( 'Drift', 'screenroom' ),
-									'shine' => __( 'Shine', 'screenroom' ),
-									'lift'  => __( 'Lift', 'screenroom' ),
-									'none'  => __( 'Nothing', 'screenroom' ),
-								)
-							),
-							$a['hover'],
-							__( 'On hover', 'screenroom' ),
-							'hover'
-						);
-						?>
-					</div>
 					<?php
-					self::toggle( $opt . '[ambient]', $a['ambient'], __( 'Ambient glow', 'screenroom' ), __( 'The colors of the video glow softly behind the player – like the cinema mode on YouTube.', 'screenroom' ) );
+					$motion = array( 'zoom', 'drift', 'shine', 'lift', 'none' );
+					$hovers = self::mark_pro(
+						(array) apply_filters(
+							'devenzi_video_admin_hovers',
+							array(
+								'zoom'  => __( 'Zoom', 'screenroom' ),
+								'drift' => __( 'Drift', 'screenroom' ),
+								'shine' => __( 'Shine', 'screenroom' ),
+								'lift'  => __( 'Lift', 'screenroom' ),
+								'none'  => __( 'Nothing', 'screenroom' ),
+							)
+						),
+						$motion
+					);
+					$lights = array_diff_key( $hovers, array_flip( $motion ) );
+					?>
+					<div class="vsfya-row vsfya-row--tiles">
+						<span class="vsfya-row-label"><?php self::the_icon( 'cursor' ); ?><?php echo esc_html( $lights ? __( 'On hover: motion', 'screenroom' ) : __( 'On hover', 'screenroom' ) ); ?> <?php self::help( __( 'What happens when visitors move the mouse over a video. Point at a tile to see it. Phones have no hover effect.', 'screenroom' ) ); ?></span>
+						<?php self::pick_tiles( $opt . '[hover]', array_intersect_key( $hovers, array_flip( $motion ) ), $a['hover'], __( 'On hover', 'screenroom' ), 'hover' ); ?>
+					</div>
+					<?php if ( $lights ) : ?>
+						<?php // The same choice as the row above (one effect at a time), shown apart because these are light, not motion. ?>
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'sparkle' ); ?><?php esc_html_e( 'On hover: light', 'screenroom' ); ?> <?php self::help( __( 'Instead of a motion: the video lights up in its own colors or in yours, or the room around the gallery glows. One hover effect at a time.', 'screenroom' ) ); ?></span>
+							<?php self::pick_tiles( $opt . '[hover]', $lights, $a['hover'], __( 'On hover', 'screenroom' ), 'hover' ); ?>
+						</div>
+					<?php endif; ?>
+					<?php
+					self::toggle( $opt . '[ambient]', $a['ambient'], __( 'Glow behind the player', 'screenroom' ), __( 'While a video plays, its colors glow softly behind it – like the cinema mode on YouTube.', 'screenroom' ) );
 					self::toggle( $opt . '[autoplay]', $a['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ) );
 					?>
 				<?php self::look_group_end( $studio ); ?>
 
-				<p class="vsfya-hint vsfya-css-hint">
-					<?php
-					printf(
-						/* translators: %s: CSS custom property names. */
-						esc_html__( 'In CSS you can fine-tune everything with the custom properties %s.', 'screenroom' ),
-						'<code>--vsfy-accent</code>, <code>--vsfy-ink</code>, <code>--vsfy-radius</code>, <code>--vsfy-gap</code>'
-					);
-					?>
-				</p>
+				<?php if ( ! $studio ) : ?>
+					<p class="vsfya-hint vsfya-css-hint">
+						<?php
+						printf(
+							/* translators: %s: CSS custom property names. */
+							esc_html__( 'In CSS you can fine-tune everything with the custom properties %s.', 'screenroom' ),
+							'<code>--vsfy-accent</code>, <code>--vsfy-ink</code>, <code>--vsfy-radius</code>, <code>--vsfy-gap</code>'
+						);
+						?>
+					</p>
+				<?php endif; ?>
 		<?php
+	}
+
+	/**
+	 * Whether this person wants every design option open (Settings → Your settings).
+	 *
+	 * @return bool
+	 */
+	public static function all_options() {
+		return 'yes' === get_user_meta( get_current_user_id(), 'devenzi_video_all_options', true );
+	}
+
+	/**
+	 * Opens a "More …" block for rarely changed settings.
+	 *
+	 * @param string $summary What is inside, e.g. "More: corners, spacing, shadow".
+	 * @param bool   $open    Open from the start, e.g. because a value inside differs from the default.
+	 */
+	public static function more_open( $summary, $open = false ) {
+		printf(
+			'<details class="vsfya-fold"%1$s><summary>%2$s<span>%3$s</span></summary><div class="vsfya-fold-body">',
+			$open || self::all_options() ? ' open' : '',
+			self::icon( 'plus' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+			esc_html( $summary )
+		);
+	}
+
+	/**
+	 * Closes a "More …" block.
+	 */
+	public static function more_close() {
+		echo '</div></details>';
 	}
 
 	/**

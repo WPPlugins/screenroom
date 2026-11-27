@@ -83,7 +83,7 @@ trait Devenzi_Video_Admin_Settings {
 						<?php foreach ( $layouts as $key => $info ) : ?>
 							<label>
 								<input type="radio" name="<?php echo esc_attr( $opt ); ?>[new_layout]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $s['new_layout'], $key ); ?>>
-								<span><?php self::the_icon( self::layout_icon( $key ) ); ?><?php echo esc_html( is_array( $info ) ? $info[0] : $info ); ?></span>
+								<span><?php self::the_icon( self::layout_icon( $key ) ); ?><?php self::the_label( is_array( $info ) ? $info[0] : $info ); ?></span>
 							</label>
 						<?php endforeach; ?>
 					</div>
@@ -195,7 +195,10 @@ trait Devenzi_Video_Admin_Settings {
 		<section class="vsfya-card vsfya-block">
 			<?php self::settings_head( 'user', __( 'Your settings', 'screenroom' ), __( 'Only for you – other people with access keep their own.', 'screenroom' ) ); ?>
 			<form method="post" action="#" data-vsfy-autosave="prefs">
+				<?php // Marks a save of this whole form: the delete question alone sends only confirm_delete. ?>
+				<input type="hidden" name="devenzi_video_prefs[form]" value="1">
 				<?php self::toggle( 'devenzi_video_prefs[confirm_delete]', self::confirm_delete(), __( 'Ask before deleting a gallery', 'screenroom' ), __( 'A short question with “Don’t ask again”. A deleted gallery can be brought back for 30 days either way.', 'screenroom' ), 'trash' ); ?>
+				<?php self::toggle( 'devenzi_video_prefs[all_options]', self::all_options(), __( 'Show every design option', 'screenroom' ), __( 'Off: rarely changed settings such as corners or the play icon wait under “More …”. On: everything is open at once.', 'screenroom' ), 'list' ); ?>
 			</form>
 		</section>
 		<?php

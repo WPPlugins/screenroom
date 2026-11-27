@@ -143,6 +143,7 @@
 .vsfya-locked a { font-weight: 600; white-space: nowrap; }
 [data-vsfy-panel][hidden] { display: none !important; }
 [data-vsfy-show-if][hidden] { display: none !important; }
+[data-vsfy-nojs][hidden] { display: none !important; }
 
 .vsfya-found { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--a-green-soft); color: #0f5c40; font-size: 13px; }
 .vsfya-found.is-warn { align-items: flex-start; background: var(--a-amber-soft); color: #7a4a00; line-height: 1.5; }
@@ -215,6 +216,14 @@
 .vsfya-more[open] > summary::after { transform: rotate(45deg); }
 .vsfya-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
 
+/* "More …": rarely changed settings, folded away (they stay open where they differ from the defaults). */
+.vsfya-fold { margin: 4px 0 0; }
+.vsfya-fold > summary { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; color: var(--a-muted); font-size: 12.5px; font-weight: 600; cursor: pointer; list-style: none; transition: background .15s, color .15s; }
+.vsfya-fold > summary::-webkit-details-marker { display: none; }
+.vsfya-fold > summary:hover { background: var(--dz-sunken, #f5f6f8); color: var(--a-ink, #0f172a); }
+.vsfya-fold > summary .vsfya-icon { width: 14px; height: 14px; flex: none; transition: transform .2s; }
+.vsfya-fold[open] > summary .vsfya-icon { transform: rotate(45deg); }
+.vsfya-fold-body { display: grid; gap: 14px; padding: 6px 0 4px; }
 .vsfya-hide-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .vsfya-hide-list > .vsfya-hint { grid-column: 1 / -1; margin: 0; }
 .vsfya-hide-item { position: relative; border-radius: 10px; overflow: hidden; background: #0e1014; cursor: pointer; }
@@ -303,6 +312,15 @@
 .vsfya-layout-art--single i:nth-child(n+2) { display: none; }
 
 .vsfya-embed { display: grid; gap: 10px; }
+/* "New page with this gallery": the one-click way, above the two ways by hand. */
+.vsfy-admin .vsfya-embed-new { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--a-accent); color: #fff; text-decoration: none; box-shadow: var(--dz-knopf); transition: background .15s; }
+.vsfy-admin .vsfya-embed-new:hover, .vsfy-admin .vsfya-embed-new:focus { background: color-mix(in srgb, var(--a-accent) 86%, #fff); color: #fff; }
+.vsfya-embed-new > span:nth-child(2) { flex: 1; min-width: 0; }
+.vsfya-embed-new strong { display: block; font-size: 13px; }
+.vsfya-embed-new strong + span { font-size: 12px; opacity: .82; }
+.vsfya-embed-new .vsfya-embed-ic { background: rgba(255, 255, 255, .16); box-shadow: none; color: #fff; }
+.vsfya-embed-new > svg { flex: none; width: 16px; height: 16px; }
+.vsfya-embed-new.is-busy { opacity: .7; pointer-events: none; }
 .vsfya-embed-opt { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #f7f8fb; }
 .vsfya-embed-opt > div { flex: 1; min-width: 0; }
 .vsfya-embed-opt strong { display: block; font-size: 13px; }
@@ -1834,3 +1852,15 @@ html:has(.vsfy-admin)::-webkit-scrollbar-button, html:has(.vsfy-admin)::-webkit-
 .vsfya-dir-art--180 { background: linear-gradient(180deg, var(--a1), var(--a2)); }
 .vsfya-dir-art--45 { background: linear-gradient(45deg, var(--a1), var(--a2)); }
 .vsfya-dir-art--radial { background: radial-gradient(circle at 50% 40%, var(--a1), var(--a2)); }
+
+/* Pinned videos: chips below "Order", a pin on the card in the studio preview. */
+.vsfya-pin-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.vsfya-pin-list:empty { display: none; }
+.vsfya-pin { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 3px 3px 3px 3px; border-radius: 9px; background: var(--dz-sunken, #f1f2f6); font-size: 12px; font-weight: 600; }
+.vsfya-pin img { width: 40px; height: 23px; border-radius: 5px; object-fit: cover; }
+.vsfya-pin span { min-width: 0; max-width: 180px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vsfya-pin button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--a-muted, #64748b); cursor: pointer; }
+.vsfya-pin button:hover { background: rgba(220, 38, 38, .1); color: #b91c1c; }
+.vsfya-pin button svg { width: 13px; height: 13px; }
+.vsfya-is-pinned { position: relative; }
+.vsfya-is-pinned::before { content: ""; position: absolute; top: 8px; left: 8px; z-index: 5; width: 24px; height: 24px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231d2327' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M7.5 3h5l-.8 4.2 2.8 2.8v1.5h-9V10l2.8-2.8z'/%3E%3Cpath d='M10 11.5v5.5'/%3E%3C/svg%3E") center / 15px no-repeat; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); pointer-events: none; }

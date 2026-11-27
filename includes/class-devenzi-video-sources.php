@@ -157,6 +157,35 @@ final class Devenzi_Video_Sources {
 	 * @return array
 	 */
 	public static function order( array $items, array $g ) {
+		$items  = self::sorted( $items, $g );
+		$pinned = isset( $g['pinned'] ) ? array_values( (array) $g['pinned'] ) : array();
+		if ( ! $pinned ) {
+			return $items;
+		}
+		// Pinned videos go first, in the order they were pinned; the rest keeps its sort.
+		$rank = array_flip( $pinned );
+		$top  = array();
+		$rest = array();
+		foreach ( $items as $item ) {
+			$id = isset( $item['id'] ) ? (string) $item['id'] : '';
+			if ( isset( $rank[ $id ] ) ) {
+				$top[ $rank[ $id ] ] = $item;
+			} else {
+				$rest[] = $item;
+			}
+		}
+		ksort( $top );
+		return array_merge( array_values( $top ), $rest );
+	}
+
+	/**
+	 * Items in the order chosen for the gallery, before pinning.
+	 *
+	 * @param array $items Videos.
+	 * @param array $g     Gallery.
+	 * @return array
+	 */
+	private static function sorted( array $items, array $g ) {
 		$order = isset( $g['order'] ) ? $g['order'] : 'source';
 		$pos   = array_flip( array_keys( $items ) ); // usort() is not stable before PHP 8.
 		$cmp   = null;

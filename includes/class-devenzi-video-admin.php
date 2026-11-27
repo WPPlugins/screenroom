@@ -81,6 +81,7 @@ final class Devenzi_Video_Admin {
 		add_action( 'rest_api_init', array( __CLASS__, 'rest' ) );
 		add_action( 'admin_post_devenzi_video_save_gallery', array( __CLASS__, 'save_gallery' ) );
 		add_action( 'admin_post_devenzi_video_delete_gallery', array( __CLASS__, 'delete_gallery' ) );
+		add_action( 'admin_post_devenzi_video_make_page', array( __CLASS__, 'make_page' ) );
 		add_action( 'admin_post_devenzi_video_refresh', array( __CLASS__, 'refresh' ) );
 		add_action( 'admin_post_devenzi_video_export', array( __CLASS__, 'export' ) );
 		add_action( 'admin_post_devenzi_video_review', array( __CLASS__, 'review_action' ) );
@@ -189,6 +190,7 @@ final class Devenzi_Video_Admin {
 					'leaveStay'     => __( 'Stay and try again', 'screenroom' ),
 					'leaveGo'       => __( 'Leave anyway', 'screenroom' ),
 					'savedShort'    => __( 'Saved.', 'screenroom' ),
+					'untitled'      => __( 'Untitled gallery', 'screenroom' ),
 					'gallerySaved'  => __( 'Gallery saved.', 'screenroom' ),
 					'deleted'       => __( 'Gallery deleted.', 'screenroom' ),
 					'undo'          => __( 'Undo', 'screenroom' ),
@@ -250,7 +252,7 @@ final class Devenzi_Video_Admin {
 					'hidden'        => __( 'Hidden', 'screenroom' ),
 					'previewTitle'  => __( 'Your preview appears here', 'screenroom' ),
 					'startTitle'    => __( 'Which videos should play here?', 'screenroom' ),
-					'startText'     => __( 'Paste a link from YouTube – a channel, a playlist or a single video. Screenroom recognises which it is.', 'screenroom' ),
+					'startText'     => __( 'Paste a link from YouTube – a channel, a playlist or a single video. Screenroom recognizes which it is.', 'screenroom' ),
 					'startUse'      => __( 'Use', 'screenroom' ),
 					'slotAdd'       => __( 'Add a video', 'screenroom' ),
 					'slotPh'        => __( 'Paste a video link', 'screenroom' ),
@@ -260,6 +262,7 @@ final class Devenzi_Video_Admin {
 					'startPlaylist' => __( 'Playlist', 'screenroom' ),
 					/* translators: %d: number of videos Screenroom already knows. */
 					'startLib'      => __( 'From your videos (%d)', 'screenroom' ),
+					'startHandle'   => __( 'Screenroom needs the channel ID, not the @name – without a YouTube API key the @name cannot be looked up. On the left you see where YouTube shows the ID.', 'screenroom' ),
 					'startUnknown'  => __( 'That does not look like a YouTube link. Copy the address of a channel, a playlist or a video from the browser.', 'screenroom' ),
 					'warnTitle'     => __( 'Nothing to show yet', 'screenroom' ),
 					/* translators: %s: a word of the filter. */

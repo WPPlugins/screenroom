@@ -96,7 +96,7 @@ trait Devenzi_Video_Admin_Tabhead {
 					),
 					array(
 						array( 'sparkle', __( 'Pick a style', 'screenroom' ), '#vsfya-design-styles', __( 'One click sets matching values.', 'screenroom' ) ),
-						array( 'palette', __( 'Your colour', 'screenroom' ), '#vsfya-design-color', __( 'For play button, arrows and highlights.', 'screenroom' ) ),
+						array( 'palette', __( 'Your color', 'screenroom' ), '#vsfya-design-color', __( 'For play button, arrows and highlights.', 'screenroom' ) ),
 						array( 'refresh', __( 'Reset to defaults', 'screenroom' ), '[data-vsfy-reset]', __( 'Back to the look you started with.', 'screenroom' ), 'click' ),
 					),
 				);

@@ -2,9 +2,9 @@
 Contributors: devenzi
 Tags: youtube, video gallery, video slider, youtube shorts, gdpr
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,7 +75,7 @@ Video lists are loaded in the background about once an hour and cached, so pages
 
 **Pro version**
 
-Everything above is free, without limits on galleries. An optional Pro version adds coverflow, stories, bento, spotlight and testimonial layouts, smart galleries that fill themselves by rules, chapters and a course mode, “Show more” for long galleries, an end card with a call to action, moments that show a note, a button, a coupon or a form below the video at a set second, a page of its own for every video that Google can find, the style worlds Neon, Glass, Editorial and Retro TV, the Aura hover effect, galleries as tabs or as a shelf of tiles, a search field, a link to each video, several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, a mini player, a call-to-action button, video SEO, statistics without cookies on starts, how far each video is watched and what visitors click, and an Elementor widget and Divi module. The free version works fully on its own.
+Everything above is free, without limits on galleries. An optional Pro version adds coverflow, stories, bento, spotlight and testimonial layouts, smart galleries that fill themselves by rules, chapters and a course mode, “Show more” for long galleries, an end card with a call to action, moments that show a note, a button, a coupon or a form below the video at a set second, a page of its own for every video that Google can find, the style worlds Neon, Glass, Editorial, Retro TV, Film reel and Polaroid, the hover effects Aura, Aura in your colors and Room light, galleries as tabs or as a shelf of tiles, a search field, a link to each video, several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, a mini player, a call-to-action button, video SEO, statistics without cookies on starts, how far each video is watched and what visitors click, and an Elementor widget and Divi module. The free version works fully on its own.
 
 == Installation ==
 
@@ -181,6 +181,13 @@ These requests come from your server and contain no data about your visitors. If
 YouTube Terms of Service: https://www.youtube.com/t/terms
 Google Privacy Policy: https://policies.google.com/privacy
 
+**Devenzi: feedback**
+
+* What it is for: the "Feedback" button in the studio and on the Screenroom admin pages, and the short question when an administrator deactivates Screenroom on the plugins screen (it can be skipped).
+* What is sent and when: only when you press "Send" or "Send and deactivate", from your server: your text, the reason you picked, your e-mail if you entered one, the Screenroom and WordPress versions, your admin language, the screen and your browser. Not your site address or user name. "Skip and deactivate" sends nothing.
+* Server: devenzi.com · Provider: Devenzi (the developer of this plugin) · https://devenzi.com/
+* Privacy policy: https://devenzi.com/privacy.html · Imprint: https://devenzi.com/imprint.html
+
 == Screenshots ==
 
 1. Slider with swipe, arrows and page dots. The thumbnails come from your own website.
@@ -192,6 +199,19 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.6.0 =
+Easier to start, calmer to design, and new looks for Pro.
+* New: pin videos to the top of a gallery. Click a video in the studio preview and choose “Pin to the top”.
+* “Add to a page” now creates a draft page with the gallery in one click and opens it in the editor.
+* The design panel shows less at once: rarely changed settings wait under “More”, and stay open where you changed them. Settings → Your settings → “Show every design option” opens all of them.
+* “Try it” in the studio is as wide as the content of your theme, so it shows as many videos side by side as your page.
+* A card smaller than YouTube’s minimum player size (200 × 200 px) plays its video in the lightbox. On phones the lightbox uses the full width.
+* A channel link with an @name now says right away that Screenroom needs the channel ID, and shows where to find it.
+* A new gallery takes the name of its channel or playlist. The gallery list shows the channel name instead of its ID.
+* Undo for pinning and hiding a video. After deleting a gallery, the count and “Recently deleted” update at once.
+* New: a “Feedback” button in the studio and on the admin pages, and a short, skippable question when you deactivate Screenroom. Nothing is sent unless you press “Send”.
+* Pro: the style worlds Film reel and Polaroid, and the hover effects Room light and Aura in your colors. Every Pro option now carries the Pro tag.
 
 = 2.5.0 =
 A big update: nothing on top of the YouTube player any more, a color gradient for everyone and five new Pro features.
@@ -288,6 +308,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.6.0 =
+Pin videos, put a gallery on a new page in one click, and a calmer design panel. Small cards play in the lightbox, as YouTube’s minimum player size asks.
 
 = 2.5.0 =
 Cards after a video now appear below the player, as YouTube’s rules ask. New: a color gradient. Pro adds moments, video pages, style worlds, Aura and viewing statistics.

@@ -28,10 +28,11 @@
 			if ( Date.now() < hold ) {
 				return;
 			}
-			var top = scroller.scrollTop + 24;
+			// A section counts once its heading is in the upper third: then it fills most of what is visible.
+			var line = scroller.getBoundingClientRect().top + scroller.clientHeight / 3;
 			var current = 0;
 			sections.forEach( function ( s, i ) {
-				if ( s && s.offsetTop - scroller.offsetTop <= top ) {
+				if ( s && s.getBoundingClientRect().top <= line ) {
 					current = i;
 				}
 			} );
@@ -598,13 +599,27 @@
 		head.textContent = title;
 		rows.push( head );
 		var acts = [];
+		if ( hit.id && form.querySelector( '[data-vsfy-pins]' ) ) {
+			var isPinned = !! form.querySelector( '[data-vsfy-pins] input[data-vsfy-pin][value="' + hit.id + '"]' );
+			acts.push( actionCard( 'pin', isPinned ? L.unpin : L.pin, isPinned ? L.unpinLine : L.pinLine, function () {
+				document.dispatchEvent( new CustomEvent( 'vsfy:pin', { detail: { id: hit.id, on: ! isPinned } } ) );
+				toast( isPinned ? L.unpinned : L.pinned, function () {
+					document.dispatchEvent( new CustomEvent( 'vsfy:pin', { detail: { id: hit.id, on: isPinned } } ) );
+				} );
+				select( null );
+			} ) );
+		}
 		var hideBox = form.querySelector( '[data-vsfy-hidden] input[value="' + hit.id + '"]' );
 		if ( hideBox ) {
 			acts.push( actionCard( 'ban', L.hide, L.hideLine, function () {
 				if ( ! hideBox.checked ) {
 					hideBox.click();
 				}
-				toast( L.hidden );
+				toast( L.hidden, function () {
+					if ( hideBox.checked ) {
+						hideBox.click();
+					}
+				} );
 				select( null );
 			} ) );
 		}
@@ -622,9 +637,9 @@
 		if ( hit.id ) {
 			acts.push( actionCard( 'youtube', L.youtube, L.youtubeLine, null, 'https://www.youtube.com/watch?v=' + encodeURIComponent( hit.id ) ) );
 		}
-		rows.push( shownRow() );
 		var only = cards( acts );
 		rows.push( only ? section( L.thisVideo, 'play', [ only ] ) : null );
+		rows.push( shownRow() );
 		rows.push( lookRow() );
 		return rows;
 	}
@@ -651,6 +666,10 @@
 							topic.click();
 						}
 						if ( input ) {
+							var more = input.closest( 'details' );
+							if ( more ) {
+								more.open = true; // the text waits under "More …"
+							}
 							setTimeout( function () {
 								input.scrollIntoView( { block: 'center' } );
 								input.focus();

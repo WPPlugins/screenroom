@@ -589,6 +589,12 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	.vsfy-lightbox--portrait .vsfy-lb-frame { width: min(100%, calc((100vh - 170px) * 9 / 16)); }
 	.vsfy-lightbox .vsfy-lb-prev, .vsfy-lightbox .vsfy-lb-next { top: auto; bottom: 16px; margin: 0; }
 }
+/* Phones: the full width, so a 16:9 player reaches YouTube's minimum height of 200 px. */
+@media (max-width: 400px) {
+	.vsfy-lightbox:not(.vsfy-lightbox--portrait) { padding-right: 0; padding-left: 0; }
+	.vsfy-lightbox:not(.vsfy-lightbox--portrait) .vsfy-lb-frame { border-radius: 0; }
+	.vsfy-lightbox .vsfy-lb-title { padding: 0 12px; }
+}
 @keyframes vsfy-zoom { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 html.vsfy-lb-open { overflow: hidden; }
 

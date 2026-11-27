@@ -37,9 +37,9 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	 */
 	public static function pro_features() {
 		return array(
-			'coverflow' => array( 'layers', __( 'Coverflow', 'screenroom' ), __( 'A 3D carousel that puts the current video center stage.', 'screenroom' ), __( 'Gallery → How should they look?', 'screenroom' ) ),
-			'styles'    => array( 'palette', __( 'Style worlds', 'screenroom' ), __( 'Neon, Glass, Editorial and Retro TV: a complete look with one click.', 'screenroom' ), __( 'Design → Quick start', 'screenroom' ) ),
-			'aura'      => array( 'sparkle', __( 'Aura', 'screenroom' ), __( 'Each video glows in its own colors when visitors point at it, and the light moves softly.', 'screenroom' ), __( 'Design → On hover', 'screenroom' ) ),
+			'coverflow' => array( 'layers', __( 'Coverflow', 'screenroom' ), __( 'A 3D carousel that puts the current video center stage.', 'screenroom' ), __( 'Gallery → Layout', 'screenroom' ) ),
+			'styles'    => array( 'palette', __( 'Style worlds', 'screenroom' ), __( 'Neon, Glass, Editorial, Retro TV, Film reel and Polaroid: a complete look with one click.', 'screenroom' ), __( 'Design → Quick start', 'screenroom' ) ),
+			'aura'      => array( 'sparkle', __( 'Aura and room light', 'screenroom' ), __( 'Each video glows in its own colors or in yours when visitors point at it – or the room around the gallery lights up.', 'screenroom' ), __( 'Design → On hover', 'screenroom' ) ),
 			'pages'     => array( 'doc', __( 'Video pages', 'screenroom' ), __( 'Every video gets a page of its own that Google can find – made automatically.', 'screenroom' ), __( 'Pro → Video pages', 'screenroom' ) ),
 			'moments'   => array( 'clock', __( 'Moments', 'screenroom' ), __( 'At the right second, a note, a button, a coupon or your newsletter form appears below the video.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'tabs'      => array( 'tabs', __( 'Galleries as tabs', 'screenroom' ), __( 'Several galleries on one page, sorted by topic.', 'screenroom' ), __( 'Gallery → Source “Tabs”', 'screenroom' ) ),
@@ -47,7 +47,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 			'smart'     => array( 'sparkle', __( 'Smart gallery', 'screenroom' ), __( 'Fills itself from your videos by rules – e.g. the newest of all channels, or everything about a topic.', 'screenroom' ), __( 'Gallery → Source “Smart gallery”', 'screenroom' ) ),
 			'api'       => array( 'server', __( 'Up to 200 videos', 'screenroom' ), __( 'Older videos too, with length and views – via your free YouTube key.', 'screenroom' ), __( 'Further down on this page', 'screenroom' ) ),
 			'pip'       => array( 'pip', __( 'Mini player', 'screenroom' ), __( 'The video keeps playing in a corner while visitors scroll.', 'screenroom' ), __( 'Gallery → Playback', 'screenroom' ) ),
-			'cta'       => array( 'link', __( 'Call-to-action button', 'screenroom' ), __( 'Turns viewers into enquiries, e.g. “Book an appointment”.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
+			'cta'       => array( 'link', __( 'Call-to-action button', 'screenroom' ), __( 'Turns viewers into inquiries, e.g. “Book an appointment”.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'seo'       => array( 'search', __( 'Video SEO for Google', 'screenroom' ), __( 'Structured data, so your videos can show up in Google.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'stats'     => array( 'eye', __( 'Click statistics', 'screenroom' ), __( 'See which videos get played – without cookies.', 'screenroom' ), __( '“Statistics” tab', 'screenroom' ) ),
 			'builders'  => array( 'block', __( 'Elementor and Divi', 'screenroom' ), __( 'Drag the gallery in as a widget or module.', 'screenroom' ), __( 'In your page builder', 'screenroom' ) ),
@@ -306,9 +306,18 @@ trait Devenzi_Video_Admin_Pro_Tab {
 				'layers',
 				__( 'Layouts', 'screenroom' ),
 				array(
-					array( 'slides', __( 'Slider, grid, player and single video', 'screenroom' ), __( 'Four layouts that fit every page.', 'screenroom' ), true, true ),
+					array( 'slides', __( 'Slider, grid, player, Shorts wall, list and single video', 'screenroom' ), __( 'Six layouts that fit every page.', 'screenroom' ), true, true ),
+					array( 'layers', __( 'Spotlight, Bento, Stories and Testimonial wall', 'screenroom' ), __( 'Four more layouts for start pages, Shorts and reviews.', 'screenroom' ), false, true ),
 					array( 'layers', $pro['coverflow'][1], $pro['coverflow'][2], false, true ),
 					array( 'tabs', $pro['tabs'][1], $pro['tabs'][2], false, true ),
+				),
+			),
+			array(
+				'palette',
+				__( 'Look', 'screenroom' ),
+				array(
+					array( 'palette', $pro['styles'][1], $pro['styles'][2], false, true ),
+					array( 'sparkle', $pro['aura'][1], $pro['aura'][2], false, true ),
 				),
 			),
 			array(
@@ -323,10 +332,11 @@ trait Devenzi_Video_Admin_Pro_Tab {
 			),
 			array(
 				'link',
-				__( 'More enquiries', 'screenroom' ),
+				__( 'More inquiries', 'screenroom' ),
 				array(
 					array( 'pip', $pro['pip'][1], $pro['pip'][2], false, true ),
 					array( 'link', $pro['cta'][1], $pro['cta'][2], false, true ),
+					array( 'clock', $pro['moments'][1], $pro['moments'][2], false, true ),
 				),
 			),
 			array(
@@ -334,6 +344,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 				__( 'Found and measured', 'screenroom' ),
 				array(
 					array( 'search', $pro['seo'][1], $pro['seo'][2], false, true ),
+					array( 'doc', $pro['pages'][1], $pro['pages'][2], false, true ),
 					array( 'eye', $pro['stats'][1], $pro['stats'][2], false, true ),
 				),
 			),
@@ -342,7 +353,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 				__( 'Privacy and editing', 'screenroom' ),
 				array(
 					array( 'shield', __( 'Privacy mode and thumbnails from your server', 'screenroom' ), __( 'No connection to Google before the click.', 'screenroom' ), true, true ),
-					array( 'palette', __( 'Design options with live preview', 'screenroom' ), __( 'Colours, corners and fonts – every change shows at once.', 'screenroom' ), true, true ),
+					array( 'palette', __( 'Design options with live preview', 'screenroom' ), __( 'Colors, corners, play button and effects – every change shows at once.', 'screenroom' ), true, true ),
 					array( 'block', __( 'Block and shortcode', 'screenroom' ), __( 'In the block editor, the classic editor and widgets.', 'screenroom' ), true, true ),
 					array( 'block', $pro['builders'][1], $pro['builders'][2], false, true ),
 				),
@@ -362,7 +373,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 			<div class="vsfya-hero-pro-text">
 				<span class="vsfya-eyebrow"><?php self::the_icon( 'star' ); ?><?php esc_html_e( 'Screenroom Pro', 'screenroom' ); ?></span>
 				<h2><?php esc_html_e( 'Get more out of your videos', 'screenroom' ); ?></h2>
-				<p><?php esc_html_e( 'More layouts, more videos and more enquiries – with the same simple editor you already know.', 'screenroom' ); ?></p>
+				<p><?php esc_html_e( 'More layouts, more videos and more inquiries – with the same simple editor you already know.', 'screenroom' ); ?></p>
 				<div class="vsfya-hero-pro-cta">
 					<a class="vsfya-btn vsfya-btn--lg vsfya-btn--gold" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get Pro', 'screenroom' ); ?><?php self::the_icon( 'arrow' ); ?></a>
 					<?php if ( self::trial_url() ) : ?>

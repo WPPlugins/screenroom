@@ -40,7 +40,10 @@ trait Devenzi_Video_Admin_Overview {
 			$items_of[ $slug ] = is_array( $items ) ? $items : array();
 			$videos           += count( $items_of[ $slug ] );
 			$key               = Devenzi_Video_Sources::feed_key( $g );
-			if ( ! Devenzi_Video_Settings::is_configured( $g ) ) {
+			if ( ! Devenzi_Video_Settings::is_configured( $g ) && ! $configured ) {
+				// Nothing set up yet: the welcome above leads the way, so this is a next step, not a warning.
+				$attention[] = array( 'info', __( 'Your first gallery is waiting – it takes about two minutes.', 'screenroom' ), $edit, __( 'Let’s go', 'screenroom' ) );
+			} elseif ( ! Devenzi_Video_Settings::is_configured( $g ) ) {
 				/* translators: %s: name of the gallery. */
 				$attention[] = array( 'warn', sprintf( __( '“%s” is not set up yet.', 'screenroom' ), $name ), $edit, __( 'Set up', 'screenroom' ) );
 			} elseif ( $key && ! empty( $status[ $key ]['error'] ) ) {
@@ -48,7 +51,7 @@ trait Devenzi_Video_Admin_Overview {
 				$attention[] = array( 'warn', sprintf( __( 'YouTube shows nothing for “%s” right now.', 'screenroom' ), $name ), $edit, __( 'Check', 'screenroom' ) );
 			} elseif ( empty( $usage[ $slug ] ) ) {
 				/* translators: %s: name of the gallery. */
-				$attention[] = array( 'info', sprintf( __( '“%s” is not on any page yet.', 'screenroom' ), $name ), $new_page, __( 'Add to a page', 'screenroom' ) );
+				$attention[] = array( 'info', sprintf( __( '“%s” is not on any page yet.', 'screenroom' ), $name ), current_user_can( 'edit_pages' ) ? self::make_page_url( $slug ) : $new_page, __( 'Add to a page', 'screenroom' ) );
 			}
 		}
 		if ( $galleries && empty( $privacy['local_thumbs'] ) ) {

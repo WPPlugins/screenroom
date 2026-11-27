@@ -1038,6 +1038,12 @@
 		}
 	}
 
+	// Below YouTube's minimum size for embedded players (200 x 200 px).
+	function tooSmall( media ) {
+		var r = media.getBoundingClientRect();
+		return r.width > 0 && ( r.width < 200 || r.height < 200 );
+	}
+
 	function setupCards( root ) {
 		var medias = Array.prototype.slice.call( root.querySelectorAll( '[data-vsfy-player]' ) );
 		var lightbox = root.getAttribute( 'data-open' ) === 'lightbox';
@@ -1055,6 +1061,11 @@
 					return;
 				}
 				if ( stage && stage.open( media.closest( '[data-vsfy-card]' ) ) ) {
+					return;
+				}
+				// YouTube requires a player of at least 200 x 200 px: a smaller card plays in the lightbox.
+				if ( tooSmall( media ) ) {
+					openLightbox( root, lightboxList( root ), n, { portrait: root.classList.contains( 'vsfy--portrait' ) } );
 					return;
 				}
 				medias.forEach( function ( other ) {

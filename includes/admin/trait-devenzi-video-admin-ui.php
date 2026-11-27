@@ -87,6 +87,7 @@ trait Devenzi_Video_Admin_Ui {
 			'tabs'    => '<rect x="2.5" y="7" width="15" height="10" rx="1.5"/><path d="M2.5 8.5V5a1 1 0 0 1 1-1h4l1.5 3M9 4h3.5l1.5 3"/>',
 			'layers'  => '<rect x="6" y="4" width="8" height="12" rx="1.5"/><path d="M3.5 6l-1 1v6l1 1M16.5 6l1 1v6l-1 1"/>',
 			'link'    => '<path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.9.9M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.9-.9"/>',
+			'pin'     => '<path d="M7.5 3h5l-.8 4.2 2.8 2.8v1.5h-9V10l2.8-2.8z"/><path d="M10 11.5v5.5"/>',
 			'clock'   => '<circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l2.8 1.8"/>',
 			'sort'    => '<path d="M6 4v12M3.5 13.5 6 16l2.5-2.5M14 16V4M11.5 6.5 14 4l2.5 2.5"/>',
 			'rows'    => '<rect x="3" y="4" width="5" height="4" rx="1"/><rect x="3" y="12" width="5" height="4" rx="1"/><path d="M11 6h6M11 14h6"/>',
@@ -123,12 +124,48 @@ trait Devenzi_Video_Admin_Ui {
 	 * @param string $label Label.
 	 */
 	public static function the_label( $label ) {
+		echo self::label_html( $label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in label_html().
+	}
+
+	/**
+	 * A label as HTML; a trailing " · Pro" becomes a small tag.
+	 *
+	 * @param string $label Label.
+	 * @return string Escaped markup.
+	 */
+	public static function label_html( $label ) {
 		$suffix = ' · Pro';
 		if ( substr( $label, -strlen( $suffix ) ) === $suffix ) {
-			echo esc_html( substr( $label, 0, -strlen( $suffix ) ) ) . ' <span class="vsfya-pro-tag">Pro</span>';
-			return;
+			return esc_html( substr( $label, 0, -strlen( $suffix ) ) ) . ' <span class="vsfya-pro-tag">Pro</span>';
 		}
-		echo esc_html( $label );
+		return esc_html( $label );
+	}
+
+	/**
+	 * Marks the options a filter added on top of the free ones as Pro (" · Pro"), so every Pro choice carries the tag.
+	 *
+	 * @param array    $options All options, key => label or key => [ label, … ] (the label at $at).
+	 * @param string[] $free    Keys of the free options.
+	 * @param int|null $at      Index of the label in an array value, null for a plain label.
+	 * @return array
+	 */
+	public static function mark_pro( array $options, array $free, $at = null ) {
+		$suffix = ' · Pro';
+		foreach ( $options as $key => $value ) {
+			if ( in_array( (string) $key, $free, true ) ) {
+				continue;
+			}
+			$label = null === $at ? $value : ( isset( $value[ $at ] ) ? $value[ $at ] : '' );
+			if ( ! is_string( $label ) || '' === $label || substr( $label, -strlen( $suffix ) ) === $suffix ) {
+				continue;
+			}
+			if ( null === $at ) {
+				$options[ $key ] = $label . $suffix;
+			} else {
+				$options[ $key ][ $at ] = $label . $suffix;
+			}
+		}
+		return $options;
 	}
 
 	/**
@@ -194,13 +231,14 @@ trait Devenzi_Video_Admin_Ui {
 		echo '<span class="vsfya-picks vsfya-picks--' . esc_attr( $art ) . '" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
 		foreach ( $options as $value => $text ) {
 			printf(
-				'<label class="vsfya-pick" title="%4$s"><input type="radio" name="%1$s" value="%2$s" %3$s><span class="vsfya-pick-card"><span class="vsfya-pick-art vsfya-pick-art--%5$s" aria-hidden="true">%6$s</span><span class="vsfya-pick-name">%4$s</span></span></label>',
+				'<label class="vsfya-pick" title="%4$s"><input type="radio" name="%1$s" value="%2$s" %3$s><span class="vsfya-pick-card"><span class="vsfya-pick-art vsfya-pick-art--%5$s" aria-hidden="true">%6$s</span><span class="vsfya-pick-name">%7$s</span></span></label>',
 				esc_attr( $name ),
 				esc_attr( $value ),
 				checked( (string) $current, (string) $value, false ),
-				esc_html( $text ),
+				esc_attr( str_replace( ' · Pro', '', $text ) ),
 				esc_attr( $art ),
-				self::pick_art( $art, (string) $value ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup.
+				self::pick_art( $art, (string) $value ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup.
+				self::label_html( $text ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in label_html().
 			);
 		}
 		echo '</span>';
@@ -233,6 +271,8 @@ trait Devenzi_Video_Admin_Ui {
 					'shine' => '<path d="M5.5 17 13 3M10.5 17 15.5 8"/>',
 					'lift'  => '<path d="M10 14V4M6 8l4-4 4 4M5 17h10"/>',
 					'aura'  => '<circle cx="10" cy="10" r="3"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>',
+					'aurabrand' => '<circle cx="10" cy="10" r="3"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2"/>',
+					'room'  => '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M6.5 13 10 9.5l3.5 3.5"/>',
 					'none'  => '<circle cx="10" cy="10" r="6.5"/><path d="m5.4 14.6 9.2-9.2"/>',
 				);
 				$mark  = isset( $marks[ $value ] ) ? '<b class="vsfya-hv-mark"><svg viewBox="0 0 20 20">' . $marks[ $value ] . '</svg></b>' : '';
@@ -303,12 +343,24 @@ trait Devenzi_Video_Admin_Ui {
 				/* translators: %d: number of videos. */
 				return sprintf( _n( 'Own selection · %d video', 'Own selection · %d videos', count( $g['videos'] ), 'screenroom' ), count( $g['videos'] ) );
 			case 'channel':
-				return sprintf( '%1$s · %2$s', __( 'Channel', 'screenroom' ), trim( $g['channel_input'] ) );
+				return sprintf( '%1$s · %2$s', __( 'Channel', 'screenroom' ), self::channel_name( $g ) );
 			default:
 				$label = (string) apply_filters( 'devenzi_video_admin_source_label', $g['source'], $g );
 				$pro   = self::pro_sources();
 				return $label === $g['source'] && isset( $pro[ $label ] ) ? $pro[ $label ][1] : $label;
 		}
+	}
+
+	/**
+	 * Name of a gallery's channel as YouTube shows it; what was typed in until its feed was read.
+	 *
+	 * @param array $g Gallery.
+	 * @return string
+	 */
+	private static function channel_name( array $g ) {
+		$key   = Devenzi_Video_Sources::feed_key( $g );
+		$title = $key ? Devenzi_Video_Feed::title( $key ) : '';
+		return '' !== $title ? $title : trim( $g['channel_input'] );
 	}
 
 	/**
@@ -320,7 +372,7 @@ trait Devenzi_Video_Admin_Ui {
 	private static function source_parts( array $g ) {
 		switch ( $g['source'] ) {
 			case 'channel':
-				return array( 'user', __( 'Channel', 'screenroom' ), trim( $g['channel_input'] ) );
+				return array( 'user', __( 'Channel', 'screenroom' ), self::channel_name( $g ) );
 			case 'playlist':
 				$key = Devenzi_Video_Sources::feed_key( $g );
 				return array( 'list', __( 'Playlist', 'screenroom' ), $key ? (string) Devenzi_Video_Feed::title( $key ) : '' );
@@ -358,7 +410,7 @@ trait Devenzi_Video_Admin_Ui {
 	private static function pro_layouts() {
 		return array(
 			'coverflow'    => array( __( 'Coverflow', 'screenroom' ) . ' · Pro', __( 'Center video large, the others tilted in 3D', 'screenroom' ) ),
-			'spotlight'    => array( __( 'Spotlight', 'screenroom' ) . ' · Pro', __( 'A dark cinema section: one video large, its colours glowing behind, the others as a film strip', 'screenroom' ) ),
+			'spotlight'    => array( __( 'Spotlight', 'screenroom' ) . ' · Pro', __( 'A dark cinema section: one video large, its colors glowing behind, the others as a film strip', 'screenroom' ) ),
 			'bento'        => array( __( 'Bento', 'screenroom' ) . ' · Pro', __( 'Large and small tiles mixed – for a start page', 'screenroom' ) ),
 			'stories'      => array( __( 'Stories', 'screenroom' ) . ' · Pro', __( 'Round pictures, a tap plays them upright and full screen', 'screenroom' ) ),
 			'testimonials' => array( __( 'Testimonial wall', 'screenroom' ) . ' · Pro', __( 'Each video with a quote, a name and stars', 'screenroom' ) ),
@@ -374,7 +426,7 @@ trait Devenzi_Video_Admin_Ui {
 		$sources = array(
 			'channel'  => array( 'user', __( 'Channel', 'screenroom' ), __( 'Always the newest videos', 'screenroom' ) ),
 			'playlist' => array( 'list', __( 'Playlist', 'screenroom' ), __( 'Any playlist, also from others', 'screenroom' ) ),
-			'manual'   => array( 'star', __( 'Own selection', 'screenroom' ), __( 'Your favourite videos', 'screenroom' ) ),
+			'manual'   => array( 'star', __( 'Own selection', 'screenroom' ), __( 'Your favorite videos', 'screenroom' ) ),
 		);
 
 		/**
@@ -382,7 +434,7 @@ trait Devenzi_Video_Admin_Ui {
 		 *
 		 * @param array $sources Tiles.
 		 */
-		return (array) apply_filters( 'devenzi_video_admin_sources', $sources );
+		return self::mark_pro( (array) apply_filters( 'devenzi_video_admin_sources', $sources ), array_keys( $sources ), 1 );
 	}
 
 	/**

@@ -131,6 +131,7 @@ final class Devenzi_Video_Settings {
 			'nav_progress'   => 'lines',
 			'order'          => 'source',
 			'hidden'         => array(),
+			'pinned'         => array(), // Video IDs shown first, in this order, whatever the sort.
 			'include_words'  => '',
 			'exclude_words'  => '',
 			'modified'       => 0, // Last save timestamp.
@@ -445,6 +446,9 @@ final class Devenzi_Video_Settings {
 		}
 		if ( isset( $in['hidden'] ) ) {
 			$g['hidden'] = self::parse_video_list( $in['hidden'] );
+		}
+		if ( isset( $in['pinned'] ) ) {
+			$g['pinned'] = array_slice( self::parse_video_list( $in['pinned'] ), 0, 12 );
 		}
 
 		/**

@@ -47,7 +47,8 @@ trait Devenzi_Video_Admin_Galleries {
 			<?php self::the_icon( 'bulb' ); ?>
 			<p><?php esc_html_e( 'Tip: In the block editor, add the “Screenroom” block and pick a gallery – no shortcode needed.', 'screenroom' ); ?></p>
 		</div>
-		<?php self::trash_list(); ?>
+		<?php // admin.js refreshes this slot (and the count in the head) after deleting or bringing back a gallery. ?>
+		<div data-vsfy-trash-slot><?php self::trash_list(); ?></div>
 
 		<?php
 		$legacy = Devenzi_Video_Migration::legacy_shortcodes();
@@ -248,7 +249,7 @@ trait Devenzi_Video_Admin_Galleries {
 				<p><?php esc_html_e( 'No API key, no Google account – and a live preview for every change.', 'screenroom' ); ?></p>
 				<?php // Steps link to the studio, the Design tab and a new page. ?>
 				<ol class="vsfya-wsteps">
-					<li><a href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'play' ); ?><b>1</b></span><strong><?php esc_html_e( 'Pick videos', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Channel, playlist or favourites', 'screenroom' ); ?></span></a></li>
+					<li><a href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'play' ); ?><b>1</b></span><strong><?php esc_html_e( 'Pick videos', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Channel, playlist or favorites', 'screenroom' ); ?></span></a></li>
 					<li><a href="<?php echo esc_url( self::url( 'appearance' ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'palette' ); ?><b>2</b></span><strong><?php esc_html_e( 'Choose the look', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Slider, player, grid or single', 'screenroom' ); ?></span></a></li>
 					<li><a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=page' ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'block' ); ?><b>3</b></span><strong><?php esc_html_e( 'Add it to a page', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Block or shortcode', 'screenroom' ); ?></span></a></li>
 				</ol>
@@ -303,19 +304,20 @@ trait Devenzi_Video_Admin_Galleries {
 						<ul class="vsfya-hint vsfya-channel-ways">
 							<li><strong><?php esc_html_e( 'Your channel:', 'screenroom' ); ?></strong> <a href="https://www.youtube.com/account_advanced" target="_blank" rel="noopener"><?php esc_html_e( 'Show my channel ID on YouTube', 'screenroom' ); ?> ↗</a></li>
 						</ul>
-						<?php self::channel_id_steps( Devenzi_Video_Feed::is_handle( $g['channel_input'] ) ); ?>
 						<?php if ( ! Devenzi_Video_Feed::handles_resolvable() ) : ?>
 							<?php // Toggled by admin.js while the field holds an @handle. ?>
 							<div class="vsfya-handle-hint" data-vsfy-handle-hint <?php echo Devenzi_Video_Feed::is_handle( $g['channel_input'] ) ? '' : 'hidden'; ?>>
 								<strong><?php esc_html_e( 'Please use the channel ID instead of the @name', 'screenroom' ); ?></strong>
 								<p><?php esc_html_e( 'Without a YouTube API key the @name cannot be looked up – the feed of a channel needs its ID, which starts with “UC”.', 'screenroom' ); ?></p>
-								<p><?php esc_html_e( 'The steps under “Another channel” show where YouTube shows the ID.', 'screenroom' ); ?></p>
+								<p><button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-open-idsteps><?php self::the_icon( 'info' ); ?><?php esc_html_e( 'Show me where (4 steps)', 'screenroom' ); ?></button></p>
 								<p><?php esc_html_e( 'Or show a playlist or your own list of video links:', 'screenroom' ); ?>
 									<button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-use-source="playlist"><?php self::the_icon( 'list' ); ?><?php esc_html_e( 'Playlist', 'screenroom' ); ?></button>
 									<button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-use-source="manual"><?php self::the_icon( 'link' ); ?><?php esc_html_e( 'Video links', 'screenroom' ); ?></button>
 								</p>
 							</div>
 						<?php endif; ?>
+						<?php // Closed: the note above says what is wrong, the steps open from its button. ?>
+						<?php self::channel_id_steps( false ); ?>
 					</div>
 					<div data-vsfy-panel="playlist">
 						<?php self::studio_fh( 'list', __( 'Playlist link', 'screenroom' ), __( 'The address of the playlist on YouTube.', 'screenroom' ), 'vsfy-playlist', __( 'Open the playlist on YouTube and copy the address from the browser. It contains “list=”.', 'screenroom' ) ); ?>
@@ -410,6 +412,16 @@ trait Devenzi_Video_Admin_Galleries {
 							<?php // admin.js names the videos of "Own selection" whose date or views are unknown. ?>
 							<p class="vsfya-hint vsfya-order-note" data-vsfy-order-note hidden></p>
 						</div>
+						<?php // admin.js keeps the hidden fields and the chips; the studio pins from the video's popup. ?>
+						<div class="vsfs-field vsfya-pins" data-vsfy-pins data-l-unpin="<?php esc_attr_e( 'Unpin', 'screenroom' ); ?>">
+							<?php self::studio_fh( 'pin', __( 'Pinned to the top', 'screenroom' ), __( 'Always first, whatever the order.', 'screenroom' ), '', __( 'Pinned videos come first in the order you pinned them, the rest follows the order above.', 'screenroom' ) ); ?>
+							<input type="hidden" name="<?php echo esc_attr( $n ); ?>[pinned][]" value="">
+							<?php foreach ( (array) $g['pinned'] as $id ) : ?>
+								<input type="hidden" name="<?php echo esc_attr( $n ); ?>[pinned][]" value="<?php echo esc_attr( $id ); ?>" data-vsfy-pin>
+							<?php endforeach; ?>
+							<div class="vsfya-pin-list" data-vsfy-pin-list></div>
+							<p class="vsfya-hint" data-vsfy-pins-empty<?php echo $g['pinned'] ? ' hidden' : ''; ?>><?php esc_html_e( 'To pin a video, click it in the preview and choose “Pin to the top”.', 'screenroom' ); ?></p>
+						</div>
 					</div>
 					<div data-vsfy-panel="<?php echo esc_attr( implode( ' ', (array) apply_filters( 'devenzi_video_admin_content_sources', array( 'channel' ) ) ) ); ?>">
 						<div class="vsfs-field">
@@ -447,12 +459,15 @@ trait Devenzi_Video_Admin_Galleries {
 						</div>
 						<?php self::studio_fh( 'eye', __( 'Hide single videos', 'screenroom' ), __( 'Click “Hide” on a video.', 'screenroom' ), '', __( 'Click “Hide” on a video. Hidden videos stay out of the gallery until you bring them back.', 'screenroom' ) ); ?>
 						<input type="hidden" name="<?php echo esc_attr( $n ); ?>[hidden][]" value="">
-						<div class="vsfya-hide-list" data-vsfy-hidden="<?php echo esc_attr( wp_json_encode( array_values( (array) $g['hidden'] ) ) ); ?>">
-							<?php foreach ( (array) $g['hidden'] as $id ) : ?>
-								<input type="hidden" name="<?php echo esc_attr( $n ); ?>[hidden][]" value="<?php echo esc_attr( $id ); ?>">
-							<?php endforeach; ?>
-							<p class="vsfya-hint"><?php esc_html_e( 'The videos appear here as soon as the preview has loaded.', 'screenroom' ); ?></p>
-						</div>
+						<?php $hidden_count = count( array_filter( (array) $g['hidden'] ) ); ?>
+						<?php self::more_open( __( 'Choose videos to hide', 'screenroom' ), $hidden_count > 0 ); ?>
+							<div class="vsfya-hide-list" data-vsfy-hidden="<?php echo esc_attr( wp_json_encode( array_values( (array) $g['hidden'] ) ) ); ?>">
+								<?php foreach ( (array) $g['hidden'] as $id ) : ?>
+									<input type="hidden" name="<?php echo esc_attr( $n ); ?>[hidden][]" value="<?php echo esc_attr( $id ); ?>">
+								<?php endforeach; ?>
+								<p class="vsfya-hint"><?php esc_html_e( 'The videos appear here as soon as the preview has loaded.', 'screenroom' ); ?></p>
+							</div>
+						<?php self::more_close(); ?>
 				</section>
 		<?php
 	}
@@ -519,6 +534,10 @@ trait Devenzi_Video_Admin_Galleries {
 							);
 							?>
 						</div>
+						<?php
+						$nav_defaults = Devenzi_Video_Settings::gallery_defaults();
+						self::more_open( __( 'More: arrow size, progress', 'screenroom' ), $g['nav_size'] !== $nav_defaults['nav_size'] || $g['nav_progress'] !== $nav_defaults['nav_progress'] );
+						?>
 						<div class="vsfya-row vsfya-row--tiles">
 							<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Arrow size', 'screenroom' ); ?></span>
 							<?php
@@ -553,6 +572,7 @@ trait Devenzi_Video_Admin_Galleries {
 							);
 							?>
 						</div>
+						<?php self::more_close(); ?>
 					</div>
 					<div class="vsfya-setting vsfya-setting--first" data-vsfy-show-if="<?php echo esc_attr( $n ); ?>[layout]=playlist">
 						<span class="vsfya-set-ic"><?php self::the_icon( 'list' ); ?></span>
@@ -611,7 +631,7 @@ trait Devenzi_Video_Admin_Galleries {
 						<span class="vsfya-set-ic"><?php self::the_icon( 'cursor' ); ?></span>
 						<div class="vsfya-setting-body">
 							<div class="vsfya-setting-head">
-								<span class="vsfya-toggle-text"><strong><?php esc_html_e( 'On click', 'screenroom' ); ?> <?php self::help( __( '“In place” plays the video right where it is. “Large in the row” opens it big right below its row in a grid, the other videos move down. “Lightbox” opens it large above the page, with arrows to the next videos.', 'screenroom' ) ); ?></strong></span>
+								<span class="vsfya-toggle-text"><strong><?php esc_html_e( 'On click', 'screenroom' ); ?> <?php self::help( __( '“In place” plays the video right where it is. “Large in the row” opens it big right below its row in a grid, the other videos move down. “Lightbox” opens it large above the page, with arrows to the next videos. A card smaller than YouTube’s minimum player (200 × 200 px) always opens in the lightbox.', 'screenroom' ) ); ?></strong></span>
 								<?php
 								self::segmented(
 									$n . '[open]',
@@ -659,6 +679,14 @@ trait Devenzi_Video_Admin_Galleries {
 					</div>
 					<?php // How the subscribe button looks; the defaults are the button as it always was. ?>
 					<div class="vsfya-subcfg" data-vsfy-panel="channel playlist">
+						<?php
+						$sub_defaults = Devenzi_Video_Settings::gallery_defaults();
+						$sub_changed  = false;
+						foreach ( array( 'sub_text', 'sub_icon', 'sub_color', 'sub_shape' ) as $sub_key ) {
+							$sub_changed = $sub_changed || (string) $g[ $sub_key ] !== (string) $sub_defaults[ $sub_key ];
+						}
+						self::more_open( __( 'More: text and look of the button', 'screenroom' ), $sub_changed );
+						?>
 						<div class="vsfya-row vsfya-row--stack">
 							<label class="vsfya-row-label" for="vsfy-sub-text"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Text', 'screenroom' ); ?></label>
 							<input id="vsfy-sub-text" class="vsfya-input" type="text" maxlength="40" name="<?php echo esc_attr( $n ); ?>[sub_text]" value="<?php echo esc_attr( $g['sub_text'] ); ?>" placeholder="<?php esc_attr_e( 'Subscribe', 'screenroom' ); ?>">
@@ -715,6 +743,7 @@ trait Devenzi_Video_Admin_Galleries {
 							);
 							?>
 						</div>
+						<?php self::more_close(); ?>
 					</div>
 					<?php
 					/**
@@ -738,7 +767,19 @@ trait Devenzi_Video_Admin_Galleries {
 	public static function editor_embed( $slug, array $g, array $uses ) {
 		?>
 					<?php if ( $slug ) : ?>
-						<p class="vsfya-lead"><?php esc_html_e( 'Use one of these two ways:', 'screenroom' ); ?></p>
+						<?php if ( current_user_can( 'edit_pages' ) ) : ?>
+							<a class="vsfya-embed-new" href="<?php echo esc_url( self::make_page_url( $slug ) ); ?>" data-vsfy-make-page>
+								<span class="vsfya-embed-ic"><?php self::the_icon( 'plus' ); ?></span>
+								<span>
+									<strong><?php esc_html_e( 'New page with this gallery', 'screenroom' ); ?></strong>
+									<span><?php esc_html_e( 'Opens a draft in the editor – you publish it there.', 'screenroom' ); ?></span>
+								</span>
+								<?php self::the_icon( 'arrow' ); ?>
+							</a>
+							<p class="vsfya-lead"><?php esc_html_e( 'Or add it to a page yourself:', 'screenroom' ); ?></p>
+						<?php else : ?>
+							<p class="vsfya-lead"><?php esc_html_e( 'Use one of these two ways:', 'screenroom' ); ?></p>
+						<?php endif; ?>
 						<div class="vsfya-embed">
 							<div class="vsfya-embed-opt">
 								<span class="vsfya-embed-ic"><?php self::the_icon( 'block' ); ?></span>
@@ -819,7 +860,7 @@ trait Devenzi_Video_Admin_Galleries {
 					<div class="vsfya-preview-inner" data-vsfy-preview aria-live="polite"></div>
 				</div>
 			</div>
-			<p class="vsfya-preview-foot"><?php self::the_icon( 'check' ); ?><?php esc_html_e( 'The preview uses your unsaved changes. Visitors get the thumbnails from your own server.', 'screenroom' ); ?></p>
+			<p class="vsfya-preview-foot"><?php self::the_icon( 'check' ); ?><?php esc_html_e( 'The preview shows every change at once. Visitors get the thumbnails from your own server.', 'screenroom' ); ?></p>
 		</aside>
 		<?php
 	}

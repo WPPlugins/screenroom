@@ -72,6 +72,30 @@ trait Devenzi_Video_Admin_Studio {
 	}
 
 	/**
+	 * The theme's content and wide width as CSS variables for "Try it" (theme.json; classic themes: $content_width).
+	 *
+	 * @return string Inline style, '' when the theme does not say.
+	 */
+	private static function theme_widths() {
+		$layout = function_exists( 'wp_get_global_settings' ) ? (array) wp_get_global_settings( array( 'layout' ) ) : array();
+		$sizes  = array(
+			'--vsfs-content' => isset( $layout['contentSize'] ) ? (string) $layout['contentSize'] : '',
+			'--vsfs-wide'    => isset( $layout['wideSize'] ) ? (string) $layout['wideSize'] : '',
+		);
+		if ( '' === $sizes['--vsfs-content'] && ! empty( $GLOBALS['content_width'] ) ) {
+			$sizes['--vsfs-content'] = absint( $GLOBALS['content_width'] ) . 'px';
+		}
+		$style = '';
+		foreach ( $sizes as $var => $value ) {
+			// Plain lengths only; anything else (var(), clamp() …) keeps the studio's own width.
+			if ( preg_match( '/^\d+(\.\d+)?(px|rem|em)$/', trim( $value ) ) ) {
+				$style .= $var . ':' . trim( $value ) . ';';
+			}
+		}
+		return $style;
+	}
+
+	/**
 	 * Renders a studio section header.
 	 *
 	 * @param string $icon  Icon name.
@@ -237,6 +261,7 @@ trait Devenzi_Video_Admin_Studio {
 					'eye'       => self::icon( 'eye' ),
 					'palette'   => self::icon( 'palette' ),
 					'ban'       => self::icon( 'ban' ),
+					'pin'       => self::icon( 'pin' ),
 					'chat'      => self::icon( 'chat' ),
 					'youtube'   => self::icon( 'youtube' ),
 					'undo'      => self::icon( 'undo' ),
@@ -284,6 +309,12 @@ trait Devenzi_Video_Admin_Studio {
 					'showNew'    => __( '“New” badge', 'screenroom' ),
 					'show'       => __( 'Show', 'screenroom' ),
 					'hide'       => __( 'Hide this video', 'screenroom' ),
+					'pin'        => __( 'Pin to the top', 'screenroom' ),
+					'pinLine'    => __( 'Always first in this gallery.', 'screenroom' ),
+					'unpin'      => __( 'Unpin', 'screenroom' ),
+					'unpinLine'  => __( 'Goes back to its place in the order.', 'screenroom' ),
+					'pinned'     => __( 'Pinned to the top.', 'screenroom' ),
+					'unpinned'   => __( 'Unpinned.', 'screenroom' ),
 					'hidden'     => __( 'Hidden. You can bring it back under “Filter”.', 'screenroom' ),
 					'youtube'    => __( 'On YouTube', 'screenroom' ),
 					'quote'      => __( 'Edit the quote', 'screenroom' ),
@@ -362,7 +393,15 @@ trait Devenzi_Video_Admin_Studio {
 			<?php endif; ?>
 			<span class="vsfya-logo" aria-hidden="true"><img src="<?php echo esc_url( DEVENZI_VIDEO_URL . 'assets/img/screenroom.svg' ); ?>" alt="" width="42" height="42"></span>
 			<label class="screen-reader-text" for="vsfy-name"><?php esc_html_e( 'Name', 'screenroom' ); ?></label>
-			<input id="vsfy-name" class="vsfs-name" type="text" name="<?php echo esc_attr( $n ); ?>[name]" value="<?php echo esc_attr( $g['name'] ); ?>" placeholder="<?php esc_attr_e( 'Name of the gallery, e.g. Home page', 'screenroom' ); ?>">
+			<?php
+			// The gallery made on install is called "Default" until someone names it: show the placeholder instead,
+			// admin.js fills in the name of the channel or playlist once it is found.
+			$shown_name = ( ! Devenzi_Video_Settings::is_configured( $g ) && __( 'Default', 'screenroom' ) === $g['name'] ) ? '' : $g['name'];
+			?>
+			<span class="vsfs-name-wrap">
+				<input id="vsfy-name" class="vsfs-name" type="text" name="<?php echo esc_attr( $n ); ?>[name]" value="<?php echo esc_attr( $shown_name ); ?>" placeholder="<?php esc_attr_e( 'Name of the gallery, e.g. Home page', 'screenroom' ); ?>">
+				<span class="vsfs-name-pen" aria-hidden="true"><?php self::the_icon( 'edit' ); ?></span>
+			</span>
 			<span class="vsfya-state" data-vsfy-state><i></i><span><?php echo $slug ? esc_html__( 'All changes saved', 'screenroom' ) : esc_html__( 'Saved as soon as videos are found', 'screenroom' ); ?></span></span>
 			<noscript><button type="submit" class="vsfya-btn vsfya-btn--primary vsfya-btn--sm"><?php esc_html_e( 'Save gallery', 'screenroom' ); ?></button></noscript>
 		</div>
@@ -391,7 +430,8 @@ trait Devenzi_Video_Admin_Studio {
 	</aside>
 
 	<main class="vsfs-stage" aria-label="<?php esc_attr_e( 'Preview', 'screenroom' ); ?>">
-		<div class="vsfya-frame vsfs-page" data-vsfy-preview-frame>
+		<?php // "Try it" uses the widths of the theme, so the preview shows as many videos side by side as the page. ?>
+		<div class="vsfya-frame vsfs-page" data-vsfy-preview-frame style="<?php echo esc_attr( self::theme_widths() ); ?>">
 			<?php // Mock page around the preview for "Try it" mode. ?>
 			<div class="vsfs-site vsfs-site--top" aria-hidden="true">
 				<div class="vsfs-browser"><i></i><i></i><i></i><span><?php echo esc_html( wp_parse_url( home_url( '/videos/' ), PHP_URL_HOST ) . '/videos/' ); ?></span></div>

@@ -80,6 +80,7 @@ function devenzi_video_cleanup() {
 	// User meta is network-wide; deleting it from one site would affect the others.
 	if ( ! is_multisite() ) {
 		delete_metadata( 'user', 0, 'devenzi_video_confirm_delete', '', true );
+		delete_metadata( 'user', 0, 'devenzi_video_all_options', '', true );
 		delete_metadata( 'user', 0, 'devenzi_video_trial_notice', '', true );
 	}
 

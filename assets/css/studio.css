@@ -37,6 +37,12 @@ body.vsfs-body {
 	background: transparent; color: var(--dz-ink); font: inherit; font-size: 16px; font-weight: 700; box-shadow: none;
 }
 .vsfs .vsfs-name:hover { background: var(--dz-sunken); }
+/* A pen after the name: it can be changed right here. */
+.vsfs-name-wrap { position: relative; display: inline-flex; min-width: 0; }
+.vsfs .vsfs-name-wrap .vsfs-name { padding-right: 32px; }
+.vsfs-name-pen { position: absolute; top: 50%; right: 10px; display: grid; width: 16px; height: 16px; margin-top: -8px; color: var(--dz-ink-3); pointer-events: none; transition: opacity .15s; }
+.vsfs-name-pen svg { width: 16px; height: 16px; }
+.vsfs-name:focus + .vsfs-name-pen { opacity: 0; }
 .vsfs .vsfs-name:focus { background: var(--dz-sunken); outline: 0; box-shadow: var(--dz-halo); }
 .vsfs-titlebar .vsfya-state { white-space: nowrap; }
 
@@ -148,6 +154,8 @@ body.is-resizing .vsfs-stage { pointer-events: none; }
 	.vsfs-top { flex-wrap: wrap; }
 	.vsfs-titlebar { flex: 1 1 100%; }
 	.vsfs .vsfs-name { flex: 1 1 auto; width: auto; }
+	.vsfs-name-wrap { flex: 1 1 auto; }
+	.vsfs .vsfs-name-wrap .vsfs-name { width: 100%; }
 	.vsfs-titlebar .vsfya-state span { display: none; }
 	.vsfs-embedwrap { margin-left: auto; }
 }
@@ -207,7 +215,7 @@ body.is-resizing .vsfs-stage { pointer-events: none; }
 .vsfs-segs { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 
 .vsfs-toast {
-	position: fixed; left: 50%; top: 18px; z-index: 50; transform: translate(-50%, -20px); opacity: 0;
+	position: fixed; left: 50%; bottom: 92px; z-index: 50; transform: translate(-50%, 20px); opacity: 0;
 	padding: 10px 16px; border-radius: 12px; background: var(--dz-ink, #0f172a); color: #fff; font: 600 13px/1.4 ui-sans-serif, system-ui, sans-serif;
 	box-shadow: 0 16px 40px -12px rgba(15, 23, 42, .4); transition: opacity .2s, transform .2s; pointer-events: none;
 }
@@ -448,6 +456,12 @@ body.is-trying .vsfs-site-head,
 body.is-trying .vsfs-site-hero,
 body.is-trying .vsfs .vsfs-page .vsfya-preview-inner,
 body.is-trying .vsfs-site-cols { box-sizing: border-box; max-width: 1140px; margin-left: auto; margin-right: auto; }
+/* With the theme's widths (set on .vsfs-page by the studio): header and footer as wide as the theme's wide width,
+   title and gallery as its content width (the block's default alignment) – plus the side padding of the mock page. */
+body.is-trying .vsfs-site-head { max-width: var(--vsfs-wide, 1140px); }
+body.is-trying .vsfs-site-cols { max-width: calc(var(--vsfs-wide, 1140px) - 2 * clamp(18px, 4vw, 56px)); }
+body.is-trying .vsfs-site-hero,
+body.is-trying .vsfs .vsfs-page .vsfya-preview-inner { max-width: calc(var(--vsfs-content, 1140px) + 2 * clamp(18px, 4vw, 56px)); }
 
 /* Note under the switches when "Own selection" has videos without date, views or description. */
 .vsfs .vsfs-shown-note { display: flex; gap: 7px; margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--dz-sunken); color: var(--a-muted, #64748b); font-size: 11.5px; line-height: 1.45; }

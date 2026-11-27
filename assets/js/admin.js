@@ -240,6 +240,26 @@
 		box.querySelector( '[data-no]' ).focus();
 	}
 
+	// After deleting or bringing back a gallery on the list: the count in the head and "Recently deleted" follow at once.
+	function freshenList() {
+		if ( ! $( '[data-vsfy-trash-slot]' ) ) {
+			return;
+		}
+		fetch( location.href, { credentials: 'same-origin' } ).then( function ( r ) {
+			return r.text();
+		} ).then( function ( html ) {
+			var doc = new DOMParser().parseFromString( html, 'text/html' );
+			[ '[data-vsfy-trash-slot]', '.vsfya-tabhead-state' ].forEach( function ( sel ) {
+				var now = $( sel );
+				var fresh = doc.querySelector( sel );
+				if ( now && fresh ) {
+					now.innerHTML = fresh.innerHTML;
+					now.className = fresh.className;
+				}
+			} );
+		} );
+	}
+
 	function removeGallery( link ) {
 		var slug = new URL( link.href, location.href ).searchParams.get( 'gallery' );
 		var card = link.closest( '.vsfya-gal' );
@@ -254,11 +274,13 @@
 			if ( card ) {
 				card.remove();
 			}
+			freshenList();
 			toast( i18n.deleted, function () {
 				send( 'galleries/' + slug + '/restore', 'POST' ).then( function () {
 					if ( parent ) {
 						parent.insertBefore( card, next );
 					}
+					freshenList();
 				} ).catch( function ( err ) {
 					toast( err.message, null, true );
 				} );
@@ -267,8 +289,9 @@
 			toast( err.message, null, true );
 		} );
 	}
-	$$( '[data-vsfy-restore]' ).forEach( function ( b ) {
-		b.addEventListener( 'click', function () {
+	document.addEventListener( 'click', function ( e ) {
+		var b = e.target.closest && e.target.closest( '[data-vsfy-restore]' );
+		if ( b ) {
 			b.disabled = true;
 			send( 'galleries/' + b.getAttribute( 'data-vsfy-restore' ) + '/restore', 'POST' ).then( function () {
 				location.reload();
@@ -276,7 +299,7 @@
 				b.disabled = false;
 				toast( err.message, null, true );
 			} );
-		} );
+		}
 	} );
 	$$( '[data-vsfy-flash].is-ok' ).forEach( function ( el ) {
 		toast( el.textContent.trim() );
@@ -363,6 +386,23 @@
 		} );
 		f.dispatchEvent( new Event( 'vsfy-filled' ) );
 	}
+	// A classic options.php form that saves on change, without reloading the page.
+	$$( '[data-vsfy-submit-on-change]' ).forEach( function ( f ) {
+		$$( '[data-vsfy-nojs]', f ).forEach( function ( b ) {
+			b.hidden = true;
+		} );
+		f.addEventListener( 'change', function () {
+			// getAttribute: settings_fields() adds a field named "action", which f.action would return.
+			fetch( f.getAttribute( 'action' ), { method: 'POST', body: new FormData( f ), credentials: 'same-origin' } ).then( function ( r ) {
+				if ( ! r.ok ) {
+					throw new Error( r.statusText );
+				}
+				toast( i18n.savedShort );
+			} ).catch( function ( err ) {
+				toast( err.message, null, true );
+			} );
+		} );
+	} );
 	$$( '[data-vsfy-autosave]' ).forEach( function ( f ) {
 		var group = f.getAttribute( 'data-vsfy-autosave' );
 		var saved = state( f );
@@ -2483,9 +2523,16 @@
 		if ( channelField ) {
 			channelField.addEventListener( 'input', function () {
 				handleHint.hidden = ! isHandle( channelField.value );
+			} );
+		}
+		// The note says what is wrong right under the field; the steps with pictures open on request.
+		var openSteps = $( '[data-vsfy-open-idsteps]', handleHint );
+		if ( openSteps ) {
+			openSteps.addEventListener( 'click', function () {
 				var steps = $( '[data-vsfy-idsteps]', form );
-				if ( steps && ! handleHint.hidden ) {
+				if ( steps ) {
 					steps.open = true;
+					steps.scrollIntoView( { block: 'nearest', behavior: 'smooth' } );
 				}
 			} );
 		}
@@ -2773,8 +2820,10 @@
 		$( '.vsfya-start-ways span', box ).textContent = i18n.startOr || '';
 		var field = linkBox( 'https://www.youtube.com/…', i18n.startTitle || '', function ( v ) {
 			var k = kindOfLink( v );
-			msg.hidden = !! k;
-			msg.textContent = k ? '' : ( i18n.startUnknown || '' );
+			// An @name only works with a YouTube API key: say so here, where it was pasted.
+			var hint = 'channel' === k && handleHint && isHandle( v ) ? ( i18n.startHandle || '' ) : '';
+			msg.hidden = !! k && ! hint;
+			msg.textContent = k ? hint : ( i18n.startUnknown || '' );
 			if ( k ) {
 				useSource( k, v );
 			}
@@ -2851,10 +2900,99 @@
 			box.querySelector( 'span' ).textContent = source.error || '';
 			return;
 		}
+		var nameField = $( '#vsfy-name', form );
+		if ( nameField && ( ! nameField.value.trim() || nameField.value.trim() === i18n.untitled ) && source.label ) {
+			nameField.value = source.label;
+			nameField.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		}
 		box.innerHTML = icon( '<path d="m5 10.5 3 3 7-7" stroke-width="2.2"/>' ) + '<div><strong></strong><span></span></div>';
 		box.querySelector( 'strong' ).textContent = ( i18n.found || 'Found: %s' ).replace( '%s', source.label || '–' );
 		box.querySelector( 'span' ).textContent = ( i18n.available || '%d videos' ).replace( '%d', source.count );
 	}
+
+	// Pinned videos: hidden fields in [data-vsfy-pins], chips with thumbnail and an "Unpin" button.
+	var pinMeta = {};
+	function pinIds() {
+		return $$( '[data-vsfy-pins] input[data-vsfy-pin]', form ).map( function ( i ) {
+			return i.value;
+		} );
+	}
+	function drawPins() {
+		var box = $( '[data-vsfy-pins]', form );
+		if ( ! box ) {
+			return;
+		}
+		var list = $( '[data-vsfy-pin-list]', box );
+		var ids = pinIds();
+		list.innerHTML = '';
+		ids.forEach( function ( id ) {
+			var info = pinMeta[ id ] || {};
+			var chip = document.createElement( 'span' );
+			chip.className = 'vsfya-pin';
+			if ( info.thumb ) {
+				var img = document.createElement( 'img' );
+				img.src = info.thumb;
+				img.alt = '';
+				chip.appendChild( img );
+			}
+			var name = document.createElement( 'span' );
+			name.textContent = info.title || id;
+			chip.appendChild( name );
+			var x = document.createElement( 'button' );
+			x.type = 'button';
+			x.setAttribute( 'aria-label', ( box.getAttribute( 'data-l-unpin' ) || 'Unpin' ) + ': ' + ( info.title || id ) );
+			x.innerHTML = icon( '<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>' );
+			x.addEventListener( 'click', function () {
+				setPin( id, false );
+			} );
+			chip.appendChild( x );
+			list.appendChild( chip );
+		} );
+		$( '[data-vsfy-pins-empty]', box ).hidden = ids.length > 0;
+		markPins();
+	}
+	function markPins() {
+		var ids = pinIds();
+		$$( '[data-video]', preview || form ).forEach( function ( el ) {
+			var card = el.closest( '.vsfy-card, [data-vsfy-item]' ) || el;
+			card.classList.toggle( 'vsfya-is-pinned', ids.indexOf( el.getAttribute( 'data-video' ) ) !== -1 );
+		} );
+	}
+	function setPin( id, on ) {
+		var box = $( '[data-vsfy-pins]', form );
+		if ( ! box || ! /^[A-Za-z0-9_-]{11}$/.test( id ) ) {
+			return;
+		}
+		var old = $( 'input[data-vsfy-pin][value="' + id + '"]', box );
+		if ( on && ! old ) {
+			var input = document.createElement( 'input' );
+			input.type = 'hidden';
+			input.name = 'devenzi_video_gallery[pinned][]';
+			input.value = id;
+			input.setAttribute( 'data-vsfy-pin', '' );
+			$( '[data-vsfy-pin-list]', box ).before( input );
+			old = input;
+		} else if ( ! on && old ) {
+			old.remove();
+			old = $( 'input[name$="[pinned][]"]', box );
+		}
+		drawPins();
+		if ( old ) {
+			old.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+		schedule( 150 ); // A hidden field does not refresh the preview by itself.
+	}
+	document.addEventListener( 'vsfy:pin', function ( e ) {
+		if ( e.detail ) {
+			setPin( e.detail.id, !! e.detail.on );
+		}
+	} );
+	document.addEventListener( 'vsfy:source', function ( e ) {
+		( ( e.detail && e.detail.items ) || [] ).forEach( function ( item ) {
+			pinMeta[ item.id ] = { title: item.title, thumb: item.thumb };
+		} );
+		drawPins();
+	} );
 
 	function showHideList( source ) {
 		var list = $( '[data-vsfy-hidden]', form );

@@ -154,7 +154,10 @@ trait Devenzi_Video_Admin_Actions {
 			return rest_ensure_response(
 				array(
 					'html'    => '',
-					'message' => __( 'YouTube shows nothing for this source yet – the note under the field says why.', 'screenroom' ),
+					// An @name is not YouTube's fault: name the real reason.
+					'message' => 'devenzi_video_handle' === $g->get_error_code()
+						? __( 'Screenroom needs the channel ID, not the @name – the note under the channel field shows where to find it.', 'screenroom' )
+						: __( 'YouTube shows nothing for this source yet – the note under the field says why.', 'screenroom' ),
 					'notice'  => 'warn',
 					'source'  => array(
 						'ok'    => false,
@@ -341,9 +344,15 @@ trait Devenzi_Video_Admin_Actions {
 			return rest_ensure_response( array( 'saved' => array( 'colors' => $colors ) ) );
 		}
 		if ( 'prefs' === $group ) {
-			$ask = ! empty( $raw['confirm_delete'] );
+			$ask   = ! empty( $raw['confirm_delete'] );
+			$saved = array( 'confirm_delete' => $ask );
 			update_user_meta( get_current_user_id(), 'devenzi_video_confirm_delete', $ask ? 'yes' : 'no' );
-			return rest_ensure_response( array( 'saved' => array( 'confirm_delete' => $ask ) ) );
+			// Only the whole form carries this switch; "Don't ask again" at deleting sends confirm_delete alone.
+			if ( ! empty( $raw['form'] ) ) {
+				$saved['all_options'] = ! empty( $raw['all_options'] );
+				update_user_meta( get_current_user_id(), 'devenzi_video_all_options', $saved['all_options'] ? 'yes' : 'no' );
+			}
+			return rest_ensure_response( array( 'saved' => $saved ) );
 		}
 		if ( 'appearance' === $group ) {
 			$clean = Devenzi_Video_Settings::sanitize_appearance( $raw );
@@ -464,6 +473,58 @@ trait Devenzi_Video_Admin_Actions {
 		Devenzi_Video_Plugin::refresh_soon();
 
 		wp_safe_redirect( self::url( 'galleries', array( 'notice' => 'deleted' ) ) );
+		exit;
+	}
+
+	/**
+	 * Link that puts a gallery on a new draft page and opens it in the editor.
+	 *
+	 * @param string $slug Gallery slug.
+	 * @return string
+	 */
+	public static function make_page_url( $slug ) {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=devenzi_video_make_page&gallery=' . rawurlencode( $slug ) ), 'devenzi_video_make_page_' . $slug );
+	}
+
+	/**
+	 * Creates a draft page that shows the gallery: with the block, or the shortcode where pages use the classic editor.
+	 *
+	 * @param string $slug Gallery slug.
+	 * @return int|WP_Error Page ID.
+	 */
+	public static function page_for( $slug ) {
+		$g = Devenzi_Video_Settings::gallery( $slug );
+		if ( ! $g || ! current_user_can( 'edit_pages' ) ) {
+			return new WP_Error( 'devenzi_video_page', __( 'This gallery cannot be put on a page: it does not exist, or you may not create pages.', 'screenroom' ), array( 'status' => 403 ) );
+		}
+		$content = use_block_editor_for_post_type( 'page' )
+			? '<!-- wp:screenroom/videos ' . wp_json_encode( array( 'gallery' => $slug ) ) . ' /-->'
+			: self::shortcode( $slug );
+		// wp_insert_post() unslashes; the block comment holds JSON.
+		return wp_insert_post(
+			wp_slash(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'draft',
+					'post_title'   => '' !== $g['name'] ? $g['name'] : __( 'Videos', 'screenroom' ),
+					'post_content' => $content,
+				)
+			),
+			true
+		);
+	}
+
+	/**
+	 * "New page with this gallery": makes the draft and goes on to the editor.
+	 */
+	public static function make_page() {
+		$slug = isset( $_GET['gallery'] ) ? sanitize_key( wp_unslash( $_GET['gallery'] ) ) : '';
+		check_admin_referer( 'devenzi_video_make_page_' . $slug );
+		$page = self::page_for( $slug );
+		if ( is_wp_error( $page ) ) {
+			wp_die( esc_html( $page->get_error_message() ), '', array( 'response' => 403 ) );
+		}
+		wp_safe_redirect( get_edit_post_link( $page, 'raw' ) );
 		exit;
 	}
 
