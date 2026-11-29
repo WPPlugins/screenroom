@@ -332,9 +332,32 @@ trait Devenzi_Video_Admin_Actions {
 	 */
 	private static function video_part( array $g ) {
 		$display = array(
-			'name', 'modified', 'rev', 'layout', 'look_own', 'look', 'captions', 'muted', 'autonext', 'open', 'list',
-			'show_title', 'show_date', 'show_views', 'show_new', 'show_desc', 'show_subscribe',
-			'sub_text', 'sub_icon', 'sub_color', 'sub_shape', 'nav_place', 'nav_style', 'nav_size', 'nav_progress',
+			'name',
+			'modified',
+			'rev',
+			'layout',
+			'look_own',
+			'look',
+			'captions',
+			'muted',
+			'autonext',
+			'open',
+			'list',
+			'show_title',
+			'show_date',
+			'show_views',
+			'show_new',
+			'show_desc',
+			'show_subscribe',
+			'sub_text',
+			'sub_icon',
+			'sub_color',
+			'sub_fill',
+			'sub_shape',
+			'nav_place',
+			'nav_style',
+			'nav_size',
+			'nav_progress',
 		);
 		$part    = array_diff_key( $g, array_flip( $display ) );
 		ksort( $part );
@@ -358,6 +381,16 @@ trait Devenzi_Video_Admin_Actions {
 			$clean = Devenzi_Video_Settings::sanitize_general( $raw );
 			update_option( Devenzi_Video_Settings::OPT_GENERAL, $clean );
 			return self::stored( Devenzi_Video_Settings::OPT_GENERAL, $clean );
+		}
+		if ( 'prefs' === $group && isset( $raw['panel_note'] ) ) {
+			update_option( Devenzi_Video_Migration::OPT_PANEL_NOTE, 'no', false );
+			return rest_ensure_response( array( 'saved' => array( 'panel_note' => false ) ) );
+		}
+		if ( 'prefs' === $group && isset( $raw['fills'] ) ) {
+			// Colors and gradients used for a part, per person: newest first, at most 12.
+			$fills = array_slice( array_values( array_unique( array_filter( array_map( array( 'Devenzi_Video_Settings', 'sanitize_fill' ), (array) $raw['fills'] ) ) ) ), 0, 12 );
+			update_user_meta( get_current_user_id(), 'devenzi_video_fills', $fills );
+			return rest_ensure_response( array( 'saved' => array( 'fills' => $fills ) ) );
 		}
 		if ( 'prefs' === $group && isset( $raw['colors'] ) ) {
 			// Own colours, per person: newest first, at most 10, only valid hex values.

@@ -23,6 +23,9 @@
 			} );
 		};
 
+		var shown = function ( el ) {
+			return !! el && ! el.hidden && null !== el.offsetParent;
+		};
 		var hold = 0; // Pauses the scroll spy while a rail click scrolls the panel.
 		var spy = function () {
 			if ( Date.now() < hold ) {
@@ -31,14 +34,20 @@
 			// A section counts once its heading is in the upper third: then it fills most of what is visible.
 			var line = scroller.getBoundingClientRect().top + scroller.clientHeight / 3;
 			var current = 0;
+			var last = 0;
 			sections.forEach( function ( s, i ) {
-				if ( s && s.getBoundingClientRect().top <= line ) {
+				// A hidden section (e.g. "Extras" with nothing to offer) has no place in the panel: skip it.
+				if ( ! shown( s ) || ! shown( rail[ i ] ) ) {
+					return;
+				}
+				last = i;
+				if ( s.getBoundingClientRect().top <= line ) {
 					current = i;
 				}
 			} );
 			// The last section may be too short to reach the top; count it once the panel is scrolled to the end.
 			if ( scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4 ) {
-				current = sections.length - 1;
+				current = last;
 			}
 			mark( current );
 		};
@@ -216,16 +225,17 @@
 		var own = lookRadio( '1' );
 		return own && own.checked ? own : null;
 	}
-	function toLook( switchOn ) {
+	function toLook( switchOn, topic ) {
 		var own = lookRadio( '1' );
 		if ( switchOn && own && ! own.checked ) {
 			own.click();
 		}
-		var rail = document.querySelector( '[data-rail="look"]' );
+		topic = topic || 'cards';
+		var rail = document.querySelector( '[data-rail="' + topic + '"]' );
 		if ( rail ) {
 			rail.click();
 		}
-		var sect = document.querySelector( '[data-topic="look"]' );
+		var sect = document.querySelector( '[data-topic="' + topic + '"]' );
 		if ( sect ) {
 			sect.classList.remove( 'is-flash' );
 			void sect.offsetWidth;
@@ -261,8 +271,8 @@
 		nav_style: [ 'vsfy--arrows-', [ 'ring', 'filled', 'glass', 'bare' ] ],
 		nav_size: [ 'vsfy--arrows-', [ 's', 'm', 'l' ] ],
 		nav_progress: [ 'vsfy--progress-', [ 'lines', 'dots', 'count', 'bar', 'none' ] ],
-		'look.play_style': [ 'vsfy--play-', [ 'glass', 'white', 'accent' ] ],
 		'look.play_shape': [ 'vsfy--shape-', [ 'circle', 'square', 'wide', 'bare' ] ],
+		'look.play_style': [ 'vsfy--play-', null ], // the material: see tryOn()
 	};
 	var tried = null;
 	function tryOn( name, value ) {
@@ -275,7 +285,20 @@
 			tried = { root: root, cls: root.className };
 		}
 		root.className = tried.cls;
-		t[ 1 ].forEach( function ( v ) {
+		if ( 'look.play_style' === name ) {
+			// A solid button carries the class of its color (white, dark, or its own), every other material its own name.
+			[ 'glass', 'white', 'dark', 'accent', 'ink' ].concat( Array.prototype.map.call( field( name ), function ( r ) {
+				return r.value;
+			} ) ).forEach( function ( v ) {
+				root.classList.remove( 'vsfy--play-' + v );
+			} );
+			var tone = root.classList.contains( 'vsfy--pcolor-white' ) ? 'white' : ( root.classList.contains( 'vsfy--pcolor-dark' ) ? 'dark' : 'accent' );
+			root.classList.add( 'vsfy--play-' + ( 'solid' === value ? tone : value ) );
+			return;
+		}
+		( t[ 1 ] || Array.prototype.map.call( field( name ), function ( r ) {
+			return r.value;
+		} ) ).forEach( function ( v ) {
 			root.classList.remove( t[ 0 ] + v );
 		} );
 		root.classList.add( t[ 0 ] + value );
@@ -300,12 +323,20 @@
 		}
 		var wrap = document.createElement( 'div' );
 		wrap.className = 'vsfs-tiles';
+		var fill = radios[ 0 ].closest( '[data-vsfy-pbset]' );
+		if ( fill ) {
+			fill = radios[ 0 ].closest( '[data-vsfy-pbset]' );
+			[ '--vsfya-pf', '--vsfya-pg', '--vsfya-pi', '--vsfya-pc' ].forEach( function ( v ) {
+				wrap.style.setProperty( v, fill.style.getPropertyValue( v ) ); // the play button tiles in the chosen color
+			} );
+		}
 		radios.forEach( function ( radio ) {
 			var card = radio.closest( '.vsfya-pick' ).querySelector( '.vsfya-pick-card' );
 			var b = document.createElement( 'button' );
 			b.type = 'button';
 			b.className = 'vsfs-tile';
 			b.innerHTML = card.innerHTML;
+			b.vsfyCard = card;
 			b.setAttribute( 'aria-pressed', radio.checked ? 'true' : 'false' );
 			b.addEventListener( 'mouseenter', function () {
 				tryOn( name, radio.value );
@@ -316,6 +347,12 @@
 				radio.click();
 				Array.prototype.forEach.call( wrap.children, function ( o ) {
 					o.setAttribute( 'aria-pressed', o === b ? 'true' : 'false' );
+				} );
+				// The play button tiles show the other choices too: copy them again from the panel.
+				Array.prototype.forEach.call( document.querySelectorAll( '.vsfs-tile' ), function ( t ) {
+					if ( t.vsfyCard ) {
+						t.innerHTML = t.vsfyCard.innerHTML;
+					}
 				} );
 			} );
 			wrap.appendChild( b );
@@ -585,6 +622,12 @@
 		return section( L.moreLook, 'palette', [ cards( [ c ] ) ] );
 	}
 	function clickRow() {
+		var layout = Array.prototype.filter.call( field( 'layout' ), function ( r ) {
+			return r.checked;
+		} )[ 0 ];
+		if ( layout && ( 'playlist' === layout.value || 'single' === layout.value ) ) {
+			return row( L.onClick, [ seg( 'open', { inline: L.inline, lightbox: L.lightbox } ) ] ); // no row to open in
+		}
 		return row( L.onClick, [ seg( 'open', { inline: L.inline, stage: L.stage, lightbox: L.lightbox } ) ] );
 	}
 
@@ -681,17 +724,17 @@
 			case 'play':
 				if ( ownLook() ) {
 					return [
-						row( L.playStyle, [ tiles( 'look.play_style' ) || seg( 'look.play_style', { glass: L.glass, white: L.white, accent: L.color } ) ] ),
+						row( L.playMaterial, [ tiles( 'look.play_style' ) ] ),
 						row( L.playShape, [ tiles( 'look.play_shape' ) || seg( 'look.play_shape', { circle: L.circle, square: L.square, wide: L.wide, bare: L.bare } ) ] ),
 						row( L.playIcon, [ tiles( 'look.play_icon' ) ] ),
 						clickRow(),
-						row( '', [ action( L.moreLook, function () {
-							toLook( false );
+						row( '', [ action( L.playMore, function () {
+							toLook( false, 'play' );
 						} ) ] )
 					];
 				}
 				return [ clickRow(), row( '', [ action( L.ownLook, function () {
-					toLook( true );
+					toLook( true, 'play' );
 				} ), data.designUrl ? link( L.look, data.designUrl ) : null ] ) ];
 			case 'controls':
 				return [
@@ -813,7 +856,7 @@
 			video: [ 'show_title', 'show_date', 'show_views', 'show_desc' ],
 			title: [ 'show_title', 'show_date', 'show_views', 'show_desc' ],
 			meta: [ 'show_title', 'show_date', 'show_views', 'show_desc' ],
-			play: ( ownLook() ? [ 'look.play_style', 'look.play_shape', 'look.play_icon' ] : [] ).concat( [ 'open' ] ),
+			play: ( ownLook() ? [ 'look.play_style', 'look.play_fill', 'look.play_shape', 'look.play_icon', 'look.play_ink' ] : [] ).concat( [ 'open' ] ),
 			controls: [ 'nav_place', 'nav_style', 'nav_size', 'nav_progress' ],
 			gallery: [ 'layout', 'show_title', 'show_date', 'show_views', 'show_desc', 'show_new', subscribeField(), 'open' ]
 		}[ kind ] || [];
@@ -1397,6 +1440,161 @@
 		} );
 	}
 
+	// A quick style sets values in "Cards" and "Play button": say which, with the way there.
+	var presetNote = document.querySelector( '[data-vsfy-preset-note]' );
+	if ( presetNote && L.presetSet ) {
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-vsfy-preset]' ), function ( radio ) {
+			radio.addEventListener( 'change', function () {
+				if ( ! radio.checked || form.vsfyRestoring ) {
+					return;
+				}
+				var name = radio.closest( 'label' ).querySelector( 'strong' );
+				var parts = L.presetParts || {};
+				presetNote.textContent = '';
+				var text = document.createElement( 'span' );
+				text.textContent = L.presetSet.replace( '%s', name ? name.textContent.replace( /\s*·?\s*Pro$/, '' ).trim() : '' ) + ' ' + Object.keys( parts ).map( function ( k ) {
+					return parts[ k ];
+				} ).join( ', ' ) + '.';
+				presetNote.appendChild( text );
+				[ [ 'cards', L.toCards ], [ 'play', L.toPlay ] ].forEach( function ( go ) {
+					var b = document.createElement( 'button' );
+					b.type = 'button';
+					b.textContent = go[ 1 ];
+					b.addEventListener( 'click', function () {
+						toLook( false, go[ 0 ] );
+					} );
+					presetNote.appendChild( b );
+				} );
+				presetNote.hidden = false;
+			} );
+		} );
+	}
+
+	// Cards: the sketch of a card. Its marks lead to their setting, it follows the values, and a mark goes away
+	// with a setting the layout does not use.
+	( function () {
+		var map = document.querySelector( '[data-vsfy-cm]' );
+		if ( ! map || ! form ) {
+			return;
+		}
+		var keys = [ 'ratio', 'card_size', 'radius', 'shadow', 'caption', 'hover' ];
+		function inputs( key ) {
+			return field( 'look.' + key );
+		}
+		function rowOf( key ) {
+			var i = inputs( key )[ 0 ];
+			return i ? i.closest( '.vsfya-row, .vsfya-range, .vsfya-toggle' ) : null;
+		}
+		function value( key ) {
+			var all = Array.prototype.slice.call( inputs( key ) );
+			var box = all.filter( function ( i ) {
+				return 'checkbox' === i.type;
+			} )[ 0 ];
+			if ( box ) {
+				return box.checked ? '1' : '0';
+			}
+			var on = all.filter( function ( i ) {
+				return 'radio' !== i.type || i.checked;
+			} )[ 0 ];
+			return on ? on.value : '';
+		}
+		function paint() {
+			var ratio = { '16x9': '16 / 9', '4x3': '4 / 3', '1x1': '1 / 1', '9x16': '9 / 16' }[ value( 'ratio' ) ] || '16 / 9';
+			map.style.setProperty( '--cm-ratio', ratio );
+			map.style.setProperty( '--cm-r', Math.round( ( +value( 'radius' ) || 0 ) * 0.6 ) + 'px' );
+			map.style.setProperty( '--cm-w', { s: '100px', m: '116px', l: '130px' }[ value( 'card_size' ) ] || '116px' );
+			map.classList.toggle( 'is-flat', '0' === value( 'shadow' ) );
+			map.classList.toggle( 'is-overlay', 'overlay' === value( 'caption' ) );
+			map.classList.toggle( 'is-tall', '9x16' === value( 'ratio' ) );
+			keys.forEach( function ( key ) {
+				var row = rowOf( key );
+				var gone = ! row || !! row.closest( '[hidden]' );
+				Array.prototype.forEach.call( map.querySelectorAll( '[data-vsfy-cm-go="' + key + '"]' ), function ( b ) {
+					b.hidden = gone;
+				} );
+			} );
+		}
+		map.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( '[data-vsfy-cm-go]' );
+			if ( ! b ) {
+				return;
+			}
+			var key = b.getAttribute( 'data-vsfy-cm-go' );
+			if ( 'play' === key ) {
+				toLook( false, 'play' );
+				return;
+			}
+			var row = rowOf( key );
+			if ( row ) {
+				row.scrollIntoView( { block: 'center', behavior: 'smooth' } );
+				row.classList.remove( 'is-flash' );
+				void row.offsetWidth;
+				row.classList.add( 'is-flash' );
+			}
+		} );
+		form.addEventListener( 'input', paint );
+		form.addEventListener( 'change', function () {
+			setTimeout( paint, 0 ); // after admin.js has shown or hidden what the layout uses
+		} );
+		form.addEventListener( 'vsfy-filled', paint );
+		paint();
+	}() );
+
+	// Style and colors: every part that has a color, in its color. A click leads to the part and opens its color.
+	( function () {
+		var box = document.querySelector( '[data-vsfy-colormap]' );
+		if ( ! box || ! form ) {
+			return;
+		}
+		var own = box.closest( '[data-topic]' );
+		function rows() {
+			return Array.prototype.filter.call( form.querySelectorAll( '[data-vsfy-fill]' ), function ( r ) {
+				return r.closest( '[data-topic]' ) !== own && ! r.closest( '[hidden]' );
+			} );
+		}
+		function paint() {
+			box.textContent = '';
+			rows().forEach( function ( row ) {
+				var topic = row.closest( '[data-topic]' );
+				var head = topic && topic.querySelector( '.vsfs-sh h3' );
+				var label = row.querySelector( '.vsfya-row-label' );
+				var name = /\[(play_fill|sub_fill)\]$/.test( row.querySelector( '[data-vsfy-fill-value]' ).name ) && head
+					? head.firstChild.textContent.trim()
+					: ( label ? label.textContent.trim() : '' );
+				var b = document.createElement( 'button' );
+				b.type = 'button';
+				b.className = 'vsfya-colormap-chip';
+				var chip = document.createElement( 'i' );
+				chip.style.background = row.querySelector( '.vsfya-fill-chip' ).style.background;
+				b.appendChild( chip );
+				b.appendChild( document.createTextNode( name ) );
+				b.addEventListener( 'click', function () {
+					var rail = topic && document.querySelector( '.vsfs-rail [data-rail="' + topic.getAttribute( 'data-topic' ) + '"]' );
+					if ( rail ) {
+						rail.click();
+					}
+					for ( var d = row.closest( 'details' ); d; d = d.parentElement && d.parentElement.closest( 'details' ) ) {
+						d.open = true;
+					}
+					setTimeout( function () {
+						row.scrollIntoView( { block: 'center' } );
+						var open = row.querySelector( '[data-vsfy-fill-open]' );
+						if ( open && 'true' !== open.getAttribute( 'aria-expanded' ) ) {
+							open.click();
+						}
+					}, 350 );
+				} );
+				box.appendChild( b );
+			} );
+			box.hidden = ! box.children.length;
+		}
+		form.addEventListener( 'change', function () {
+			setTimeout( paint, 0 );
+		} );
+		form.addEventListener( 'vsfy-filled', paint );
+		setTimeout( paint, 0 ); // after admin.js has painted the color rows
+	}() );
+
 	// "Show me" in the guides of the help tab: ?show=<part> points at that part of the studio.
 	var showPart = ( new URLSearchParams( location.search ).get( 'show' ) || '' ).replace( /[^a-z]/g, '' );
 	if ( showPart ) {
@@ -1495,6 +1693,16 @@
 					sum.appendChild( small );
 				}
 				small.textContent = d.open ? '' : now( d );
+				// How many options wait inside (those of this layout and source only).
+				var n = sum.querySelector( '.vsfya-fold-n' );
+				if ( n ) {
+					var count = Array.prototype.filter.call( d.querySelectorAll( '.vsfya-fold-body .vsfya-toggle, .vsfya-fold-body .vsfya-row, .vsfya-fold-body .vsfya-range, .vsfya-fold-body .vsfya-setting, .vsfya-fold-body .vsfs-field' ), function ( r ) {
+						return r.closest( 'details' ) === d && ! r.closest( '[hidden]' ) && ! ( r.parentElement && r.parentElement.closest( '.vsfya-row' ) );
+					} ).length;
+					n.textContent = count;
+					n.hidden = ! count;
+					n.title = count;
+				}
 			} );
 		}
 		folds.forEach( function ( d ) {
@@ -1510,7 +1718,10 @@
 	// page. The panels stay out of sight until "Show all settings" or "Done". Every choice in the guide clicks the real
 	// field in the panels, so saving, the preview and undo work as everywhere else.
 	( function () {
-		if ( ! form || ! preview || form.getAttribute( 'data-slug' ) || /[?&]guide=0\b/.test( window.location.search ) ) {
+		// 2.9.1: also for a gallery that is saved but not set up – the empty "Default" made on install, which
+		// "Let's go" on the welcome page opens. Without this a newcomer met the full studio and never the guide.
+		var setUp = !! form && !! form.getAttribute( 'data-slug' ) && '0' !== form.getAttribute( 'data-configured' );
+		if ( ! form || ! preview || setUp || /[?&]guide=0\b/.test( window.location.search ) ) {
 			return;
 		}
 		var step = 0;

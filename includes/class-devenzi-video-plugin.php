@@ -47,10 +47,14 @@ final class Devenzi_Video_Plugin {
 	/**
 	 * Activation: migrate, schedule and run a first refresh.
 	 */
-	public static function activate() {
+	public static function activate( $network_wide = false ) {
 		Devenzi_Video_Migration::maybe_run();
 		self::ensure_cron();
 		self::refresh();
+		// The next admin page leads on to the welcome page (Devenzi_Video_Admin::welcome_redirect()).
+		if ( ! $network_wide ) {
+			set_transient( 'devenzi_video_welcome', 1, 2 * MINUTE_IN_SECONDS );
+		}
 	}
 
 	/**
@@ -253,6 +257,8 @@ final class Devenzi_Video_Plugin {
 			add_shortcode( 'vsfy_videos', array( __CLASS__, 'shortcode' ) );
 		}
 		self::register_legacy_shortcodes();
+		// Shortcodes of a plugin galleries were imported from, once that plugin is gone.
+		Devenzi_Video_Import::register_shortcodes();
 
 		self::register_assets();
 		// The iframed editor canvas needs the front-end script for sliders to work.

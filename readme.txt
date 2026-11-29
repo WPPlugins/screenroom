@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 2.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,7 @@ Video lists are loaded in the background about once an hour and cached, so pages
 * Shows on which pages each gallery is used.
 * Privacy check with a text suggestion for your privacy policy.
 * Settings: how often YouTube is asked, how new galleries start, whether editors may edit galleries, export and import.
+* Moving in: brings over the feeds of “Feeds for YouTube” and the playlists and channels of “Embed Plus for YouTube” as galleries. Their shortcodes and blocks keep working once that plugin is deactivated.
 * Help and status page: frequently asked questions, last refresh, a one-click refresh and “Copy diagnostics” for the support forum.
 * “Screenroom” block for the block editor, shortcode for page builders. Pages that show a gallery leave the page cache when it changes (WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, SiteGround Optimizer, Elementor).
 * No YouTube API key and no Google account needed.
@@ -162,6 +163,12 @@ Yes, optional. See **Screenroom → Pro** in your admin area for what it adds. Y
 
 On activation, the plugin imports their channel or video list into the “Default” gallery. Their shortcodes `[nr_videos]` and `[Rich_Web_Video]` then show that gallery, so existing pages keep working. These two shortcodes are only registered when such an import took place and no other plugin uses them. For new content, use `[devenzi_video]`.
 
+= I use “Feeds for YouTube” or “Embed Plus for YouTube”. Can I move to Screenroom? =
+
+Yes. Under **Screenroom → Settings → Move in from another plugin**, Screenroom lists what it found on your site: the channel, playlist, Shorts and single-video feeds of “Feeds for YouTube”, and the playlists and channels in the `[embedyt]` shortcodes of “Embed Plus for YouTube”. Tick what you want and import it; each becomes a gallery you can edit in the studio. Nothing in the other plugin is changed, and as long as it is active it keeps showing its own output.
+
+Once you deactivate the other plugin, Screenroom answers its shortcodes (`[youtube-feed]`, `[embedyt]`) and blocks with the imported galleries, and shows single videos in their place, so your pages need no change. Search, live and favorites feeds have no counterpart and are left out, as are widgets for Elementor or Divi. Without a YouTube API key a channel or playlist shows its 15 newest videos.
+
 == External services ==
 
 This plugin connects to YouTube, a service provided by Google LLC, to show videos. No API key or account is used.
@@ -203,6 +210,29 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.10.0 =
+Move in from another YouTube plugin, and a color for every part.
+* New: Screenroom finds the feeds of “Feeds for YouTube” and the playlists and channels of “Embed Plus for YouTube” on your site and makes galleries of them, with their name, layout and number of videos. You find it under Settings → “Move in from another plugin”. Nothing in the other plugin changes.
+* Your pages need no change: once the other plugin is deactivated, Screenroom answers its shortcodes and blocks with the imported galleries, and shows single videos in their place.
+* The overview says when galleries of another plugin are waiting.
+* New: the play button, the arrows, the “New” badge, the mark of the current video and the subscribe button each have a color of their own – one color or a gradient at any angle, picked right where you set the part up. Your galleries look the same as before.
+* The play button: material (solid or glass) and color are two choices now, and its icon can have a color of its own.
+* The design panel of the studio has a new order: one place per topic, a labelled sketch of a card that leads to each setting, and settings a layout does not use are left out. After the update a short note in the studio says so, once.
+* “On click” shows its ways of opening a video with a small picture each.
+* Lightbox: the frame stays black while the player loads, instead of showing the enlarged preview image.
+* Player with playlist: switching to another video no longer flashes the play button in between.
+* Changed: the play button keeps its color on hover. Until now a glass or white button took the accent color.
+
+= 2.9.2 =
+* When you deactivate Screenroom, each reason now offers a few buttons to click – several can be picked, and the text field stays optional. One click tells us more than an empty field.
+
+= 2.9.1 =
+A clearer start, and the shortcode in plain sight.
+* After activating, Screenroom opens its welcome page, and “Let’s go” starts the step-by-step guide for your first gallery too. Until now the first gallery opened the full studio.
+* The shortcode of a gallery is visible on its card and at the top of the studio. One click copies it, and a note says where it goes: a “Shortcode” block, Elementor or another page builder.
+* Fixed: a gallery that has no videos yet no longer shows a source as chosen.
+* Back from the editor, the studio shows the new page under “Used on” right away.
 
 = 2.9.0 =
 One clear source per gallery, single videos on top, and a studio that answers at once.
@@ -341,6 +371,15 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.0 =
+Move in from “Feeds for YouTube” or “Embed Plus for YouTube”. Every part gets a color of its own, and the design panel has a new order. Your galleries look the same as before.
+
+= 2.9.2 =
+A quicker question when deactivating: buttons to click instead of only a text field.
+
+= 2.9.1 =
+A clearer start for new galleries, the shortcode in plain sight, and a fix for galleries without videos.
 
 = 2.9.0 =
 Single videos on top of a channel or playlist, one clear source per gallery, a faster studio.

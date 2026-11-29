@@ -16,6 +16,18 @@
 .dvf-reasons label:hover { background: #eceef2; }
 .dvf-reasons label:has(input:checked) { background: #eef2fb; box-shadow: inset 0 0 0 1.5px var(--dvf-accent); }
 .dvf-reasons input { margin: 0; accent-color: var(--dvf-accent); }
+/* The buttons under a reason: several can be picked. Also used in Freemius's form of the Pro version. */
+.dvf-picks { margin: 0 0 10px; }
+.dvf-picks[hidden] { display: none; }
+.dvf-picks small { display: block; margin: 0 0 6px; color: #64748b; font-size: 12px; }
+.dvf-picks-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.dvf-pick { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 12px; border: 0; border-radius: 999px; background: #f5f6f8; color: #0f172a; font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; transition: background .15s, box-shadow .15s; }
+.dvf-pick:hover { background: #eceef2; }
+.dvf-pick:focus-visible { outline: 0; box-shadow: 0 0 0 2px rgba(20, 35, 58, .3); }
+.dvf-pick[aria-pressed="true"] { background: #eef2fb; box-shadow: inset 0 0 0 1.5px #14233a; font-weight: 600; }
+.dvf-pick[aria-pressed="true"]::before { content: "✓"; font-size: 12px; }
+.dvf-picks--fs { margin: 8px 0; }
+.dvf-picks--fs .dvf-pick { font-family: inherit; }
 .dvf-text { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; border: 0; border-radius: 12px; background: #f5f6f8; color: var(--dvf-ink); font: inherit; resize: vertical; }
 .dvf-text:focus { background: #fff; outline: 0; box-shadow: 0 0 0 2px rgba(20, 35, 58, .3); }
 .dvf-foot { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; }

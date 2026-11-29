@@ -91,6 +91,19 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--play-white .vsfy-play { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
 .vsfy--play-white.vsfy .vsfy-play svg { fill: #14161b; filter: none; }
 .vsfy--play-accent .vsfy-play { background: var(--vsfy-fill, var(--vsfy-accent)); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.vsfy--play-dark .vsfy-play { background: #14161b; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 10px 30px rgba(0, 0, 0, .35); }
+/* Glass in a color: the picture still shines through, tinted. White glass is the plain glass above. */
+.vsfy--play-glass.vsfy--pcolor-own .vsfy-play { background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%), var(--vsfy-g-play); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vsfy-c-play) 35%, #fff), 0 10px 30px rgba(0, 0, 0, .3); }
+.vsfy--play-glass.vsfy--pcolor-dark .vsfy-play { background: rgba(12, 14, 20, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 10px 30px rgba(0, 0, 0, .3); }
+.vsfy--play-glass.vsfy--pcolor-own .vsfy-facade:hover .vsfy-play { background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 55%), var(--vsfy-g-play-h); }
+/* White and dark buttons stay what they are on hover: no other color shows up. */
+.vsfy--play-glass.vsfy--pcolor-white .vsfy-facade:is(:hover, :focus-visible) .vsfy-play { background: rgba(255, 255, 255, .38); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6), 0 12px 34px rgba(0, 0, 0, .35); }
+.vsfy--play-glass.vsfy--pcolor-dark .vsfy-facade:is(:hover, :focus-visible) .vsfy-play { background: rgba(12, 14, 20, .68); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 12px 34px rgba(0, 0, 0, .35); }
+.vsfy--play-dark .vsfy-facade:is(:hover, :focus-visible) .vsfy-play { background: #14161b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 12px 34px rgba(0, 0, 0, .4); }
+.vsfy--play-white .vsfy-facade:is(:hover, :focus-visible) .vsfy-play { box-shadow: 0 12px 34px rgba(0, 0, 0, .38); }
+/* A light button of its own color: dark icon. */
+.vsfy--play-ink.vsfy .vsfy-play svg, .vsfy--play-ink.vsfy .vsfy-facade:hover .vsfy-play svg { fill: #14161b; filter: none; }
+.vsfy--play-ink .vsfy-play::after { border-top-color: #14161b; border-left-color: #14161b; }
 .vsfy-facade:hover .vsfy-play,
 .vsfy-facade:focus-visible .vsfy-play {
 	transform: translate(-50%, -50%) scale(1.08);
@@ -109,9 +122,11 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--shape-wide .vsfy-play::after { width: 30%; margin: -15% 0 0 -15%; }
 .vsfy.vsfy .vsfy-play svg { transition: opacity .2s, transform .2s; }
 .is-loading .vsfy-play::after { opacity: 1; animation: vsfy-spin .8s linear infinite; }
+/* Changing the video while one runs: only the picture, until YouTube's player is there (frontend.js). */
+.vsfy-facade--quiet .vsfy-play { display: none; }
 .vsfy.vsfy .is-loading .vsfy-play svg { opacity: 0; transform: scale(.6); }
 @keyframes vsfy-spin { to { transform: rotate(1turn); } }
-.vsfy--play-white.vsfy .vsfy-facade:hover .vsfy-play svg { fill: var(--vsfy-accent); }
+.vsfy--play-white.vsfy .vsfy-facade:hover .vsfy-play svg { fill: #14161b; }
 .vsfy .vsfy-facade:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 
 .vsfy--shape-square .vsfy-play { border-radius: 24%; }
@@ -124,12 +139,17 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--shape-bare.vsfy--play-accent.vsfy .vsfy-play svg,
 .vsfy--shape-bare.vsfy .vsfy-facade:hover .vsfy-play svg { fill: var(--vsfy-accent); }
 .vsfy--shape-bare.vsfy--play-accent.vsfy .vsfy-facade:hover .vsfy-play svg { fill: #fff; }
+.vsfy--shape-bare.vsfy--pcolor-dark.vsfy .vsfy-play svg { fill: #14161b; filter: drop-shadow(0 2px 8px rgba(255, 255, 255, .35)); }
+.vsfy--shape-bare.vsfy--play-glass.vsfy--pcolor-own.vsfy .vsfy-play svg { fill: color-mix(in srgb, var(--vsfy-c-play) 75%, transparent); }
+.vsfy--shape-bare.vsfy:is(.vsfy--pcolor-white, .vsfy--play-glass.vsfy--pcolor-white) .vsfy-facade:hover .vsfy-play svg { fill: #fff; }
+.vsfy--shape-bare.vsfy--pcolor-dark.vsfy .vsfy-facade:hover .vsfy-play svg { fill: #14161b; }
 
 .vsfy--icon-outline.vsfy .vsfy-play svg,
 .vsfy--icon-outline.vsfy .vsfy-facade:hover .vsfy-play svg { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
 .vsfy--icon-outline.vsfy--play-white.vsfy .vsfy-play svg { stroke: #14161b; }
 .vsfy--icon-outline.vsfy--play-white.vsfy .vsfy-facade:hover .vsfy-play svg,
 .vsfy--icon-outline.vsfy--shape-bare.vsfy .vsfy-facade:hover .vsfy-play svg { stroke: var(--vsfy-accent); }
+.vsfy--icon-outline.vsfy--play-white:not(.vsfy--shape-bare).vsfy .vsfy-facade:hover .vsfy-play svg { stroke: #14161b; }
 .vsfy--icon-outline.vsfy--shape-bare.vsfy--play-white.vsfy .vsfy-play svg { stroke: #fff; }
 .vsfy--icon-outline.vsfy--shape-bare.vsfy--play-accent.vsfy .vsfy-play svg { stroke: var(--vsfy-accent); }
 .vsfy--icon-outline.vsfy--shape-bare.vsfy--play-accent.vsfy .vsfy-facade:hover .vsfy-play svg { stroke: #fff; }
@@ -580,7 +600,10 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-lb-frame.is-flying { animation: none; }
 .vsfy-lb-slide { position: absolute; inset: 0; }
 .vsfy-lb-slide.is-leaving { pointer-events: none; }
-.vsfy-lightbox .vsfy-lb-slide img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; object-fit: cover; }
+.vsfy-lightbox .vsfy-lb-slide img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; object-fit: cover; opacity: 0; }
+/* While the player loads the frame is black: a preview image blown up to this size is blurred. The image shows
+   only behind the consent question (blurred on purpose) and on the way back to its card. */
+.vsfy-lightbox .vsfy-lb-slide:has(.vsfy-consent) img, .vsfy-lightbox.is-closing .vsfy-lb-slide:not(.is-leaving) img { opacity: 1; }
 .vsfy-lb-slide.is-loading::after {
 	content: ""; position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%;
 	border: 3px solid rgba(255, 255, 255, .95); border-right-color: transparent; border-bottom-color: transparent;
@@ -684,3 +707,12 @@ html.vsfy-lb-open { overflow: hidden; }
 .vsfy--nav-center.vsfy--progress-bar .vsfy-bar, .vsfy--nav-split.vsfy--progress-bar .vsfy-bar, .vsfy--nav-sides.vsfy--progress-bar .vsfy-bar { margin: 0 auto; }
 .vsfy--progress-none .vsfy-dots { visibility: hidden; }
 .vsfy--nav-sides.vsfy--arrows-ring .vsfy-nav .vsfy-arrow--prev, .vsfy--nav-sides.vsfy--arrows-ring .vsfy-nav .vsfy-arrow--next { border-color: transparent; background: rgba(255, 255, 255, .92); color: #11131a; box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .4); }
+
+/* Parts in a color of their own: the brand color is swapped for that part only (classes and variables from the render). */
+.vsfy--pcolor-own .vsfy-play { --vsfy-accent: var(--vsfy-c-play); --vsfy-fill: var(--vsfy-f-play); }
+.vsfy--c-nav :is(.vsfy-nav, .vsfy-dots, .vsfy-bar, .vsfy-count, .vsfy-autoplay) { --vsfy-accent: var(--vsfy-c-nav); --vsfy-fill: var(--vsfy-f-nav); }
+.vsfy--c-badge .vsfy-badge--new { --vsfy-accent: var(--vsfy-c-badge); --vsfy-fill: var(--vsfy-f-badge); }
+/* The play icon in a color of its own: it wins over what the button's color would pick. */
+.vsfy.vsfy--play-inked .vsfy-play svg, .vsfy.vsfy--play-inked .vsfy-facade:hover .vsfy-play svg { fill: var(--vsfy-i-play) !important; }
+.vsfy.vsfy--play-inked.vsfy--icon-outline .vsfy-play svg, .vsfy.vsfy--play-inked.vsfy--icon-outline .vsfy-facade:hover .vsfy-play svg { fill: none !important; stroke: var(--vsfy-i-play) !important; }
+.vsfy--play-inked .vsfy-play::after { border-top-color: var(--vsfy-i-play); border-left-color: var(--vsfy-i-play); }

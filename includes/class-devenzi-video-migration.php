@@ -13,6 +13,8 @@ defined( 'ABSPATH' ) || exit;
 final class Devenzi_Video_Migration {
 
 	const OPT_DB_VERSION = 'devenzi_video_db_version';
+	// "show": this site was updated to the design panel sorted by part and has not read the note about it yet.
+	const OPT_PANEL_NOTE = 'devenzi_video_panel_note';
 	const OPT_LEGACY     = 'devenzi_video_legacy_shortcodes'; // [ shortcode tag => gallery slug ].
 	const OPT_RENAMED    = 'devenzi_video_renamed';           // Set once the "vsfy" prefix has been migrated.
 	const OPT_OLD_TAG    = 'devenzi_video_old_shortcode';     // Keeps [vsfy_videos] registered where it was used.
@@ -61,6 +63,11 @@ final class Devenzi_Video_Migration {
 		if ( ! get_option( self::OPT_SINGLES ) ) {
 			self::park_old_lists();
 			update_option( self::OPT_SINGLES, 1, true );
+		}
+		if ( false === get_option( self::OPT_PANEL_NOTE ) ) {
+			// An earlier version ran here and there are galleries: say once, in the studio, that the panel is sorted anew.
+			$seen = get_option( self::OPT_DB_VERSION ) && Devenzi_Video_Settings::galleries();
+			update_option( self::OPT_PANEL_NOTE, $seen ? 'show' : 'no', false );
 		}
 		if ( get_option( self::OPT_DB_VERSION ) === DEVENZI_VIDEO_VERSION ) {
 			return;

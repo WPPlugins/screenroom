@@ -190,6 +190,9 @@ trait Devenzi_Video_Admin_Galleries {
 						?>
 						</span></li>
 					</ul>
+					<?php // The shortcode in plain sight (a visitor's "short-code ?" on leaving): what it is, a button to copy it, where it goes. ?>
+					<button type="button" class="vsfya-gal-code" data-vsfy-copy="<?php echo esc_attr( self::shortcode( $slug ) ); ?>" title="<?php esc_attr_e( 'Copy the shortcode', 'screenroom' ); ?>"><code><?php echo esc_html( self::shortcode( $slug ) ); ?></code><?php self::the_icon( 'copy' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Copy the shortcode', 'screenroom' ); ?></span></button>
+					<p class="vsfya-gal-code-hint"><?php echo esc_html( __( 'Paste it where the gallery should appear: a “Shortcode” block, Elementor’s “Shortcode” widget or any other page builder.', 'screenroom' ) ); ?></p>
 					<div class="vsfya-gal-foot">
 						<?php if ( ! Devenzi_Video_Settings::is_configured( $g ) ) : ?>
 							<span class="vsfya-chip vsfya-chip--warn"><?php esc_html_e( 'Not set up yet', 'screenroom' ); ?></span>
@@ -203,7 +206,6 @@ trait Devenzi_Video_Admin_Galleries {
 						<?php endif; ?>
 						<span class="vsfya-gal-actions">
 							<a class="vsfya-icon-btn" href="<?php echo esc_url( $edit_url ); ?>" title="<?php esc_attr_e( 'Edit', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Edit', 'screenroom' ); ?>"><?php self::the_icon( 'edit' ); ?></a>
-							<?php self::copy_button( self::shortcode( $slug ), __( 'Shortcode', 'screenroom' ) ); ?>
 							<a class="vsfya-icon-btn" href="<?php echo esc_url( $delete_url ); ?>" data-vsfy-delete data-vsfy-name="<?php echo esc_attr( $g['name'] ? $g['name'] : $slug ); ?>" title="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>"><?php self::the_icon( 'trash' ); ?></a>
 						</span>
 					</div>
@@ -247,11 +249,11 @@ trait Devenzi_Video_Admin_Galleries {
 				<span class="vsfya-chip vsfya-chip--accent"><?php esc_html_e( 'Welcome', 'screenroom' ); ?></span>
 				<h2><?php echo $again ? esc_html__( 'Your next video gallery – in three easy steps.', 'screenroom' ) : esc_html__( 'Your first video gallery – in three easy steps.', 'screenroom' ); ?></h2>
 				<p><?php esc_html_e( 'No API key, no Google account – and a live preview for every change.', 'screenroom' ); ?></p>
-				<?php // Steps link to the studio, the Design tab and a new page. ?>
+				<?php // A look ahead at the three steps of the guide, not three doors: until 2.9.0 step 2 led to the Design tab and step 3 to an empty new page without the gallery. The one button below leads into them. ?>
 				<ol class="vsfya-wsteps">
-					<li><a href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'play' ); ?><b>1</b></span><strong><?php esc_html_e( 'Pick videos', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Channel, playlist or favorites', 'screenroom' ); ?></span></a></li>
-					<li><a href="<?php echo esc_url( self::url( 'appearance' ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'palette' ); ?><b>2</b></span><strong><?php esc_html_e( 'Choose the look', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Slider, player, grid or single', 'screenroom' ); ?></span></a></li>
-					<li><a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=page' ) ); ?>"><span class="vsfya-wstep-ic"><?php self::the_icon( 'block' ); ?><b>3</b></span><strong><?php esc_html_e( 'Add it to a page', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Block or shortcode', 'screenroom' ); ?></span></a></li>
+					<li><span class="vsfya-wstep"><span class="vsfya-wstep-ic"><?php self::the_icon( 'play' ); ?><b>1</b></span><strong><?php esc_html_e( 'Pick videos', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Channel, playlist or favorites', 'screenroom' ); ?></span></span></li>
+					<li><span class="vsfya-wstep"><span class="vsfya-wstep-ic"><?php self::the_icon( 'palette' ); ?><b>2</b></span><strong><?php esc_html_e( 'Choose the look', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Slider, player, grid or single', 'screenroom' ); ?></span></span></li>
+					<li><span class="vsfya-wstep"><span class="vsfya-wstep-ic"><?php self::the_icon( 'block' ); ?><b>3</b></span><strong><?php esc_html_e( 'Add it to a page', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Block or shortcode', 'screenroom' ); ?></span></span></li>
 				</ol>
 				<a class="vsfya-btn vsfya-btn--primary vsfya-btn--lg" href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><?php esc_html_e( 'Let’s go', 'screenroom' ); ?><?php self::the_icon( 'arrow' ); ?></a>
 				<ul class="vsfya-trust vsfya-trust--light">
@@ -504,10 +506,11 @@ trait Devenzi_Video_Admin_Galleries {
 	/**
 	 * Studio: layout tiles and layout-specific options.
 	 *
-	 * @param array  $g Gallery.
-	 * @param string $n Field name prefix.
+	 * @param array  $g    Gallery.
+	 * @param string $n    Field name prefix.
+	 * @param array  $look The look the gallery shows (its own or the shared one), for the color fields.
 	 */
-	public static function editor_layout( array $g, $n ) {
+	public static function editor_layout( array $g, $n, $look = null ) {
 		?>
 					<?php list( $layouts, $locked ) = self::gallery_layouts( $g ); ?>
 					<div class="vsfya-layouts" role="radiogroup" aria-label="<?php esc_attr_e( 'Layout', 'screenroom' ); ?>">
@@ -605,7 +608,17 @@ trait Devenzi_Video_Admin_Galleries {
 							);
 							?>
 						</div>
+						<?php
+						if ( is_array( $look ) ) {
+							self::fill_field( $n . '[look][nav_fill]', Devenzi_Video_Settings::fills( $look )['nav_fill'], __( 'Color of arrows and progress', 'screenroom' ), 'palette' );
+						}
+						?>
 						<?php self::more_close(); ?>
+						<?php
+						if ( is_array( $look ) ) {
+							self::toggle( $n . '[look][autoplay]', $look['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ), 'next' );
+						}
+						?>
 					</div>
 					<div class="vsfya-setting vsfya-setting--first" data-vsfy-show-if="<?php echo esc_attr( $n ); ?>[layout]=playlist">
 						<span class="vsfya-set-ic"><?php self::the_icon( 'list' ); ?></span>
@@ -637,16 +650,20 @@ trait Devenzi_Video_Admin_Galleries {
 	/**
 	 * Studio: what the cards and the player show.
 	 *
-	 * @param array  $g Gallery.
-	 * @param string $n Field name prefix.
+	 * @param array  $g    Gallery.
+	 * @param string $n    Field name prefix.
+	 * @param array  $look The look the gallery shows (its own or the shared one), for the color fields.
 	 */
-	public static function editor_shown( array $g, $n ) {
+	public static function editor_shown( array $g, $n, $look = null ) {
 		?>
 					<?php
 					self::toggle( $n . '[show_title]', $g['show_title'], __( 'Show titles', 'screenroom' ), __( 'Hashtags are removed automatically.', 'screenroom' ), 'type' );
 					self::toggle( $n . '[show_date]', $g['show_date'], __( 'Show dates', 'screenroom' ), __( 'When the video was published.', 'screenroom' ), 'date' );
 					self::toggle( $n . '[show_views]', $g['show_views'], __( 'Show views', 'screenroom' ), __( 'For example “12,345 views”. Updated every hour.', 'screenroom' ), 'eye' );
 					self::toggle( $n . '[show_new]', $g['show_new'], __( '“New” badge', 'screenroom' ), __( 'For videos younger than 7 days.', 'screenroom' ), 'sparkle' );
+					if ( is_array( $look ) ) {
+						self::fill_field( $n . '[look][badge_fill]', Devenzi_Video_Settings::fills( $look )['badge_fill'], __( 'Color of the “New” badge', 'screenroom' ), 'palette' );
+					}
 					self::toggle( $n . '[show_desc]', $g['show_desc'], __( 'Show the description', 'screenroom' ), __( 'The start of the YouTube description below the player and on the cards – expandable, links clickable.', 'screenroom' ), 'doc' );
 					?>
 		<?php
@@ -655,28 +672,52 @@ trait Devenzi_Video_Admin_Galleries {
 	/**
 	 * Studio: click and playback options.
 	 *
-	 * @param array  $g Gallery.
-	 * @param string $n Field name prefix.
+	 * @param array  $g    Gallery.
+	 * @param string $n    Field name prefix.
+	 * @param array  $look The look the gallery shows (its own or the shared one), for the color fields.
 	 */
 	public static function editor_playback( array $g, $n, $look = null ) {
 		?>
+					<?php
+					// Each way of opening with a small picture and one line, so nobody has to try them out first.
+					// [ name, line for the card layouts, line for "Player with playlist", line for "Single video" ].
+					$opens  = array(
+						'inline'   => array( __( 'Play in place', 'screenroom' ), __( 'The video plays right in its card. The page stays as it is.', 'screenroom' ), __( 'The video plays in the big player, also when it is clicked in the list.', 'screenroom' ), __( 'The video plays right where it is.', 'screenroom' ) ),
+						'stage'    => array( __( 'Large in the row', 'screenroom' ), __( 'Opens big below its row, the videos below move down.', 'screenroom' ) ),
+						'lightbox' => array( __( 'Lightbox', 'screenroom' ), __( 'Opens large over the darkened page, with arrows to the next videos.', 'screenroom' ), __( 'Opens large over the darkened page, also from the list, with arrows to the next videos.', 'screenroom' ), __( 'Opens large over the darkened page.', 'screenroom' ) ),
+					);
+					$layout = $n . '[layout]';
+					// The player layouts play in their own player: "Large in the row" has no row there.
+					$player = 'playlist|single';
+					?>
 					<div class="vsfya-setting vsfya-setting--first">
 						<span class="vsfya-set-ic"><?php self::the_icon( 'cursor' ); ?></span>
 						<div class="vsfya-setting-body">
 							<div class="vsfya-setting-head">
-								<span class="vsfya-toggle-text"><strong><?php esc_html_e( 'On click', 'screenroom' ); ?> <?php self::help( __( '“In place” plays the video right where it is. “Large in the row” opens it big right below its row in a grid, the other videos move down. “Lightbox” opens it large above the page, with arrows to the next videos. A card smaller than YouTube’s minimum player (200 × 200 px) always opens in the lightbox.', 'screenroom' ) ); ?></strong></span>
-								<?php
-								self::segmented(
-									$n . '[open]',
-									array(
-										'inline'   => __( 'Play in place', 'screenroom' ),
-										'stage'    => __( 'Large in the row', 'screenroom' ),
-										'lightbox' => __( 'Lightbox', 'screenroom' ),
-									),
-									$g['open'],
-									__( 'On click', 'screenroom' )
-								);
-								?>
+								<span class="vsfya-toggle-text"><strong><?php esc_html_e( 'On click', 'screenroom' ); ?> <?php self::help( __( 'A card smaller than YouTube’s minimum player (200 × 200 px) always opens in the lightbox.', 'screenroom' ) ); ?></strong><span><?php esc_html_e( 'What happens when a visitor clicks a video.', 'screenroom' ); ?></span></span>
+							</div>
+							<div class="vsfya-opens" role="radiogroup" aria-label="<?php esc_attr_e( 'On click', 'screenroom' ); ?>">
+								<?php foreach ( $opens as $key => $info ) : ?>
+									<label class="vsfya-open vsfya-open--<?php echo esc_attr( $key ); ?>"<?php echo 'stage' === $key ? ' data-vsfy-show-if="' . esc_attr( $layout . '!=' . $player ) . '"' : ''; ?>>
+										<input type="radio" name="<?php echo esc_attr( $n ); ?>[open]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $g['open'], $key ); ?>>
+										<span class="vsfya-open-card">
+											<?php echo self::open_art( $key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?>
+											<span class="vsfya-open-text">
+												<strong><?php echo esc_html( $info[0] ); ?></strong>
+												<?php if ( isset( $info[2] ) ) : ?>
+													<small data-vsfy-show-if="<?php echo esc_attr( $layout . '!=' . $player ); ?>"><?php echo esc_html( $info[1] ); ?></small>
+													<small data-vsfy-show-if="<?php echo esc_attr( $layout ); ?>=playlist"><?php echo esc_html( $info[2] ); ?></small>
+													<small data-vsfy-show-if="<?php echo esc_attr( $layout ); ?>=single"><?php echo esc_html( $info[3] ); ?></small>
+												<?php else : ?>
+													<small><?php echo esc_html( $info[1] ); ?></small>
+												<?php endif; ?>
+												<?php if ( 'stage' === $key ) : ?>
+													<small class="vsfya-open-note" data-vsfy-show-if="<?php echo esc_attr( $layout ); ?>=slider"><?php esc_html_e( 'In the slider it plays in place.', 'screenroom' ); ?></small>
+												<?php endif; ?>
+											</span>
+										</span>
+									</label>
+								<?php endforeach; ?>
 							</div>
 						</div>
 					</div>
@@ -688,14 +729,17 @@ trait Devenzi_Video_Admin_Galleries {
 					}
 					if ( is_array( $look ) ) {
 						$site_look    = Devenzi_Video_Settings::appearance();
-						$play_changed = $play_changed || (int) $look['ambient'] !== (int) $site_look['ambient'] || (int) $look['autoplay'] !== (int) $site_look['autoplay'];
+						$play_changed = $play_changed || (int) $look['ambient'] !== (int) $site_look['ambient'];
 					}
-					self::more_open( __( 'More: next video, subtitles, sound, motion', 'screenroom' ), $play_changed );
+					self::more_open( __( 'More: next video, subtitles, sound, glow', 'screenroom' ), $play_changed );
 					self::toggle( $n . '[autonext]', $g['autonext'], __( 'Play the next video automatically', 'screenroom' ), __( 'In the player with playlist and in the lightbox.', 'screenroom' ), 'next' );
 					self::toggle( $n . '[captions]', $g['captions'], __( 'Subtitles on', 'screenroom' ), __( 'In the language of the page, where the video has them – good for accessibility and quiet offices.', 'screenroom' ), 'doc' );
 					self::toggle( $n . '[muted]', $g['muted'], __( 'Start muted', 'screenroom' ), __( 'Visitors turn the sound on in the player – e.g. for trade fairs or shop windows.', 'screenroom' ), 'ban' );
 					if ( is_array( $look ) ) {
-						self::motion_toggles( $look, $n . '[look]' );
+						// The glow only exists behind the player; "Slider moves on by itself" sits with the slider under "Layout".
+						echo '<div data-vsfy-show-if="' . esc_attr( $n . '[layout]=playlist|single' ) . '">';
+						self::toggle( $n . '[look][ambient]', $look['ambient'], __( 'Glow behind the player', 'screenroom' ), __( 'While a video plays, its colors glow softly behind it – like the cinema mode on YouTube.', 'screenroom' ), 'sparkle' );
+						echo '</div>';
 					}
 					self::more_close();
 
@@ -711,12 +755,44 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
+	 * Small picture of a way of opening a video: cards, and where the video plays.
+	 *
+	 * @param string $key inline, stage or lightbox.
+	 * @return string Static SVG markup.
+	 */
+	private static function open_art( $key ) {
+		$tri = function ( $x, $y, $s ) {
+			return '<path class="w" d="M' . $x . ' ' . $y . 'v' . ( 2 * $s ) . 'l' . ( 1.7 * $s ) . ' -' . $s . 'z"/>';
+		};
+		switch ( $key ) {
+			case 'stage':
+				$art = '<rect class="o" x="2" y="2" width="18" height="9" rx="2"/><rect class="o is-on" x="23" y="2" width="18" height="9" rx="2"/><rect class="o" x="44" y="2" width="18" height="9" rx="2"/>'
+					. '<rect class="f" x="2" y="14" width="60" height="18" rx="3"/>' . $tri( 30, 19, 4 )
+					. '<rect class="o" x="2" y="35" width="18" height="7" rx="2"/><rect class="o" x="23" y="35" width="18" height="7" rx="2"/><rect class="o" x="44" y="35" width="18" height="7" rx="2"/>';
+				break;
+			case 'lightbox':
+				$art = '<rect class="o" x="2" y="4" width="18" height="12" rx="2"/><rect class="o" x="23" y="4" width="18" height="12" rx="2"/><rect class="o" x="44" y="4" width="18" height="12" rx="2"/>'
+					. '<rect class="o" x="2" y="28" width="18" height="12" rx="2"/><rect class="o" x="23" y="28" width="18" height="12" rx="2"/><rect class="o" x="44" y="28" width="18" height="12" rx="2"/>'
+					. '<rect class="dim" x="0" y="0" width="64" height="44" rx="4"/>'
+					. '<rect class="f" x="12" y="8" width="40" height="28" rx="3"/>' . $tri( 29, 17, 5 )
+					. '<path class="a" d="M7 19l-3 3 3 3M57 19l3 3-3 3"/>';
+				break;
+			default:
+				$art = '<rect class="o" x="2" y="8" width="18" height="12" rx="2"/><rect class="f" x="23" y="8" width="18" height="12" rx="2"/>' . $tri( 30, 11, 3 )
+					. '<path class="w-line" d="M25 18.2h7"/><rect class="o" x="44" y="8" width="18" height="12" rx="2"/>'
+					. '<rect class="o" x="2" y="24" width="18" height="12" rx="2"/><rect class="o" x="23" y="24" width="18" height="12" rx="2"/><rect class="o" x="44" y="24" width="18" height="12" rx="2"/>';
+		}
+		return '<svg class="vsfya-open-art" viewBox="0 0 64 44" aria-hidden="true">' . $art . '</svg>';
+	}
+
+	/**
 	 * Studio: extras such as the subscribe button.
 	 *
-	 * @param array  $g Gallery.
-	 * @param string $n Field name prefix.
+	 * @param array  $g    Gallery.
+	 * @param string $n    Field name prefix.
+	 * @param array  $look The look the gallery shows (its own or the shared one), for the color fields.
 	 */
-	public static function editor_extras( array $g, $n ) {
+	public static function editor_extras( array $g, $n, $look = null ) {
 		?>
 					<div data-vsfy-panel="channel">
 						<?php self::toggle( $n . '[show_subscribe]', $g['show_subscribe'], __( '“Subscribe” button', 'screenroom' ), __( 'Takes visitors straight to your channel.', 'screenroom' ), 'bell' ); ?>
@@ -760,7 +836,7 @@ trait Devenzi_Video_Admin_Galleries {
 							self::pick_tiles(
 								$n . '[sub_color]',
 								array(
-									'accent'  => __( 'Accent', 'screenroom' ),
+									'accent'  => __( 'Filled', 'screenroom' ),
 									'red'     => __( 'YouTube red', 'screenroom' ),
 									'dark'    => __( 'Dark', 'screenroom' ),
 									'outline' => __( 'Outline', 'screenroom' ),
@@ -769,7 +845,11 @@ trait Devenzi_Video_Admin_Galleries {
 								__( 'Color', 'screenroom' ),
 								'sub-color'
 							);
+							$sub_fill = ! empty( $g['sub_fill'] ) ? $g['sub_fill'] : Devenzi_Video_Settings::fills( Devenzi_Video_Settings::appearance_for( $g ) )['active_fill']; // The look in effect, not one the gallery has put aside.
 							?>
+							<div class="vsfya-sub-fill" data-vsfy-show-if="<?php echo esc_attr( $n ); ?>[sub_color]=accent|outline" data-vsfy-sub-fill style="--vsfya-subfill:<?php echo esc_attr( Devenzi_Video_Render::fill_css( $sub_fill ) ); ?>">
+								<?php self::fill_field( $n . '[sub_fill]', $sub_fill, __( 'Color of the button', 'screenroom' ), 'palette' ); ?>
+							</div>
 						</div>
 						<div class="vsfya-row">
 							<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Shape', 'screenroom' ); ?></span>
@@ -841,6 +921,7 @@ trait Devenzi_Video_Admin_Galleries {
 								<div>
 									<strong><?php esc_html_e( 'Shortcode – for page builders', 'screenroom' ); ?></strong>
 									<code class="vsfya-code-line"><?php echo esc_html( self::shortcode( $slug ) ); ?></code>
+									<span><?php echo esc_html( __( 'Paste it where the gallery should appear: a “Shortcode” block, Elementor’s “Shortcode” widget or any other page builder.', 'screenroom' ) ); ?></span>
 								</div>
 								<?php self::copy_button( self::shortcode( $slug ), __( 'Copy', 'screenroom' ) ); ?>
 							</div>

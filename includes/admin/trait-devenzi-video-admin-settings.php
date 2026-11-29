@@ -146,6 +146,7 @@ trait Devenzi_Video_Admin_Settings {
 			</form>
 
 			<div class="vsfya-settings-col">
+				<?php self::import_card(); ?>
 				<section class="vsfya-card vsfya-block" id="vsfya-set-move" data-vsfy-move data-slugs="<?php echo esc_attr( wp_json_encode( array_keys( Devenzi_Video_Settings::galleries() ) ) ); ?>">
 					<?php self::settings_head( 'layers', __( 'Move to another website', 'screenroom' ), __( 'For example from your test site to the live site: the galleries and the design in one file.', 'screenroom' ) ); ?>
 					<div class="vsfya-move">
@@ -204,6 +205,157 @@ trait Devenzi_Video_Admin_Settings {
 			</form>
 		</section>
 		<?php
+	}
+
+	/**
+	 * "Move in from another plugin": what Devenzi_Video_Import found on this site, to tick and import. The card
+	 * only shows where another YouTube plugin left something, or right after an import.
+	 */
+	private static function import_card() {
+		$found = Devenzi_Video_Import::all_found();
+		$key   = 'devenzi_video_imported_' . get_current_user_id();
+		$done  = get_transient( $key );
+		delete_transient( $key );
+		if ( ! $found && ! is_array( $done ) ) {
+			return;
+		}
+		$layouts = self::admin_layouts() + self::pro_layouts();
+		$kinds   = array(
+			'channel'  => __( 'Channel', 'screenroom' ),
+			'playlist' => __( 'Playlist', 'screenroom' ),
+			'manual'   => __( 'Own selection', 'screenroom' ),
+		);
+		// Without a YouTube API key a channel or playlist brings its 15 newest videos.
+		$cap = self::editor_max_count();
+		?>
+		<section class="vsfya-card vsfya-block" id="vsfya-set-import">
+			<?php self::settings_head( 'layers', __( 'Move in from another plugin', 'screenroom' ), __( 'Screenroom found YouTube galleries of another plugin on this site. Bring them over with one click – nothing in the other plugin changes.', 'screenroom' ) ); ?>
+			<?php if ( is_array( $done ) ) : ?>
+				<div class="vsfya-found vsfya-imp-done">
+					<?php self::the_icon( 'check' ); ?>
+					<div>
+						<strong>
+							<?php
+							$n = count( (array) $done['slugs'] );
+							/* translators: %d: number of galleries. */
+							echo esc_html( $n ? sprintf( _n( '%d gallery made.', '%d galleries made.', $n, 'screenroom' ), $n ) : ( ! empty( $done['taken'] ) ? __( 'Noted: Screenroom takes over once the other plugin is deactivated.', 'screenroom' ) : __( 'Nothing new to import.', 'screenroom' ) ) );
+							?>
+						</strong>
+						<?php foreach ( (array) $done['slugs'] as $slug ) : ?>
+							<?php $made = Devenzi_Video_Settings::gallery( $slug ); ?>
+							<?php if ( $made ) : ?>
+								<a href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><?php echo esc_html( $made['name'] ); ?></a>
+							<?php endif; ?>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+			<?php foreach ( $found as $plugin => $data ) : ?>
+				<?php
+				$open = array_filter(
+					$data['items'],
+					static function ( $item ) {
+						return $item['ok'] && '' === $item['slug'];
+					}
+				);
+				// Single videos need no gallery, only the word that Screenroom may answer for them later.
+				$marked = ! empty( Devenzi_Video_Import::imported()[ $plugin ] );
+				$take   = ! $open && ! $marked && ! empty( $data['singles'] );
+				?>
+				<form class="vsfya-imp" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="devenzi_video_import_plugin">
+					<input type="hidden" name="source" value="<?php echo esc_attr( $plugin ); ?>">
+					<?php wp_nonce_field( 'devenzi_video_import_plugin' ); ?>
+					<h4 class="vsfya-imp-h"><?php echo esc_html( $data['name'] ); ?></h4>
+					<ul class="vsfya-imp-list">
+						<?php foreach ( $data['items'] as $item ) : ?>
+							<?php
+							$todo = $item['ok'] && '' === $item['slug'];
+							$what = array();
+							if ( $item['ok'] ) {
+								$what[] = ( isset( $kinds[ $item['source'] ] ) ? $kinds[ $item['source'] ] : $item['source'] ) . ( is_string( $item['value'] ) && '' !== $item['value'] ? ' ' . $item['value'] : '' );
+								$what[] = isset( $layouts[ $item['layout'] ] ) ? ( is_array( $layouts[ $item['layout'] ] ) ? $layouts[ $item['layout'] ][0] : $layouts[ $item['layout'] ] ) : $item['layout'];
+								$count  = 'manual' === $item['source'] ? count( (array) $item['value'] ) : (int) $item['count'];
+								/* translators: %d: number of videos. */
+								$what[] = sprintf( _n( '%d video', '%d videos', $count, 'screenroom' ), $count );
+							}
+							?>
+							<li class="<?php echo $todo ? '' : ( $item['slug'] ? 'is-done' : 'is-off' ); ?>">
+								<label>
+									<input type="checkbox" name="items[]" value="<?php echo esc_attr( $item['id'] ); ?>" <?php checked( $todo ); ?> <?php disabled( ! $todo ); ?>>
+									<span class="vsfya-imp-text">
+										<strong><?php echo esc_html( $item['name'] ); ?></strong>
+										<?php if ( $what ) : ?>
+											<small><?php echo esc_html( implode( ' · ', $what ) ); ?></small>
+										<?php endif; ?>
+										<?php if ( ! $item['ok'] ) : ?>
+											<small><?php echo esc_html( $item['why'] ); ?></small>
+										<?php elseif ( 'manual' !== $item['source'] && (int) $item['count'] > $cap ) : ?>
+											<?php /* translators: %d: number of videos. */ ?>
+											<small><?php echo esc_html( sprintf( __( 'Screenroom shows the %d newest of them – more need a YouTube API key (Pro).', 'screenroom' ), $cap ) ); ?></small>
+										<?php endif; ?>
+										<?php if ( $item['ok'] && ! empty( $item['more'] ) ) : ?>
+											<small><?php esc_html_e( 'This feed shows several channels; Screenroom takes the first one.', 'screenroom' ); ?></small>
+										<?php endif; ?>
+									</span>
+								</label>
+								<?php if ( $item['slug'] ) : ?>
+									<a class="vsfya-chip vsfya-chip--ok" href="<?php echo esc_url( self::studio_url( $item['slug'] ) ); ?>"><?php self::the_icon( 'check' ); ?><?php esc_html_e( 'Imported – open', 'screenroom' ); ?></a>
+								<?php endif; ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+					<?php if ( ! empty( $data['singles'] ) && $take ) : ?>
+						<?php /* translators: 1: number of single videos, 2: name of the other plugin. */ ?>
+						<p class="vsfya-hint"><?php echo esc_html( sprintf( _n( '%1$d single video needs no gallery. Screenroom can show it in its place once you deactivate %2$s.', '%1$d single videos need no gallery. Screenroom can show them in their place once you deactivate %2$s.', (int) $data['singles'], 'screenroom' ), (int) $data['singles'], $data['name'] ) ); ?></p>
+					<?php elseif ( ! empty( $data['singles'] ) ) : ?>
+						<?php /* translators: 1: number of shortcodes, 2: name of the other plugin. */ ?>
+						<p class="vsfya-hint"><?php echo esc_html( sprintf( _n( '%1$d shortcode with a single video stays as it is. Once you deactivate %2$s, Screenroom shows that video in its place.', '%1$d shortcodes with a single video stay as they are. Once you deactivate %2$s, Screenroom shows those videos in their place.', (int) $data['singles'], 'screenroom' ), (int) $data['singles'], $data['name'] ) ); ?></p>
+					<?php endif; ?>
+					<?php if ( $data['items'] ) : ?>
+						<?php /* translators: %s: name of the other plugin. */ ?>
+						<p class="vsfya-hint"><?php echo esc_html( sprintf( __( 'Your pages need no change: once you deactivate %s, Screenroom answers its shortcodes and blocks with the imported galleries.', 'screenroom' ), $data['name'] ) ); ?></p>
+					<?php endif; ?>
+					<?php if ( $open ) : ?>
+						<button type="submit" class="vsfya-btn vsfya-btn--primary"><?php self::the_icon( 'plus' ); ?><?php esc_html_e( 'Import the selected', 'screenroom' ); ?></button>
+					<?php elseif ( $take ) : ?>
+						<button type="submit" class="vsfya-btn vsfya-btn--primary"><?php self::the_icon( 'check' ); ?><?php esc_html_e( 'Let Screenroom take over', 'screenroom' ); ?></button>
+					<?php endif; ?>
+				</form>
+			<?php endforeach; ?>
+		</section>
+		<?php
+	}
+
+	/**
+	 * Makes galleries of what another plugin has set up (the card "Move in from another plugin").
+	 */
+	public static function import_plugin() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'screenroom' ) );
+		}
+		check_admin_referer( 'devenzi_video_import_plugin' );
+		$source = isset( $_POST['source'] ) ? sanitize_key( wp_unslash( $_POST['source'] ) ) : '';
+		$items  = isset( $_POST['items'] ) && is_array( $_POST['items'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['items'] ) ) : array();
+		$made   = $items ? Devenzi_Video_Import::run( $source, $items ) : array();
+		// Nothing to make a gallery of, but single videos on the pages: Screenroom may answer for them later.
+		$found = Devenzi_Video_Import::all_found();
+		$taken = ! $made && ! empty( $found[ $source ]['singles'] ) && empty( Devenzi_Video_Import::imported()[ $source ] );
+		if ( $taken ) {
+			Devenzi_Video_Import::take_over( $source );
+		}
+		// The other plugin's shortcodes now stand for these galleries: "Used on" is built anew.
+		delete_option( self::USAGE_KEY );
+		set_transient(
+			'devenzi_video_imported_' . get_current_user_id(),
+			array(
+				'slugs' => array_values( $made ),
+				'taken' => $taken,
+			),
+			MINUTE_IN_SECONDS
+		);
+		wp_safe_redirect( self::url( 'settings' ) . '#vsfya-set-import' );
+		exit;
 	}
 
 	/**

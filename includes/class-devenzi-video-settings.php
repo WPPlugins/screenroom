@@ -24,7 +24,7 @@ final class Devenzi_Video_Settings {
 	const OPEN_MODES = array( 'inline', 'stage', 'lightbox' );
 	const LIST_SIDES = array( 'side', 'below' ); // Playlist position in the player layout.
 	const SUB_ICONS  = array( 'youtube', 'bell', 'none' ); // Subscribe button.
-	const SUB_COLORS = array( 'accent', 'red', 'dark', 'outline' );
+	const SUB_COLORS = array( 'accent', 'red', 'dark', 'outline' ); // "accent" and "outline" use sub_fill.
 	const SUB_SHAPES = array( 'pill', 'rounded' );
 
 	/* Slider navigation options. */
@@ -32,8 +32,8 @@ final class Devenzi_Video_Settings {
 	const NAV_STYLES   = array( 'ring', 'filled', 'glass', 'bare' );
 	const NAV_SIZES    = array( 's', 'm', 'l' );
 	const NAV_PROGRESS = array( 'lines', 'dots', 'count', 'bar', 'none' );
-	const ORDERS     = array( 'source', 'newest', 'oldest', 'title', 'views', 'random' );
-	const MAX_MANUAL = 50;
+	const ORDERS       = array( 'source', 'newest', 'oldest', 'title', 'views', 'random' );
+	const MAX_MANUAL   = 50;
 
 	// Sources whose gallery takes videos added one by one (the list "videos").
 	const SINGLE_SOURCES = array( 'manual', 'channel', 'playlist' );
@@ -45,11 +45,14 @@ final class Devenzi_Video_Settings {
 	const TRASH_DAYS = 30;
 
 	/* Appearance choices. */
-	const SCHEMES    = array( 'auto', 'light', 'dark' );
-	const RATIOS     = array( '16x9', '4x3', '1x1', '9x16' );
-	const SIZES      = array( 's', 'm', 'l' );
-	const CAPTIONS   = array( 'below', 'overlay' );
-	const PLAYS      = array( 'glass', 'white', 'accent' );
+	const SCHEMES  = array( 'auto', 'light', 'dark' );
+	const RATIOS   = array( '16x9', '4x3', '1x1', '9x16' );
+	const SIZES    = array( 's', 'm', 'l' );
+	const CAPTIONS = array( 'below', 'overlay' );
+	const PLAYS    = array( 'solid', 'glass' ); // Material of the play button.
+	// Each part has a fill of its own: "#hex" or "#hex,#hex,direction" (a gradient; the direction is an angle or "radial"). Empty: the color from before
+	// the parts had their own (the old accent color), so galleries from before look the same.
+	const FILLS      = array( 'play_fill', 'nav_fill', 'badge_fill', 'active_fill' );
 	const SHAPES     = array( 'circle', 'square', 'wide', 'bare' );
 	const ICONS      = array( 'solid', 'round', 'slim', 'outline' );
 	const HOVERS     = array( 'zoom', 'drift', 'shine', 'lift', 'none' );
@@ -124,6 +127,7 @@ final class Devenzi_Video_Settings {
 			'sub_text'       => '', // Empty: "Subscribe" in the site's language.
 			'sub_icon'       => 'youtube',
 			'sub_color'      => 'accent',
+			'sub_fill'       => '',
 			'sub_shape'      => 'pill',
 			'open'           => 'inline',
 			'autonext'       => 1,
@@ -423,6 +427,7 @@ final class Devenzi_Video_Settings {
 		$g['list']           = self::choice( $in, 'list', self::LIST_SIDES, $g['list'] );
 		$g['sub_icon']       = self::choice( $in, 'sub_icon', self::SUB_ICONS, $g['sub_icon'] );
 		$g['sub_color']      = self::choice( $in, 'sub_color', self::SUB_COLORS, $g['sub_color'] );
+		$g['sub_fill']       = isset( $in['sub_fill'] ) ? self::sanitize_fill( $in['sub_fill'] ) : ( isset( $g['sub_fill'] ) ? $g['sub_fill'] : '' );
 		$g['sub_shape']      = self::choice( $in, 'sub_shape', self::SUB_SHAPES, $g['sub_shape'] );
 		$g['sub_text']       = isset( $in['sub_text'] ) ? mb_substr( self::text( $in['sub_text'] ), 0, 40 ) : $g['sub_text'];
 		$g['nav_place']      = self::choice( $in, 'nav_place', self::NAV_PLACES, $g['nav_place'] );
@@ -452,6 +457,12 @@ final class Devenzi_Video_Settings {
 		}
 		if ( isset( $in['pinned'] ) ) {
 			$g['pinned'] = array_slice( self::parse_video_list( $in['pinned'] ), 0, 12 );
+		}
+
+		// The subscribe button in the color of the marked parts stays tied to it: the form sends that color when
+		// nothing was picked, and a stored copy would stop following the design.
+		if ( '' !== $g['sub_fill'] && self::fills( self::appearance_for( $g ) )['active_fill'] === $g['sub_fill'] ) {
+			$g['sub_fill'] = '';
 		}
 
 		/**
@@ -547,24 +558,29 @@ final class Devenzi_Video_Settings {
 	 */
 	public static function appearance_defaults() {
 		return array(
-			'preset'     => 'modern',
-			'accent'     => '#0f2d7a',
-			'accent2'    => '', // Second color of a gradient; empty: a plain color.
-			'grad_dir'   => '135', // Gradient direction: an angle, or "radial".
-			'scheme'     => 'auto',
-			'text_color' => '',
-			'radius'     => 14,
-			'gap'        => 18,
-			'ratio'      => '16x9',
-			'card_size'  => 'm',
-			'caption'    => 'below',
-			'play_style' => 'glass',
-			'play_shape' => 'circle',
-			'play_icon'  => 'solid',
-			'hover'      => 'zoom',
-			'shadow'     => 1,
-			'ambient'    => 1,
-			'autoplay'   => 0,
+			'preset'      => 'modern',
+			'accent'      => '#0f2d7a',
+			'accent2'     => '', // Second color of a gradient; empty: a plain color.
+			'grad_dir'    => '135', // Gradient direction: an angle, or "radial".
+			'scheme'      => 'auto',
+			'text_color'  => '',
+			'play_fill'   => '#ffffff',
+			'play_ink'    => '', // Color of the play icon; empty: white or dark, whichever shows on the button.
+			'nav_fill'    => '',
+			'badge_fill'  => '',
+			'active_fill' => '',
+			'radius'      => 14,
+			'gap'         => 18,
+			'ratio'       => '16x9',
+			'card_size'   => 'm',
+			'caption'     => 'below',
+			'play_style'  => 'glass',
+			'play_shape'  => 'circle',
+			'play_icon'   => 'solid',
+			'hover'       => 'zoom',
+			'shadow'      => 1,
+			'ambient'     => 1,
+			'autoplay'    => 0,
 		);
 	}
 
@@ -593,7 +609,13 @@ final class Devenzi_Video_Settings {
 		 *
 		 * @param array $values [ style => [ field => value ] ].
 		 */
-		return (array) apply_filters( 'devenzi_video_preset_values', self::core_presets() );
+		$values = (array) apply_filters( 'devenzi_video_preset_values', self::core_presets() );
+		foreach ( $values as $key => $set ) {
+			// Styles written before material and color were apart. A style sets the material, never a color.
+			$values[ $key ] = self::play_pair( (array) $set );
+			unset( $values[ $key ]['play_fill'], $values[ $key ]['play_color'] );
+		}
+		return $values;
 	}
 
 	/**
@@ -612,7 +634,7 @@ final class Devenzi_Video_Settings {
 			),
 			'classic'   => array(
 				'radius'     => 4,
-				'play_style' => 'white',
+				'play_style' => 'solid',
 				'hover'      => 'none',
 				'shadow'     => 1,
 				'caption'    => 'below',
@@ -626,7 +648,7 @@ final class Devenzi_Video_Settings {
 			),
 			'cinematic' => array(
 				'radius'     => 18,
-				'play_style' => 'accent',
+				'play_style' => 'solid',
 				'hover'      => 'lift',
 				'shadow'     => 1,
 				'caption'    => 'overlay',
@@ -650,19 +672,111 @@ final class Devenzi_Video_Settings {
 			);
 			$saved['card_size'] = isset( $sizes[ $saved['card_size'] ] ) ? $sizes[ $saved['card_size'] ] : $saved['card_size'];
 		}
-		if ( isset( $saved['play_style'] ) ) {
-			$plays               = array(
-				'light' => 'white',
-				'dark'  => 'glass',
-				'red'   => 'accent',
-			);
-			$saved['play_style'] = isset( $plays[ $saved['play_style'] ] ) ? $plays[ $saved['play_style'] ] : $saved['play_style'];
-		}
+		$saved = self::play_pair( $saved );
 		if ( ! isset( $saved['accent'] ) && ! empty( $saved['button_bg'] ) ) {
 			$saved['accent'] = $saved['button_bg'];
 		}
 
 		return self::sanitize_appearance( $saved, self::appearance_defaults() );
+	}
+
+	/**
+	 * Play button values from before material and color were two choices, as material and fill.
+	 * "white" was a solid white button, "accent" a solid one in the accent color (an empty fill), "glass" clear glass.
+	 *
+	 * @param array $v Appearance values, complete or not.
+	 * @return array
+	 */
+	public static function play_pair( array $v ) {
+		if ( ! isset( $v['play_style'] ) ) {
+			return $v;
+		}
+		$old   = array(
+			'light'  => array( 'solid', '#ffffff' ),
+			'white'  => array( 'solid', '#ffffff' ),
+			'red'    => array( 'solid', '' ),
+			'accent' => array( 'solid', '' ),
+			'dark'   => array( 'glass', '#ffffff' ),
+		);
+		$style = (string) $v['play_style'];
+		if ( isset( $old[ $style ] ) ) {
+			$v['play_style'] = $old[ $style ][0];
+			$v['play_fill']  = $old[ $style ][1];
+		}
+		return $v;
+	}
+
+	/**
+	 * Cleans a fill: "#hex", or "#hex,#hex,direction" for a gradient. Anything else is empty.
+	 *
+	 * @param mixed $fill Raw value.
+	 * @return string
+	 */
+	public static function sanitize_fill( $fill ) {
+		$parts = self::fill_parts( $fill );
+		if ( ! $parts ) {
+			return '';
+		}
+		return '' === $parts[1] ? $parts[0] : $parts[0] . ',' . $parts[1] . ',' . $parts[2];
+	}
+
+	/**
+	 * A fill as [ color, second color or '', direction ]; null when it is not a fill.
+	 *
+	 * @param mixed $fill "#hex" or "#hex,#hex,direction".
+	 * @return array|null
+	 */
+	public static function fill_parts( $fill ) {
+		$bits = array_map( 'trim', explode( ',', strtolower( (string) $fill ) ) );
+		$one  = sanitize_hex_color( $bits[0] );
+		if ( ! $one ) {
+			return null;
+		}
+		$two = isset( $bits[1] ) ? (string) sanitize_hex_color( $bits[1] ) : '';
+		// The direction: an angle in degrees (0 points up, 90 to the right), or "radial".
+		$dir = '135';
+		if ( isset( $bits[2] ) ) {
+			$dir = 'radial' === $bits[2] ? 'radial' : ( ctype_digit( $bits[2] ) ? (string) ( (int) $bits[2] % 360 ) : '135' );
+		}
+		return array( $one, $two, $dir );
+	}
+
+	/**
+	 * The fills of a look with nothing left open: a part without a fill of its own gets the color it had before
+	 * (the old accent color, for the play button what play_pair() says). What the studio shows and the page draws.
+	 *
+	 * @param array $a Appearance.
+	 * @return array [ play_fill, nav_fill, badge_fill, active_fill ] => fill.
+	 */
+	public static function fills( array $a ) {
+		$accent = isset( $a['accent'] ) ? (string) $a['accent'] : '#0f2d7a';
+		$before = empty( $a['accent2'] ) ? $accent : $accent . ',' . $a['accent2'] . ',' . ( isset( $a['grad_dir'] ) ? $a['grad_dir'] : '135' );
+		$before = self::sanitize_fill( $before );
+		$out    = array();
+		foreach ( self::FILLS as $key ) {
+			$out[ $key ] = ! empty( $a[ $key ] ) ? $a[ $key ] : $before;
+		}
+		// Arrows and badge followed the accent color; they follow the marked parts while they have no fill of their own.
+		foreach ( array( 'nav_fill', 'badge_fill' ) as $key ) {
+			if ( empty( $a[ $key ] ) ) {
+				$out[ $key ] = $out['active_fill'];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Available materials of the play button: solid, glass, and what Pro adds.
+	 *
+	 * @return string[]
+	 */
+	public static function plays() {
+		/**
+		 * Filters the available play button materials.
+		 *
+		 * @param string[] $plays Material keys; each becomes the class vsfy--play-{key}.
+		 */
+		return (array) apply_filters( 'devenzi_video_plays', self::PLAYS );
 	}
 
 	/**
@@ -690,7 +804,18 @@ final class Devenzi_Video_Settings {
 		if ( empty( $g['look_own'] ) || empty( $g['look'] ) || ! is_array( $g['look'] ) ) {
 			return $site;
 		}
-		return self::sanitize_appearance( array_merge( $g['look'], array( '_toggles' => 1 ) ), $site );
+		$look = $g['look'];
+		if ( ! array_key_exists( 'active_fill', $look ) ) {
+			// A look stored before every part had a color of its own: its parts have the look's accent color (an
+			// empty fill), never the colors of the site-wide design, and a glass play button is clear.
+			foreach ( array( 'nav_fill', 'badge_fill', 'active_fill', 'play_ink' ) as $key ) {
+				$look[ $key ] = '';
+			}
+			if ( ! array_key_exists( 'play_fill', $look ) ) {
+				$look['play_fill'] = '#ffffff'; // "white" and "accent" get theirs from play_pair().
+			}
+		}
+		return self::sanitize_appearance( array_merge( $look, array( '_toggles' => 1 ) ), $site );
 	}
 
 	/**
@@ -709,7 +834,8 @@ final class Devenzi_Video_Settings {
 		$out['ratio']      = self::choice( $in, 'ratio', self::RATIOS, $out['ratio'] );
 		$out['card_size']  = self::choice( $in, 'card_size', self::SIZES, $out['card_size'] );
 		$out['caption']    = self::choice( $in, 'caption', self::CAPTIONS, $out['caption'] );
-		$out['play_style'] = self::choice( $in, 'play_style', self::PLAYS, $out['play_style'] );
+		$in                = self::play_pair( $in );
+		$out['play_style'] = self::choice( $in, 'play_style', self::plays(), $out['play_style'] );
 		$out['play_shape'] = self::choice( $in, 'play_shape', self::SHAPES, $out['play_shape'] );
 		$out['play_icon']  = self::choice( $in, 'play_icon', self::ICONS, $out['play_icon'] );
 		$out['hover']      = self::choice( $in, 'hover', self::hovers(), $out['hover'] );
@@ -722,6 +848,18 @@ final class Devenzi_Video_Settings {
 		if ( isset( $in['accent2'] ) ) {
 			$color          = sanitize_hex_color( $in['accent2'] );
 			$out['accent2'] = $color ? $color : '';
+		}
+		if ( array_key_exists( 'play_ink', $in ) ) {
+			$out['play_ink'] = strtolower( (string) sanitize_hex_color( $in['play_ink'] ) );
+		} elseif ( ! isset( $out['play_ink'] ) ) {
+			$out['play_ink'] = '';
+		}
+		foreach ( self::FILLS as $part ) {
+			if ( array_key_exists( $part, $in ) ) {
+				$out[ $part ] = self::sanitize_fill( $in[ $part ] );
+			} elseif ( ! isset( $out[ $part ] ) ) {
+				$out[ $part ] = 'play_fill' === $part ? '#ffffff' : '';
+			}
 		}
 		if ( isset( $in['text_color'] ) ) {
 			$color             = sanitize_hex_color( $in['text_color'] );

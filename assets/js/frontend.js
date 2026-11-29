@@ -524,6 +524,7 @@
 		var facade = facades && facades.get( media );
 		media.innerHTML = '';
 		if ( facade ) {
+			facade.classList.remove( 'vsfy-facade--quiet' ); // stopped: the play button is back
 			media.appendChild( facade );
 		}
 		media.classList.remove( 'is-playing', 'is-loading' );
@@ -742,6 +743,7 @@
 				return;
 			}
 			closing = true;
+			box.classList.add( 'is-closing' ); // the preview image is back for the way home to its card
 			document.removeEventListener( 'keydown', onKey );
 			Array.prototype.forEach.call( frame.querySelectorAll( 'iframe, .vsfy-consent' ), detach );
 			var home = onScreen( list[ index ].home );
@@ -1439,7 +1441,9 @@
 			var thumb = item.querySelector( '.vsfy-item-thumb img, .vsfy-item-thumb .vsfy-ph' );
 			var facade = document.createElement( 'button' );
 			facade.type = 'button';
-			facade.className = 'vsfy-facade';
+			// Once a video runs, a change of video shows only its picture until YouTube's player takes over: the own
+			// play button and its spinner do not flash up in between. reset() brings the button back.
+			facade.className = 'vsfy-facade' + ( media.classList.contains( 'is-playing' ) ? ' vsfy-facade--quiet' : '' );
 			facade.setAttribute( 'data-vsfy-facade', '' );
 			facade.setAttribute( 'aria-label', ( root.getAttribute( 'data-label-play' ) || 'Play' ) + ( title ? ': ' + title : '' ) );
 			if ( thumb ) {

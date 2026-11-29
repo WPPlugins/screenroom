@@ -107,7 +107,11 @@ trait Devenzi_Video_Admin_Studio {
 	 */
 	private static function studio_sh( $icon, $title, $sub, $guide = '', $optional = false, $panel = '' ) {
 		?>
-		<div class="vsfs-sh"<?php echo $panel ? ' data-vsfy-panel="' . esc_attr( $panel ) . '"' : ''; ?>><span class="vsfs-sh-ic"><?php self::the_icon( $icon ); ?></span><div><h3><?php echo esc_html( $title ); ?><?php if ( $optional ) : ?> <em class="vsfs-opt"><?php esc_html_e( 'optional', 'screenroom' ); ?></em><?php endif; ?></h3><small><?php echo esc_html( $sub ); ?></small></div>
+		<div class="vsfs-sh"<?php echo $panel ? ' data-vsfy-panel="' . esc_attr( $panel ) . '"' : ''; ?>><span class="vsfs-sh-ic"><?php self::the_icon( $icon ); ?></span><div><h3><?php echo esc_html( $title ); ?>
+		<?php
+		if ( $optional ) :
+			?>
+			<em class="vsfs-opt"><?php esc_html_e( 'optional', 'screenroom' ); ?></em><?php endif; ?></h3><small><?php echo esc_html( $sub ); ?></small></div>
 			<?php if ( $guide ) : ?>
 				<a class="vsfs-sh-guide" href="<?php echo esc_url( self::url( 'help' ) . '#vsfya-guide-' . $guide ); ?>" target="_blank" rel="noopener" title="<?php esc_attr_e( 'How it works – the guide opens in a new tab', 'screenroom' ); ?>"><?php self::the_icon( 'help' ); ?><span class="screen-reader-text"><?php esc_html_e( 'How it works – the guide opens in a new tab', 'screenroom' ); ?></span></a>
 			<?php endif; ?>
@@ -249,30 +253,30 @@ trait Devenzi_Video_Admin_Studio {
 				'embed'     => $embed,
 				'layouts'   => $layout_names,
 				'icons'     => array(
-					'gallery'   => self::icon( 'grid' ),
-					'video'     => self::icon( 'play' ),
-					'title'     => self::icon( 'type' ),
-					'meta'      => self::icon( 'date' ),
-					'badge'     => self::icon( 'sparkle' ),
-					'play'      => self::icon( 'play' ),
-					'controls'  => self::icon( 'next' ),
-					'subscribe' => self::icon( 'bell' ),
-					'show_title' => self::icon( 'type' ),
-					'show_date' => self::icon( 'date' ),
-					'show_views' => self::icon( 'eye' ),
-					'show_desc' => self::icon( 'doc' ),
-					'show_new'  => self::icon( 'sparkle' ),
+					'gallery'        => self::icon( 'grid' ),
+					'video'          => self::icon( 'play' ),
+					'title'          => self::icon( 'type' ),
+					'meta'           => self::icon( 'date' ),
+					'badge'          => self::icon( 'sparkle' ),
+					'play'           => self::icon( 'play' ),
+					'controls'       => self::icon( 'next' ),
+					'subscribe'      => self::icon( 'bell' ),
+					'show_title'     => self::icon( 'type' ),
+					'show_date'      => self::icon( 'date' ),
+					'show_views'     => self::icon( 'eye' ),
+					'show_desc'      => self::icon( 'doc' ),
+					'show_new'       => self::icon( 'sparkle' ),
 					'show_subscribe' => self::icon( 'bell' ),
-					'pl_subscribe' => self::icon( 'bell' ),
-					'views'     => self::icon( 'eye' ),
-					'eye'       => self::icon( 'eye' ),
-					'palette'   => self::icon( 'palette' ),
-					'ban'       => self::icon( 'ban' ),
-					'pin'       => self::icon( 'pin' ),
-					'chat'      => self::icon( 'chat' ),
-					'youtube'   => self::icon( 'youtube' ),
-					'undo'      => self::icon( 'undo' ),
-					'info'      => self::icon( 'info' ),
+					'pl_subscribe'   => self::icon( 'bell' ),
+					'views'          => self::icon( 'eye' ),
+					'eye'            => self::icon( 'eye' ),
+					'palette'        => self::icon( 'palette' ),
+					'ban'            => self::icon( 'ban' ),
+					'pin'            => self::icon( 'pin' ),
+					'chat'           => self::icon( 'chat' ),
+					'youtube'        => self::icon( 'youtube' ),
+					'undo'           => self::icon( 'undo' ),
+					'info'           => self::icon( 'info' ),
 				),
 				'subs'      => array(
 					'gallery'   => __( 'Layout, what is shown and what a click does', 'screenroom' ),
@@ -285,112 +289,127 @@ trait Devenzi_Video_Admin_Studio {
 					'subscribe' => __( 'A button to your YouTube channel', 'screenroom' ),
 				),
 				'l'         => array(
-					'gallery'    => __( 'Gallery', 'screenroom' ),
-					'video'      => __( 'Video', 'screenroom' ),
-					'title'      => __( 'Title', 'screenroom' ),
-					'meta'       => __( 'Date and views', 'screenroom' ),
-					'badge'      => __( 'Badge', 'screenroom' ),
-					'play'       => __( 'Play button', 'screenroom' ),
-					'controls'   => __( 'Arrows and progress', 'screenroom' ),
-					'navPlace'   => __( 'Where', 'screenroom' ),
-					'navStyle'   => __( 'Arrows', 'screenroom' ),
-					'navSize'    => __( 'Size', 'screenroom' ),
-					'navProgress' => __( 'Progress', 'screenroom' ),
-					'playIcon'   => __( 'Triangle', 'screenroom' ),
-					'subscribe'  => __( '“Subscribe” button', 'screenroom' ),
-					'subIcon'    => __( 'Symbol', 'screenroom' ),
-					'subColor'   => __( 'Color', 'screenroom' ),
-					'subShape'   => __( 'Shape', 'screenroom' ),
-					'subPill'    => __( 'Pill', 'screenroom' ),
-					'subRounded' => __( 'Rounded', 'screenroom' ),
-					'subText'    => __( 'Change the text', 'screenroom' ),
-					'layout'     => __( 'Layout', 'screenroom' ),
-					'onClick'    => __( 'On click', 'screenroom' ),
-					'inline'     => __( 'In place', 'screenroom' ),
-					'stage'      => __( 'Large in the row', 'screenroom' ),
-					'lightbox'   => __( 'Lightbox', 'screenroom' ),
-					'showTitle'  => __( 'Title', 'screenroom' ),
-					'showDate'   => __( 'Date', 'screenroom' ),
-					'showViews'  => __( 'Views', 'screenroom' ),
-					'showDesc'   => __( 'Description', 'screenroom' ),
-					'showNew'    => __( '“New” badge', 'screenroom' ),
-					'show'       => __( 'Show', 'screenroom' ),
-					'hide'       => __( 'Hide this video', 'screenroom' ),
-					'pin'        => __( 'Pin to the top', 'screenroom' ),
-					'pinLine'    => __( 'Always first in this gallery.', 'screenroom' ),
-					'unpin'      => __( 'Unpin', 'screenroom' ),
-					'unpinLine'  => __( 'Goes back to its place in the order.', 'screenroom' ),
-					'pinned'     => __( 'Pinned to the top.', 'screenroom' ),
-					'unpinned'   => __( 'Unpinned.', 'screenroom' ),
-					'hidden'     => __( 'Hidden. You can bring it back under “Filter”.', 'screenroom' ),
-					'youtube'    => __( 'On YouTube', 'screenroom' ),
-					'quote'      => __( 'Edit the quote', 'screenroom' ),
-					'look'       => __( 'Shared style under “Design”', 'screenroom' ),
-					'ownLook'    => __( 'Give this gallery its own style', 'screenroom' ),
-					'moreLook'   => __( 'Cards and effects', 'screenroom' ),
-					'showAll'    => __( 'Shown with every video', 'screenroom' ),
-					'thisVideo'  => __( 'Only this video', 'screenroom' ),
-					'lookGo'     => __( 'Change corners and play button', 'screenroom' ),
-					'resetDone'  => __( 'Back to the defaults.', 'screenroom' ),
-					'linkOnly'   => __( 'Videos added only by link bring just their title. Date, views and description appear for videos that are also in one of your channels or playlists.', 'screenroom' ),
-					'descImage'  => __( 'With the title on the image, the cards leave the description out, so the picture stays free.', 'screenroom' ),
-					'resetShort' => __( 'Reset', 'screenroom' ),
-					'resetHere'  => __( 'Put what you see here back to the defaults', 'screenroom' ),
-					'lookLine'   => __( 'Opens “Cards and effects” on the right.', 'screenroom' ),
-					'hideLine'   => __( 'Stays out of this gallery. Bring it back under “Filter”.', 'screenroom' ),
-					'quoteLine'  => __( 'The quote shown with this video.', 'screenroom' ),
-					'youtubeLine' => __( 'Opens the video in a new tab.', 'screenroom' ),
-					'newBadge'   => __( 'New', 'screenroom' ),
-					'ownOn'      => __( 'This gallery now has a style of its own.', 'screenroom' ),
-					'undoIt'     => __( 'Undo', 'screenroom' ),
-					'playStyle'  => __( 'Play button', 'screenroom' ),
-					'playShape'  => __( 'Button shape', 'screenroom' ),
-					'glass'      => __( 'Glass', 'screenroom' ),
-					'white'      => __( 'White', 'screenroom' ),
-					'color'      => __( 'Accent color', 'screenroom' ),
-					'circle'     => __( 'Circle', 'screenroom' ),
-					'square'     => __( 'Rounded square', 'screenroom' ),
-					'wide'       => __( 'Wide', 'screenroom' ),
-					'bare'       => __( 'Triangle only', 'screenroom' ),
-					'deselect'   => __( 'Close', 'screenroom' ),
-					'undo'       => __( 'Undo', 'screenroom' ),
-					'redo'       => __( 'Redo', 'screenroom' ),
-					'undone'     => __( 'Undone', 'screenroom' ),
-					'redone'     => __( 'Redone', 'screenroom' ),
-					'panelWidth' => __( 'Drag to change the width – double-click: back to normal', 'screenroom' ),
+					'gallery'        => __( 'Gallery', 'screenroom' ),
+					'video'          => __( 'Video', 'screenroom' ),
+					'title'          => __( 'Title', 'screenroom' ),
+					'meta'           => __( 'Date and views', 'screenroom' ),
+					'badge'          => __( 'Badge', 'screenroom' ),
+					'play'           => __( 'Play button', 'screenroom' ),
+					'controls'       => __( 'Arrows and progress', 'screenroom' ),
+					'navPlace'       => __( 'Where', 'screenroom' ),
+					'navStyle'       => __( 'Arrows', 'screenroom' ),
+					'navSize'        => __( 'Size', 'screenroom' ),
+					'navProgress'    => __( 'Progress', 'screenroom' ),
+					'playIcon'       => __( 'Triangle', 'screenroom' ),
+					'subscribe'      => __( '“Subscribe” button', 'screenroom' ),
+					'subIcon'        => __( 'Symbol', 'screenroom' ),
+					'subColor'       => __( 'Color', 'screenroom' ),
+					'subShape'       => __( 'Shape', 'screenroom' ),
+					'subPill'        => __( 'Pill', 'screenroom' ),
+					'subRounded'     => __( 'Rounded', 'screenroom' ),
+					'subText'        => __( 'Change the text', 'screenroom' ),
+					'layout'         => __( 'Layout', 'screenroom' ),
+					'onClick'        => __( 'On click', 'screenroom' ),
+					'inline'         => __( 'Play in place', 'screenroom' ),
+					'stage'          => __( 'Large in the row', 'screenroom' ),
+					'lightbox'       => __( 'Lightbox', 'screenroom' ),
+					'showTitle'      => __( 'Title', 'screenroom' ),
+					'showDate'       => __( 'Date', 'screenroom' ),
+					'showViews'      => __( 'Views', 'screenroom' ),
+					'showDesc'       => __( 'Description', 'screenroom' ),
+					'showNew'        => __( '“New” badge', 'screenroom' ),
+					'show'           => __( 'Show', 'screenroom' ),
+					'hide'           => __( 'Hide this video', 'screenroom' ),
+					'pin'            => __( 'Pin to the top', 'screenroom' ),
+					'pinLine'        => __( 'Always first in this gallery.', 'screenroom' ),
+					'unpin'          => __( 'Unpin', 'screenroom' ),
+					'unpinLine'      => __( 'Goes back to its place in the order.', 'screenroom' ),
+					'pinned'         => __( 'Pinned to the top.', 'screenroom' ),
+					'unpinned'       => __( 'Unpinned.', 'screenroom' ),
+					'hidden'         => __( 'Hidden. You can bring it back under “Filter”.', 'screenroom' ),
+					'youtube'        => __( 'On YouTube', 'screenroom' ),
+					'quote'          => __( 'Edit the quote', 'screenroom' ),
+					'look'           => __( 'Shared style under “Design”', 'screenroom' ),
+					'ownLook'        => __( 'Give this gallery its own style', 'screenroom' ),
+					'moreLook'       => __( 'Cards', 'screenroom' ),
+					'showAll'        => __( 'Shown with every video', 'screenroom' ),
+					'thisVideo'      => __( 'Only this video', 'screenroom' ),
+					'lookGo'         => __( 'Change corners, format and hover', 'screenroom' ),
+					'resetDone'      => __( 'Back to the defaults.', 'screenroom' ),
+					'linkOnly'       => __( 'Videos added only by link bring just their title. Date, views and description appear for videos that are also in one of your channels or playlists.', 'screenroom' ),
+					'descImage'      => __( 'With the title on the image, the cards leave the description out, so the picture stays free.', 'screenroom' ),
+					'resetShort'     => __( 'Reset', 'screenroom' ),
+					'resetHere'      => __( 'Put what you see here back to the defaults', 'screenroom' ),
+					'lookLine'       => __( 'Opens “Cards” on the right.', 'screenroom' ),
+					'hideLine'       => __( 'Stays out of this gallery. Bring it back under “Filter”.', 'screenroom' ),
+					'quoteLine'      => __( 'The quote shown with this video.', 'screenroom' ),
+					'youtubeLine'    => __( 'Opens the video in a new tab.', 'screenroom' ),
+					'newBadge'       => __( 'New', 'screenroom' ),
+					'ownOn'          => __( 'This gallery now has a style of its own.', 'screenroom' ),
+					'undoIt'         => __( 'Undo', 'screenroom' ),
+					'playMaterial'   => __( 'Material', 'screenroom' ),
+					'playMore'       => __( 'More for the play button', 'screenroom' ),
+					'playShape'      => __( 'Button shape', 'screenroom' ),
+					'glass'          => __( 'Glass', 'screenroom' ),
+					'white'          => __( 'White', 'screenroom' ),
+					'color'          => __( 'Accent color', 'screenroom' ),
+					'circle'         => __( 'Circle', 'screenroom' ),
+					'square'         => __( 'Rounded square', 'screenroom' ),
+					'wide'           => __( 'Wide', 'screenroom' ),
+					'bare'           => __( 'Triangle only', 'screenroom' ),
+					'deselect'       => __( 'Close', 'screenroom' ),
+					'undo'           => __( 'Undo', 'screenroom' ),
+					'redo'           => __( 'Redo', 'screenroom' ),
+					'undone'         => __( 'Undone', 'screenroom' ),
+					'redone'         => __( 'Redone', 'screenroom' ),
+					'panelWidth'     => __( 'Drag to change the width – double-click: back to normal', 'screenroom' ),
 					// The step-by-step guide of a new gallery (studio.js).
-					'guideTag'   => __( 'Step by step', 'screenroom' ),
-					'guideAll'   => __( 'Show all settings', 'screenroom' ),
-					'guide1'     => __( 'Videos', 'screenroom' ),
-					'guide2'     => __( 'Look', 'screenroom' ),
-					'guide3'     => __( 'On a page', 'screenroom' ),
-					'guideNext'  => __( 'Next', 'screenroom' ),
-					'guideBack'  => __( 'Back', 'screenroom' ),
-					'guideDone'  => __( 'Done', 'screenroom' ),
-					'g1Title'    => __( 'Which videos should play?', 'screenroom' ),
-					'g1Text'     => __( 'Paste a link from YouTube into the field in the preview: your channel, a playlist or a single video. Your videos appear right away.', 'screenroom' ),
-					'g1Wait'     => __( 'Waiting for a link …', 'screenroom' ),
-					'g1Help'     => __( 'Show me where to find the channel ID', 'screenroom' ),
+					'guideTag'       => __( 'Step by step', 'screenroom' ),
+					'guideAll'       => __( 'Show all settings', 'screenroom' ),
+					'guide1'         => __( 'Videos', 'screenroom' ),
+					'guide2'         => __( 'Look', 'screenroom' ),
+					'guide3'         => __( 'On a page', 'screenroom' ),
+					'guideNext'      => __( 'Next', 'screenroom' ),
+					'guideBack'      => __( 'Back', 'screenroom' ),
+					'guideDone'      => __( 'Done', 'screenroom' ),
+					'g1Title'        => __( 'Which videos should play?', 'screenroom' ),
+					'g1Text'         => __( 'Paste a link from YouTube into the field in the preview: your channel, a playlist or a single video. Your videos appear right away.', 'screenroom' ),
+					'g1Wait'         => __( 'Waiting for a link …', 'screenroom' ),
+					'g1Help'         => __( 'Show me where to find the channel ID', 'screenroom' ),
 					/* translators: %d: number of videos. */
-					'guideCount' => __( '%d videos in the preview.', 'screenroom' ),
-					'g2Title'    => __( 'How should it look?', 'screenroom' ),
-					'g2Text'     => __( 'Every click shows in the preview at once. You can change all of it later.', 'screenroom' ),
-					'gLayout'    => __( 'Layout', 'screenroom' ),
-					'gStyle'     => __( 'Style', 'screenroom' ),
-					'gColor'     => __( 'Color', 'screenroom' ),
-					'g3Title'    => __( 'Put it on your website', 'screenroom' ),
-					'g3Text'     => __( 'Your gallery is saved. Its name is at the top – change it if you like. Then put it on a page:', 'screenroom' ),
-					'g3Embed'    => __( 'Your gallery is saved. Click “Done” and it goes into your page.', 'screenroom' ),
+					'guideCount'     => __( '%d videos in the preview.', 'screenroom' ),
+					'g2Title'        => __( 'How should it look?', 'screenroom' ),
+					'g2Text'         => __( 'Every click shows in the preview at once. You can change all of it later.', 'screenroom' ),
+					'gLayout'        => __( 'Layout', 'screenroom' ),
+					'gStyle'         => __( 'Style', 'screenroom' ),
+					'gColor'         => __( 'Color', 'screenroom' ),
+					'g3Title'        => __( 'Put it on your website', 'screenroom' ),
+					'g3Text'         => __( 'Your gallery is saved. Its name is at the top – change it if you like. Then put it on a page:', 'screenroom' ),
+					'g3Embed'        => __( 'Your gallery is saved. Click “Done” and it goes into your page.', 'screenroom' ),
 					'guideDoneToast' => __( 'Done! Titles, playback and extras wait in the panels on the left and right.', 'screenroom' ),
+					/* translators: %s: name of a quick style, e.g. "Cinema". */
+					'presetSet'      => __( '%s set:', 'screenroom' ),
+					'presetParts'    => array(
+						'radius'     => __( 'corners', 'screenroom' ),
+						'caption'    => __( 'title position', 'screenroom' ),
+						'shadow'     => __( 'shadow', 'screenroom' ),
+						'hover'      => __( 'hover effect', 'screenroom' ),
+						'play_style' => __( 'play button', 'screenroom' ),
+					),
+					'toCards'        => __( 'See “Cards”', 'screenroom' ),
+					'toPlay'         => __( 'See “Play button”', 'screenroom' ),
 				),
 			)
 		);
 
+		// One topic per thing: each part of the gallery is set in exactly one place.
 		$topics = array(
-			'layout'   => array( 'grid', __( 'Layout and style', 'screenroom' ), __( 'Arrangement, style and color', 'screenroom' ) ),
-			'look'     => array( 'palette', __( 'Cards and effects', 'screenroom' ), __( 'Corners, play button, hover', 'screenroom' ) ),
+			'layout'   => array( 'grid', __( 'Layout', 'screenroom' ), __( 'Arrangement, and what belongs to it', 'screenroom' ) ),
+			'style'    => array( 'palette', __( 'Style and colors', 'screenroom' ), __( 'Quick styles, highlight and text color', 'screenroom' ) ),
+			'cards'    => array( 'image', __( 'Cards', 'screenroom' ), __( 'Format, size, corners, title, hover', 'screenroom' ) ),
+			'play'     => array( 'play', __( 'Play button', 'screenroom' ), __( 'Material, color and shape', 'screenroom' ) ),
 			'shown'    => array( 'eye', __( 'What is shown', 'screenroom' ), __( 'Titles, dates, badges, description', 'screenroom' ) ),
-			'playback' => array( 'play', __( 'Playback', 'screenroom' ), __( 'What happens on a click', 'screenroom' ) ),
+			'playback' => array( 'cursor', __( 'On click', 'screenroom' ), __( 'What happens on a click, and playback', 'screenroom' ) ),
 			'extras'   => array( 'sparkle', __( 'Extras', 'screenroom' ), __( 'More for your visitors', 'screenroom' ) ),
 		);
 		$name   = $g['name'] ? $g['name'] : __( 'New gallery', 'screenroom' );
@@ -412,7 +431,7 @@ trait Devenzi_Video_Admin_Studio {
 		?>
 </head>
 <body class="vsfs-body is-design<?php echo $embed ? ' is-embed' : ''; ?>">
-<form class="vsfy-admin vsfs" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-vsfy-form="gallery" data-slug="<?php echo esc_attr( $slug ); ?>">
+<form class="vsfy-admin vsfs" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-vsfy-form="gallery" data-slug="<?php echo esc_attr( $slug ); ?>" data-configured="<?php echo $slug && Devenzi_Video_Settings::is_configured( $g ) ? '1' : '0'; ?>">
 	<input type="hidden" name="action" value="devenzi_video_save_gallery">
 	<input type="hidden" name="slug" value="<?php echo esc_attr( $slug ); ?>">
 	<input type="hidden" name="rev" value="<?php echo esc_attr( (string) ( $g['rev'] ?? '' ) ); ?>">
@@ -434,7 +453,7 @@ trait Devenzi_Video_Admin_Studio {
 				<input id="vsfy-name" class="vsfs-name" type="text" name="<?php echo esc_attr( $n ); ?>[name]" value="<?php echo esc_attr( $shown_name ); ?>" placeholder="<?php esc_attr_e( 'Name of the gallery, e.g. Home page', 'screenroom' ); ?>">
 				<span class="vsfs-name-pen" aria-hidden="true"><?php self::the_icon( 'edit' ); ?></span>
 			</span>
-			<span class="vsfya-state" data-vsfy-state><i></i><span><?php echo $slug ? esc_html__( 'All changes saved', 'screenroom' ) : esc_html__( 'Saved as soon as videos are found', 'screenroom' ); ?></span></span>
+			<span class="vsfya-state" data-vsfy-state><i></i><span><?php echo $slug && Devenzi_Video_Settings::is_configured( $g ) ? esc_html__( 'All changes saved', 'screenroom' ) : esc_html__( 'Saved as soon as videos are found', 'screenroom' ); ?></span></span>
 			<noscript><button type="submit" class="vsfya-btn vsfya-btn--primary vsfya-btn--sm"><?php esc_html_e( 'Save gallery', 'screenroom' ); ?></button></noscript>
 		</div>
 		<div class="vsfs-mode vsfs-float" role="group" aria-label="<?php esc_attr_e( 'Mode', 'screenroom' ); ?>">
@@ -445,6 +464,8 @@ trait Devenzi_Video_Admin_Studio {
 			<button type="button" class="vsfs-btn vsfs-btn--done" data-vsfs-done><?php self::the_icon( 'check' ); ?><?php esc_html_e( 'Done', 'screenroom' ); ?></button>
 		<?php else : ?>
 			<div class="vsfs-embedwrap">
+				<?php // The shortcode always in view, one click copies it; a new gallery gets it once it is saved (admin.js). ?>
+				<button type="button" class="vsfs-code" data-vsfs-code data-vsfy-copy="<?php echo esc_attr( self::shortcode( $slug ) ); ?>" data-vsfy-copy-note="<?php echo esc_attr( __( 'Paste it where the gallery should appear: a “Shortcode” block, Elementor’s “Shortcode” widget or any other page builder.', 'screenroom' ) ); ?>" title="<?php esc_attr_e( 'Copy the shortcode', 'screenroom' ); ?>"<?php echo $slug && Devenzi_Video_Settings::is_configured( $g ) ? '' : ' hidden'; ?>><code><?php echo esc_html( self::shortcode( $slug ) ); ?></code><?php self::the_icon( 'copy' ); ?><span><?php esc_html_e( 'Copy', 'screenroom' ); ?></span></button>
 				<button type="button" class="vsfs-btn" data-vsfs-embed aria-expanded="false"><?php self::the_icon( 'code' ); ?><?php esc_html_e( 'Add to a page', 'screenroom' ); ?></button>
 				<div class="vsfs-pop vsfs-float" data-vsfs-embed-pop hidden>
 					<div data-vsfy-embed><?php self::editor_embed( $slug, $g, $uses ); ?></div>
@@ -489,12 +510,21 @@ trait Devenzi_Video_Admin_Studio {
 			<?php endforeach; ?>
 		</nav>
 		<div class="vsfs-scroll" data-vsfs-topics>
+			<?php if ( 'show' === get_option( Devenzi_Video_Migration::OPT_PANEL_NOTE ) ) : ?>
+				<div class="vsfs-note" data-vsfy-panel-note role="note">
+					<strong><?php self::the_icon( 'sparkle' ); ?><?php esc_html_e( 'This panel has a new order', 'screenroom' ); ?></strong>
+					<p><?php esc_html_e( 'Every part now has its color right where you set it up: play button, arrows, badge and the mark of the current video. Your galleries look the same as before.', 'screenroom' ); ?></p>
+					<button type="button" class="vsfs-note-ok" data-vsfy-panel-note-ok><?php esc_html_e( 'Got it', 'screenroom' ); ?></button>
+				</div>
+			<?php endif; ?>
 			<section class="vsfs-sect" data-topic="layout">
 				<?php self::studio_sh( $topics['layout'][0], $topics['layout'][1], $topics['layout'][2], 'layout' ); ?>
-				<?php self::editor_layout( $g, $n ); ?>
-				<?php // Style and color right under the layout: the two choices that change the most. ?>
+				<?php self::editor_layout( $g, $n, $look ); ?>
+			</section>
+			<section class="vsfs-sect" data-topic="style">
+				<?php self::studio_sh( $topics['style'][0], $topics['style'][1], $topics['style'][2], 'style' ); ?>
 				<div class="vsfs-look vsfs-look--quick">
-					<?php self::appearance_fields( $look, $n . '[look]', true, 'quick' ); ?>
+					<?php self::appearance_fields( $look, $n . '[look]', true, 'style' ); ?>
 				</div>
 				<?php // "Shared or own style" is no question up front: changing a style field gives the gallery its own (studio.js). ?>
 				<div class="vsfs-look-mode">
@@ -504,17 +534,23 @@ trait Devenzi_Video_Admin_Studio {
 					<p class="vsfs-look-line is-own"><?php self::the_icon( 'palette' ); ?><span><?php esc_html_e( 'This gallery has a style of its own.', 'screenroom' ); ?> <button type="button" data-vsfs-look-shared><?php esc_html_e( 'Use the shared style again', 'screenroom' ); ?></button></span></p>
 				</div>
 			</section>
-			<section class="vsfs-sect" data-topic="look">
-				<?php self::studio_sh( $topics['look'][0], $topics['look'][1], $topics['look'][2], 'style', true ); ?>
-				<?php // Changing a value here gives the gallery a style of its own (studio.js); the line under "Layout and style" says which. ?>
+			<section class="vsfs-sect" data-topic="cards">
+				<?php self::studio_sh( $topics['cards'][0], $topics['cards'][1], $topics['cards'][2], '', true ); ?>
+				<?php // Changing a value here gives the gallery a style of its own (studio.js); the line under "Style and colors" says which. ?>
 				<div class="vsfs-look">
 					<input type="hidden" name="<?php echo esc_attr( $n ); ?>[look][_toggles]" value="1">
-					<?php self::appearance_fields( $look, $n . '[look]', true, 'rest' ); ?>
+					<?php self::appearance_fields( $look, $n . '[look]', true, 'cards' ); ?>
+				</div>
+			</section>
+			<section class="vsfs-sect" data-topic="play">
+				<?php self::studio_sh( $topics['play'][0], $topics['play'][1], $topics['play'][2], '', true ); ?>
+				<div class="vsfs-look">
+					<?php self::appearance_fields( $look, $n . '[look]', true, 'play' ); ?>
 				</div>
 			</section>
 			<section class="vsfs-sect" data-topic="shown">
 				<?php self::studio_sh( $topics['shown'][0], $topics['shown'][1], $topics['shown'][2], '', true ); ?>
-				<?php self::editor_shown( $g, $n ); ?>
+				<?php self::editor_shown( $g, $n, $look ); ?>
 			</section>
 			<section class="vsfs-sect" data-topic="playback">
 				<?php self::studio_sh( $topics['playback'][0], $topics['playback'][1], $topics['playback'][2] ); ?>
@@ -522,7 +558,7 @@ trait Devenzi_Video_Admin_Studio {
 			</section>
 			<section class="vsfs-sect" data-topic="extras">
 				<?php self::studio_sh( $topics['extras'][0], $topics['extras'][1], $topics['extras'][2], '', true ); ?>
-				<?php self::editor_extras( $g, $n ); ?>
+				<?php self::editor_extras( $g, $n, $look ); ?>
 			</section>
 		</div>
 		<span class="vsfs-grip" data-vsfs-grip="r" role="separator" aria-orientation="vertical" tabindex="0"></span>

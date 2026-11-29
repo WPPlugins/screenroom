@@ -176,6 +176,8 @@
 				+ '<div class="dvf-reasons">' + reasons.map( function ( r ) {
 					return '<label><input type="radio" name="dvf-reason" value="' + r[ 0 ] + '"><span>' + esc( r[ 1 ] ) + '</span></label>';
 				} ).join( '' ) + '</div>'
+				// A click is easier than a sentence: each reason offers a few buttons, several can be picked.
+				+ '<div class="dvf-picks" hidden><small>' + esc( __( 'What exactly? Pick all that fit.', 'screenroom' ) ) + '</small><div class="dvf-picks-list" role="group" aria-label="' + esc( __( 'What exactly? Pick all that fit.', 'screenroom' ) ) + '"></div></div>'
 				+ '<textarea class="dvf-text" rows="3" maxlength="5000" placeholder="' + esc( ask ) + '" aria-label="' + esc( ask ) + '"></textarea>'
 				+ '<small class="dvf-note">' + esc( __( 'Sent with it: Screenroom and WordPress version, language and your browser – not your site address.', 'screenroom' ) ) + '</small>'
 				+ '<div class="dvf-foot"><button type="button" class="dvf-skip">' + esc( __( 'Skip and deactivate', 'screenroom' ) ) + '</button>'
@@ -192,6 +194,19 @@
 				var field = wrap.querySelector( '.dvf-text' );
 				field.placeholder = q ? q[ 2 ] : ask;
 				field.setAttribute( 'aria-label', field.placeholder );
+				// The buttons of this reason; another reason starts with none picked.
+				var set = ( conf.picks || {} )[ ev.target.value ] || [];
+				var box = wrap.querySelector( '.dvf-picks' );
+				box.hidden = ! set.length;
+				box.querySelector( '.dvf-picks-list' ).innerHTML = set.map( function ( p ) {
+					return '<button type="button" class="dvf-pick" aria-pressed="false" data-pick="' + esc( p[ 0 ] ) + '">' + esc( p[ 1 ] ) + '</button>';
+				} ).join( '' );
+			} );
+			wrap.querySelector( '.dvf-picks' ).addEventListener( 'click', function ( ev ) {
+				var b = ev.target.closest( '.dvf-pick' );
+				if ( b ) {
+					b.setAttribute( 'aria-pressed', 'true' === b.getAttribute( 'aria-pressed' ) ? 'false' : 'true' );
+				}
 			} );
 			wrap.addEventListener( 'click', function ( ev ) {
 				if ( ev.target === wrap ) {
@@ -223,7 +238,10 @@
 					}
 				};
 				setTimeout( once, 4000 );
-				send( { kind: 'deactivate', reason: r ? r.value : '', text: t } ).then( once, once );
+				var picks = Array.prototype.map.call( wrap.querySelectorAll( '.dvf-pick[aria-pressed="true"]' ), function ( b ) {
+					return b.getAttribute( 'data-pick' );
+				} );
+				send( { kind: 'deactivate', reason: r ? r.value : '', text: t, picks: picks } ).then( once, once );
 			} );
 		} );
 	}

@@ -46,7 +46,15 @@ body.vsfs-body {
 .vsfs .vsfs-name:focus { background: var(--dz-sunken); outline: 0; box-shadow: var(--dz-halo); }
 .vsfs-titlebar .vsfya-state { white-space: nowrap; }
 
-.vsfs-embedwrap { position: relative; }
+.vsfs-embedwrap { position: relative; display: flex; align-items: center; gap: 10px; }
+/* The gallery's shortcode in the top bar: always in view, one click copies it. */
+.vsfs .vsfs-code { display: inline-flex; align-items: center; gap: 8px; height: 44px; max-width: 360px; padding: 0 14px 0 8px; border: 0; border-radius: 14px; background: #fff; color: var(--dz-ink); font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; box-shadow: var(--dz-schwebe); transition: transform .12s; }
+.vsfs .vsfs-code[hidden] { display: none; }
+.vsfs .vsfs-code:active { transform: scale(.97); }
+.vsfs .vsfs-code code { min-width: 0; padding: 7px 10px; overflow: hidden; border-radius: 9px; background: var(--dz-sunken); color: var(--dz-ink-2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.vsfs .vsfs-code:hover code, .vsfs .vsfs-code:focus-visible code { background: var(--dz-accent-soft); color: var(--dz-accent); }
+.vsfs .vsfs-code .vsfya-icon { flex: none; width: 16px; height: 16px; }
+@media (max-width: 1320px) { .vsfs .vsfs-code { display: none; } }
 .vsfs .vsfs-btn {
 	display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 0; border-radius: 14px;
 	background: #fff; color: var(--dz-ink); font: inherit; font-weight: 650; cursor: pointer; box-shadow: var(--dz-schwebe);
@@ -548,7 +556,15 @@ body.is-guided .vsfs-left, body.is-guided .vsfs-right, body.is-guided .vsfs-mode
 .vsfs-look-line .vsfya-icon { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--dz-ink-3); }
 .vsfs-look-mode:has(input[value="0"]:checked) .is-shared, .vsfs-look-mode:has(input[value="1"]:checked) .is-own { display: flex; }
 .vsfs .vsfs-look-line button, .vsfs .vsfs-look-line a { padding: 0; border: 0; background: none; color: var(--dz-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.vsfya-fold > summary .vsfya-fold-now { display: block; flex-basis: 100%; margin: 2px 0 0 24px; color: var(--dz-ink-3); font-size: 11.5px; font-weight: 500; line-height: 1.35; }
+.vsfya-fold > summary .vsfya-fold-now { order: 4; display: block; flex-basis: 100%; margin: 2px 0 0; color: var(--dz-ink-3); font-size: 11.5px; font-weight: 500; line-height: 1.35; }
 .vsfya-fold > summary .vsfya-fold-now:empty { display: none; }
 .vsfs .vsfya-fold > summary { flex-wrap: wrap; }
 .vsfs .vsfya-fold > summary > span { flex: 1 1 0; min-width: 0; }
+/* Once after the update: the note that the design panel is sorted anew. */
+.vsfs-note { margin: 14px 14px 4px; padding: 14px 16px; border-radius: 14px; background: var(--dz-sunken, #f5f6f8); box-shadow: inset 3px 0 0 var(--dz-accent, #1739d6); }
+.vsfs-note strong { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--dz-ink, #0f172a); }
+.vsfs-note strong .vsfya-icon { width: 16px; height: 16px; color: var(--dz-accent, #1739d6); }
+.vsfs-note p { margin: 6px 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--dz-ink-2, #475569); }
+.vsfs-note-ok { padding: 6px 14px; border: 0; border-radius: 99px; background: var(--dz-ink, #0f172a); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.vsfs-note-ok:hover { opacity: .88; }
+

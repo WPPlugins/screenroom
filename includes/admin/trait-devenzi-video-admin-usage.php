@@ -100,6 +100,8 @@ trait Devenzi_Video_Admin_Usage {
 				$slugs[] = ! empty( $attrs['gallery'] ) ? sanitize_key( $attrs['gallery'] ) : 'default';
 			}
 		}
+		// Shortcodes of a plugin galleries were imported from stand for those galleries.
+		$slugs = array_merge( $slugs, Devenzi_Video_Import::slugs_in( $content ) );
 		return array_values( array_unique( $slugs ) );
 	}
 
@@ -120,6 +122,12 @@ trait Devenzi_Video_Admin_Usage {
 				array_merge( $own, array_keys( $legacy ) )
 			)
 		);
+		if ( Devenzi_Video_Import::imported() ) {
+			$terms[] = '[youtube-feed';
+			$terms[] = '[embedyt]';
+			$terms[] = 'wp:smashballoon/youtube-feed';
+			$terms[] = 'wp:sby/sby-feed-block';
+		}
 		$found  = array();
 
 		foreach ( $terms as $term ) {

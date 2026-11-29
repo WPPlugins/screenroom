@@ -3,7 +3,7 @@
  * Plugin Name:       Screenroom – YouTube Video Gallery & Slider
  * Plugin URI:        https://devenzi.com/screenroom.html
  * Description:       Fast, privacy-friendly sliders and galleries for YouTube videos. Show the latest videos of a YouTube channel or playlist automatically, or any list of YouTube videos. No API key, no slowdown on page load, no connection to YouTube before the visitor clicks play.
- * Version:           2.9.0
+ * Version:           2.10.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Devenzi
@@ -29,7 +29,7 @@ if ( defined( 'DEVENZI_VIDEO_VERSION' ) ) {
 	return;
 }
 
-define( 'DEVENZI_VIDEO_VERSION', '2.9.0' );
+define( 'DEVENZI_VIDEO_VERSION', '2.10.0' );
 define( 'DEVENZI_VIDEO_FILE', __FILE__ );
 define( 'DEVENZI_VIDEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DEVENZI_VIDEO_URL', plugin_dir_url( __FILE__ ) );
@@ -42,6 +42,7 @@ require_once DEVENZI_VIDEO_DIR . 'includes/class-devenzi-video-purge.php';
 require_once DEVENZI_VIDEO_DIR . 'includes/class-devenzi-video-library.php';
 require_once DEVENZI_VIDEO_DIR . 'includes/class-devenzi-video-render.php';
 require_once DEVENZI_VIDEO_DIR . 'includes/class-devenzi-video-migration.php';
+require_once DEVENZI_VIDEO_DIR . 'includes/class-devenzi-video-import.php';
 require_once DEVENZI_VIDEO_DIR . 'includes/class-devenzi-video-plugin.php';
 // Not admin-only: also registers the REST preview and block editor data.
 require_once DEVENZI_VIDEO_DIR . 'includes/class-devenzi-video-admin.php';

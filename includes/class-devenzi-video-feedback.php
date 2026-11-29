@@ -21,6 +21,79 @@ class Devenzi_Video_Feedback {
 	const REASONS = array( 'hard', 'missing', 'bug', 'testing', 'other', 'temp' );
 
 	/**
+	 * What a reason can be narrowed down to with one click – most people leave the text field empty, a click is
+	 * easier than a sentence. [ reason => [ key => [ label on the button, label in the mail ] ] ].
+	 *
+	 * The label in the mail is fixed German: the answers are read by one team, whatever language the site runs in.
+	 * "temp" has none: someone who only pauses has nothing to explain.
+	 *
+	 * @return array
+	 */
+	public static function picks() {
+		$else = array( __( 'Something else', 'screenroom' ), 'Sonstiges' );
+		return array(
+			'hard'    => array(
+				'start'    => array( __( 'Getting started', 'screenroom' ), 'Einstieg' ),
+				'source'   => array( __( 'Channel ID or link', 'screenroom' ), 'Kanal-ID oder Link' ),
+				'settings' => array( __( 'Too many settings', 'screenroom' ), 'Zu viele Einstellungen' ),
+				'embed'    => array( __( 'Getting it onto a page', 'screenroom' ), 'Auf die Seite bringen' ),
+				'language' => array( __( 'Language', 'screenroom' ), 'Sprache' ),
+				'else'     => $else,
+			),
+			'missing' => array(
+				'channel' => array( __( 'Whole channel', 'screenroom' ), 'Ganzer Kanal' ),
+				'layout'  => array( __( 'A layout', 'screenroom' ), 'Ein Layout' ),
+				'search'  => array( __( 'Search or filter', 'screenroom' ), 'Suche oder Filter' ),
+				'builder' => array( __( 'My page builder', 'screenroom' ), 'Mein Page Builder' ),
+				'live'    => array( __( 'Live streams', 'screenroom' ), 'Livestreams' ),
+				'else'    => $else,
+			),
+			'bug'     => array(
+				'novideos' => array( __( 'No videos showed', 'screenroom' ), 'Keine Videos' ),
+				'channel'  => array( __( 'Channel not found', 'screenroom' ), 'Kanal nicht gefunden' ),
+				'play'     => array( __( 'Videos did not play', 'screenroom' ), 'Videos spielten nicht' ),
+				'look'     => array( __( 'Looked broken', 'screenroom' ), 'Sah kaputt aus' ),
+				'studio'   => array( __( 'Studio or saving', 'screenroom' ), 'Studio oder Speichern' ),
+				'else'     => $else,
+			),
+			'testing' => array(
+				'gallery' => array( __( 'A gallery or slider', 'screenroom' ), 'Galerie oder Slider' ),
+				'single'  => array( __( 'A single video', 'screenroom' ), 'Einzelnes Video' ),
+				'shorts'  => array( __( 'Shorts', 'screenroom' ), 'Shorts' ),
+				'channel' => array( __( 'Whole channel', 'screenroom' ), 'Ganzer Kanal' ),
+				'looking' => array( __( 'Just looking around', 'screenroom' ), 'Nur umgesehen' ),
+			),
+			'other'   => array(
+				'channel'  => array( __( 'Whole channel', 'screenroom' ), 'Ganzer Kanal' ),
+				'embed'    => array( __( 'Shortcode or embedding', 'screenroom' ), 'Shortcode/Einbau' ),
+				'layouts'  => array( __( 'Layouts', 'screenroom' ), 'Layouts' ),
+				'price'    => array( __( 'Price', 'screenroom' ), 'Preis' ),
+				'language' => array( __( 'Language', 'screenroom' ), 'Sprache' ),
+				'else'     => $else,
+			),
+		);
+	}
+
+	/**
+	 * The line of the mail that names what was clicked, e.g. "Gewählt: Ganzer Kanal, Sprache" – or '' for nothing.
+	 *
+	 * @param string $reason One of REASONS.
+	 * @param array  $picks  Keys of picks().
+	 * @return string
+	 */
+	public static function picked_line( $reason, array $picks ) {
+		$all = self::picks();
+		$set = isset( $all[ $reason ] ) ? $all[ $reason ] : array();
+		$out = array();
+		foreach ( $set as $key => $labels ) {
+			if ( in_array( $key, $picks, true ) ) {
+				$out[] = $labels[1];
+			}
+		}
+		return $out ? 'Gewählt: ' . implode( ', ', $out ) : '';
+	}
+
+	/**
 	 * Hooks everything up.
 	 */
 	public static function init() {
@@ -57,6 +130,10 @@ class Devenzi_Video_Feedback {
 					),
 					'text'    => array( 'type' => 'string' ),
 					'reason'  => array( 'type' => 'string' ),
+					'picks'   => array(
+						'type'  => 'array',
+						'items' => array( 'type' => 'string' ),
+					),
 					'email'   => array( 'type' => 'string' ),
 					'screen'  => array( 'type' => 'string' ),
 					'browser' => array( 'type' => 'string' ),
@@ -75,13 +152,19 @@ class Devenzi_Video_Feedback {
 	 * @param string $kind    "deactivate" or "feedback" (the button).
 	 * @param string $email   An address for an answer, optional (button only).
 	 * @param string $screen  Where the button was pressed: studio or a tab of the admin pages.
+	 * @param array  $picks   What was clicked under the reason (keys of picks()); goes in front of the text.
 	 * @return array|WP_Error
 	 */
-	public static function message( $reason, $text, $browser, $kind = 'deactivate', $email = '', $screen = '' ) {
+	public static function message( $reason, $text, $browser, $kind = 'deactivate', $email = '', $screen = '', $picks = array() ) {
 		$kind   = 'feedback' === $kind ? 'feedback' : 'deactivate';
 		$reason = 'deactivate' === $kind && in_array( $reason, self::REASONS, true ) ? $reason : '';
 		$text   = trim( sanitize_textarea_field( (string) $text ) );
 		$email  = 'feedback' === $kind ? sanitize_email( (string) $email ) : '';
+		// One readable line in the mail, then what the person wrote.
+		$line = '' !== $reason ? self::picked_line( $reason, array_map( 'sanitize_key', (array) $picks ) ) : '';
+		if ( '' !== $line ) {
+			$text = '' === $text ? $line : $line . "\n\n" . $text;
+		}
 		if ( '' === $text && ( 'feedback' === $kind || '' === $reason ) ) {
 			return new WP_Error( 'devenzi_video_feedback_empty', __( 'Please pick a reason or write a few words.', 'screenroom' ), array( 'status' => 400 ) );
 		}
@@ -109,7 +192,7 @@ class Devenzi_Video_Feedback {
 		if ( 'deactivate' === $request['kind'] && ! current_user_can( 'activate_plugins' ) ) {
 			return new WP_Error( 'devenzi_video_feedback_forbidden', __( 'You are not allowed to do this.', 'screenroom' ), array( 'status' => 403 ) );
 		}
-		$body = self::message( (string) $request['reason'], (string) $request['text'], (string) $request['browser'], (string) $request['kind'], (string) $request['email'], (string) $request['screen'] );
+		$body = self::message( (string) $request['reason'], (string) $request['text'], (string) $request['browser'], (string) $request['kind'], (string) $request['email'], (string) $request['screen'], (array) $request['picks'] );
 		if ( is_wp_error( $body ) ) {
 			return $body;
 		}
@@ -124,6 +207,21 @@ class Devenzi_Video_Feedback {
 			return new WP_Error( 'devenzi_video_feedback_failed', __( 'The message could not be sent.', 'screenroom' ), array( 'status' => 502 ) );
 		}
 		return array( 'ok' => true );
+	}
+
+	/**
+	 * The picks as the scripts take them: [ reason => [ [ key, label on the button, label in the mail ], … ] ].
+	 *
+	 * @return array
+	 */
+	public static function picks_for_script() {
+		$out = array();
+		foreach ( self::picks() as $reason => $set ) {
+			foreach ( $set as $key => $labels ) {
+				$out[ $reason ][] = array( $key, $labels[0], $labels[1] );
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -175,6 +273,8 @@ class Devenzi_Video_Feedback {
 					'plugin' => plugin_basename( DEVENZI_VIDEO_FILE ),
 					'forum'  => self::FORUM,
 					'mail'   => 'hey@devenzi.com',
+					// Buttons under each reason of the deactivation question: [ reason => [ [ key, label ], … ] ].
+					'picks'  => 'deactivate' === $where ? self::picks_for_script() : array(),
 				)
 			) . ';',
 			'before'

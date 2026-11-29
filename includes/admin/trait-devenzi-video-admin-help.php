@@ -270,11 +270,11 @@ trait Devenzi_Video_Admin_Help {
 				array(
 					__( 'Under “Design” you set the shared style: colors, cards, play button and effects. It applies to every gallery.', 'screenroom' ),
 					__( 'A quick start style sets matching values in one click. Afterwards you can adjust everything.', 'screenroom' ),
-					__( 'A single gallery gets a style of its own in the studio under “Layout and style” – change any option there and it switches by itself.', 'screenroom' ),
+					__( 'A single gallery gets a style of its own in the studio under “Style and colors” – change any option there and it switches by itself.', 'screenroom' ),
 				),
 				array(
 					array( __( 'Open Design', 'screenroom' ), self::url( 'appearance' ) ),
-					array( __( 'In the studio', 'screenroom' ), $show( 'look' ) ),
+					array( __( 'In the studio', 'screenroom' ), $show( 'style' ) ),
 				),
 			),
 			'embed'   => array(

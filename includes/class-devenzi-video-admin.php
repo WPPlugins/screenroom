@@ -74,6 +74,7 @@ final class Devenzi_Video_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'studio_menu' ) );
+		add_action( 'admin_init', array( __CLASS__, 'welcome_redirect' ), 4 );
 		add_action( 'admin_init', array( __CLASS__, 'studio_route' ), 5 );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
@@ -84,6 +85,7 @@ final class Devenzi_Video_Admin {
 		add_action( 'admin_post_devenzi_video_make_page', array( __CLASS__, 'make_page' ) );
 		add_action( 'admin_post_devenzi_video_refresh', array( __CLASS__, 'refresh' ) );
 		add_action( 'admin_post_devenzi_video_export', array( __CLASS__, 'export' ) );
+		add_action( 'admin_post_devenzi_video_import_plugin', array( __CLASS__, 'import_plugin' ) );
 		add_action( 'admin_post_devenzi_video_review', array( __CLASS__, 'review_action' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'review_rest' ) );
 		// Reschedule immediately when the refresh interval changes.
@@ -179,6 +181,38 @@ final class Devenzi_Video_Admin {
 				// Core endpoint for renewing the REST nonce in long-lived tabs.
 				'nonceUrl'      => admin_url( 'admin-ajax.php?action=rest-nonce' ),
 				'presets'       => Devenzi_Video_Settings::presets(),
+				// The color picker of the parts (fill_field()).
+				'fills'         => array(
+					'swatches' => array(
+						'#ffffff' => __( 'White', 'screenroom' ),
+						'#14161b' => __( 'Dark', 'screenroom' ),
+						'#0f2d7a' => __( 'Navy', 'screenroom' ),
+						'#1739d6' => __( 'Royal blue', 'screenroom' ),
+						'#0a5a66' => __( 'Petrol', 'screenroom' ),
+						'#8a1538' => __( 'Bordeaux', 'screenroom' ),
+						'#ff4f1a' => __( 'Signal orange', 'screenroom' ),
+						'#ff2e88' => __( 'Pink', 'screenroom' ),
+						'#00b3a4' => __( 'Turquoise', 'screenroom' ),
+						'#ffb800' => __( 'Amber', 'screenroom' ),
+						'#ff0033' => __( 'YouTube red', 'screenroom' ),
+					),
+					'mine'     => self::my_fills(),
+					'l'        => array(
+						'single'  => __( 'Single color', 'screenroom' ),
+						'grad'    => __( 'Gradient', 'screenroom' ),
+						'c1'      => __( 'Color 1', 'screenroom' ),
+						'c2'      => __( 'Color 2', 'screenroom' ),
+						'own'     => __( 'Pick your own color', 'screenroom' ),
+						'pipette' => __( 'Pick a color from the screen', 'screenroom' ),
+						'mine'    => __( 'Your colors', 'screenroom' ),
+						'dir'     => __( 'Direction', 'screenroom' ),
+						'angle'   => __( 'Drag to turn the gradient', 'screenroom' ),
+						'round'   => __( 'Round', 'screenroom' ),
+						'all'     => __( 'Use for all parts', 'screenroom' ),
+						'allDone' => __( 'All parts now have this color.', 'screenroom' ),
+						'close'   => __( 'Done', 'screenroom' ),
+					),
+				),
 				'i18n'          => array(
 					'loading'       => __( 'Loading preview…', 'screenroom' ),
 					'error'         => __( 'The preview could not be loaded.', 'screenroom' ),
@@ -374,6 +408,17 @@ final class Devenzi_Video_Admin {
 	public static function my_colors() {
 		$colors = get_user_meta( get_current_user_id(), 'devenzi_video_colors', true );
 		return array_values( array_filter( array_map( 'sanitize_hex_color', is_array( $colors ) ? $colors : array() ) ) );
+	}
+
+	/**
+	 * Colors and gradients this person used for a part, newest first: the single colors picked before included.
+	 *
+	 * @return string[] Fills.
+	 */
+	public static function my_fills() {
+		$fills = get_user_meta( get_current_user_id(), 'devenzi_video_fills', true );
+		$fills = array_filter( array_map( array( 'Devenzi_Video_Settings', 'sanitize_fill' ), is_array( $fills ) ? $fills : array() ) );
+		return array_slice( array_values( array_unique( array_merge( $fills, self::my_colors() ) ) ), 0, 12 );
 	}
 
 	/**

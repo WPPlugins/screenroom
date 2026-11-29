@@ -72,6 +72,13 @@
 					label.textContent = i18n.copied || 'Copied!';
 					setTimeout( function () { label.textContent = old; }, 1500 );
 				}
+				// Where what was copied goes, e.g. the shortcode in the studio's top bar. A button without a visible
+				// label (the shortcode line of a gallery card) says "Copied!" the same way.
+				if ( btn.getAttribute( 'data-vsfy-copy-note' ) ) {
+					toast( btn.getAttribute( 'data-vsfy-copy-note' ) );
+				} else if ( label && label.classList.contains( 'screen-reader-text' ) ) {
+					toast( i18n.copied || 'Copied!' );
+				}
 			} );
 			return;
 		}
@@ -133,6 +140,23 @@
 		}
 		return freshNonce;
 	}
+	// The note about the newly sorted design panel (studio, once per site after the update): "Got it" puts it away.
+	document.addEventListener( 'click', function ( e ) {
+		var ok = e.target.closest && e.target.closest( '[data-vsfy-panel-note-ok]' );
+		if ( ! ok ) {
+			return;
+		}
+		var note = ok.closest( '[data-vsfy-panel-note]' );
+		if ( note ) {
+			note.parentNode.removeChild( note );
+		}
+		restFetch( cfg.restUrl + 'settings/prefs', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: 'devenzi_video_prefs[panel_note]=0'
+		} ).catch( function () {} );
+	} );
+
 	function restFetch( url, init ) {
 		var go = function () {
 			var options = Object.assign( {}, init, { credentials: 'same-origin' } );
@@ -661,15 +685,405 @@
 		}, true );
 	} )();
 
+	// Color of one part (fill_field() in PHP): a chip that opens the picker. A fill is "#hex", or "#hex,#hex,direction"
+	// for a gradient. Every part keeps its own; "Use for all parts" copies a fill once, nothing stays linked.
+	( function () {
+		var F = cfg.fills || {};
+		var FL = F.l || {};
+		var mine = ( F.mine || [] ).slice();
+		var rows = $$( '[data-vsfy-fill]' );
+		if ( ! rows.length ) {
+			return;
+		}
+		function parse( v ) {
+			var b = String( v || '' ).toLowerCase().split( ',' );
+			return { c1: b[ 0 ] || '#ffffff', c2: b[ 1 ] || '', dir: b[ 2 ] || '135' };
+		}
+		function str( f ) {
+			return f.c2 ? f.c1 + ',' + f.c2 + ',' + f.dir : f.c1;
+		}
+		function css( v, alpha ) {
+			var f = parse( v );
+			var a = alpha || '';
+			if ( ! f.c2 ) {
+				return f.c1 + a;
+			}
+			return 'radial' === f.dir
+				? 'radial-gradient(circle at 50% 40%, ' + f.c1 + a + ', ' + f.c2 + a + ')'
+				: 'linear-gradient(' + f.dir + 'deg, ' + f.c1 + a + ', ' + f.c2 + a + ')';
+		}
+		function light( hex ) {
+			var n = parseInt( hex.slice( 1 ), 16 );
+			return ( 0.299 * ( n >> 16 ) + 0.587 * ( ( n >> 8 ) & 255 ) + 0.114 * ( n & 255 ) ) > 170;
+		}
+		function el( tag, cls, text ) {
+			var e = document.createElement( tag );
+			if ( cls ) {
+				e.className = cls;
+			}
+			if ( text ) {
+				e.textContent = text;
+			}
+			if ( 'button' === tag ) {
+				e.type = 'button';
+			}
+			return e;
+		}
+		function input( row ) {
+			return $( '[data-vsfy-fill-value]', row );
+		}
+		// The row itself, and what shows the part elsewhere in the panel (the play button tiles, the subscribe tiles).
+		function paint( row ) {
+			var v = input( row ).value;
+			var f = parse( v );
+			var auto = row.getAttribute( 'data-vsfy-fill-auto' );
+			$( '.vsfya-fill-chip', row ).style.background = v ? css( v ) : '';
+			$( '.vsfya-fill-chip', row ).classList.toggle( 'is-auto', ! v );
+			$( '[data-vsfy-fill-name]', row ).textContent = ! v && auto ? auto : ( f.c2 ? f.c1 + ' → ' + f.c2 : f.c1 );
+			var form = row.closest( 'form' );
+			if ( ! form ) {
+				return;
+			}
+			if ( /\[play_ink\]$/.test( input( row ).name ) ) {
+				var button = $( 'input[name$="[play_fill]"][data-vsfy-fill-value]', form );
+				var tiles = $( '[data-vsfy-pbset]', form );
+				if ( tiles && button ) {
+					tiles.style.setProperty( '--vsfya-pi', v || ( light( parse( button.value ).c1 ) ? '#14161b' : '#fff' ) );
+					tiles.classList.toggle( 'is-inked', !! v ); // the icon in its own color on every tile, glass too
+				}
+			}
+			if ( /\[play_fill\]$/.test( input( row ).name ) ) {
+				var set = $( '[data-vsfy-pbset]', form );
+				var ink = $( 'input[name$="[play_ink]"][data-vsfy-fill-value]', form );
+				if ( set ) {
+					set.style.setProperty( '--vsfya-pf', css( v ) );
+					set.style.setProperty( '--vsfya-pg', '#ffffff' === v ? 'rgba(255, 255, 255, .26)' : ( '#14161b' === v ? 'rgba(12, 14, 20, .5)' : css( v, 'ad' ) ) );
+					set.style.setProperty( '--vsfya-pi', ( ink && ink.value ) || ( light( f.c1 ) ? '#14161b' : '#fff' ) );
+					set.style.setProperty( '--vsfya-pc', f.c1 );
+				}
+			}
+			if ( /\[sub_fill\]$/.test( input( row ).name ) ) {
+				form.style.setProperty( '--vsfya-subfill', css( v ) );
+				form.style.setProperty( '--vsfya-subc', f.c1 );
+			}
+		}
+		function put( row, v ) {
+			var i = input( row );
+			if ( i.value === v ) {
+				return;
+			}
+			i.value = v;
+			paint( row );
+			i.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			i.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+		function remember( v ) {
+			if ( ! v || ( F.swatches || {} )[ v ] || 0 === mine.indexOf( v ) ) {
+				return;
+			}
+			mine = [ v ].concat( mine.filter( function ( m ) {
+				return m !== v;
+			} ) ).slice( 0, 12 );
+			restFetch( cfg.restUrl + 'settings/prefs', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: mine.map( function ( m ) {
+					return 'devenzi_video_prefs[fills][]=' + encodeURIComponent( m );
+				} ).join( '&' )
+			} ).catch( function () {} );
+		}
+		function close( row ) {
+			var pop = $( '[data-vsfy-fill-pop]', row );
+			if ( pop.hidden ) {
+				return;
+			}
+			pop.hidden = true;
+			$( '[data-vsfy-fill-open]', row ).setAttribute( 'aria-expanded', 'false' );
+			remember( input( row ).value );
+		}
+		function open( row ) {
+			rows.forEach( function ( r ) {
+				if ( r !== row ) {
+					close( r );
+				}
+			} );
+			var pop = $( '[data-vsfy-fill-pop]', row );
+			var slot = 1; // Which color of a gradient the swatches set.
+			function swatch( v, title ) {
+				var b = el( 'button', 'vsfya-fill-sw' );
+				b.style.background = css( v );
+				b.title = title || v;
+				b.setAttribute( 'aria-label', title || v );
+				b.setAttribute( 'data-vsfy-fill-sw', v );
+				return b;
+			}
+			var solid = row.hasAttribute( 'data-vsfy-fill-solid' ); // one color only, e.g. the play icon
+			var autoName = row.getAttribute( 'data-vsfy-fill-auto' );
+			function draw() {
+				var f = parse( input( row ).value );
+				var cur = ! input( row ).value ? '' : ( 2 === slot && f.c2 ? f.c2 : f.c1 );
+				pop.textContent = '';
+				// Single color or gradient.
+				var modes = el( 'div', 'vsfya-fill-modes' );
+				modes.hidden = solid;
+				modes.setAttribute( 'role', 'tablist' );
+				[ [ 'single', FL.single ], [ 'grad', FL.grad ] ].forEach( function ( m ) {
+					var b = el( 'button', '', m[ 1 ] );
+					b.setAttribute( 'data-vsfy-fill-mode', m[ 0 ] );
+					b.setAttribute( 'role', 'tab' );
+					b.setAttribute( 'aria-selected', ( 'grad' === m[ 0 ] ) === !! f.c2 ? 'true' : 'false' );
+					b.addEventListener( 'click', function () {
+						var g = parse( input( row ).value );
+						if ( 'grad' === m[ 0 ] && ! g.c2 ) {
+							g.c2 = '#ff2e88' === g.c1 ? '#7c3aed' : '#ff2e88';
+							slot = 2;
+						} else if ( 'single' === m[ 0 ] ) {
+							g.c2 = '';
+							slot = 1;
+						}
+						put( row, str( g ) );
+						draw();
+					} );
+					modes.appendChild( b );
+				} );
+				pop.appendChild( modes );
+				if ( f.c2 ) {
+					var slots = el( 'div', 'vsfya-fill-slots' );
+					[ [ 1, FL.c1, f.c1 ], [ 2, FL.c2, f.c2 ] ].forEach( function ( s ) {
+						var b = el( 'button', s[ 0 ] === slot ? 'is-on' : '' );
+						var chip = el( 'i', 'vsfya-fill-chip' );
+						chip.style.background = s[ 2 ];
+						b.appendChild( chip );
+						b.appendChild( document.createTextNode( s[ 1 ] ) );
+						b.setAttribute( 'data-vsfy-fill-slot', s[ 0 ] );
+						b.addEventListener( 'click', function () {
+							slot = s[ 0 ];
+							draw();
+						} );
+						slots.appendChild( b );
+					} );
+					pop.appendChild( slots );
+				}
+				// Fixed colors and the color field.
+				var sw = el( 'div', 'vsfya-fill-sws' );
+				if ( autoName ) {
+					var au = el( 'button', 'vsfya-fill-sw vsfya-fill-sw--auto', 'A' );
+					au.title = autoName;
+					au.setAttribute( 'aria-label', autoName );
+					au.setAttribute( 'data-vsfy-fill-sw', '' );
+					au.classList.toggle( 'is-on', ! input( row ).value );
+					sw.appendChild( au );
+				}
+				Object.keys( F.swatches || {} ).forEach( function ( hex ) {
+					var b = swatch( hex, F.swatches[ hex ] );
+					b.classList.toggle( 'is-on', hex === cur );
+					sw.appendChild( b );
+				} );
+				var own = el( 'label', 'vsfya-fill-sw vsfya-fill-sw--own' );
+				own.title = FL.own;
+				var pick = el( 'input' );
+				pick.type = 'color';
+				pick.value = cur || '#ffffff';
+				pick.setAttribute( 'aria-label', FL.own );
+				pick.setAttribute( 'data-vsfy-fill-pick', '' );
+				own.appendChild( pick );
+				sw.appendChild( own );
+				pop.appendChild( sw );
+				pick.addEventListener( 'input', function () {
+					var g = parse( input( row ).value );
+					g[ 2 === slot && g.c2 ? 'c2' : 'c1' ] = pick.value.toLowerCase();
+					put( row, str( g ) ); // no redraw: the color dialog of the browser stays open
+				} );
+				pick.addEventListener( 'change', draw );
+				// Your colors: single colors set the chosen color, gradients the whole fill.
+				if ( mine.length ) {
+					pop.appendChild( el( 'p', 'vsfya-fill-h', FL.mine ) );
+					var my = el( 'div', 'vsfya-fill-sws vsfya-fill-sws--mine' );
+					mine.forEach( function ( v ) {
+						var b = swatch( v );
+						if ( -1 !== v.indexOf( ',' ) ) {
+							b.classList.add( 'vsfya-fill-sw--grad' );
+						}
+						my.appendChild( b );
+					} );
+					pop.appendChild( my );
+				}
+				if ( f.c2 ) {
+					// Direction: a dial to drag (0° points up, 90° to the right), or round.
+					pop.appendChild( el( 'p', 'vsfya-fill-h', FL.dir ) );
+					var dirs = el( 'div', 'vsfya-fill-angle' );
+					var dial = el( 'button', 'vsfya-fill-dial' );
+					var hand = el( 'i' );
+					var deg = el( 'output', 'vsfya-fill-deg' );
+					var round = el( 'button', 'vsfya-fill-round', FL.round );
+					dial.appendChild( hand );
+					dial.title = FL.angle;
+					dial.setAttribute( 'aria-label', FL.angle );
+					dial.setAttribute( 'data-vsfy-fill-dial', '' );
+					round.setAttribute( 'data-vsfy-fill-dir', 'radial' );
+					var show = function ( g ) {
+						var radial = 'radial' === g.dir;
+						dial.classList.toggle( 'is-off', radial );
+						dial.style.setProperty( '--a', ( radial ? 135 : +g.dir ) + 'deg' );
+						dial.style.setProperty( '--g', css( str( { c1: g.c1, c2: g.c2, dir: radial ? '135' : g.dir } ) ) );
+						deg.textContent = radial ? FL.round : g.dir + '°';
+						round.setAttribute( 'aria-pressed', radial ? 'true' : 'false' );
+					};
+					// While turning only the picker and the tiles follow; the preview and saving wait for the release.
+					var turn = function ( angle, done ) {
+						var g = parse( input( row ).value );
+						g.dir = String( ( ( Math.round( angle / 5 ) * 5 ) % 360 + 360 ) % 360 );
+						show( g );
+						if ( done ) {
+							put( row, str( g ) );
+						} else {
+							$( '.vsfya-fill-chip', row ).style.background = css( str( g ) );
+						}
+						return g;
+					};
+					var at = function ( e ) {
+						var r = dial.getBoundingClientRect();
+						return Math.atan2( e.clientX - ( r.left + r.width / 2 ), -( e.clientY - ( r.top + r.height / 2 ) ) ) * 180 / Math.PI;
+					};
+					dial.addEventListener( 'pointerdown', function ( e ) {
+						dial.setPointerCapture( e.pointerId );
+						var last = turn( at( e ), false );
+						var move = function ( ev ) {
+							last = turn( at( ev ), false );
+						};
+						var up = function () {
+							dial.removeEventListener( 'pointermove', move );
+							dial.removeEventListener( 'pointerup', up );
+							dial.removeEventListener( 'pointercancel', up );
+							put( row, str( last ) );
+						};
+						dial.addEventListener( 'pointermove', move );
+						dial.addEventListener( 'pointerup', up );
+						dial.addEventListener( 'pointercancel', up );
+						e.preventDefault();
+					} );
+					dial.addEventListener( 'keydown', function ( e ) {
+						var step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[ e.key ];
+						if ( step ) {
+							var g = parse( input( row ).value );
+							turn( ( 'radial' === g.dir ? 135 : +g.dir ) + step, true );
+							e.preventDefault();
+						}
+					} );
+					round.addEventListener( 'click', function () {
+						var g = parse( input( row ).value );
+						g.dir = 'radial' === g.dir ? '135' : 'radial';
+						put( row, str( g ) );
+						show( g );
+					} );
+					show( f );
+					dirs.appendChild( dial );
+					dirs.appendChild( deg );
+					dirs.appendChild( round );
+					pop.appendChild( dirs );
+				}
+				// The pipette: picks a color from anywhere on the screen where the browser can do that, else it opens
+				// the color dialog of the browser.
+				var pip = el( 'button', 'vsfya-fill-pip' );
+				pip.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m11.5 5.5 3 3M13 4a2.1 2.1 0 0 1 3 3l-2.2 2.2-3-3zM11.6 7.4 4.5 14.5 4 16l1.5-.5 7.1-7.1"/></svg>';
+				pip.appendChild( document.createTextNode( window.EyeDropper ? FL.pipette : FL.own ) );
+				pip.setAttribute( 'data-vsfy-fill-pipette', '' );
+				pip.addEventListener( 'click', function () {
+					if ( ! window.EyeDropper ) {
+						pick.click();
+						return;
+					}
+					new window.EyeDropper().open().then( function ( res ) {
+						var g = parse( input( row ).value );
+						g[ 2 === slot && g.c2 ? 'c2' : 'c1' ] = String( res.sRGBHex ).toLowerCase().slice( 0, 7 );
+						put( row, str( g ) );
+						draw();
+					} ).catch( function () {} );
+				} );
+				pop.appendChild( pip );
+				var foot = el( 'div', 'vsfya-fill-foot' );
+				var all = el( 'button', 'vsfya-fill-all', FL.all );
+				all.setAttribute( 'data-vsfy-fill-all', '' );
+				all.hidden = solid;
+				all.addEventListener( 'click', function () {
+					var v = input( row ).value;
+					$$( '[data-vsfy-fill]:not([data-vsfy-fill-solid])', row.closest( 'form' ) || document ).forEach( function ( r ) {
+						put( r, v );
+					} );
+					all.textContent = FL.allDone;
+					all.disabled = true;
+				} );
+				var done = el( 'button', 'vsfya-fill-done', FL.close );
+				done.addEventListener( 'click', function () {
+					close( row );
+				} );
+				foot.appendChild( all );
+				foot.appendChild( done );
+				pop.appendChild( foot );
+			}
+			pop.onclick = function ( e ) {
+				var b = e.target.closest( '[data-vsfy-fill-sw]' );
+				if ( ! b ) {
+					return;
+				}
+				var v = b.getAttribute( 'data-vsfy-fill-sw' );
+				if ( ! v ) {
+					put( row, '' ); // automatic
+					draw();
+					return;
+				}
+				var g = parse( input( row ).value );
+				if ( solid ) {
+					g = parse( v.split( ',' )[ 0 ] );
+				} else if ( -1 !== v.indexOf( ',' ) ) {
+					g = parse( v );
+				} else {
+					g[ 2 === slot && g.c2 ? 'c2' : 'c1' ] = v;
+				}
+				put( row, str( g ) );
+				draw();
+			};
+			draw();
+			pop.hidden = false;
+			$( '[data-vsfy-fill-open]', row ).setAttribute( 'aria-expanded', 'true' );
+		}
+		rows.forEach( function ( row ) {
+			paint( row );
+			$( '[data-vsfy-fill-open]', row ).addEventListener( 'click', function () {
+				if ( $( '[data-vsfy-fill-pop]', row ).hidden ) {
+					open( row );
+				} else {
+					close( row );
+				}
+			} );
+			var form = row.closest( 'form' );
+			if ( form ) {
+				[ 'vsfy-filled', 'vsfy-change' ].forEach( function ( ev ) {
+					form.addEventListener( ev, function () {
+						paint( row ); // undo, redo and reset set the hidden field directly
+					} );
+				} );
+			}
+		} );
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' === e.key ) {
+				rows.forEach( close );
+			}
+		} );
+	}() );
+
 	// data-vsfy-show-if="name=value": the element shows only while that radio is checked.
+	// "name=a|b" shows it for any of the values, "name!=a|b" for every other value.
 	$$( '[data-vsfy-show-if]' ).forEach( function ( el ) {
-		var rule = el.getAttribute( 'data-vsfy-show-if' ).split( '=' );
-		var radios = $$( 'input[name="' + rule[ 0 ] + '"]' );
+		var rule = el.getAttribute( 'data-vsfy-show-if' ).match( /^(.+?)(!?=)(.*)$/ );
+		var radios = $$( 'input[name="' + rule[ 1 ] + '"]' );
+		var values = rule[ 3 ].split( '|' );
+		var not = '!=' === rule[ 2 ];
 		function sync() {
 			var on = radios.filter( function ( r ) {
 				return r.checked;
 			} )[ 0 ];
-			el.hidden = ! on || on.value !== rule[ 1 ];
+			el.hidden = ! on || ( values.indexOf( on.value ) === -1 ) !== not;
 		}
 		radios.forEach( function ( r ) {
 			r.addEventListener( 'change', sync );
@@ -2341,16 +2755,50 @@
 			}
 			// Keep embed=1 inside the block editor overlay.
 			history.replaceState( null, '', res.url + ( /[?&]embed=1/.test( window.location.search ) ? '&embed=1' : '' ) );
-			fetch( res.url, { credentials: 'same-origin' } ).then( function ( r ) {
+			freshEmbed( res.url, true );
+		};
+		// "Add to a page" as the server knows it now: the block and shortcode of a gallery that was just saved for
+		// the first time, and the pages that show it.
+		function freshEmbed( url, withCode ) {
+			return fetch( url, { credentials: 'same-origin' } ).then( function ( r ) {
 				return r.text();
 			} ).then( function ( html ) {
-				var fresh = new DOMParser().parseFromString( html, 'text/html' ).querySelector( '[data-vsfy-embed]' );
+				var doc = new DOMParser().parseFromString( html, 'text/html' );
+				var fresh = doc.querySelector( '[data-vsfy-embed]' );
 				var here = $( '[data-vsfy-embed]', form );
-				if ( fresh && here ) {
+				if ( fresh && here && here.innerHTML !== fresh.innerHTML ) {
 					here.innerHTML = fresh.innerHTML;
 				}
-			} );
-		};
+				// The shortcode in the top bar: there from now on.
+				var code = doc.querySelector( '[data-vsfs-code]' );
+				var chip = $( '[data-vsfs-code]', form );
+				if ( withCode && code && chip ) {
+					chip.setAttribute( 'data-vsfy-copy', code.getAttribute( 'data-vsfy-copy' ) );
+					chip.querySelector( 'code' ).textContent = code.querySelector( 'code' ).textContent;
+					chip.hidden = false;
+				}
+			} ).catch( function () {} );
+		}
+		// Back from the editor (another tab, or the browser's "Back" out of its cache): the page that was just
+		// made or published shows under "Used on" right away, with its "View" link.
+		var embedSeen = 0;
+		function embedAgain() {
+			if ( ! form.getAttribute( 'data-slug' ) || Date.now() - embedSeen < 4000 ) {
+				return;
+			}
+			embedSeen = Date.now();
+			freshEmbed( location.href, false );
+		}
+		document.addEventListener( 'visibilitychange', function () {
+			if ( 'visible' === document.visibilityState ) {
+				embedAgain();
+			}
+		} );
+		window.addEventListener( 'pageshow', function ( e ) {
+			if ( e.persisted ) {
+				embedAgain();
+			}
+		} );
 		markDirty = function ( ms ) {
 			dirty = true;
 			form.setAttribute( 'data-dirty', '1' );
@@ -2534,7 +2982,13 @@
 		if ( ! srcNow || ! srcTiles || ! checked ) {
 			return;
 		}
-		var settled = !! form.getAttribute( 'data-slug' ) || sourceOk;
+		// The gallery made on install has a name and a place, but no source yet: it is as open as a new one.
+		var settled = sourceOk || ( !! form.getAttribute( 'data-slug' ) && '1' === form.getAttribute( 'data-configured' ) );
+		// Its shortcode is worth showing once there is something to show.
+		var chip = $( '[data-vsfs-code]', form );
+		if ( chip && form.getAttribute( 'data-slug' ) ) {
+			chip.hidden = ! settled;
+		}
 		srcNow.hidden = ! settled;
 		srcTiles.hidden = settled && ! srcChoosing;
 		// The field, its help and what was found always stay in view: nothing in the frame goes away.
@@ -2716,7 +3170,7 @@
 		frame.classList.remove( 'is-updated' );
 		void frame.offsetWidth;
 		frame.classList.add( 'is-updated' );
-		if ( /\[(hover|play_style|play_shape|play_icon|shadow|preset)]$/.test( changed ) ) {
+		if ( /\[(hover|play_style|play_fill|play_shape|play_icon|shadow|preset)]$/.test( changed ) ) {
 			var card = $( '.vsfy-card, .vsfy-stage', preview );
 			if ( card ) {
 				setTimeout( function () {
@@ -3177,7 +3631,7 @@
 		clearTimeout( dimTimer );
 		dimTimer = setTimeout( function () {
 			preview.classList.add( 'is-refreshing' );
-		}, 300 );
+		}, 600 );
 		if ( ! preview.children.length ) {
 			message( i18n.loading, 'loading' );
 		}
@@ -3385,7 +3839,36 @@
 		var isGrad = function () {
 			return !! ( grad && grad.value );
 		};
+		// The "Accent color" tile of the play button shows the color chosen above, a gradient too.
+		var fillRow = $( '[data-vsfy-play-fill]', form );
+		// The play button tiles show the whole button: their own value with the other two choices as they are now.
+		var pbSet = $( '[data-vsfy-pbset]', form );
+		var paintButtons = function () {
+			if ( ! pbSet ) {
+				return;
+			}
+			var names = { m: 'play_style', s: 'play_shape' };
+			var pre = { m: 'vsfya-pm-', s: 'vsfya-ps-' };
+			var now = {};
+			Object.keys( names ).forEach( function ( k ) {
+				var on = $( 'input[name="' + lookPrefix + '[' + names[ k ] + ']"]:checked', form );
+				now[ k ] = on ? on.value : '';
+			} );
+			$$( '[data-vsfy-pb]', pbSet ).forEach( function ( b ) {
+				var own = b.getAttribute( 'data-vsfy-pb' ).split( ':' );
+				b.className = [ 'vsfya-pb' ].concat( Object.keys( names ).map( function ( k ) {
+					return pre[ k ] + ( k === own[ 0 ] ? own[ 1 ] : now[ k ] );
+				} ) ).join( ' ' );
+			} );
+		};
+		var paintFill = function () {
+			paintButtons();
+		};
+		form.addEventListener( 'input', paintFill );
+		form.addEventListener( 'change', paintFill );
+		paintFill();
 		var paintBox = function () {
+			paintFill();
 			if ( ! box ) {
 				return;
 			}
@@ -3457,7 +3940,9 @@
 			if ( gradPick ) {
 				gradPick.parentNode.classList.toggle( 'is-active', ! known && second );
 			}
-			hex.textContent = value;
+			if ( hex ) {
+				hex.textContent = value;
+			}
 			paintBox();
 		};
 
@@ -3618,6 +4103,7 @@
 				} );
 				applying = false;
 				syncInk();
+				paintFill();
 			} );
 		} );
 

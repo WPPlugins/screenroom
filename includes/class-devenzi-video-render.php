@@ -117,8 +117,12 @@ final class Devenzi_Video_Render {
 			'1x1'  => '1 / 1',
 			'9x16' => '9 / 16',
 		);
+		// Every part has a fill of its own. The marked parts (playing video, sort buttons, tabs …) carry the general
+		// --vsfy-accent, so parts without a setting of their own and custom CSS keep working.
+		$fills  = Devenzi_Video_Settings::fills( $a );
+		$marked = Devenzi_Video_Settings::fill_parts( $fills['active_fill'] );
 		$vars   = array(
-			'--vsfy-accent' => $a['accent'],
+			'--vsfy-accent' => $marked[0],
 			'--vsfy-radius' => (int) $a['radius'] . 'px',
 			'--vsfy-gap'    => (int) $a['gap'] . 'px',
 			'--vsfy-ratio'  => isset( $ratios[ $a['ratio'] ] ) ? $ratios[ $a['ratio'] ] : '16 / 9',
@@ -126,13 +130,30 @@ final class Devenzi_Video_Render {
 		if ( $a['text_color'] ) {
 			$vars['--vsfy-ink'] = $a['text_color'];
 		}
-		// A second color turns every filled accent surface into a gradient; --vsfy-fill falls back to the accent.
-		if ( ! empty( $a['accent2'] ) ) {
-			$vars['--vsfy-accent-2'] = $a['accent2'];
-			$dir                     = isset( $a['grad_dir'] ) ? (string) $a['grad_dir'] : '135';
-			$vars['--vsfy-fill']     = 'radial' === $dir
-				? 'radial-gradient(circle at 50% 40%, ' . $a['accent'] . ', ' . $a['accent2'] . ')'
-				: 'linear-gradient(' . (int) $dir . 'deg, ' . $a['accent'] . ', ' . $a['accent2'] . ')';
+		if ( '' !== $marked[1] ) {
+			$vars['--vsfy-accent-2'] = $marked[1];
+			$vars['--vsfy-fill']     = self::fill_css( $fills['active_fill'] );
+		}
+		// The play button: white and dark have looks of their own (frontend.css), any other fill comes as variables.
+		if ( 'own' === self::play_tone( $fills['play_fill'] ) ) {
+			$play                    = Devenzi_Video_Settings::fill_parts( $fills['play_fill'] );
+			$vars['--vsfy-c-play']   = $play[0];
+			$vars['--vsfy-f-play']   = self::fill_css( $fills['play_fill'] );
+			$vars['--vsfy-g-play']   = self::fill_css( $fills['play_fill'], 'ad' );
+			$vars['--vsfy-g-play-h'] = self::fill_css( $fills['play_fill'], 'd9' );
+		}
+		if ( ! empty( $a['play_ink'] ) ) {
+			$vars['--vsfy-i-play'] = $a['play_ink'];
+		}
+		foreach ( array(
+			'nav_fill'   => 'nav',
+			'badge_fill' => 'badge',
+		) as $key => $part ) {
+			if ( $fills[ $key ] !== $fills['active_fill'] ) {
+				$one                         = Devenzi_Video_Settings::fill_parts( $fills[ $key ] );
+				$vars[ '--vsfy-c-' . $part ] = $one[0];
+				$vars[ '--vsfy-f-' . $part ] = self::fill_css( $fills[ $key ] );
+			}
 		}
 
 		$css = '';
@@ -231,6 +252,65 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
+	 * A fill as a CSS background: the color, or the gradient of its two colors.
+	 *
+	 * @param string $fill  "#hex" or "#hex,#hex,direction".
+	 * @param string $alpha Two hex digits of opacity for every color ('' for solid), e.g. for glass.
+	 * @return string CSS background value ('' when it is not a fill).
+	 */
+	public static function fill_css( $fill, $alpha = '' ) {
+		$p = Devenzi_Video_Settings::fill_parts( $fill );
+		if ( ! $p ) {
+			return '';
+		}
+		$one = self::hex6( $p[0] ) . $alpha;
+		if ( '' === $p[1] ) {
+			return $one;
+		}
+		$two = self::hex6( $p[1] ) . $alpha;
+		return 'radial' === $p[2]
+			? 'radial-gradient(circle at 50% 40%, ' . $one . ', ' . $two . ')'
+			: 'linear-gradient(' . (int) $p[2] . 'deg, ' . $one . ', ' . $two . ')';
+	}
+
+	/**
+	 * A hex color with six digits (#abc becomes #aabbcc), so an opacity can be appended.
+	 *
+	 * @param string $hex Color.
+	 * @return string
+	 */
+	private static function hex6( $hex ) {
+		return 4 === strlen( $hex ) ? '#' . $hex[1] . $hex[1] . $hex[2] . $hex[2] . $hex[3] . $hex[3] : $hex;
+	}
+
+	/**
+	 * Which look the play button's fill has: white, dark, or a color of its own.
+	 *
+	 * @param string $fill Fill.
+	 * @return string white, dark or own.
+	 */
+	public static function play_tone( $fill ) {
+		if ( in_array( $fill, array( '#ffffff', '#fff' ), true ) ) {
+			return 'white';
+		}
+		return '#14161b' === $fill ? 'dark' : 'own';
+	}
+
+	/**
+	 * Whether a color is light, so that what sits on it has to be dark.
+	 *
+	 * @param string $hex Color.
+	 * @return bool
+	 */
+	public static function is_light( $hex ) {
+		$hex = self::hex6( (string) $hex );
+		if ( 7 !== strlen( $hex ) ) {
+			return false;
+		}
+		return ( 0.299 * hexdec( substr( $hex, 1, 2 ) ) + 0.587 * hexdec( substr( $hex, 3, 2 ) ) + 0.114 * hexdec( substr( $hex, 5, 2 ) ) ) > 170;
+	}
+
+	/**
 	 * Play icon SVG; also used by the admin icon picker.
 	 *
 	 * @param string $icon One of Devenzi_Video_Settings::ICONS.
@@ -313,10 +393,14 @@ final class Devenzi_Video_Render {
 			$layout = 'single';
 		}
 
+		$fills   = Devenzi_Video_Settings::fills( $a );
+		$tone    = self::play_tone( $fills['play_fill'] );
 		$classes = array(
 			'vsfy',
 			'vsfy--' . $layout,
-			'vsfy--play-' . $a['play_style'],
+			// Solid buttons keep their old classes (vsfy--play-white, vsfy--play-accent), so custom CSS keeps working.
+			'vsfy--play-' . ( 'solid' === $a['play_style'] ? ( 'own' === $tone ? 'accent' : $tone ) : $a['play_style'] ),
+			'vsfy--pcolor-' . $tone,
 			'vsfy--shape-' . $a['play_shape'],
 			'vsfy--icon-' . $a['play_icon'],
 			'vsfy--hover-' . $a['hover'],
@@ -324,6 +408,23 @@ final class Devenzi_Video_Render {
 			'vsfy--cap-' . ( 'list' === $layout ? 'below' : $a['caption'] ), // List rows always place text beside the image.
 			'vsfy--size-' . $a['card_size'],
 		);
+		foreach ( array(
+			'nav_fill'   => 'nav',
+			'badge_fill' => 'badge',
+		) as $key => $part ) {
+			if ( $fills[ $key ] !== $fills['active_fill'] ) {
+				$classes[] = 'vsfy--c-' . $part; // That part in a fill of its own (--vsfy-c-…, --vsfy-f-…).
+			}
+		}
+		if ( ! empty( $a['play_ink'] ) ) {
+			$classes[] = 'vsfy--play-inked'; // The icon in a color of its own (--vsfy-i-play).
+		}
+		if ( 'own' === $tone && 'solid' === $a['play_style'] ) {
+			$first = Devenzi_Video_Settings::fill_parts( $fills['play_fill'] );
+			if ( self::is_light( $first[0] ) ) {
+				$classes[] = 'vsfy--play-ink'; // A light button: the icon is dark.
+			}
+		}
 		if ( ! $a['shadow'] ) {
 			$classes[] = 'vsfy--flat';
 		}
@@ -341,7 +442,12 @@ final class Devenzi_Video_Render {
 		}
 		// Navigation options as classes, so the studio preview can toggle them client-side.
 		if ( 'slider' === $layout ) {
-			foreach ( array( 'nav_place' => 'nav', 'nav_style' => 'arrows', 'nav_size' => 'arrows', 'nav_progress' => 'progress' ) as $key => $prefix ) {
+			foreach ( array(
+				'nav_place'    => 'nav',
+				'nav_style'    => 'arrows',
+				'nav_size'     => 'arrows',
+				'nav_progress' => 'progress',
+			) as $key => $prefix ) {
 				$classes[] = 'vsfy--' . $prefix . '-' . ( isset( $g[ $key ] ) ? sanitize_html_class( $g[ $key ] ) : Devenzi_Video_Settings::gallery_defaults()[ $key ] );
 			}
 		}
@@ -471,12 +577,14 @@ final class Devenzi_Video_Render {
 		$g               = wp_parse_args( $g, Devenzi_Video_Settings::gallery_defaults() );
 		$text            = '' !== trim( (string) $g['sub_text'] ) ? $g['sub_text'] : __( 'Subscribe', 'screenroom' );
 		return sprintf(
-			'<a class="vsfy-subscribe vsfy-subscribe--%3$s vsfy-subscribe--%4$s" href="%1$s" target="_blank" rel="noopener">%5$s<span>%2$s</span></a>',
+			'<a class="vsfy-subscribe vsfy-subscribe--%3$s vsfy-subscribe--%4$s" href="%1$s" target="_blank" rel="noopener"%6$s>%5$s<span>%2$s</span></a>',
 			esc_url( 'https://www.youtube.com/channel/' . $g['channel_id'] . '?sub_confirmation=1' ),
 			esc_html( $text ),
 			esc_attr( $g['sub_color'] ),
 			esc_attr( $g['sub_shape'] ),
-			self::subscribe_icon( $g['sub_icon'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG markup.
+			self::subscribe_icon( $g['sub_icon'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG markup.
+			// The button's own fill takes the place of the general color for this button only.
+			in_array( $g['sub_color'], array( 'accent', 'outline' ), true ) && ! empty( $g['sub_fill'] ) ? ' style="' . esc_attr( '--vsfy-accent:' . Devenzi_Video_Settings::fill_parts( $g['sub_fill'] )[0] . ';--vsfy-fill:' . self::fill_css( $g['sub_fill'] ) ) . '"' : ''
 		);
 	}
 

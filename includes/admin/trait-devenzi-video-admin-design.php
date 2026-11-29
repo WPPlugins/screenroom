@@ -78,8 +78,11 @@ trait Devenzi_Video_Admin_Design {
 		}
 		/* translators: 1: how many galleries use the shared style, 2: number of all galleries, 3: their names. */
 		$text = sprintf( __( 'A change here changes %1$d of %2$d galleries: %3$s.', 'screenroom' ), count( $shared ), $total, self::name_list( $shared ) );
+		if ( 1 === count( $own ) ) {
+			return $text . ' ' . __( 'The other one has a style of its own and stays as it is.', 'screenroom' );
+		}
 		/* translators: %d: number of galleries with a style of their own. */
-		return $text . ' ' . sprintf( _n( 'The other one has a style of its own and stays as it is.', 'The other %d have a style of their own and stay as they are.', count( $own ), 'screenroom' ), count( $own ) );
+		return $text . ' ' . sprintf( _n( 'The other %d has a style of its own and stays as it is.', 'The other %d have a style of their own and stay as they are.', count( $own ), 'screenroom' ), count( $own ) );
 	}
 
 	/**
@@ -118,15 +121,19 @@ trait Devenzi_Video_Admin_Design {
 		 *
 		 * @param array $presets Tiles.
 		 */
-		$presets  = self::mark_pro( (array) apply_filters(
-			'devenzi_video_admin_presets',
-			array(
-				'modern'    => array( __( 'Modern', 'screenroom' ), __( 'Soft corners, glass play button', 'screenroom' ) ),
-				'classic'   => array( __( 'Classic', 'screenroom' ), __( 'Subtle, white play button', 'screenroom' ) ),
-				'minimal'   => array( __( 'Minimal', 'screenroom' ), __( 'Sharp edges, no shadows', 'screenroom' ) ),
-				'cinematic' => array( __( 'Cinema', 'screenroom' ), __( 'Title on the image, color play button', 'screenroom' ) ),
-			)
-		), Devenzi_Video_Settings::PRESETS, 0 );
+		$presets  = self::mark_pro(
+			(array) apply_filters(
+				'devenzi_video_admin_presets',
+				array(
+					'modern'    => array( __( 'Modern', 'screenroom' ), __( 'Soft corners, glass play button', 'screenroom' ) ),
+					'classic'   => array( __( 'Classic', 'screenroom' ), __( 'Subtle, solid play button', 'screenroom' ) ),
+					'minimal'   => array( __( 'Minimal', 'screenroom' ), __( 'Sharp edges, no shadows', 'screenroom' ) ),
+					'cinematic' => array( __( 'Cinema', 'screenroom' ), __( 'Title on the image, solid play button', 'screenroom' ) ),
+				)
+			),
+			Devenzi_Video_Settings::PRESETS,
+			0
+		);
 		$swatches = array(
 			'#0f2d7a' => __( 'Navy', 'screenroom' ),
 			'#1739d6' => __( 'Royal blue', 'screenroom' ),
@@ -148,7 +155,14 @@ trait Devenzi_Video_Admin_Design {
 		$mine = self::my_colors();
 		// Rarely changed settings sit under "More …"; they stay open where they differ from the defaults.
 		$defaults = Devenzi_Video_Settings::appearance_defaults();
-		$changed  = function ( array $keys ) use ( $a, $defaults ) {
+		// In the studio the hints name the layouts where a choice does nothing; they follow the gallery's layout field.
+		$fills  = Devenzi_Video_Settings::fills( $a ); // What each part shows now, also where nothing was chosen yet.
+		$layout = $studio ? substr( $opt, 0, -strlen( '[look]' ) ) . '[layout]' : '';
+		// What a layout does not use is left out (measured: each setting flipped in each layout, the pictures compared).
+		$not_in  = function ( $layouts ) use ( $layout ) {
+			return '' === $layout ? '' : ' data-vsfy-show-if="' . esc_attr( $layout . '!=' . $layouts ) . '"';
+		};
+		$changed = function ( array $keys ) use ( $a, $defaults ) {
 			foreach ( $keys as $key ) {
 				if ( isset( $a[ $key ] ) && (string) $a[ $key ] !== (string) $defaults[ $key ] ) {
 					return true;
@@ -157,8 +171,8 @@ trait Devenzi_Video_Admin_Design {
 			return false;
 		};
 		?>
-				<?php if ( 'rest' !== $part ) : ?>
-				<?php self::look_group( __( 'Quick start: pick a style', 'screenroom' ), $studio, 'vsfya-design-styles' ); ?>
+				<?php if ( in_array( $part, array( 'all', 'style' ), true ) ) : ?>
+					<?php self::look_group( __( 'Quick start: pick a style', 'screenroom' ), $studio, 'vsfya-design-styles' ); ?>
 					<p class="vsfya-lead vsfya-lead--flush"><?php esc_html_e( 'One click sets matching values. Afterwards you can adjust everything.', 'screenroom' ); ?></p>
 					<div class="vsfya-presets" role="radiogroup" aria-label="<?php esc_attr_e( 'Style', 'screenroom' ); ?>">
 						<?php foreach ( $presets as $key => $info ) : ?>
@@ -169,86 +183,20 @@ trait Devenzi_Video_Admin_Design {
 						<?php endforeach; ?>
 						<input type="radio" name="<?php echo esc_attr( $opt ); ?>[preset]" value="custom" <?php checked( $a['preset'], 'custom' ); ?> data-vsfy-preset-custom hidden>
 					</div>
-				<?php self::look_group_end( $studio ); ?>
+					<?php if ( $studio ) : ?>
+						<p class="vsfya-preset-note" data-vsfy-preset-note hidden></p>
+					<?php endif; ?>
+					<?php self::look_group_end( $studio ); ?>
 
-				<?php self::look_group( __( 'Colors', 'screenroom' ), $studio, 'vsfya-design-color' ); ?>
-					<?php // admin.js: "Gradient" shows the preview with the two color slots and the directions; the swatches color the chosen slot. ?>
-					<div class="vsfya-row vsfya-row--stack vsfya-colorbox<?php echo $a['accent2'] ? ' is-grad' : ''; ?>" data-vsfy-colorbox style="--a1:<?php echo esc_attr( $a['accent'] ); ?>;--a2:<?php echo esc_attr( $a['accent2'] ? $a['accent2'] : '#ff2e88' ); ?>">
-						<span class="vsfya-row-label"><?php self::the_icon( 'palette' ); ?><?php esc_html_e( 'Accent color', 'screenroom' ); ?> <?php self::help( __( 'For the play button, buttons and badges. Tip: use the main color of your website. As a gradient, it flows from color 1 to color 2.', 'screenroom' ) ); ?></span>
-						<div class="vsfya-cmodes" role="group" aria-label="<?php esc_attr_e( 'Single color or gradient', 'screenroom' ); ?>">
-							<button type="button" class="vsfya-cmode" data-vsfy-mode="solid" aria-pressed="<?php echo $a['accent2'] ? 'false' : 'true'; ?>">
-								<span class="vsfya-cmode-art vsfya-cmode-art--solid" aria-hidden="true"></span>
-								<strong><?php esc_html_e( 'Single color', 'screenroom' ); ?></strong>
-								<small><?php esc_html_e( 'One color for everything', 'screenroom' ); ?></small>
-							</button>
-							<button type="button" class="vsfya-cmode" data-vsfy-mode="grad" aria-pressed="<?php echo $a['accent2'] ? 'true' : 'false'; ?>">
-								<span class="vsfya-cmode-art vsfya-cmode-art--grad" aria-hidden="true"></span>
-								<strong><?php esc_html_e( 'Gradient', 'screenroom' ); ?></strong>
-								<small><?php esc_html_e( 'Two colors flow into each other', 'screenroom' ); ?></small>
-							</button>
-						</div>
-						<div class="vsfya-cpanel">
-							<div class="vsfya-gpreview">
-								<span class="vsfya-gbar" aria-hidden="true"><i></i></span>
-								<div class="vsfya-slots" data-vsfy-slots>
-									<button type="button" class="vsfya-slot is-on" data-vsfy-slot="1"><i class="vsfya-slot-c vsfya-slot-c--1" aria-hidden="true"></i><span><?php esc_html_e( 'Color 1', 'screenroom' ); ?><code data-vsfy-slot-hex="1"><?php echo esc_html( $a['accent'] ); ?></code></span></button>
-									<button type="button" class="vsfya-slot" data-vsfy-slot="2"><i class="vsfya-slot-c vsfya-slot-c--2" aria-hidden="true"></i><span><?php esc_html_e( 'Color 2', 'screenroom' ); ?><code data-vsfy-slot-hex="2"><?php echo esc_html( $a['accent2'] ? $a['accent2'] : '#ff2e88' ); ?></code></span></button>
-								</div>
-							</div>
-							<div class="vsfya-csec">
-								<p class="vsfya-csec-head">
-									<span class="vsfya-csec-t vsfya-csec-t--solid"><?php esc_html_e( 'Color', 'screenroom' ); ?></span>
-									<span class="vsfya-csec-t vsfya-csec-t--1"><?php esc_html_e( 'Choose color 1', 'screenroom' ); ?></span>
-									<span class="vsfya-csec-t vsfya-csec-t--2"><?php esc_html_e( 'Choose color 2', 'screenroom' ); ?></span>
-									<code class="vsfya-hex" data-vsfy-hex><?php echo esc_html( $a['accent'] ); ?></code>
-								</p>
-								<div class="vsfya-swatches">
-									<?php foreach ( $swatches as $hex => $label ) : ?>
-										<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>"></button>
-									<?php endforeach; ?>
-									<label class="vsfya-swatch vsfya-swatch--custom vsfya-pick-1" title="<?php esc_attr_e( 'Pick your own color', 'screenroom' ); ?>">
-										<span class="screen-reader-text"><?php esc_html_e( 'Pick your own color', 'screenroom' ); ?></span>
-										<input type="color" name="<?php echo esc_attr( $opt ); ?>[accent]" value="<?php echo esc_attr( $a['accent'] ); ?>" data-vsfy-accent>
-									</label>
-									<label class="vsfya-swatch vsfya-swatch--custom vsfya-pick-2" title="<?php esc_attr_e( 'Pick your own color', 'screenroom' ); ?>">
-										<span class="screen-reader-text"><?php esc_html_e( 'Pick your own color', 'screenroom' ); ?></span>
-										<input type="color" value="<?php echo esc_attr( $a['accent2'] ? $a['accent2'] : '#ff2e88' ); ?>" data-vsfy-grad-pick>
-									</label>
-								</div>
-								<?php $mine_accent = array_values( array_diff( $mine, array_keys( $swatches ) ) ); ?>
-								<div class="vsfya-mine" data-vsfy-mine data-colors="<?php echo esc_attr( wp_json_encode( $mine ) ); ?>"<?php echo $mine_accent ? '' : ' hidden'; ?>>
-									<span class="vsfya-mine-label"><?php esc_html_e( 'Your colors', 'screenroom' ); ?></span>
-									<div class="vsfya-swatches vsfya-swatches--mine" data-vsfy-mine-list>
-										<?php foreach ( $mine_accent as $hex ) : ?>
-											<button type="button" class="vsfya-swatch" style="--c:<?php echo esc_attr( $hex ); ?>" data-vsfy-swatch="<?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $hex ); ?>" aria-label="<?php echo esc_attr( $hex ); ?>"></button>
-										<?php endforeach; ?>
-									</div>
-								</div>
-							</div>
-							<div class="vsfya-csec vsfya-dirs">
-								<p class="vsfya-csec-head"><span><?php esc_html_e( 'Direction', 'screenroom' ); ?></span></p>
-								<div class="vsfya-dir-list" role="radiogroup" aria-label="<?php esc_attr_e( 'Direction of the gradient', 'screenroom' ); ?>">
-									<?php
-									$dirs = array(
-										'135'    => __( 'Diagonal', 'screenroom' ),
-										'90'     => __( 'From left', 'screenroom' ),
-										'180'    => __( 'From top', 'screenroom' ),
-										'45'     => __( 'Upwards', 'screenroom' ),
-										'radial' => __( 'Round', 'screenroom' ),
-									);
-									foreach ( $dirs as $value => $label ) :
-										?>
-										<label class="vsfya-dir">
-											<input type="radio" name="<?php echo esc_attr( $opt ); ?>[grad_dir]" value="<?php echo esc_attr( $value ); ?>" <?php checked( (string) $a['grad_dir'], (string) $value ); ?>>
-											<span class="vsfya-dir-art vsfya-dir-art--<?php echo esc_attr( $value ); ?>" aria-hidden="true"></span>
-											<span class="vsfya-dir-name"><?php echo esc_html( $label ); ?></span>
-										</label>
-									<?php endforeach; ?>
-								</div>
-							</div>
-						</div>
-						<input type="text" class="screen-reader-text" tabindex="-1" aria-hidden="true" name="<?php echo esc_attr( $opt ); ?>[accent2]" value="<?php echo esc_attr( $a['accent2'] ); ?>" data-vsfy-grad>
-					</div>
+					<?php self::look_group( __( 'Colors', 'screenroom' ), $studio, 'vsfya-design-color' ); ?>
+					<?php // The accent color from before every part had a fill of its own: kept for galleries that were never opened since. ?>
+					<input type="hidden" name="<?php echo esc_attr( $opt ); ?>[accent]" value="<?php echo esc_attr( $a['accent'] ); ?>" data-vsfy-accent>
+					<p class="vsfya-hint vsfya-fill-lead"><?php esc_html_e( 'Every part has its own color, right where the part is set: the play button, the slider arrows, the “New” badge, the subscribe button.', 'screenroom' ); ?></p>
+					<?php if ( $studio ) : ?>
+						<?php // studio.js lists every part that has a color here, in its color; a click leads to the part. ?>
+						<div class="vsfya-colormap" data-vsfy-colormap aria-label="<?php esc_attr_e( 'Colors of the parts', 'screenroom' ); ?>"></div>
+					<?php endif; ?>
+					<?php self::fill_field( $opt . '[active_fill]', $fills['active_fill'], __( 'Highlight', 'screenroom' ), 'sparkle', __( 'Marks what is active: the playing video in the list, the open video, sort buttons, tabs.', 'screenroom' ) ); ?>
 					<?php self::more_open( __( 'More: text color, light or dark', 'screenroom' ), $changed( array( 'text_color', 'scheme' ) ) ); ?>
 					<div class="vsfya-row vsfya-row--stack">
 						<span class="vsfya-row-label"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Text color', 'screenroom' ); ?> <?php self::help( __( '“Automatic” takes the text color of your theme, so the gallery fits light and dark pages.', 'screenroom' ) ); ?></span>
@@ -291,12 +239,91 @@ trait Devenzi_Video_Admin_Design {
 						?>
 					</div>
 					<?php self::more_close(); ?>
-				<?php self::look_group_end( $studio ); ?>
+					<?php self::look_group_end( $studio ); ?>
 				<?php endif; ?>
 
-				<?php if ( 'quick' !== $part ) : ?>
-				<?php self::look_group( __( 'Cards', 'screenroom' ), $studio ); ?>
-					<div class="vsfya-row" data-vsfy-ratio-row>
+				<?php if ( in_array( $part, array( 'all', 'play' ), true ) ) : ?>
+					<?php self::look_group( $studio ? '' : __( 'Play button', 'screenroom' ), $studio, 'vsfya-design-play' ); // In the studio the topic is the heading. ?>
+					<?php
+					/**
+					 * Filters the material tiles of the play button as key => label.
+					 *
+					 * @param array $plays Tiles.
+					 */
+					$plays = self::mark_pro(
+						(array) apply_filters(
+							'devenzi_video_admin_plays',
+							array(
+								'solid' => __( 'Solid', 'screenroom' ),
+								'glass' => __( 'Glass', 'screenroom' ),
+							)
+						),
+						Devenzi_Video_Settings::PLAYS
+					);
+					$pb    = array(
+						'm' => $a['play_style'],
+						's' => $a['play_shape'],
+					);
+					// One place for the button: material, color and shape. Every tile shows the button as it would be with
+					// that one choice changed; admin.js repaints them, and keeps --vsfya-fill in step with the accent color.
+					?>
+					<div class="vsfya-pbset<?php echo $a['play_ink'] ? ' is-inked' : ''; ?>" data-vsfy-pbset="<?php echo esc_attr( $opt ); ?>" style="<?php echo esc_attr( self::play_vars( $fills['play_fill'], $a['play_ink'] ) ); ?>">
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Material', 'screenroom' ); ?> <?php self::help( __( 'Solid fills the button with its color. Glass lets the picture shine through, tinted in its color.', 'screenroom' ) ); ?></span>
+							<?php self::pb_tiles( $opt . '[play_style]', $plays, 'm', $pb, __( 'Material of the play button', 'screenroom' ) ); ?>
+						</div>
+						<div data-vsfy-show-if="<?php echo esc_attr( $opt ); ?>[play_style]=solid|glass">
+							<?php self::fill_field( $opt . '[play_fill]', $fills['play_fill'], __( 'Color', 'screenroom' ), 'palette' ); ?>
+						</div>
+						<div class="vsfya-row vsfya-row--tiles">
+							<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Button shape', 'screenroom' ); ?></span>
+							<?php
+							self::pb_tiles(
+								$opt . '[play_shape]',
+								array(
+									'circle' => __( 'Circle', 'screenroom' ),
+									'square' => __( 'Rounded square', 'screenroom' ),
+									'wide'   => __( 'Wide', 'screenroom' ),
+									'bare'   => __( 'No button', 'screenroom' ),
+								),
+								's',
+								$pb,
+								__( 'Button shape', 'screenroom' )
+							);
+							?>
+						</div>
+					</div>
+					<?php self::more_open( __( 'More: play icon and its color', 'screenroom' ), $changed( array( 'play_icon', 'play_ink' ) ) ); ?>
+					<div class="vsfya-row vsfya-row--tiles">
+						<span class="vsfya-row-label"><?php self::the_icon( 'next' ); ?><?php esc_html_e( 'Play icon', 'screenroom' ); ?></span>
+						<?php
+						self::pick_tiles(
+							$opt . '[play_icon]',
+							array(
+								'solid'   => __( 'Classic', 'screenroom' ),
+								'round'   => __( 'Rounded', 'screenroom' ),
+								'slim'    => __( 'Slim', 'screenroom' ),
+								'outline' => __( 'Outline', 'screenroom' ),
+							),
+							$a['play_icon'],
+							__( 'Play icon', 'screenroom' ),
+							'play-icon'
+						);
+						?>
+					</div>
+					<?php self::fill_field( $opt . '[play_ink]', $a['play_ink'], __( 'Color of the icon', 'screenroom' ), 'palette', '', __( 'Automatic', 'screenroom' ) ); ?>
+					<?php self::more_close(); ?>
+					<?php self::look_group_end( $studio ); ?>
+				<?php endif; ?>
+
+				<?php if ( in_array( $part, array( 'all', 'cards' ), true ) ) : ?>
+					<?php
+					if ( $studio ) {
+						self::card_map();
+					}
+					?>
+					<?php self::look_group( __( 'Card', 'screenroom' ), $studio ); ?>
+					<div class="vsfya-row" data-vsfy-ratio-row<?php echo $not_in( 'playlist|shorts|list|single' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
 						<span class="vsfya-row-label"><?php self::the_icon( 'image' ); ?><?php esc_html_e( 'Image format', 'screenroom' ); ?> <?php self::help( __( 'For slider and grid. Portrait 9:16 suits Shorts perfectly – the thumbnails are cropped automatically.', 'screenroom' ) ); ?></span>
 						<?php
 						self::segmented(
@@ -318,11 +345,9 @@ trait Devenzi_Video_Admin_Design {
 							'shapes'
 						);
 						?>
-						<?php // admin.js shows it for layouts with a fixed format. ?>
-						<p class="vsfya-hint vsfya-ratio-note" data-vsfy-ratio-note data-wide="<?php esc_attr_e( 'This layout always shows 16:9, like the YouTube player – otherwise the videos would get black bars. The image format applies to slider and grid.', 'screenroom' ); ?>" data-tall="<?php esc_attr_e( 'The Shorts wall is always 9:16. The image format applies to slider and grid.', 'screenroom' ); ?>" hidden></p>
 					</div>
-					<div class="vsfya-row">
-						<span class="vsfya-row-label"><?php self::the_icon( 'grid' ); ?><?php esc_html_e( 'Card size', 'screenroom' ); ?> <?php self::help( __( 'How large the videos are in the slider and grid. Smaller cards show more videos side by side.', 'screenroom' ) ); ?></span>
+					<div class="vsfya-row"<?php echo $not_in( 'playlist|grid|list|single' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
+						<span class="vsfya-row-label"><?php self::the_icon( 'grid' ); ?><?php esc_html_e( 'Card size', 'screenroom' ); ?> <?php self::help( __( 'How large the videos are. Smaller cards show more videos side by side.', 'screenroom' ) ); ?></span>
 						<?php
 						self::segmented(
 							$opt . '[card_size]',
@@ -342,18 +367,16 @@ trait Devenzi_Video_Admin_Design {
 						);
 						?>
 					</div>
-					<?php self::more_open( __( 'More: corners, spacing, shadow', 'screenroom' ), $changed( array( 'radius', 'gap', 'shadow' ) ) ); ?>
 					<div class="vsfya-range">
 						<label for="vsfy-radius"><i class="vsfya-rg vsfya-rg--radius" data-vsfy-glyph="vsfy-radius" style="--v:<?php echo esc_attr( $a['radius'] ); ?>;--max:<?php echo esc_attr( Devenzi_Video_Settings::MAX_RADIUS ); ?>" aria-hidden="true"></i><?php esc_html_e( 'Corners', 'screenroom' ); ?> <output data-vsfy-output="vsfy-radius"><?php echo esc_html( $a['radius'] ); ?></output> px</label>
 						<input id="vsfy-radius" type="range" min="0" max="<?php echo esc_attr( Devenzi_Video_Settings::MAX_RADIUS ); ?>" name="<?php echo esc_attr( $opt ); ?>[radius]" value="<?php echo esc_attr( $a['radius'] ); ?>">
 					</div>
-					<div class="vsfya-range">
+					<div class="vsfya-range"<?php echo $not_in( 'playlist|list|single' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
 						<label for="vsfy-gap"><i class="vsfya-rg vsfya-rg--gap" data-vsfy-glyph="vsfy-gap" style="--v:<?php echo esc_attr( $a['gap'] ); ?>;--max:40" aria-hidden="true"></i><?php esc_html_e( 'Space between videos', 'screenroom' ); ?> <output data-vsfy-output="vsfy-gap"><?php echo esc_html( $a['gap'] ); ?></output> px</label>
 						<input id="vsfy-gap" type="range" min="4" max="40" name="<?php echo esc_attr( $opt ); ?>[gap]" value="<?php echo esc_attr( $a['gap'] ); ?>">
 					</div>
 					<?php self::toggle( $opt . '[shadow]', $a['shadow'], __( 'Shadow and depth', 'screenroom' ), __( 'A light shadow and a gradient over the image.', 'screenroom' ) ); ?>
-					<?php self::more_close(); ?>
-					<div class="vsfya-row">
+					<div class="vsfya-row"<?php echo $not_in( 'playlist|list|single' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
 						<span class="vsfya-row-label"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Title', 'screenroom' ); ?></span>
 						<?php
 						self::segmented(
@@ -371,65 +394,12 @@ trait Devenzi_Video_Admin_Design {
 							'shapes'
 						);
 						?>
+						<p class="vsfya-hint"><?php esc_html_e( 'Whether titles are shown at all: under “What is shown”.', 'screenroom' ); ?></p>
 					</div>
-				<?php self::look_group_end( $studio ); ?>
+					<?php self::look_group_end( $studio ); ?>
 
-				<?php self::look_group( __( 'Play button', 'screenroom' ), $studio ); ?>
-					<div class="vsfya-row vsfya-row--tiles">
-						<span class="vsfya-row-label"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Style', 'screenroom' ); ?></span>
-						<?php
-						self::pick_tiles(
-							$opt . '[play_style]',
-							array(
-								'glass'  => __( 'Glass', 'screenroom' ),
-								'white'  => __( 'White', 'screenroom' ),
-								'accent' => __( 'Accent color', 'screenroom' ),
-							),
-							$a['play_style'],
-							__( 'Play button', 'screenroom' ),
-							'play-style'
-						);
-						?>
-					</div>
-					<?php self::more_open( __( 'More: button shape, play icon', 'screenroom' ), $changed( array( 'play_shape', 'play_icon' ) ) ); ?>
-					<div class="vsfya-row vsfya-row--tiles">
-						<span class="vsfya-row-label"><?php self::the_icon( 'block' ); ?><?php esc_html_e( 'Button shape', 'screenroom' ); ?></span>
-						<?php
-						self::pick_tiles(
-							$opt . '[play_shape]',
-							array(
-								'circle' => __( 'Circle', 'screenroom' ),
-								'square' => __( 'Rounded square', 'screenroom' ),
-								'wide'   => __( 'Wide', 'screenroom' ),
-								'bare'   => __( 'No button', 'screenroom' ),
-							),
-							$a['play_shape'],
-							__( 'Button shape', 'screenroom' ),
-							'play-shape'
-						);
-						?>
-					</div>
-					<div class="vsfya-row vsfya-row--tiles">
-						<span class="vsfya-row-label"><?php self::the_icon( 'next' ); ?><?php esc_html_e( 'Play icon', 'screenroom' ); ?></span>
-						<?php
-						self::pick_tiles(
-							$opt . '[play_icon]',
-							array(
-								'solid'   => __( 'Classic', 'screenroom' ),
-								'round'   => __( 'Rounded', 'screenroom' ),
-								'slim'    => __( 'Slim', 'screenroom' ),
-								'outline' => __( 'Outline', 'screenroom' ),
-							),
-							$a['play_icon'],
-							__( 'Play icon', 'screenroom' ),
-							'play-icon'
-						);
-						?>
-					</div>
-					<?php self::more_close(); ?>
-				<?php self::look_group_end( $studio ); ?>
-
-				<?php self::look_group( __( 'Motion and effects', 'screenroom' ), $studio ); ?>
+				<div<?php echo $not_in( 'list' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
+					<?php self::look_group( __( 'On hover', 'screenroom' ), $studio ); ?>
 					<?php
 					$motion = array( 'zoom', 'drift', 'shine', 'lift', 'none' );
 					$hovers = self::mark_pro(
@@ -458,13 +428,19 @@ trait Devenzi_Video_Admin_Design {
 							<?php self::pick_tiles( $opt . '[hover]', $lights, $a['hover'], __( 'On hover', 'screenroom' ), 'hover' ); ?>
 						</div>
 					<?php endif; ?>
-					<?php
-					// In the studio these two are behaviour, not look: they sit under "Playback" (motion_toggles()).
-					if ( ! $studio ) {
-						self::motion_toggles( $a, $opt );
-					}
-					?>
-				<?php self::look_group_end( $studio ); ?>
+					<?php self::look_group_end( $studio ); ?>
+				</div>
+				<?php endif; ?>
+
+				<?php if ( 'all' === $part ) : ?>
+					<?php // In the studio these sit with their part: arrows under "Layout", the badge under "What is shown". ?>
+					<?php self::look_group( __( 'Colors of single parts', 'screenroom' ), $studio ); ?>
+					<?php self::fill_field( $opt . '[nav_fill]', $fills['nav_fill'], __( 'Slider arrows and progress', 'screenroom' ), 'next' ); ?>
+					<?php self::fill_field( $opt . '[badge_fill]', $fills['badge_fill'], __( '“New” badge', 'screenroom' ), 'sparkle' ); ?>
+					<?php self::look_group_end( $studio ); ?>
+					<?php self::look_group( __( 'Motion', 'screenroom' ), $studio ); ?>
+					<?php self::motion_toggles( $a, $opt ); ?>
+					<?php self::look_group_end( $studio ); ?>
 				<?php endif; ?>
 
 				<?php if ( ! $studio ) : ?>
@@ -509,9 +485,10 @@ trait Devenzi_Video_Admin_Design {
 	 */
 	public static function more_open( $summary, $open = false ) {
 		printf(
-			'<details class="vsfya-fold"%1$s><summary>%2$s<span>%3$s</span></summary><div class="vsfya-fold-body">',
+			// A row that reads as "opens": text, how many options (studio.js), and a chevron that turns.
+			'<details class="vsfya-fold"%1$s><summary><span class="vsfya-fold-t">%3$s</span><b class="vsfya-fold-n" hidden></b>%2$s</summary><div class="vsfya-fold-body">',
 			$open || self::all_options() ? ' open' : '',
-			self::icon( 'plus' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+			self::icon( 'down' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
 			esc_html( $summary )
 		);
 	}
@@ -532,10 +509,121 @@ trait Devenzi_Video_Admin_Design {
 	 */
 	private static function look_group( $title, $studio, $id = '' ) {
 		if ( $studio ) {
-			echo '<div class="vsfs-group"><h4 class="vsfya-group-h">' . esc_html( $title ) . '</h4>';
+			echo '<div class="vsfs-group">' . ( '' === $title ? '' : '<h4 class="vsfya-group-h">' . esc_html( $title ) . '</h4>' );
 		} else {
 			echo '<section class="vsfya-card vsfya-block"' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '><h3 class="vsfya-block-h">' . esc_html( $title ) . '</h3>';
 		}
+	}
+
+	/**
+	 * Studio: a sketch of a card, labelled like a drawing: the name of every setting stands at its part, with a
+	 * line to it. A click on a name leads to the setting; studio.js keeps the sketch in step (corners, format,
+	 * title, size, shadow) and leaves out the names of what the layout does not use.
+	 */
+	private static function card_map() {
+		$lab = function ( $key, $text, $side ) {
+			return '<button type="button" class="vsfya-cm-lab vsfya-cm-lab--' . esc_attr( $side ) . ' vsfya-cm-lab--' . esc_attr( $key ) . '" data-vsfy-cm-go="' . esc_attr( $key ) . '">' . esc_html( $text ) . '</button>';
+		};
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- $lab() returns escaped markup.
+		?>
+		<div class="vsfya-cm" data-vsfy-cm>
+			<p class="vsfya-cm-lead"><?php esc_html_e( 'What you can set on a card. Click a name to get to it.', 'screenroom' ); ?></p>
+			<div class="vsfya-cm-stage">
+				<div class="vsfya-cm-card">
+					<div class="vsfya-cm-img">
+						<i class="vsfya-cm-play" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M2.6 1.3v7.4L8.6 5z"/></svg></i><i class="vsfya-cm-corner" aria-hidden="true"></i>
+						<?php
+						echo $lab( 'radius', __( 'Corners', 'screenroom' ), 'l' );
+						echo $lab( 'ratio', __( 'Format', 'screenroom' ), 'l' );
+						echo $lab( 'card_size', __( 'Size', 'screenroom' ), 'l' );
+						echo $lab( 'hover', __( 'Hover', 'screenroom' ), 'r' );
+						echo $lab( 'play', __( 'Play button', 'screenroom' ), 'r' );
+						echo $lab( 'shadow', __( 'Shadow', 'screenroom' ), 'r' );
+						?>
+					</div>
+					<div class="vsfya-cm-text"><i></i><i></i><?php echo $lab( 'caption', __( 'Title', 'screenroom' ), 'l' ); ?></div>
+				</div>
+			</div>
+		</div>
+		<?php
+		// phpcs:enable
+	}
+
+	/**
+	 * The color of one part, as one row: a chip with the fill, which opens the picker (single color or gradient,
+	 * fixed colors, your colors, "use for all parts"). admin.js builds the picker and keeps the hidden field.
+	 *
+	 * @param string $name  Field name.
+	 * @param string $value Fill: "#hex" or "#hex,#hex,direction".
+	 * @param string $label Label.
+	 * @param string $icon  Icon name.
+	 * @param string $hint  Optional line below.
+	 * @param string $auto  For a single color that may be left to the plugin: the name of that choice (the value is then empty).
+	 */
+	public static function fill_field( $name, $value, $label, $icon, $hint = '', $auto = '' ) {
+		$parts = Devenzi_Video_Settings::fill_parts( $value );
+		$text  = $parts ? ( '' === $parts[1] ? $parts[0] : $parts[0] . ' → ' . $parts[1] ) : $auto;
+		?>
+		<div class="vsfya-row vsfya-fill" data-vsfy-fill<?php echo $auto ? ' data-vsfy-fill-solid data-vsfy-fill-auto="' . esc_attr( $auto ) . '"' : ''; ?>>
+			<span class="vsfya-row-label"><?php self::the_icon( $icon ); ?><?php echo esc_html( $label ); ?></span>
+			<button type="button" class="vsfya-fill-btn" data-vsfy-fill-open aria-expanded="false" aria-label="<?php echo esc_attr( $label ); ?>"><i class="vsfya-fill-chip" aria-hidden="true" style="background:<?php echo esc_attr( Devenzi_Video_Render::fill_css( $value ) ); ?>"></i><span data-vsfy-fill-name><?php echo esc_html( $text ); ?></span><?php self::the_icon( 'down' ); ?></button>
+			<input type="text" class="screen-reader-text" tabindex="-1" aria-hidden="true" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" data-vsfy-fill-value>
+			<?php if ( $hint ) : ?>
+				<p class="vsfya-hint"><?php echo esc_html( $hint ); ?></p>
+			<?php endif; ?>
+			<div class="vsfya-fill-pop" data-vsfy-fill-pop hidden></div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * CSS variables for the play button tiles: the button solid, as glass, and the color of its icon.
+	 *
+	 * @param string $fill Fill of the play button.
+	 * @param string $ink  Color of the icon ('' for automatic).
+	 * @return string Inline style.
+	 */
+	public static function play_vars( $fill, $ink = '' ) {
+		$tone  = Devenzi_Video_Render::play_tone( $fill );
+		$parts = Devenzi_Video_Settings::fill_parts( $fill );
+		$glass = 'white' === $tone ? 'rgba(255, 255, 255, .26)' : ( 'dark' === $tone ? 'rgba(12, 14, 20, .5)' : Devenzi_Video_Render::fill_css( $fill, 'ad' ) );
+		return '--vsfya-pf:' . Devenzi_Video_Render::fill_css( $fill ) . ';--vsfya-pg:' . $glass . ';--vsfya-pi:' . ( $ink ? $ink : ( $parts && Devenzi_Video_Render::is_light( $parts[0] ) ? '#14161b' : '#fff' ) ) . ';--vsfya-pc:' . ( $parts ? $parts[0] : '#fff' );
+	}
+
+	/**
+	 * Tiles of one play button choice. Each shows the whole button: its own value, and the other two choices
+	 * as they are now (admin.js repaints them when one changes).
+	 *
+	 * @param string $name    Field name.
+	 * @param array  $options value => label.
+	 * @param string $dim     m (material), c (color) or s (shape).
+	 * @param array  $now     Current values [ m, c, s ].
+	 * @param string $label   Group label.
+	 */
+	private static function pb_tiles( $name, array $options, $dim, array $now, $label ) {
+		$prefix = array(
+			'm' => 'vsfya-pm-',
+			's' => 'vsfya-ps-',
+		);
+		echo '<span class="vsfya-picks vsfya-picks--pb" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
+		foreach ( $options as $value => $text ) {
+			$classes = array( 'vsfya-pb' );
+			foreach ( $prefix as $key => $pre ) {
+				$classes[] = $pre . ( $key === $dim ? $value : $now[ $key ] );
+			}
+			printf(
+				'<label class="vsfya-pick" title="%4$s"><input type="radio" name="%1$s" value="%2$s" %3$s><span class="vsfya-pick-card"><span class="vsfya-pick-art vsfya-pick-art--pb" aria-hidden="true"><i class="vsfya-plain"></i><b class="%5$s" data-vsfy-pb="%6$s">%7$s</b></span><span class="vsfya-pick-name">%8$s</span></span></label>',
+				esc_attr( $name ),
+				esc_attr( $value ),
+				checked( (string) $now[ $dim ], (string) $value, false ),
+				esc_attr( str_replace( ' · Pro', '', $text ) ),
+				esc_attr( implode( ' ', $classes ) ),
+				esc_attr( $dim . ':' . $value ),
+				Devenzi_Video_Render::play_svg( 'solid' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup.
+				self::label_html( $text ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in label_html().
+			);
+		}
+		echo '</span>';
 	}
 
 	/**
