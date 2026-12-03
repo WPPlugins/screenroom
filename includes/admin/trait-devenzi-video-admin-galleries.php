@@ -179,16 +179,28 @@ trait Devenzi_Video_Admin_Galleries {
 						if ( '' !== $source[2] ) :
 							?>
 							<strong><?php echo esc_html( $source[2] ); ?></strong><?php endif; ?></span></li>
-						<li><?php self::the_icon( 'doc' ); ?><span>
-						<?php
-						echo esc_html(
-							$uses
-								/* translators: %d: number of pages. */
-								? sprintf( _n( 'On %d page', 'On %d pages', $uses, 'screenroom' ), $uses )
-								: __( 'Not on any page yet', 'screenroom' )
-						);
-						?>
-						</span></li>
+						<?php if ( $uses ) : ?>
+							<?php // Which pages: unfolds to the list, each page to view or to edit. ?>
+							<li class="vsfya-gal-pages"><?php self::the_icon( 'doc' ); ?>
+								<details>
+									<?php /* translators: %d: number of pages. */ ?>
+									<summary><?php echo esc_html( sprintf( _n( 'On %d page', 'On %d pages', $uses, 'screenroom' ), $uses ) ); ?></summary>
+									<ul>
+										<?php foreach ( $usage[ $slug ] as $page ) : ?>
+											<li>
+												<a href="<?php echo esc_url( (string) get_permalink( $page['id'] ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $page['title'] ); ?></a>
+												<?php $edit = get_edit_post_link( $page['id'] ); ?>
+												<?php if ( $edit ) : ?>
+													<a class="vsfya-gal-pages-edit" href="<?php echo esc_url( $edit ); ?>"><?php esc_html_e( 'Edit', 'screenroom' ); ?></a>
+												<?php endif; ?>
+											</li>
+										<?php endforeach; ?>
+									</ul>
+								</details>
+							</li>
+						<?php else : ?>
+							<li><?php self::the_icon( 'doc' ); ?><span><?php esc_html_e( 'Not on any page yet', 'screenroom' ); ?></span></li>
+						<?php endif; ?>
 					</ul>
 					<?php // The shortcode in plain sight (a visitor's "short-code ?" on leaving): what it is, a button to copy it, where it goes. ?>
 					<button type="button" class="vsfya-gal-code" data-vsfy-copy="<?php echo esc_attr( self::shortcode( $slug ) ); ?>" title="<?php esc_attr_e( 'Copy the shortcode', 'screenroom' ); ?>"><code><?php echo esc_html( self::shortcode( $slug ) ); ?></code><?php self::the_icon( 'copy' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Copy the shortcode', 'screenroom' ); ?></span></button>

@@ -180,6 +180,204 @@
 		}, { passive: true } );
 	}
 
+	// Scrolls the page by dy px, eased, alongside an animation (dur 0: at once). The theme's smooth scrolling is
+	// off meanwhile, or every frame would start a scroll of its own; a wheel turn hands control back.
+	function scrollPage( dy, dur ) {
+		var html = document.documentElement;
+		var from = window.pageYOffset;
+		var old = html.style.scrollBehavior;
+		html.style.scrollBehavior = 'auto';
+		if ( ! dy || ! dur || calm() ) {
+			window.scrollTo( 0, from + dy );
+			html.style.scrollBehavior = old;
+			return;
+		}
+		var t0 = 0;
+		var stopped = false;
+		var stop = function () { stopped = true; };
+		window.addEventListener( 'wheel', stop, { passive: true, once: true } );
+		window.addEventListener( 'touchstart', stop, { passive: true, once: true } );
+		requestAnimationFrame( function frame( t ) {
+			t0 = t0 || t;
+			var p = Math.min( 1, ( t - t0 ) / dur );
+			if ( ! stopped ) {
+				window.scrollTo( 0, from + dy * ( p < 0.5 ? 4 * p * p * p : 1 - Math.pow( -2 * p + 2, 3 ) / 2 ) );
+			}
+			if ( p < 1 && ! stopped ) {
+				requestAnimationFrame( frame );
+				return;
+			}
+			html.style.scrollBehavior = old;
+			window.removeEventListener( 'wheel', stop );
+			window.removeEventListener( 'touchstart', stop );
+		} );
+	}
+
+	// A row of cards or chapters dragged with the mouse, as a finger does on a phone: a hard push glides on and
+	// lands on a card. Touch and pens keep the browser's own scrolling. snap( left ) gives the resting point.
+	var dragged = null; // The row a drag just ended on: the click that follows the mouse button is no click.
+	function dragScroll( el, snap ) {
+		if ( ! el || el.vsfyDrag ) {
+			return;
+		}
+		el.vsfyDrag = true;
+		if ( ! dragScroll.ready ) {
+			dragScroll.ready = true;
+			window.addEventListener( 'click', function ( e ) {
+				if ( dragged && dragged.contains( e.target ) ) {
+					e.preventDefault();
+					e.stopImmediatePropagation();
+				}
+				dragged = null;
+			}, true );
+		}
+		snap = snap || function ( left ) {
+			var first = el.firstElementChild;
+			var best = left;
+			var gap = Infinity;
+			Array.prototype.forEach.call( el.children, function ( c ) {
+				var at = c.offsetLeft - first.offsetLeft;
+				if ( ! c.hidden && Math.abs( at - left ) < gap ) {
+					gap = Math.abs( at - left );
+					best = at;
+				}
+			} );
+			return best;
+		};
+		var hold = null;
+		var glide = 0;
+		function still() {
+			cancelAnimationFrame( glide );
+			glide = 0;
+			el.classList.remove( 'is-dragging' );
+		}
+		function glideTo( to ) {
+			var max = el.scrollWidth - el.clientWidth;
+			var from = el.scrollLeft;
+			to = Math.max( 0, Math.min( max, snap( Math.max( 0, Math.min( max, to ) ) ) ) );
+			var dist = to - from;
+			var dur = Math.min( 1400, 280 + Math.sqrt( Math.abs( dist ) ) * 16 );
+			var t0 = 0;
+			if ( Math.abs( dist ) < 1 || calm() ) {
+				el.scrollLeft = to;
+				still();
+				return;
+			}
+			glide = requestAnimationFrame( function frame( t ) {
+				t0 = t0 || t;
+				var p = Math.min( 1, ( t - t0 ) / dur );
+				el.scrollLeft = from + dist * ( 1 - Math.pow( 1 - p, 3 ) );
+				if ( p < 1 ) {
+					glide = requestAnimationFrame( frame );
+				} else {
+					still();
+				}
+			} );
+		}
+		el.addEventListener( 'dragstart', function ( e ) {
+			e.preventDefault(); // pictures and links would be dragged out instead
+		} );
+		el.addEventListener( 'wheel', function () {
+			if ( glide ) {
+				still();
+			}
+		}, { passive: true } );
+		el.addEventListener( 'pointerdown', function ( e ) {
+			if ( glide ) {
+				still();
+			}
+			if ( e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth + 2 || e.target.closest( 'iframe, input, select, textarea' ) ) {
+				return;
+			}
+			hold = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, moved: false, pts: [ [ e.clientX, e.timeStamp ] ] };
+		} );
+		el.addEventListener( 'pointermove', function ( e ) {
+			if ( ! hold || e.pointerId !== hold.id ) {
+				return;
+			}
+			var dx = e.clientX - hold.x;
+			if ( ! hold.moved ) {
+				if ( Math.abs( dx ) < 6 ) {
+					return;
+				}
+				hold.moved = true;
+				el.classList.add( 'is-dragging' );
+				try {
+					el.setPointerCapture( e.pointerId );
+				} catch ( err ) {}
+			}
+			el.scrollLeft = hold.left - dx;
+			hold.pts.push( [ e.clientX, e.timeStamp ] );
+			if ( hold.pts.length > 8 ) {
+				hold.pts.shift();
+			}
+		} );
+		function release( e ) {
+			if ( ! hold || e.pointerId !== hold.id ) {
+				return;
+			}
+			var h = hold;
+			hold = null;
+			if ( ! h.moved ) {
+				return;
+			}
+			dragged = el;
+			setTimeout( function () {
+				if ( dragged === el ) {
+					dragged = null;
+				}
+			}, 0 );
+			// Speed over the last 100 ms, in px per ms; a pause before letting go is no push.
+			var last = h.pts[ h.pts.length - 1 ];
+			var first = last;
+			h.pts.forEach( function ( p ) {
+				if ( last[ 1 ] - p[ 1 ] <= 100 && p[ 1 ] < first[ 1 ] ) {
+					first = p;
+				}
+			} );
+			var v = last[ 1 ] > first[ 1 ] && e.timeStamp - last[ 1 ] < 90 ? ( first[ 0 ] - last[ 0 ] ) / ( last[ 1 ] - first[ 1 ] ) : 0;
+			glideTo( el.scrollLeft + v * 300 * ( 1 + Math.abs( v ) * 0.7 ) );
+		}
+		el.addEventListener( 'pointerup', release );
+		el.addEventListener( 'pointercancel', release );
+	}
+
+	// Round arrows at both ends of a scrolling row (chapters, stories), each showing only while there is more on
+	// its side; a click moves on by about one width. The row fades out under them. Keyboard users reach every
+	// item in the row itself, so the arrows stay out of the tab order.
+	function sideArrows( el ) {
+		if ( ! el || el.vsfyArrows || ! el.parentNode ) {
+			return;
+		}
+		el.vsfyArrows = true;
+		var wrap = document.createElement( 'div' );
+		wrap.className = 'vsfy-sidearrows';
+		el.parentNode.insertBefore( wrap, el );
+		wrap.appendChild( el );
+		[ -1, 1 ].forEach( function ( dir ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.tabIndex = -1;
+			b.setAttribute( 'aria-hidden', 'true' );
+			b.className = 'vsfy-side vsfy-side--' + ( dir < 0 ? 'prev' : 'next' );
+			b.innerHTML = svg( dir < 0 ? 'M12.5 4.5 7 10l5.5 5.5' : 'M7.5 4.5 13 10l-5.5 5.5' );
+			b.addEventListener( 'click', function () {
+				el.scrollBy( { left: dir * Math.max( 120, el.clientWidth * 0.85 ), behavior: calm() ? 'auto' : 'smooth' } );
+			} );
+			wrap.appendChild( b );
+		} );
+		var sync = function () {
+			var max = el.scrollWidth - el.clientWidth;
+			wrap.classList.toggle( 'has-before', el.scrollLeft > 2 );
+			wrap.classList.toggle( 'has-after', el.scrollLeft < max - 2 );
+		};
+		el.addEventListener( 'scroll', sync, { passive: true } );
+		if ( typeof ResizeObserver === 'function' ) {
+			new ResizeObserver( sync ).observe( el );
+		}
+		sync();
+	}
+
 	// Mirrors Devenzi_Video_Render::linkify().
 	function linkify( el, text ) {
 		el.textContent = '';
@@ -752,7 +950,7 @@
 			var fade = animate( box, [ { opacity: 1 }, { opacity: 1, offset: home ? 0.55 : 0 }, { opacity: 0 } ], { duration: home ? 360 : 240, easing: 'ease-out', fill: 'both' } );
 			after( fade || fly, function () {
 				detach( box );
-				document.documentElement.classList.remove( 'vsfy-lb-open' );
+				unlockScroll();
 			} );
 			if ( opts.onClose ) {
 				opts.onClose();
@@ -801,7 +999,7 @@
 
 		var api = { show: function ( i ) { show( i, i > index ? 1 : -1 ); }, close: close, box: box };
 		document.body.appendChild( box );
-		document.documentElement.classList.add( 'vsfy-lb-open' );
+		lockScroll();
 		show( index, 0 );
 		if ( flight( frame, onScreen( list[ index ].home ), false ) ) {
 			frame.classList.add( 'is-flying' );
@@ -857,6 +1055,8 @@
 			}
 			pages = count;
 			dots.innerHTML = '';
+			// Dots (the default) turn into a bar with "3 / 41" when there are too many to tell apart.
+			dots.classList.toggle( 'is-many', count > 12 && ! /vsfy--progress-(count|bar|none)/.test( root.className ) );
 			for ( var i = 0; i < count; i++ ) {
 				var b = document.createElement( 'button' );
 				b.type = 'button';
@@ -946,6 +1146,20 @@
 				track.scrollTo( { left: e.key === 'Home' ? 0 : track.scrollWidth, behavior: 'smooth' } );
 			}
 		} );
+
+		// Coverflow rests with a video in the middle, the other sliders with a card at the left edge.
+		dragScroll( track, root.classList.contains( 'vsfy--coverflow' ) ? function ( left ) {
+			var best = left;
+			var gap = Infinity;
+			shown().forEach( function ( c ) {
+				var at = c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2;
+				if ( Math.abs( at - left ) < gap ) {
+					gap = Math.abs( at - left );
+					best = at;
+				}
+			} );
+			return best;
+		} : null );
 
 		var raf = 0;
 		track.addEventListener( 'scroll', function () {
@@ -1046,12 +1260,29 @@
 		return r.width > 0 && ( r.width < 200 || r.height < 200 );
 	}
 
+	// While the lightbox is open the page does not scroll. Hiding the scrollbar would widen the page, and a grid
+	// would reflow its columns behind the lightbox and again on closing: its width is kept as padding instead.
+	function lockScroll() {
+		var html = document.documentElement;
+		var bar = window.innerWidth - html.clientWidth;
+		if ( bar > 0 ) {
+			html.style.paddingRight = bar + 'px';
+		}
+		html.classList.add( 'vsfy-lb-open' );
+	}
+	function unlockScroll() {
+		var html = document.documentElement;
+		html.classList.remove( 'vsfy-lb-open' );
+		html.style.paddingRight = '';
+	}
+
 	function setupCards( root ) {
 		var medias = Array.prototype.slice.call( root.querySelectorAll( '[data-vsfy-player]' ) );
 		var lightbox = root.getAttribute( 'data-open' ) === 'lightbox';
 		// The compact list opens videos in place: a 150 px thumbnail is too small to watch.
 		var open = root.getAttribute( 'data-open' );
 		var stage = open === 'stage' || ( root.getAttribute( 'data-vsfy' ) === 'list' && open !== 'lightbox' ) ? setupStage( root ) : null;
+		var inRow = null; // "Play in place" for cards too small for the YouTube player: large in their row instead.
 		setupSort( root, stage );
 		medias.forEach( function ( media, n ) {
 			media.addEventListener( 'click', function ( e ) {
@@ -1065,10 +1296,21 @@
 				if ( stage && stage.open( media.closest( '[data-vsfy-card]' ) ) ) {
 					return;
 				}
-				// YouTube requires a player of at least 200 x 200 px: a smaller card plays in the lightbox.
+				// YouTube requires a player of at least 200 x 200 px. A smaller card of a grid plays large in its row,
+				// still on the page; elsewhere (slider, Shorts) it plays in the lightbox.
 				if ( tooSmall( media ) ) {
+					if ( ! inRow && root.querySelector( '.vsfy-grid' ) && ! root.classList.contains( 'vsfy--portrait' ) ) {
+						inRow = setupStage( root );
+						root.classList.add( 'vsfy--open-stage' );
+					}
+					if ( inRow && inRow.open( media.closest( '[data-vsfy-card]' ) ) ) {
+						return;
+					}
 					openLightbox( root, lightboxList( root ), n, { portrait: root.classList.contains( 'vsfy--portrait' ) } );
 					return;
+				}
+				if ( inRow ) {
+					inRow.close();
 				}
 				medias.forEach( function ( other ) {
 					if ( other !== media ) {
@@ -1115,6 +1357,7 @@
 			return null;
 		}
 		var box = null; // The stage: { el, media, card }.
+		var closing = null; // Ends a closing under way at once.
 
 		function cards() {
 			return Array.prototype.filter.call( grid.querySelectorAll( ':scope > [data-vsfy-card]' ), function ( c ) { return ! c.hidden; } );
@@ -1184,9 +1427,29 @@
 			box.media.innerHTML = '';
 			var facade = src.querySelector( '[data-vsfy-facade]' ).cloneNode( true );
 			var img = facade.querySelector( 'img' );
+			var shown = src.querySelector( '[data-vsfy-facade] img' );
 			if ( img ) {
-				img.setAttribute( 'sizes', '(max-width: 900px) 100vw, 1100px' );
+				// First the picture the card already has (no gap while a larger one loads), then the larger one
+				// once it is there.
+				var set = img.getAttribute( 'srcset' );
+				var big = '(max-width: 900px) 100vw, 1100px';
 				img.setAttribute( 'loading', 'eager' );
+				if ( set && shown && shown.currentSrc ) {
+					img.removeAttribute( 'srcset' );
+					img.removeAttribute( 'sizes' );
+					img.src = shown.currentSrc;
+					var pre = new Image();
+					pre.sizes = big;
+					pre.srcset = set;
+					pre.onload = function () {
+						if ( img.isConnected ) {
+							img.sizes = big;
+							img.srcset = set;
+						}
+					};
+				} else {
+					img.setAttribute( 'sizes', big );
+				}
 			}
 			box.media.appendChild( facade );
 			if ( facades ) {
@@ -1211,21 +1474,73 @@
 			if ( end.nextElementSibling !== box.el ) {
 				end.parentNode.insertBefore( box.el, end.nextElementSibling );
 			}
+			fitRows();
 		}
 
-		function reveal( card ) {
-			var h = box.el.offsetHeight;
-			animate( box.el, [ { height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 } ], { duration: 420, easing: EASE } );
-			flight( box.media, onScreen( card.querySelector( '[data-vsfy-player]' ) ), false );
-			setTimeout( function () {
-				var r = box.el.getBoundingClientRect();
-				if ( r.bottom > window.innerHeight || r.top < 0 ) {
-					box.el.scrollIntoView( { behavior: calm() ? 'auto' : 'smooth', block: 'nearest' } );
+		// Grids with rows of a fixed height (Bento) would cut the stage to one row: it spans as many as it needs.
+		function fitRows() {
+			var cs = getComputedStyle( grid );
+			var row = parseFloat( cs.gridAutoRows );
+			if ( ! row || cs.gridAutoRows.indexOf( ' ' ) !== -1 ) {
+				box.el.style.gridRow = '';
+				return;
+			}
+			var gap = parseFloat( cs.rowGap ) || 0;
+			box.el.style.gridRow = 'span ' + Math.max( 1, Math.ceil( ( box.el.firstElementChild.offsetHeight + gap ) / ( row + gap ) ) );
+		}
+
+		// What sits below the stage on the screen: these glide aside instead of the page laying itself out anew
+		// in every frame, which stutters with many videos.
+		function below( extra ) {
+			var limit = window.innerHeight + extra;
+			var top = box.el.getBoundingClientRect().top - 1;
+			var out = [];
+			var el = box.el.nextElementSibling;
+			for ( ; el; el = el.nextElementSibling ) {
+				var t = el.hidden ? -Infinity : el.getBoundingClientRect().top;
+				if ( t >= top && t < limit ) { // dense grids may pull a later card up beside the large one
+					out.push( el );
 				}
-			}, 440 );
+			}
+			for ( el = grid.nextElementSibling; el; el = el.nextElementSibling ) {
+				out.push( el );
+			}
+			return out;
 		}
 
-		function open( card ) {
+		function slide( els, from, to, dur ) {
+			els.forEach( function ( el ) {
+				animate( el, [ { transform: 'translateY(' + from + 'px)' }, { transform: 'translateY(' + to + 'px)' } ], { duration: dur, easing: SOFT } );
+			} );
+		}
+
+		// How far the page has to move so the whole stage shows (top first, if it is taller than the window).
+		function into() {
+			var r = box.el.getBoundingClientRect();
+			var room = window.innerHeight;
+			if ( r.top < 12 ) {
+				return r.top - 12;
+			}
+			return r.bottom > room - 12 ? Math.min( r.bottom - room + 16, r.top - 12 ) : 0;
+		}
+
+		// The stage unfolds while the page glides along with it, in one movement.
+		var SOFT = 'cubic-bezier(.65, 0, .35, 1)';
+		// The stage is in place at once; it opens like a curtain from the top while what lies below glides down
+		// and the page follows. Only transforms and clipping move, so it runs smoothly.
+		function reveal() {
+			var h = box.el.getBoundingClientRect().height + ( parseFloat( getComputedStyle( grid ).rowGap ) || 0 );
+			var dy = into();
+			var dur = 560;
+			slide( below( h ), -h, 0, dur );
+			animate( box.el, [ { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' } ], { duration: dur, easing: SOFT } );
+			animate( box.el.firstElementChild, [ { transform: 'translateY(-36px)', opacity: 0.4 }, { transform: 'none', opacity: 1 } ], { duration: dur, easing: SOFT } );
+			scrollPage( dy, dur );
+		}
+
+		// keep: what stays still on the screen while the stage moves to another row. With the arrows the stage
+		// itself, so the mouse stays on them; with a click on a card that card.
+		function open( card, keep ) {
 			// Horizontally scrolling rows (Shorts on phones) have no room below: play in place.
 			if ( ! card || getComputedStyle( grid ).gridAutoFlow.indexOf( 'column' ) !== -1 ) {
 				return false;
@@ -1233,15 +1548,27 @@
 			cards().forEach( function ( c ) {
 				reset( c.querySelector( '[data-vsfy-player]' ) );
 			} );
+			if ( closing ) {
+				closing(); // a click while the stage is still closing: it opens anew
+			}
 			var fresh = ! box || ! box.el.parentNode;
 			var was = fresh ? 0 : box.el.offsetTop;
+			var still = fresh ? null : ( keep === 'stage' ? box.el : card );
+			var y = still ? still.getBoundingClientRect().top : 0;
 			box = box || build();
 			fill( card );
 			place( card );
-			// A card in the same row (or block, beside a large lead video) keeps the stage where it is.
-			if ( fresh || Math.abs( box.el.offsetTop - was ) > 2 ) {
-				reveal( card );
+			if ( fresh ) {
+				reveal();
+			} else if ( Math.abs( box.el.offsetTop - was ) > 2 ) {
+				// Another row: the page makes up for the move at once, then the stage fades in where it now is.
+				scrollPage( still.getBoundingClientRect().top - y, 0 );
+				animate( box.el.firstElementChild, [ { opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' } ], { duration: 380, easing: EASE } );
+				if ( still !== box.el ) {
+					scrollPage( into(), 480 );
+				}
 			}
+			// A card in the same row (or block, beside a large lead video) keeps the stage where it is.
 			play( root, box.media );
 			return true;
 		}
@@ -1250,7 +1577,7 @@
 			var list = cards();
 			var i = list.indexOf( box.card );
 			if ( i !== -1 ) {
-				open( list[ ( i + dir + list.length ) % list.length ] );
+				open( list[ ( i + dir + list.length ) % list.length ], 'stage' );
 			}
 		}
 
@@ -1263,8 +1590,38 @@
 			reset( box.media );
 			box.media.innerHTML = '';
 			card.classList.remove( 'is-on-stage' );
-			after( animate( el, [ { height: el.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 } ], { duration: 320, easing: EASE } ), function () {
+			// Closing the same way back: the curtain falls, what lies below glides up, then the stage leaves.
+			var h = el.getBoundingClientRect().height + ( parseFloat( getComputedStyle( grid ).rowGap ) || 0 );
+			var rest = below( 0 );
+			var dur = 420;
+			slide( rest, 0, -h, dur );
+			rest.forEach( function ( r ) {
+				r.style.transform = 'translateY(' + -h + 'px)'; // holds the end until the stage is gone
+			} );
+			animate( el.firstElementChild, [ { opacity: 1 }, { opacity: 0 } ], { duration: dur * 0.7, easing: 'ease', fill: 'forwards' } );
+			var done = false;
+			closing = function () {
+				if ( done ) {
+					return;
+				}
+				done = true;
+				closing = null;
+				// Cancelled while still on the page: a removed element no longer lists its animations, and the
+				// held end of this one would hide the stage when it opens again.
+				[ el, el.firstElementChild ].forEach( function ( x ) {
+					if ( x.getAnimations ) {
+						x.getAnimations().forEach( function ( a ) { a.cancel(); } );
+					}
+				} );
 				detach( el );
+				rest.forEach( function ( r ) {
+					r.style.transform = '';
+				} );
+			};
+			after( animate( el, [ { clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' } ], { duration: dur, easing: SOFT, fill: 'forwards' } ), function () {
+				if ( closing ) {
+					closing();
+				}
 			} );
 			var f = card.querySelector( '[data-vsfy-facade]' );
 			if ( f ) {
@@ -1300,6 +1657,29 @@
 		var index = 0;
 		if ( ! media ) {
 			return;
+		}
+		dragScroll( list ); // as a row (phones, theater mode)
+
+		// Beside the list the player's column never shrinks: a video without description or chapters would
+		// otherwise shorten the list next to it. A new width starts over; an opened description does not count.
+		var column = root.querySelector( '.vsfy-main' );
+		var layoutEl = root.querySelector( '.vsfy-layout' );
+		if ( column && layoutEl && list && typeof ResizeObserver === 'function' ) {
+			var tallest = 0;
+			var wide = 0;
+			new ResizeObserver( function () {
+				var w = column.offsetWidth;
+				var beside = getComputedStyle( layoutEl ).gridTemplateColumns.split( ' ' ).length > 1;
+				if ( w !== wide || ! beside ) {
+					wide = w;
+					tallest = 0;
+					column.style.minHeight = '';
+				}
+				if ( beside && ! ( descEl && descEl.classList.contains( 'is-open' ) ) && column.offsetHeight > tallest ) {
+					tallest = column.offsetHeight;
+					column.style.minHeight = tallest + 'px';
+				}
+			} ).observe( column );
 		}
 
 		function onEnd() {
@@ -1581,7 +1961,7 @@
 	}
 
 	// below( host, card, onGone ): shows a card under a playing video and returns a function that removes it.
-	window.DevenziVideo = { init: init, stop: stop, lightbox: openLightbox, below: placeBelow };
+	window.DevenziVideo = { init: init, stop: stop, lightbox: openLightbox, below: placeBelow, drag: dragScroll, arrows: sideArrows };
 
 	// One video per page: a starting video pauses (rather than resets) the others, across galleries too.
 	document.addEventListener( 'vsfy:play', function ( e ) {
@@ -1595,7 +1975,9 @@
 
 	// Galleries inserted later (page builder previews, AJAX content) start up on their own.
 	function watchNew() {
-		if ( typeof MutationObserver !== 'function' || ! document.body ) {
+		// The whole document, not the body: the block editor's canvas runs this script before it has a body, and
+		// its galleries arrive later.
+		if ( typeof MutationObserver !== 'function' || ! document.documentElement ) {
 			return;
 		}
 		var queued = false;
@@ -1615,7 +1997,7 @@
 					window.DevenziVideo.init(); // looked up now, so extensions that wrap init take part
 				} );
 			}
-		} ).observe( document.body, { childList: true, subtree: true } );
+		} ).observe( document.documentElement, { childList: true, subtree: true } );
 	}
 
 	if ( document.readyState === 'loading' ) {

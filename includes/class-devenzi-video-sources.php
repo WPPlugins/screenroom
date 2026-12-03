@@ -412,7 +412,9 @@ final class Devenzi_Video_Sources {
 	public static function catch_up_thumbs() {
 		$before = Devenzi_Video_Purge::signatures();
 		$ids    = self::video_ids( self::all_galleries() );
-		Devenzi_Video_Thumbs::download( $ids );
+		// As many as fit into 20 seconds, not 25 a run: a new gallery of 200 videos would show placeholders for
+		// minutes otherwise, and on a quiet site WP-Cron waits for the next visitor between the runs.
+		Devenzi_Video_Thumbs::download( $ids, 400, 20 );
 		Devenzi_Video_Plugin::schedule_thumbs( $ids );
 		Devenzi_Video_Purge::changed( $before );
 	}

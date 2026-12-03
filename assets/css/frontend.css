@@ -21,7 +21,10 @@
 	color: var(--vsfy-ink);
 	font-family: inherit;
 	line-height: 1.45;
-	margin: 0 0 1.5em;
+	/* On very wide pages the gallery stays at 1,600 px and centred: cards, Bento tiles and the video that opens
+	   in the row keep a size that fits the screen. */
+	max-width: 1600px;
+	margin: 0 auto 1.5em;
 }
 .vsfy--light { --vsfy-ink: #1b1d24; }
 .vsfy--dark { --vsfy-ink: #eef0f6; }
@@ -290,10 +293,36 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	overflow-x: auto; overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory; scroll-behavior: smooth;
 	scrollbar-width: none;
+	/* Room for the focus ring inside, not outside: a gallery at the edge of the page would widen the page. */
 	padding: 8px 2px 10px;
-	margin: -8px -2px 0;
+	margin: -8px 0 0;
 }
 .vsfy-track::-webkit-scrollbar { display: none; }
+/* Dragged with the mouse: nothing gets selected, and the row follows the hand without snapping. */
+.vsfy-track, .vsfy-chapters ol { -webkit-user-select: none; user-select: none; }
+.vsfy .is-dragging { scroll-snap-type: none !important; scroll-behavior: auto !important; cursor: grabbing; }
+.vsfy .is-dragging * { cursor: grabbing !important; }
+.vsfy .vsfy-track:focus:not(:focus-visible) { outline: none; }
+
+/* Arrows at the ends of a scrolling row; the row fades out under them. */
+.vsfy-sidearrows { position: relative; }
+.vsfy .vsfy-side {
+	position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+	border: 0; border-radius: 50%; background: var(--vsfy-bg, #fff); color: var(--vsfy-ink);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, .18), inset 0 0 0 1px var(--vsfy-line);
+	opacity: 0; visibility: hidden; transform: translateY(-50%) scale(.85); cursor: pointer;
+	transition: opacity .2s, transform .2s, visibility 0s .2s;
+}
+.vsfy .vsfy-side--prev { left: 2px; }
+.vsfy .vsfy-side--next { right: 2px; }
+.vsfy .vsfy-sidearrows.has-before > .vsfy-side--prev, .vsfy .vsfy-sidearrows.has-after > .vsfy-side--next {
+	opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity .2s, transform .2s;
+}
+.vsfy .vsfy-side:hover { transform: translateY(-50%) scale(1.08); }
+.vsfy.vsfy .vsfy-side svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.vsfy-sidearrows.has-after > :first-child { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); }
+.vsfy-sidearrows.has-before > :first-child { -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px); mask-image: linear-gradient(90deg, transparent, #000 64px); }
+.vsfy-sidearrows.has-before.has-after > :first-child { -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent); }
 .vsfy-track > .vsfy-card { scroll-snap-align: start; }
 
 .vsfy--size-s { --vsfy-per: 1.6; }
@@ -333,10 +362,25 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vsfy-card-min)), 1fr));
 }
 @container vsfy (min-width: 720px) {
-	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	/* At least three columns with the large lead card; on wide pages as many as the card size allows, so the
+	   cards keep their size there instead of growing to a third of the page. */
+	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid { grid-template-columns: repeat(auto-fill, minmax(min(var(--vsfy-card-min), calc((100% - 2 * var(--vsfy-gap)) / 3)), 1fr)); }
 	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; }
-	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-media { flex: 1 1 auto; aspect-ratio: auto; min-height: 240px; }
+	/* The large first video keeps its picture uncut (YouTube thumbnails are made for 16:9); the text below it
+	   takes the room beside the small cards. */
+	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-media { flex: none; }
+	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-lead-desc { display: -webkit-box; -webkit-line-clamp: 4; max-width: 70ch; font-size: 14.5px; }
 	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-card-title { font-size: 20px; }
+	/* Titles on the picture: the title and two lines of the description lie on the lower edge of the uncut
+	   picture, the links follow below it. */
+	.vsfy--cap-overlay.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child {
+		display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start;
+	}
+	.vsfy--cap-overlay.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child > .vsfy-media,
+	.vsfy--cap-overlay.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child > .vsfy-card-body { grid-area: 1 / 1; }
+	.vsfy--cap-overlay.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child > .vsfy-card-body { position: relative; align-self: end; padding: 70px 22px 18px; }
+	.vsfy--cap-overlay.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child > :not(.vsfy-media):not(.vsfy-card-body) { grid-area: 2 / 1; }
+	.vsfy--cap-overlay.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-lead-desc { -webkit-line-clamp: 2; color: rgba(255, 255, 255, .82); }
 }
 .vsfy-footer { display: flex; justify-content: flex-end; margin-top: 18px; }
 
@@ -368,6 +412,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-rows .vsfy-card .vsfy-play { width: clamp(30px, 22cqi, 42px); }
 .vsfy-rows .vsfy-card-body { padding: 0; }
 .vsfy .vsfy-rows .vsfy-card-title { font-size: 16px; }
+.vsfy .vsfy-card-desc.vsfy-lead-desc { display: none; }
 .vsfy .vsfy-card-desc {
 	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 	margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--vsfy-muted);
@@ -400,7 +445,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	.vsfy-shorts {
 		grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 42%;
 		overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
-		scrollbar-width: none; padding: 4px 2px 10px; margin: -4px -2px 0;
+		scrollbar-width: none; padding: 4px 2px 10px; margin: -4px 0 0;
 	}
 	.vsfy-shorts::-webkit-scrollbar { display: none; }
 	.vsfy-shorts > .vsfy-card { scroll-snap-align: start; }
@@ -706,6 +751,13 @@ html.vsfy-lb-open { overflow: hidden; }
 .vsfy--progress-bar .vsfy-bar i { position: absolute; inset: 0 auto 0 0; width: var(--vsfy-progress, 0%); border-radius: inherit; background: color-mix(in srgb, var(--vsfy-accent) 72%, var(--vsfy-ink)); transition: width .35s cubic-bezier(.2, .7, .2, 1); }
 .vsfy--nav-center.vsfy--progress-bar .vsfy-bar, .vsfy--nav-split.vsfy--progress-bar .vsfy-bar, .vsfy--nav-sides.vsfy--progress-bar .vsfy-bar { margin: 0 auto; }
 .vsfy--progress-none .vsfy-dots { visibility: hidden; }
+/* More than a dozen pages: a bar and "3 / 41" instead of dots that would run off the edge. */
+.vsfy .vsfy-dots.is-many button { display: none; }
+.vsfy-dots.is-many { align-items: center; gap: 12px; }
+.vsfy-dots.is-many .vsfy-bar { display: block; position: relative; flex: 1 1 auto; max-width: 320px; height: 4px; border-radius: 4px; overflow: hidden; background: var(--vsfy-line); }
+.vsfy-dots.is-many .vsfy-bar i { position: absolute; inset: 0 auto 0 0; width: var(--vsfy-progress, 0%); border-radius: inherit; background: color-mix(in srgb, var(--vsfy-accent) 72%, var(--vsfy-ink)); transition: width .35s cubic-bezier(.2, .7, .2, 1); }
+.vsfy-dots.is-many .vsfy-count { display: inline-block; flex: none; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--vsfy-ink) 70%, transparent); }
+.vsfy-dots.is-many .vsfy-count b { color: var(--vsfy-ink); font-weight: 750; }
 .vsfy--nav-sides.vsfy--arrows-ring .vsfy-nav .vsfy-arrow--prev, .vsfy--nav-sides.vsfy--arrows-ring .vsfy-nav .vsfy-arrow--next { border-color: transparent; background: rgba(255, 255, 255, .92); color: #11131a; box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .4); }
 
 /* Parts in a color of their own: the brand color is swapped for that part only (classes and variables from the render). */

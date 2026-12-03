@@ -664,6 +664,7 @@ final class Devenzi_Video_Render {
 	public static function layout_cards( array $g, array $items, $allow_remote, $layout ) {
 		$sizes = '(max-width: 600px) 85vw, 480px';
 		$cards = '';
+		$lead  = 'grid' === $layout; // The first card of the grid is the large one.
 
 		foreach ( $items as $item ) {
 			$title = self::clean_title( $item['title'] );
@@ -678,7 +679,12 @@ final class Devenzi_Video_Render {
 			// The compact list comes with the description switched on (see Settings::with_layout()), and obeys the switch.
 			if ( ! empty( $g['show_desc'] ) && ! empty( $item['desc'] ) ) {
 				$body .= '<p class="vsfy-card-desc">' . self::linkify( $item['desc'] ) . '</p>';
+			} elseif ( $lead && ! empty( $item['desc'] ) ) {
+				// The large first card keeps its picture uncut: the start of the description fills the room beside the
+				// two rows of small cards (shown only where the card is large, see frontend.css).
+				$body .= '<p class="vsfy-card-desc vsfy-lead-desc">' . self::linkify( $item['desc'] ) . '</p>';
 			}
+			$lead = false;
 			/**
 			 * Filters the text below a card (title, date, description), e.g. to add links of the video.
 			 *

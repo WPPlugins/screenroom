@@ -440,6 +440,19 @@
 .vsfya-gal-meta li { display: flex; align-items: center; gap: 9px; margin: 0 0 7px; color: var(--a-muted); font-size: 13px; min-width: 0; }
 .vsfya-gal-meta li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vsfya-gal-meta strong { color: var(--a-ink-2); font-weight: 600; }
+/* "On 2 pages" unfolds to the pages, each to view (new tab) or to edit. */
+.vsfya-gal-meta li.vsfya-gal-pages { align-items: flex-start; }
+.vsfya-gal-pages details { min-width: 0; flex: 1 1 auto; padding-top: 4px; }
+.vsfya-gal-pages summary { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; list-style: none; border-radius: 6px; }
+.vsfya-gal-pages summary::-webkit-details-marker { display: none; }
+.vsfya-gal-pages summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
+.vsfya-gal-pages details[open] summary::after { margin-top: 2px; transform: rotate(-135deg); }
+.vsfya-gal-pages summary:hover { color: var(--a-ink-2); }
+.vsfya-gal-pages ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.vsfya-gal-pages ul li { display: flex; align-items: baseline; gap: 10px; margin: 0 0 5px; }
+.vsfya-gal-pages ul a { color: var(--a-accent); text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vsfya-gal-pages ul a:hover { text-decoration: underline; }
+.vsfya-gal-pages ul a.vsfya-gal-pages-edit { flex: none; color: var(--a-muted); font-size: 12px; }
 .vsfya-gal-meta .vsfya-icon { flex: none; width: 26px; height: 26px; padding: 5px; border-radius: 8px; background: var(--a-accent-soft); color: var(--a-accent); box-sizing: border-box; }
 /* "Move in from another plugin": what was found, to tick and import. */
 .vsfya-imp + .vsfya-imp { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(15, 23, 42, .07); }

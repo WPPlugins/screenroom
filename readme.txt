@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.1
+Stable tag: 2.10.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,29 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 2.10.2 =
+* Wide pages: a gallery is at most 1,600 px wide and centred. The grid keeps at least three columns with the large first video, and shows more columns when there is room, so the cards keep their size.
+* Grid: the large first video keeps its picture uncut in 16:9; the start of its description fills the room beside the small cards.
+* Play in place: a card too small for the YouTube player plays large in its row, on the page, instead of in the lightbox.
+* Fixed: opening the lightbox no longer makes the gallery behind it jump.
+* Slider with many videos: a bar with “3 / 41” instead of dozens of dots. A gallery at the edge of the page no longer adds a horizontal scrollbar.
+* Sliders can be dragged with the mouse, as with a finger on a phone: a hard push glides on through the videos and comes to rest on one. Dragging no longer selects text.
+* Grid and list: the large video opens and closes smoothly, also with hundreds of videos, while the page glides along; its picture no longer loads anew. Stepping on with its arrows keeps them under the mouse, also when the next video sits in another row.
+* Player with playlist: a video without description no longer shortens the list beside it.
+* Galleries: “On 2 pages” unfolds to the pages that show the gallery, each with a link to view or edit it.
+* Pro: Coverflow in a new shape – the videos beside the middle one turn towards it and line up behind each other. The arrow keys move on one video at a time, and the video in the middle stays there when the window changes size.
+* Pro: chapters without a scrollbar, with arrows at both ends. The running chapter fills up as it plays and comes into view; a click inside it winds the video on to that point.
+* Pro: Stories can be dragged with the mouse and have arrows at both ends.
+* Pro: Bento – the large player below a wide tile shows in full, with its title and arrows.
+* Pro: Spotlight glows in calmer colours, taken from the middle of the picture.
+* Pro: buttons below narrow cards stay on one line.
+* Pro: in the block editor, galleries show with their Pro look (buttons, links, layouts) as on the page.
+* Block editor: galleries start up there as on the page – sliders, Coverflow and chapters move instead of standing still.
+* Faster thumbnails for large new galleries: the background download now takes as many as fit into 20 seconds per run instead of 25 videos, so a gallery of 200 videos shows its pictures within a few minutes.
+* Pro: the links below each video can have a color of their own, and their corners follow the style of the gallery – round, slightly rounded or square.
+* Pro: the YouTube API key is saved and checked without reloading the page; the answer shows right below the field.
+* Pro: the playlists of your channel are offered in the studio also when your galleries only show playlists.
+
 = 2.10.1 =
 * Pro: links below each video – to the matching article, product or booking page. Screenroom links each video to the post or page of your site that contains it, or you enter up to three links per video. As text links or buttons, below the cards and below the player; the first one can also show when the video ends.
 * New: "Sources" under "Videos" – every channel and playlist your galleries load, with how many videos each one brought, how many came in the last 30 days, the newest video and the last check. One click shows its videos or starts a new gallery from it. A new gallery offers these sources too, so a channel you use already takes one click instead of its link.
@@ -379,6 +402,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.2 =
+Wide pages, sliders to drag, a softer large player; Pro: a new Coverflow, chapters that follow the video, link colors.
 
 = 2.10.1 =
 Single videos added to a channel or playlist now come on top of its videos instead of replacing them.
