@@ -52,7 +52,7 @@ final class Devenzi_Video_Settings {
 	const PLAYS    = array( 'solid', 'glass' ); // Material of the play button.
 	// Each part has a fill of its own: "#hex" or "#hex,#hex,direction" (a gradient; the direction is an angle or "radial"). Empty: the color from before
 	// the parts had their own (the old accent color), so galleries from before look the same.
-	const FILLS      = array( 'play_fill', 'nav_fill', 'badge_fill', 'active_fill' );
+	const FILLS      = array( 'play_fill', 'nav_fill', 'badge_fill', 'active_fill', 'aura_fill' );
 	const SHAPES     = array( 'circle', 'square', 'wide', 'bare' );
 	const ICONS      = array( 'solid', 'round', 'slim', 'outline' );
 	const HOVERS     = array( 'zoom', 'drift', 'shine', 'lift', 'none' );
@@ -569,6 +569,7 @@ final class Devenzi_Video_Settings {
 			'nav_fill'    => '',
 			'badge_fill'  => '',
 			'active_fill' => '',
+			'aura_fill'   => '', // Pro "Aura in your colors"; empty: the highlight color.
 			'radius'      => 14,
 			'gap'         => 18,
 			'ratio'       => '16x9',
@@ -757,7 +758,7 @@ final class Devenzi_Video_Settings {
 			$out[ $key ] = ! empty( $a[ $key ] ) ? $a[ $key ] : $before;
 		}
 		// Arrows and badge followed the accent color; they follow the marked parts while they have no fill of their own.
-		foreach ( array( 'nav_fill', 'badge_fill' ) as $key ) {
+		foreach ( array( 'nav_fill', 'badge_fill', 'aura_fill' ) as $key ) {
 			if ( empty( $a[ $key ] ) ) {
 				$out[ $key ] = $out['active_fill'];
 			}

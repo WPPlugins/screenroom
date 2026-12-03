@@ -368,6 +368,8 @@
 		} );
 		var sync = function () {
 			var max = el.scrollWidth - el.clientWidth;
+			// Room for the arrows beside the row only where it scrolls; the 60 px it takes count, or it would flicker.
+			wrap.classList.toggle( 'is-row', max + ( wrap.classList.contains( 'is-row' ) ? 60 : 0 ) > 2 );
 			wrap.classList.toggle( 'has-before', el.scrollLeft > 2 );
 			wrap.classList.toggle( 'has-after', el.scrollLeft < max - 2 );
 		};
@@ -591,6 +593,7 @@
 				return;
 			}
 			host.vsfyBelow = null;
+			window.removeEventListener( 'resize', fit );
 			if ( watcher ) {
 				watcher.disconnect();
 			}
@@ -602,6 +605,11 @@
 
 		// The floating mini player has left its place in the page, so the card floats right above it.
 		function fit() {
+			// In the lightbox the card is as wide as the player above it (a portrait Short is narrow), but never
+			// narrower than its buttons need.
+			if ( anchor.classList.contains( 'vsfy-lb-frame' ) ) {
+				wrap.style.maxWidth = Math.max( anchor.offsetWidth, 380 ) + 'px';
+			}
 			var r = host.classList.contains( 'vsfy-mini' ) ? host.getBoundingClientRect() : null;
 			wrap.classList.toggle( 'is-floating', !! r );
 			wrap.style.right = r ? ( document.documentElement.clientWidth - r.right ) + 'px' : '';
@@ -612,6 +620,7 @@
 		host.vsfyBelow = remove;
 		anchor.parentNode.insertBefore( wrap, anchor.nextSibling );
 		fit();
+		window.addEventListener( 'resize', fit );
 		if ( typeof MutationObserver === 'function' ) {
 			watcher = new MutationObserver( function () {
 				if ( ! player || ! host.contains( player ) || ! document.contains( host ) || player.classList.contains( 'vsfy-leaving' ) || host.classList.contains( 'is-leaving' ) ) {
@@ -896,6 +905,10 @@
 			}
 			titleEl.textContent = v.title;
 			box.setAttribute( 'aria-label', v.title || 'YouTube' );
+			// Public: 'vsfy:lightbox' on root with detail { id, box } when the lightbox shows a video.
+			if ( typeof CustomEvent === 'function' ) {
+				root.dispatchEvent( new CustomEvent( 'vsfy:lightbox', { bubbles: true, detail: { id: v.id, box: box } } ) );
+			}
 
 			var host = slide;
 			var go = function () {
@@ -1161,10 +1174,35 @@
 			return best;
 		} : null );
 
+		// A video pushed out of the row by moving on stops and shows its picture again, rather than playing on unseen.
+		// (The Coverflow starts the next video itself: pro.js.)
+		var leaveWait = 0;
+		function leaveBehind() {
+			if ( root.classList.contains( 'vsfy--coverflow' ) ) {
+				return;
+			}
+			var t = track.getBoundingClientRect();
+			Array.prototype.forEach.call( track.querySelectorAll( '[data-vsfy-player].is-playing' ), function ( media ) {
+				var card = media.closest( '[data-vsfy-card]' ) || media;
+				var r = card.getBoundingClientRect();
+				var seen = r.width ? Math.max( 0, Math.min( r.right, t.right ) - Math.max( r.left, t.left ) ) / r.width : 1;
+				if ( seen < 0.5 ) {
+					var mini = media.querySelector( '.vsfy-mini-close' );
+					if ( mini ) {
+						mini.click(); // the floating mini player closes and stops
+					} else {
+						reset( media );
+					}
+				}
+			} );
+		}
+
 		var raf = 0;
 		track.addEventListener( 'scroll', function () {
 			cancelAnimationFrame( raf );
 			raf = requestAnimationFrame( update );
+			clearTimeout( leaveWait );
+			leaveWait = setTimeout( leaveBehind, 200 );
 		}, { passive: true } );
 
 		if ( typeof ResizeObserver === 'function' ) {

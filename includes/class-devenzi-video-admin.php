@@ -212,6 +212,8 @@ final class Devenzi_Video_Admin {
 						'all'     => __( 'Use for all parts', 'screenroom' ),
 						'allDone' => __( 'All parts now have this color.', 'screenroom' ),
 						'close'   => __( 'Done', 'screenroom' ),
+						'cancel'  => __( 'Cancel', 'screenroom' ),
+						'undoAll' => __( 'Undo', 'screenroom' ),
 					),
 				),
 				'i18n'          => array(

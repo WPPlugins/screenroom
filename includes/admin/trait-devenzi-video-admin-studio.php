@@ -333,6 +333,9 @@ trait Devenzi_Video_Admin_Studio {
 					'ownLook'        => __( 'Give this gallery its own style', 'screenroom' ),
 					'moreLook'       => __( 'Cards', 'screenroom' ),
 					'showAll'        => __( 'Shown with every video', 'screenroom' ),
+					'forAll'         => __( 'For all videos', 'screenroom' ),
+					'allGo'          => __( 'Title, date, views, description', 'screenroom' ),
+					'allLine'        => __( 'Opens “What is shown” on the right – it applies to every video.', 'screenroom' ),
 					'thisVideo'      => __( 'Only this video', 'screenroom' ),
 					'lookGo'         => __( 'Change corners, format and hover', 'screenroom' ),
 					'resetDone'      => __( 'Back to the defaults.', 'screenroom' ),
@@ -568,6 +571,11 @@ trait Devenzi_Video_Admin_Studio {
 		<button type="button" class="is-active" data-vsfy-device="100%" aria-pressed="true" title="<?php esc_attr_e( 'Desktop', 'screenroom' ); ?>"><?php self::the_icon( 'desktop' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Desktop', 'screenroom' ); ?></span></button>
 		<button type="button" data-vsfy-device="768px" aria-pressed="false" title="<?php esc_attr_e( 'Tablet', 'screenroom' ); ?>"><?php self::the_icon( 'tablet' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Tablet', 'screenroom' ); ?></span></button>
 		<button type="button" data-vsfy-device="390px" aria-pressed="false" title="<?php esc_attr_e( 'Phone', 'screenroom' ); ?>"><?php self::the_icon( 'phone' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Phone', 'screenroom' ); ?></span></button>
+		<?php // "Try it": how wide the gallery sits on the page, as the block's alignment sets it there. ?>
+		<span class="vsfs-dock-sep vsfs-dock-try" aria-hidden="true"></span>
+		<button type="button" class="vsfs-dock-try is-active" data-vsfs-align="content" aria-pressed="true" title="<?php esc_attr_e( 'Gallery as wide as the text', 'screenroom' ); ?>"><?php self::the_icon( 'w-content' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Gallery as wide as the text', 'screenroom' ); ?></span></button>
+		<button type="button" class="vsfs-dock-try" data-vsfs-align="wide" aria-pressed="false" title="<?php esc_attr_e( 'Wide gallery', 'screenroom' ); ?>"><?php self::the_icon( 'w-wide' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Wide gallery', 'screenroom' ); ?></span></button>
+		<button type="button" class="vsfs-dock-try" data-vsfs-align="full" aria-pressed="false" title="<?php esc_attr_e( 'Gallery across the full width', 'screenroom' ); ?>"><?php self::the_icon( 'w-full' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Gallery across the full width', 'screenroom' ); ?></span></button>
 		<span class="vsfs-dock-sep" aria-hidden="true"></span>
 		<button type="button" class="is-active" data-vsfy-preview-bg="light" aria-pressed="true" title="<?php esc_attr_e( 'Light website', 'screenroom' ); ?>"><?php self::the_icon( 'sun' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Light website', 'screenroom' ); ?></span></button>
 		<button type="button" data-vsfy-preview-bg="dark" aria-pressed="false" title="<?php esc_attr_e( 'Dark website', 'screenroom' ); ?>"><?php self::the_icon( 'moon' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Dark website', 'screenroom' ); ?></span></button>

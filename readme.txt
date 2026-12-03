@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.2
+Stable tag: 2.10.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,26 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 2.10.3 =
+* Galleries: the list of pages a gallery is on opens over its card; the other cards keep their size.
+* Studio: while designing, the preview holds still under the mouse – no hover effects or Aura light; “Try it” shows them.
+* Studio: “Try it” shows the gallery as wide as the text, wide or across the full width – as the block’s alignment sets it on the page.
+* Studio: a second click on the chosen hover effect switches it off.
+* Studio: a popup for a part taller than the view (a long gallery) opens in sight, near where it was clicked.
+* Studio: the play button tiles keep one neutral look, so they are always found the same; the sketch of a card shows the button as it is now – color, icon, material and shape.
+* Studio: the color picker has a “Cancel” button that puts back the colors as they were when it opened – also after “Use for all parts”, which now has an “Undo” of its own right beside its message.
+* Fixed: after undo or redo in the studio, the color fields and the play button tiles showed the colors from before.
+* Studio: the popup of a video keeps to that video; what every card shows is set on the right, under “What is shown”, one click away.
+* Lightbox: a note or the end card below a portrait video is as wide as the player.
+* Pro: the links of a video show in the lightbox too – for Shorts, Stories and cards too small to play in.
+* Pro: the arrows of Stories and chapters are plain chevrons in the text color, beside the row instead of on it – easy to see on dark galleries too.
+* Pro: Coverflow shows the links of the video in front only; the cards behind no longer stack their buttons.
+* Pro: Coverflow follows the card size again – small, medium or large.
+* Pro: Aura is a soft light along the edge of the video, in which the softened colors of the picture (or yours) slowly travel round – it stays at the video, covers nothing and comes on at once, without the swarm of lights before. A playing video has no hover light.
+* Pro: “Aura in your colors” has a color field of its own; a gradient gives the light two colors.
+* Pro: Room light stays inside the gallery’s box and is quieter.
+* Pro: Coverflow – moving on while a video plays starts the video now in the middle. Sliders stop a video pushed out of view.
+
 = 2.10.2 =
 * Wide pages: a gallery is at most 1,600 px wide and centred. The grid keeps at least three columns with the large first video, and shows more columns when there is room, so the cards keep their size.
 * Grid: the large first video keeps its picture uncut in 16:9; the start of its description fills the room beside the small cards.
@@ -220,6 +240,7 @@ Google Privacy Policy: https://policies.google.com/privacy
 * Sliders can be dragged with the mouse, as with a finger on a phone: a hard push glides on through the videos and comes to rest on one. Dragging no longer selects text.
 * Grid and list: the large video opens and closes smoothly, also with hundreds of videos, while the page glides along; its picture no longer loads anew. Stepping on with its arrows keeps them under the mouse, also when the next video sits in another row.
 * Player with playlist: a video without description no longer shortens the list beside it.
+* The “Subscribe” button sits at the top right of grid, Shorts wall and compact list (there beside the order buttons) instead of below a long gallery. Fixed: Stories, Bento and the testimonial wall showed no “Subscribe” button.
 * Galleries: “On 2 pages” unfolds to the pages that show the gallery, each with a link to view or edit it.
 * Pro: Coverflow in a new shape – the videos beside the middle one turn towards it and line up behind each other. The arrow keys move on one video at a time, and the video in the middle stays there when the window changes size.
 * Pro: chapters without a scrollbar, with arrows at both ends. The running chapter fills up as it plays and comes into view; a click inside it winds the video on to that point.
@@ -402,6 +423,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.3 =
+Pro: links such as "Read the review" also in the lightbox and in Stories.
 
 = 2.10.2 =
 Wide pages, sliders to drag, a softer large player; Pro: a new Coverflow, chapters that follow the video, link colors.

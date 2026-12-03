@@ -744,24 +744,7 @@
 			if ( ! form ) {
 				return;
 			}
-			if ( /\[play_ink\]$/.test( input( row ).name ) ) {
-				var button = $( 'input[name$="[play_fill]"][data-vsfy-fill-value]', form );
-				var tiles = $( '[data-vsfy-pbset]', form );
-				if ( tiles && button ) {
-					tiles.style.setProperty( '--vsfya-pi', v || ( light( parse( button.value ).c1 ) ? '#14161b' : '#fff' ) );
-					tiles.classList.toggle( 'is-inked', !! v ); // the icon in its own color on every tile, glass too
-				}
-			}
-			if ( /\[play_fill\]$/.test( input( row ).name ) ) {
-				var set = $( '[data-vsfy-pbset]', form );
-				var ink = $( 'input[name$="[play_ink]"][data-vsfy-fill-value]', form );
-				if ( set ) {
-					set.style.setProperty( '--vsfya-pf', css( v ) );
-					set.style.setProperty( '--vsfya-pg', '#ffffff' === v ? 'rgba(255, 255, 255, .26)' : ( '#14161b' === v ? 'rgba(12, 14, 20, .5)' : css( v, 'ad' ) ) );
-					set.style.setProperty( '--vsfya-pi', ( ink && ink.value ) || ( light( f.c1 ) ? '#14161b' : '#fff' ) );
-					set.style.setProperty( '--vsfya-pc', f.c1 );
-				}
-			}
+			// The play button tiles keep their neutral look (design.php): the sketch of a card shows the colors.
 			if ( /\[sub_fill\]$/.test( input( row ).name ) ) {
 				form.style.setProperty( '--vsfya-subfill', css( v ) );
 				form.style.setProperty( '--vsfya-subc', f.c1 );
@@ -808,6 +791,7 @@
 				}
 			} );
 			var pop = $( '[data-vsfy-fill-pop]', row );
+			var before = [ [ row, input( row ).value ] ]; // The colors as the picker found them, for "Cancel".
 			var slot = 1; // Which color of a gradient the swatches set.
 			function swatch( v, title ) {
 				var b = el( 'button', 'vsfya-fill-sw' );
@@ -1007,18 +991,54 @@
 				all.hidden = solid;
 				all.addEventListener( 'click', function () {
 					var v = input( row ).value;
+					var prev = []; // the other parts as they were, for "Undo" right beside the message
 					$$( '[data-vsfy-fill]:not([data-vsfy-fill-solid])', row.closest( 'form' ) || document ).forEach( function ( r ) {
+						if ( r !== row && ! before.some( function ( x ) { return x[ 0 ] === r; } ) ) {
+							before.push( [ r, input( r ).value ] ); // "Cancel" puts these back too
+						}
+						if ( r !== row ) {
+							prev.push( [ r, input( r ).value ] );
+						}
 						put( r, v );
 					} );
 					all.textContent = FL.allDone;
 					all.disabled = true;
+					// Undo: the other parts get their colors back; this one keeps the new color.
+					var back = el( 'button', 'vsfya-fill-undo', FL.undoAll || 'Undo' );
+					back.addEventListener( 'click', function () {
+						prev.forEach( function ( x ) {
+							put( x[ 0 ], x[ 1 ] );
+						} );
+						all.textContent = FL.all;
+						all.disabled = false;
+						if ( back.parentNode ) {
+							back.parentNode.removeChild( back );
+						}
+						all.focus();
+					} );
+					all.parentNode.insertBefore( back, all.nextSibling );
 				} );
 				var done = el( 'button', 'vsfya-fill-done', FL.close );
 				done.addEventListener( 'click', function () {
 					close( row );
 				} );
+				// Cancel: every color changed since the picker opened goes back, then it closes.
+				var cancel = el( 'button', 'vsfya-fill-cancel', FL.cancel || 'Cancel' );
+				cancel.addEventListener( 'click', function () {
+					before.forEach( function ( x ) {
+						if ( input( x[ 0 ] ).value !== x[ 1 ] ) {
+							put( x[ 0 ], x[ 1 ] );
+						}
+					} );
+					pop.hidden = true;
+					$( '[data-vsfy-fill-open]', row ).setAttribute( 'aria-expanded', 'false' );
+					$( '[data-vsfy-fill-open]', row ).focus();
+				} );
+				var right = el( 'span', 'vsfya-fill-foot-r' );
+				right.appendChild( cancel );
+				right.appendChild( done );
 				foot.appendChild( all );
-				foot.appendChild( done );
+				foot.appendChild( right );
 				pop.appendChild( foot );
 			}
 			pop.onclick = function ( e ) {
@@ -1064,6 +1084,13 @@
 					} );
 				} );
 			}
+			// The studio's undo and redo restore the field itself and say so on it: the chip, the name and the tiles
+			// that show this part (play button, subscribe) follow. Also an open picker shows the color restored.
+			[ 'vsfy-restore', 'change' ].forEach( function ( ev ) {
+				input( row ).addEventListener( ev, function () {
+					paint( row );
+				} );
+			} );
 		} );
 		document.addEventListener( 'keydown', function ( e ) {
 			if ( 'Escape' === e.key ) {
@@ -3906,11 +3933,8 @@
 			}
 			var names = { m: 'play_style', s: 'play_shape' };
 			var pre = { m: 'vsfya-pm-', s: 'vsfya-ps-' };
-			var now = {};
-			Object.keys( names ).forEach( function ( k ) {
-				var on = $( 'input[name="' + lookPrefix + '[' + names[ k ] + ']"]:checked', form );
-				now[ k ] = on ? on.value : '';
-			} );
+			// The other choice stays neutral on every tile (a solid round button): fixed pictures to find one's way by.
+			var now = { m: 'solid', s: 'circle' };
 			$$( '[data-vsfy-pb]', pbSet ).forEach( function ( b ) {
 				var own = b.getAttribute( 'data-vsfy-pb' ).split( ':' );
 				b.className = [ 'vsfya-pb' ].concat( Object.keys( names ).map( function ( k ) {
@@ -4248,4 +4272,62 @@
 	}
 
 	refreshPreview();
+} )();
+
+// "On 2 pages" in the gallery list: one list open at a time; a click elsewhere or Escape closes it.
+( function () {
+	function closeAll( except ) {
+		Array.prototype.forEach.call( document.querySelectorAll( '.vsfya-gal-pages details[open]' ), function ( d ) {
+			if ( d !== except ) {
+				d.open = false;
+			}
+		} );
+	}
+	document.addEventListener( 'click', function ( e ) {
+		closeAll( e.target.closest ? e.target.closest( '.vsfya-gal-pages details' ) : null );
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key ) {
+			closeAll( null );
+		}
+	} );
+} )();
+
+// Hover effects (motion and light are one choice): a click on the chosen tile switches the effect off again, so a
+// light picked once can be left without looking for "Nothing" in the other row.
+( function () {
+	var was = null;
+	document.addEventListener( 'pointerdown', function ( e ) {
+		var input = e.target.closest ? e.target.closest( '.vsfya-picks--hover .vsfya-pick' ) : null;
+		input = input ? input.querySelector( 'input[type=radio]' ) : null;
+		was = input && input.checked && 'none' !== input.value ? input : null;
+	}, true );
+	document.addEventListener( 'click', function ( e ) {
+		var pick = e.target.closest ? e.target.closest( '.vsfya-picks--hover .vsfya-pick' ) : null;
+		if ( ! pick || ! was || ! pick.contains( was ) || 'INPUT' !== e.target.tagName ) {
+			return;
+		}
+		var off = document.querySelector( 'input[type=radio][name="' + was.name + '"][value="none"]' );
+		was = null;
+		if ( off ) {
+			off.checked = true;
+			off.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+	} );
+} )();
+
+// "Aura in your colors": its color field shows while it is the chosen hover effect.
+( function () {
+	function sync() {
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-vsfy-aura-color]' ), function ( box ) {
+			var form = box.closest( 'form' ) || document;
+			var on = form.querySelector( '.vsfya-picks--hover input[type=radio][value="aurabrand"]:checked' );
+			box.hidden = ! on;
+		} );
+	}
+	document.addEventListener( 'change', function ( e ) {
+		if ( e.target && e.target.closest && e.target.closest( '.vsfya-picks--hover' ) ) {
+			sync();
+		}
+	} );
 } )();

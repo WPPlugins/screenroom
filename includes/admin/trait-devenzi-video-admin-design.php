@@ -264,10 +264,11 @@ trait Devenzi_Video_Admin_Design {
 						'm' => $a['play_style'],
 						's' => $a['play_shape'],
 					);
-					// One place for the button: material, color and shape. Every tile shows the button as it would be with
-					// that one choice changed; admin.js repaints them, and keeps --vsfya-fill in step with the accent color.
+					// One place for the button: material, color and shape. The tiles keep one fixed, neutral look (a white
+					// round button), so the eye always finds them the same; only the tick shows the choice. What the button
+					// looks like now shows the sketch of a card above and the preview.
 					?>
-					<div class="vsfya-pbset<?php echo $a['play_ink'] ? ' is-inked' : ''; ?>" data-vsfy-pbset="<?php echo esc_attr( $opt ); ?>" style="<?php echo esc_attr( self::play_vars( $fills['play_fill'], $a['play_ink'] ) ); ?>">
+					<div class="vsfya-pbset" data-vsfy-pbset="<?php echo esc_attr( $opt ); ?>" style="<?php echo esc_attr( self::play_vars( '#ffffff' ) ); ?>">
 						<div class="vsfya-row vsfya-row--tiles">
 							<span class="vsfya-row-label"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Material', 'screenroom' ); ?> <?php self::help( __( 'Solid fills the button with its color. Glass lets the picture shine through, tinted in its color.', 'screenroom' ) ); ?></span>
 							<?php self::pb_tiles( $opt . '[play_style]', $plays, 'm', $pb, __( 'Material of the play button', 'screenroom' ) ); ?>
@@ -427,6 +428,12 @@ trait Devenzi_Video_Admin_Design {
 							<span class="vsfya-row-label"><?php self::the_icon( 'sparkle' ); ?><?php esc_html_e( 'On hover: light', 'screenroom' ); ?> <?php self::help( __( 'Instead of a motion: the video lights up in its own colors or in yours, or the room around the gallery glows. One hover effect at a time.', 'screenroom' ) ); ?></span>
 							<?php self::pick_tiles( $opt . '[hover]', $lights, $a['hover'], __( 'On hover', 'screenroom' ), 'hover' ); ?>
 						</div>
+						<?php if ( isset( $lights['aurabrand'] ) ) : ?>
+							<?php // The colors of "Aura in your colors": shown while it is chosen (admin.js). ?>
+							<div data-vsfy-aura-color<?php echo 'aurabrand' === $a['hover'] ? '' : ' hidden'; ?>>
+								<?php self::fill_field( $opt . '[aura_fill]', $fills['aura_fill'], __( 'Light color', 'screenroom' ), 'palette', __( 'A gradient gives the light two colors.', 'screenroom' ) ); ?>
+							</div>
+						<?php endif; ?>
 					<?php endif; ?>
 					<?php self::look_group_end( $studio ); ?>
 				</div>
@@ -608,8 +615,12 @@ trait Devenzi_Video_Admin_Design {
 		echo '<span class="vsfya-picks vsfya-picks--pb" role="radiogroup" aria-label="' . esc_attr( $label ) . '">';
 		foreach ( $options as $value => $text ) {
 			$classes = array( 'vsfya-pb' );
+			$neutral = array(
+				'm' => 'solid',
+				's' => 'circle',
+			);
 			foreach ( $prefix as $key => $pre ) {
-				$classes[] = $pre . ( $key === $dim ? $value : $now[ $key ] );
+				$classes[] = $pre . ( $key === $dim ? $value : $neutral[ $key ] ); // the other choice stays neutral
 			}
 			printf(
 				'<label class="vsfya-pick" title="%4$s"><input type="radio" name="%1$s" value="%2$s" %3$s><span class="vsfya-pick-card"><span class="vsfya-pick-art vsfya-pick-art--pb" aria-hidden="true"><i class="vsfya-plain"></i><b class="%5$s" data-vsfy-pb="%6$s">%7$s</b></span><span class="vsfya-pick-name">%8$s</span></span></label>',

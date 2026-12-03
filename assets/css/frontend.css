@@ -304,25 +304,32 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy .is-dragging * { cursor: grabbing !important; }
 .vsfy .vsfy-track:focus:not(:focus-visible) { outline: none; }
 
-/* Arrows at the ends of a scrolling row; the row fades out under them. */
+/* Arrows at the ends of a scrolling row: a plain chevron in the text color of the gallery (light on dark), with a
+   soft shadow so it stands on any background. They sit beside the row, in room the row leaves for them, never on
+   top of its items; the row fades out towards them. */
 .vsfy-sidearrows { position: relative; }
+.vsfy-sidearrows.is-row { padding: 0 30px; }
 .vsfy .vsfy-side {
-	position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
-	border: 0; border-radius: 50%; background: var(--vsfy-bg, #fff); color: var(--vsfy-ink);
-	box-shadow: 0 2px 10px rgba(0, 0, 0, .18), inset 0 0 0 1px var(--vsfy-line);
-	opacity: 0; visibility: hidden; transform: translateY(-50%) scale(.85); cursor: pointer;
+	position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 28px; height: 44px; padding: 0;
+	border: 0; border-radius: 8px; background: none; color: var(--vsfy-ink); box-shadow: none;
+	opacity: 0; visibility: hidden; transform: translateY(-50%); cursor: pointer;
 	transition: opacity .2s, transform .2s, visibility 0s .2s;
 }
-.vsfy .vsfy-side--prev { left: 2px; }
-.vsfy .vsfy-side--next { right: 2px; }
+.vsfy .vsfy-side--prev { left: 0; }
+.vsfy .vsfy-side--next { right: 0; }
 .vsfy .vsfy-sidearrows.has-before > .vsfy-side--prev, .vsfy .vsfy-sidearrows.has-after > .vsfy-side--next {
-	opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity .2s, transform .2s;
+	opacity: .8; visibility: visible; transition: opacity .2s, transform .2s;
 }
-.vsfy .vsfy-side:hover { transform: translateY(-50%) scale(1.08); }
-.vsfy.vsfy .vsfy-side svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.vsfy-sidearrows.has-after > :first-child { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); }
-.vsfy-sidearrows.has-before > :first-child { -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px); mask-image: linear-gradient(90deg, transparent, #000 64px); }
-.vsfy-sidearrows.has-before.has-after > :first-child { -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent); }
+.vsfy .vsfy-sidearrows > .vsfy-side--prev:hover { opacity: 1; transform: translate(-3px, -50%); }
+.vsfy .vsfy-sidearrows > .vsfy-side--next:hover { opacity: 1; transform: translate(3px, -50%); }
+.vsfy .vsfy-side:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
+.vsfy.vsfy .vsfy-side svg {
+	width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)) drop-shadow(0 0 8px color-mix(in srgb, currentColor 25%, transparent));
+}
+.vsfy-sidearrows.has-after > :first-child { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.vsfy-sidearrows.has-before > :first-child { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+.vsfy-sidearrows.has-before.has-after > :first-child { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 .vsfy-track > .vsfy-card { scroll-snap-align: start; }
 
 .vsfy--size-s { --vsfy-per: 1.6; }
@@ -383,6 +390,10 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	.vsfy--cap-overlay.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-lead-desc { -webkit-line-clamp: 2; color: rgba(255, 255, 255, .82); }
 }
 .vsfy-footer { display: flex; justify-content: flex-end; margin-top: 18px; }
+/* Above the videos: the subscribe button on the right, in the compact list beside the order buttons. */
+.vsfy-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0 0 14px; }
+.vsfy-head > .vsfy-subscribe { margin-left: auto; }
+.vsfy-head > .vsfy-sort { margin: 0; }
 
 /* "Large in the row": the stage spans the row below the clicked card. Dense flow fills the gap the large lead
    card would leave in the grid. The Shorts wall keeps its swipe row on phones and plays in place there. */

@@ -441,15 +441,26 @@
 .vsfya-gal-meta li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vsfya-gal-meta strong { color: var(--a-ink-2); font-weight: 600; }
 /* "On 2 pages" unfolds to the pages, each to view (new tab) or to edit. */
-.vsfya-gal-meta li.vsfya-gal-pages { align-items: flex-start; }
-.vsfya-gal-pages details { min-width: 0; flex: 1 1 auto; padding-top: 4px; }
+/* The list floats over the card instead of making it taller: the cards of a row share one height, and all of
+   them would grow with it. */
+.vsfya-gal-meta li.vsfya-gal-pages { position: relative; overflow: visible; }
+.vsfya-gal:has(.vsfya-gal-pages details[open]) { position: relative; z-index: 20; overflow: visible; }
+.vsfya-gal-pages details { min-width: 0; flex: 1 1 auto; }
 .vsfya-gal-pages summary { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; list-style: none; border-radius: 6px; }
 .vsfya-gal-pages summary::-webkit-details-marker { display: none; }
 .vsfya-gal-pages summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
 .vsfya-gal-pages details[open] summary::after { margin-top: 2px; transform: rotate(-135deg); }
 .vsfya-gal-pages summary:hover { color: var(--a-ink-2); }
-.vsfya-gal-pages ul { margin: 8px 0 0; padding: 0; list-style: none; }
-.vsfya-gal-pages ul li { display: flex; align-items: baseline; gap: 10px; margin: 0 0 5px; }
+.vsfya-gal-pages ul {
+	position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; box-sizing: border-box;
+	width: max-content; min-width: 220px; max-width: min(340px, 90vw); max-height: 240px; overflow-y: auto;
+	margin: 0; padding: 8px; list-style: none;
+	border-radius: 12px; background: var(--a-surface, #fff); box-shadow: 0 12px 32px -8px rgba(16, 24, 40, .25), 0 0 0 1px rgba(16, 24, 40, .08);
+	animation: vsfya-pages-in .16s ease-out;
+}
+@keyframes vsfya-pages-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.vsfya-gal-pages ul li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 7px 8px; border-radius: 8px; }
+.vsfya-gal-pages ul li:hover { background: var(--a-accent-soft); }
 .vsfya-gal-pages ul a { color: var(--a-accent); text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vsfya-gal-pages ul a:hover { text-decoration: underline; }
 .vsfya-gal-pages ul a.vsfya-gal-pages-edit { flex: none; color: var(--a-muted); font-size: 12px; }
@@ -2129,6 +2140,10 @@ html:has(.vsfy-admin)::-webkit-scrollbar-button, html:has(.vsfy-admin)::-webkit-
 .vsfya-fill-foot button { padding: 6px 11px; border: 1px solid rgba(15, 23, 42, .16); border-radius: 8px; background: #fff; color: var(--dz-ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .vsfya-fill-foot button:disabled { border-color: transparent; background: transparent; color: #15803d; cursor: default; }
 .vsfya-fill-foot .vsfya-fill-done { background: var(--dz-ink); border-color: var(--dz-ink); color: #fff; }
+.vsfya-fill-foot-r { display: flex; gap: 6px; margin-left: auto; }
+.vsfya-fill-foot .vsfya-fill-undo { border-color: transparent; background: transparent; padding-left: 4px; padding-right: 4px; color: var(--dz-ink); text-decoration: underline; text-underline-offset: 3px; }
+.vsfya-fill-foot .vsfya-fill-cancel { border-color: transparent; background: transparent; color: var(--a-muted, #64748b); }
+.vsfya-fill-foot .vsfya-fill-cancel:hover { background: rgba(15, 23, 42, .06); color: var(--dz-ink); }
 .vsfya-sub-fill[hidden] { display: none; }
 
 /* Cards: a sketch of a card, labelled like a drawing (card_map()): each name at its part, with a line to it. */
@@ -2141,6 +2156,17 @@ html:has(.vsfy-admin)::-webkit-scrollbar-button, html:has(.vsfy-admin)::-webkit-
 .vsfya-cm.is-flat .vsfya-cm-img { box-shadow: none; }
 .vsfya-cm-play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 34px; height: 24px; margin: -12px 0 0 -17px; border-radius: 7px; background: rgba(255, 255, 255, .95); }
 .vsfya-cm-play svg { width: 11px; height: 11px; fill: #14161b; }
+/* The play button of the sketch follows the settings (studio.js): the one place in the panel that shows them. */
+.vsfya-cm-play { background: var(--cm-pf, rgba(255, 255, 255, .95)); transition: width .2s, height .2s, border-radius .2s, margin .2s, background .2s; }
+.vsfya-cm-play svg { fill: var(--cm-pi, #14161b); }
+.vsfya-cm.is-ps-circle .vsfya-cm-play { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; }
+.vsfya-cm.is-ps-square .vsfya-cm-play { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 7px; }
+.vsfya-cm.is-ps-bare .vsfya-cm-play { background: none; }
+.vsfya-cm.is-ps-bare .vsfya-cm-play svg { width: 16px; height: 16px; fill: var(--cm-pc, #fff); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+.vsfya-cm.is-pm-glass:not(.is-ps-bare) .vsfya-cm-play { background: color-mix(in srgb, var(--cm-pc, #fff) 40%, transparent); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.vsfya-cm.is-pm-gold:not(.is-ps-bare) .vsfya-cm-play { background: linear-gradient(135deg, #fbe7a1, #d4a537 55%, #9c6f17); }
+.vsfya-cm.is-pm-silver:not(.is-ps-bare) .vsfya-cm-play { background: linear-gradient(135deg, #ffffff, #c9ced6 55%, #8d96a3); }
+.vsfya-cm.is-pm-gold .vsfya-cm-play svg, .vsfya-cm.is-pm-silver .vsfya-cm-play svg { fill: var(--cm-pi, #14161b); }
 .vsfya-cm-text { position: relative; display: grid; gap: 4px; padding-top: 18px; }
 .vsfya-cm-text i { width: 82%; height: 5px; border-radius: 3px; background: #aab3c2; }
 .vsfya-cm-text i + i { width: 52%; background: #cfd5df; }

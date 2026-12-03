@@ -476,6 +476,13 @@ body.is-trying .vsfs-site-cols { max-width: calc(var(--vsfs-wide, 1140px) - 2 * 
 body.is-trying .vsfs-site-hero,
 body.is-trying .vsfs .vsfs-page .vsfya-preview-inner { max-width: calc(var(--vsfs-content, 1140px) + 2 * clamp(18px, 4vw, 56px)); }
 
+/* "Try it": the gallery as wide as the text (default), wide, or across the full width of the page – the page then
+   takes the whole stage too. The switches show in "Try it" only. */
+body:not(.is-trying) .vsfs-dock-try { display: none; }
+body.is-trying.vsfs-align-wide .vsfs .vsfs-page .vsfya-preview-inner { max-width: calc(var(--vsfs-wide, 1140px) + 2 * clamp(18px, 4vw, 56px)); }
+body.is-trying.vsfs-align-full .vsfs .vsfs-page { max-width: 100%; }
+body.is-trying.vsfs-align-full .vsfs .vsfs-page .vsfya-preview-inner { max-width: none; padding-left: 0; padding-right: 0; }
+
 /* Note under the switches when "Own selection" has videos without date, views or description. */
 .vsfs .vsfs-shown-note { display: flex; gap: 7px; margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--dz-sunken); color: var(--a-muted, #64748b); font-size: 11.5px; line-height: 1.45; }
 .vsfs-shown-note .vsfya-icon { flex: none; width: 15px; height: 15px; margin-top: 1px; }

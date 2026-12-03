@@ -24,6 +24,10 @@ trait Devenzi_Video_Admin_Ui {
 			'shield'  => '<path d="M10 2.5 3.5 5v5c0 4 2.8 6.6 6.5 7.5 3.7-.9 6.5-3.5 6.5-7.5V5z"/><path d="m7.3 10 1.9 1.9 3.6-3.7"/>',
 			'help'    => '<circle cx="10" cy="10" r="8"/><path d="M7.8 7.6a2.3 2.3 0 1 1 3.3 2.1c-.7.3-1.1.9-1.1 1.6v.4M10 14.4v.1"/>',
 			'plus'    => '<path d="M10 4v12M4 10h12"/>',
+			// Widths of a block on the page: content, wide, full (the gallery as a filled bar between page edges).
+			'w-content' => '<path d="M2.5 4v12M17.5 4v12"/><rect x="7" y="7" width="6" height="6" rx="1.2"/>',
+			'w-wide'    => '<path d="M2.5 4v12M17.5 4v12"/><rect x="5" y="7" width="10" height="6" rx="1.2"/>',
+			'w-full'    => '<path d="M2.5 4v12M17.5 4v12"/><rect x="2.5" y="7" width="15" height="6" rx="1.2"/>',
 			'close'   => '<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>',
 			'check'   => '<path d="m5 10.5 3 3 7-7"/>',
 			'warn'    => '<circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14v.1"/>',

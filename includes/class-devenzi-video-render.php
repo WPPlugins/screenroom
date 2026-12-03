@@ -134,6 +134,12 @@ final class Devenzi_Video_Render {
 			$vars['--vsfy-accent-2'] = $marked[1];
 			$vars['--vsfy-fill']     = self::fill_css( $fills['active_fill'] );
 		}
+		// "Aura in your colors" (Pro): the two colors of its light, from a fill of its own or the highlight.
+		if ( 'aurabrand' === ( isset( $a['hover'] ) ? $a['hover'] : '' ) ) {
+			$aura                  = Devenzi_Video_Settings::fill_parts( $fills['aura_fill'] );
+			$vars['--vsfy-aura-1'] = $aura[0];
+			$vars['--vsfy-aura-2'] = '' !== $aura[1] ? $aura[1] : $aura[0];
+		}
 		// The play button: white and dark have looks of their own (frontend.css), any other fill comes as variables.
 		if ( 'own' === self::play_tone( $fills['play_fill'] ) ) {
 			$play                    = Devenzi_Video_Settings::fill_parts( $fills['play_fill'] );
@@ -530,6 +536,13 @@ final class Devenzi_Video_Render {
 					$inner = self::layout_cards( $g, $items, $allow_remote, $layout );
 			}
 		}
+		// Layouts of their own (Stories, the testimonial wall …) get the button at the top right too.
+		if ( false === strpos( (string) $inner, 'vsfy-subscribe' ) ) {
+			$subscribe = self::subscribe( $g );
+			if ( '' !== $subscribe ) {
+				$inner = '<div class="vsfy-head">' . $subscribe . '</div>' . $inner;
+			}
+		}
 		$html        .= $inner;
 		self::$ghosts = 0;
 
@@ -726,8 +739,10 @@ final class Devenzi_Video_Render {
 		$cards    .= self::ghost_cards( $g, count( $items ) + 1 );
 		$subscribe = self::subscribe( $g );
 
+		// Grid, Shorts and list carry the button at the top right, where it is seen: below a long gallery nobody
+		// would find it.
 		if ( 'grid' === $layout || 'shorts' === $layout ) {
-			return '<div class="vsfy-' . $layout . '">' . $cards . '</div>' . ( $subscribe ? '<div class="vsfy-footer">' . $subscribe . '</div>' : '' );
+			return ( $subscribe ? '<div class="vsfy-head">' . $subscribe . '</div>' : '' ) . '<div class="vsfy-' . $layout . '">' . $cards . '</div>';
 		}
 		if ( 'list' === $layout ) {
 			// Sorting only makes sense when every video has a date.
@@ -738,7 +753,8 @@ final class Devenzi_Video_Render {
 				esc_html__( 'Newest first', 'screenroom' ),
 				esc_html__( 'Oldest first', 'screenroom' )
 			) : '';
-			return $sort . '<div class="vsfy-rows">' . $cards . '</div>' . ( $subscribe ? '<div class="vsfy-footer">' . $subscribe . '</div>' : '' );
+			$head = $sort . $subscribe;
+			return ( '' !== $head ? '<div class="vsfy-head">' . $head . '</div>' : '' ) . '<div class="vsfy-rows">' . $cards . '</div>';
 		}
 
 		$controls = sprintf(

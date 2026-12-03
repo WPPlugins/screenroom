@@ -121,6 +121,23 @@
 		hover( null );
 		// admin.js renders the preview again: with empty slots while designing, as on the site in "Try it".
 		document.dispatchEvent( new CustomEvent( 'vsfs:mode', { detail: mode } ) );
+		holdStill();
+	}
+
+	// While designing, a click picks a part and nothing plays, so the gallery also holds still under the mouse: no
+	// hover effects (lift, zoom, Aura light). They all hang on the vsfy--hover-* classes, which come back with the
+	// preview rendered for "Try it".
+	function holdStill() {
+		if ( ! preview || ! body.classList.contains( 'is-design' ) ) {
+			return;
+		}
+		Array.prototype.forEach.call( preview.querySelectorAll( '.vsfy' ), function ( g ) {
+			Array.prototype.slice.call( g.classList ).forEach( function ( c ) {
+				if ( 0 === c.indexOf( 'vsfy--hover-' ) ) {
+					g.classList.remove( c );
+				}
+			} );
+		} );
 	}
 	modeButtons.forEach( function ( b ) {
 		b.addEventListener( 'click', function () {
@@ -134,6 +151,14 @@
 	var form = document.querySelector( '[data-vsfy-form]' );
 	var page = document.querySelector( '.vsfs-page' );
 	var preview = document.querySelector( '[data-vsfy-preview]' );
+	if ( preview && typeof MutationObserver === 'function' ) {
+		// A new preview, or an option that only switches a class on the gallery: hold still again.
+		new MutationObserver( function ( records ) {
+			if ( records.some( function ( r ) { return 'childList' === r.type || ( r.target.classList && r.target.classList.contains( 'vsfy' ) ); } ) ) {
+				holdStill();
+			}
+		} ).observe( preview, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'class' ] } );
+	}
 	var N = 'devenzi_video_gallery';
 	var hoverBox = null;
 	var selBox = null;
@@ -623,6 +648,15 @@
 		} );
 		return wrap;
 	}
+	// Leads to "What is shown" on the right: the popup of a video keeps to that one video.
+	function allRow() {
+		var c = actionCard( 'eye', L.allGo, L.allLine, function () {
+			select( null );
+			toLook( false, 'shown' );
+		} );
+		c.classList.add( 'vsfs-card--go' );
+		return section( L.forAll, 'eye', [ cards( [ c ] ) ] );
+	}
 	// Leads to the style settings instead of mixing them into the bar.
 	function lookRow() {
 		var c = actionCard( 'palette', L.lookGo, L.lookLine, function () {
@@ -694,7 +728,8 @@
 		}
 		var only = cards( acts );
 		rows.push( only ? section( L.thisVideo, 'play', [ only ] ) : null );
-		rows.push( shownRow() );
+		// What the cards show applies to every video, so it is not switched here: one way to it, on the right.
+		rows.push( allRow() );
 		rows.push( lookRow() );
 		return rows;
 	}
@@ -932,6 +967,8 @@
 		bar.hidden = false;
 		positionBar();
 	}
+	var lastPick = 0;
+	var stageEl = document.querySelector( '.vsfs-stage' );
 	function positionBar() {
 		if ( ! bar || bar.hidden || ! picked ) {
 			return;
@@ -942,9 +979,19 @@
 		var h = bar.offsetHeight;
 		// In the phone and tablet view the page is narrower than the bar: the bar keeps its size and centres on the page.
 		var left = w > p.width - 16 ? ( p.width - w ) / 2 : Math.max( 8, Math.min( r.left - p.left, p.width - w - 8 ) );
+		// What of the stage is on screen: the stage scrolls by itself, the bar belongs into that part.
+		var view = stageEl ? stageEl.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+		var vTop = Math.max( view.top, 0 );
+		var vBottom = Math.min( view.bottom, window.innerHeight );
 		var top = r.top - p.top - h - 10;
-		if ( r.top - h - 10 < 70 ) {
+		if ( r.top - h - 10 < vTop + 8 ) {
 			top = r.bottom - p.top + 10;
+			// A part taller than the view (a whole long gallery): neither above nor below it is in sight, so the bar
+			// opens in view, near where it was clicked.
+			if ( r.bottom + 10 + h > vBottom ) {
+				var y = Math.max( vTop + 8, Math.min( ( lastPick || r.top ) + 16, vBottom - h - 12 ) );
+				top = y - p.top;
+			}
 		}
 		bar.style.left = left + 'px';
 		bar.style.top = top + 'px';
@@ -1122,6 +1169,7 @@
 			}
 			e.preventDefault();
 			e.stopPropagation();
+			lastPick = e.clientY; // where the bar opens when the part is taller than the view
 			select( resolve( e.target ) );
 		}, true );
 		preview.addEventListener( 'mousemove', function ( e ) {
@@ -1305,6 +1353,19 @@
 	}
 
 	// Shortcuts: Ctrl+Z / Ctrl+Y (⌘Z / ⇧⌘Z), P toggles the mode, 1–3 pick the device. Text fields keep their keys.
+	// "Try it": the width of the gallery on the mock page, as the block's alignment sets it on the site.
+	var aligns = Array.prototype.slice.call( document.querySelectorAll( '[data-vsfs-align]' ) );
+	aligns.forEach( function ( b ) {
+		b.addEventListener( 'click', function () {
+			var v = b.getAttribute( 'data-vsfs-align' );
+			aligns.forEach( function ( o ) {
+				o.classList.toggle( 'is-active', o === b );
+				o.setAttribute( 'aria-pressed', o === b ? 'true' : 'false' );
+			} );
+			body.classList.toggle( 'vsfs-align-wide', 'wide' === v );
+			body.classList.toggle( 'vsfs-align-full', 'full' === v );
+		} );
+	} );
 	var devices = Array.prototype.slice.call( document.querySelectorAll( '[data-vsfy-device]' ) );
 	devices.forEach( function ( b, i ) {
 		b.title += ' (' + ( i + 1 ) + ')';
@@ -1517,6 +1578,22 @@
 			map.classList.toggle( 'is-flat', '0' === value( 'shadow' ) );
 			map.classList.toggle( 'is-overlay', 'overlay' === value( 'caption' ) );
 			map.classList.toggle( 'is-tall', '9x16' === value( 'ratio' ) );
+			// The play button of the sketch as it is now: color (a gradient too), its icon, material and shape. The
+			// tiles further down keep one neutral look; this is the place that shows the choice.
+			var fill = ( value( 'play_fill' ) || '#ffffff' ).split( ',' );
+			var c1 = /^#[0-9a-f]{6}$/i.test( fill[ 0 ] ) ? fill[ 0 ] : '#ffffff';
+			var c2 = /^#[0-9a-f]{6}$/i.test( fill[ 1 ] || '' ) ? fill[ 1 ] : '';
+			var n = parseInt( c1.slice( 1 ), 16 );
+			var lum = ( 0.299 * ( n >> 16 ) + 0.587 * ( ( n >> 8 ) & 255 ) + 0.114 * ( n & 255 ) ) / 255;
+			map.style.setProperty( '--cm-pf', c2 ? 'linear-gradient(135deg, ' + c1 + ', ' + c2 + ')' : c1 );
+			map.style.setProperty( '--cm-pc', c1 );
+			map.style.setProperty( '--cm-pi', value( 'play_ink' ) || ( lum > 0.6 ? '#14161b' : '#fff' ) );
+			[ 'circle', 'square', 'wide', 'bare' ].forEach( function ( s ) {
+				map.classList.toggle( 'is-ps-' + s, s === ( value( 'play_shape' ) || 'circle' ) );
+			} );
+			[ 'solid', 'glass', 'gold', 'silver' ].forEach( function ( m ) {
+				map.classList.toggle( 'is-pm-' + m, m === ( value( 'play_style' ) || 'solid' ) );
+			} );
 			keys.forEach( function ( key ) {
 				var row = rowOf( key );
 				var gone = ! row || !! row.closest( '[hidden]' );
