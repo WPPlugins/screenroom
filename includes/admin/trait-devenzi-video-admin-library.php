@@ -17,6 +17,22 @@ trait Devenzi_Video_Admin_Library {
 	 */
 	private static function tab_library() {
 		$lib       = Devenzi_Video_Library::all();
+		$rows      = Devenzi_Video_Library::source_overview( Devenzi_Video_Settings::galleries() );
+		$manual    = count(
+			array_filter(
+				$lib,
+				static function ( $v ) {
+					return isset( $v['from']['manual'] );
+				}
+			)
+		);
+		if ( $lib || $rows ) {
+			self::library_views( self::library_view(), count( $lib ), count( $rows ) );
+		}
+		if ( 'sources' === self::library_view() ) {
+			self::tab_sources( $rows, $manual );
+			return;
+		}
 		$hidden    = array_flip( Devenzi_Video_Library::hidden() );
 		$galleries = Devenzi_Video_Settings::galleries();
 		$usage     = self::usage();
@@ -294,6 +310,270 @@ trait Devenzi_Video_Admin_Library {
 	}
 
 	/**
+	 * Which of the two views of the "Videos" tab is asked for.
+	 *
+	 * @return string videos|sources
+	 */
+	private static function library_view() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only which view is shown.
+		return isset( $_GET['view'] ) && 'sources' === sanitize_key( wp_unslash( $_GET['view'] ) ) ? 'sources' : 'videos';
+	}
+
+	/**
+	 * The switch between the videos and the sources they come from.
+	 *
+	 * @param string $view    The view on show.
+	 * @param int    $videos  Videos in the library.
+	 * @param int    $sources Sources.
+	 */
+	private static function library_views( $view, $videos, $sources ) {
+		$views = array(
+			'videos'  => array( 'play', __( 'Videos', 'screenroom' ), $videos, self::url( 'videos' ) ),
+			'sources' => array( 'link', __( 'Sources', 'screenroom' ), $sources, self::url( 'videos', array( 'view' => 'sources' ) ) ),
+		);
+		?>
+		<nav class="vsfya-views" aria-label="<?php esc_attr_e( 'Videos or their sources', 'screenroom' ); ?>">
+			<?php foreach ( $views as $key => $v ) : ?>
+				<a href="<?php echo esc_url( $v[3] ); ?>"<?php echo $key === $view ? ' aria-current="page"' : ''; ?>><?php self::the_icon( $v[0] ); ?><span><?php echo esc_html( $v[1] ); ?></span><b><?php echo esc_html( number_format_i18n( $v[2] ) ); ?></b></a>
+			<?php endforeach; ?>
+		</nav>
+		<?php
+	}
+
+	/**
+	 * What a source loads, in words.
+	 *
+	 * @param array $row Row of Devenzi_Video_Library::source_overview().
+	 * @return string
+	 */
+	private static function source_kind( array $row ) {
+		if ( 'playlist' === $row['kind'] ) {
+			return __( 'Playlist', 'screenroom' );
+		}
+		switch ( $row['content'] ) {
+			case 'shorts':
+				return __( 'Channel · only Shorts', 'screenroom' );
+			case 'all':
+				return __( 'Channel · videos and Shorts', 'screenroom' );
+		}
+		return __( 'Channel · videos without Shorts', 'screenroom' );
+	}
+
+	/**
+	 * Whether a loaded source was last checked three rounds ago or longer: the background refresh does not run
+	 * ("Help & status" says why).
+	 *
+	 * @param array $row Row of Devenzi_Video_Library::source_overview().
+	 * @return bool
+	 */
+	private static function source_overdue( array $row ) {
+		$steps = array(
+			'hourly'     => HOUR_IN_SECONDS,
+			'twicedaily' => 12 * HOUR_IN_SECONDS,
+			'daily'      => DAY_IN_SECONDS,
+		);
+		$s     = Devenzi_Video_Settings::general();
+		$step  = isset( $steps[ $s['refresh'] ] ) ? $steps[ $s['refresh'] ] : HOUR_IN_SECONDS;
+		return $row['loaded'] && $row['fetched'] && time() - $row['fetched'] > 3 * $step;
+	}
+
+	/**
+	 * A point in time as "3 hours ago", or the date when it is older than a week.
+	 *
+	 * @param int $time Unix time.
+	 * @return string
+	 */
+	private static function ago( $time ) {
+		if ( time() - $time > WEEK_IN_SECONDS ) {
+			return date_i18n( get_option( 'date_format' ), $time );
+		}
+		/* translators: %s: time span, e.g. "5 minutes". */
+		return sprintf( __( '%s ago', 'screenroom' ), human_time_diff( $time ) );
+	}
+
+	/**
+	 * The "Sources" view: every channel and playlist the galleries load, with what each one brought.
+	 *
+	 * @param array[] $rows   Rows of Devenzi_Video_Library::source_overview().
+	 * @param int     $manual Videos added by link.
+	 */
+	private static function tab_sources( array $rows, $manual ) {
+		$usage = self::usage();
+		$every = array(
+			'hourly'     => __( 'every hour', 'screenroom' ),
+			'twicedaily' => __( 'twice a day', 'screenroom' ),
+			'daily'      => __( 'once a day', 'screenroom' ),
+		);
+		$s     = Devenzi_Video_Settings::general();
+		$when  = isset( $every[ $s['refresh'] ] ) ? $every[ $s['refresh'] ] : $every['hourly'];
+		$live  = array_filter( wp_list_pluck( $rows, 'loaded' ) );
+		$old   = count( $rows ) - count( $live );
+		$can   = current_user_can( self::cap() );
+		?>
+		<div class="vsfya-src" data-vsfy-sources>
+			<?php if ( ! $rows ) : ?>
+				<div class="vsfya-card vsfya-src-empty">
+					<span class="vsfya-empty-ic"><?php self::the_icon( 'link' ); ?></span>
+					<div>
+						<strong><?php esc_html_e( 'No channel or playlist yet', 'screenroom' ); ?></strong>
+						<p><?php esc_html_e( 'A gallery with a YouTube channel or playlist adds it here. From then on Screenroom fetches its new videos by itself.', 'screenroom' ); ?></p>
+						<p><a class="vsfya-btn vsfya-btn--primary vsfya-btn--sm" href="<?php echo esc_url( self::studio_url( '' ) ); ?>"><?php self::the_icon( 'plus' ); ?><?php esc_html_e( 'New gallery', 'screenroom' ); ?></a></p>
+					</div>
+				</div>
+			<?php else : ?>
+				<?php /* translators: %s: how often, e.g. "every hour". */ ?>
+				<p class="vsfya-src-intro"><?php echo esc_html( sprintf( __( 'Screenroom asks YouTube %s for the newest videos of these channels and playlists – up to 15 each time. Every video that came in stays under “Videos”, also when it is no longer among the newest.', 'screenroom' ), $when ) ); ?></p>
+				<?php
+				$printed_old = false;
+				echo '<ul class="vsfya-src-list">';
+				foreach ( $rows as $row ) :
+					if ( ! $row['loaded'] && ! $printed_old ) {
+						$printed_old = true;
+						echo '</ul>';
+						echo '<h3 class="vsfya-src-h">' . esc_html__( 'No longer loaded', 'screenroom' ) . '</h3>';
+						echo '<p class="vsfya-src-intro">' . esc_html( _n( 'No gallery loads this source any more. Its videos stay under “Videos” until you remove them there.', 'No gallery loads these sources any more. Their videos stay under “Videos” until you remove them there.', $old, 'screenroom' ) ) . '</p>';
+						echo '<ul class="vsfya-src-list is-old">';
+					}
+					$name  = '' !== $row['name'] ? $row['name'] : ( 'playlist' === $row['kind'] ? __( 'Playlist', 'screenroom' ) : __( 'Channel', 'screenroom' ) );
+					$thumb = $row['newest_id'] ? Devenzi_Video_Thumbs::url( $row['newest_id'], 'small', true ) : '';
+					$pages = array();
+					foreach ( array_keys( $row['galleries'] ) as $slug ) {
+						foreach ( isset( $usage[ $slug ] ) ? $usage[ $slug ] : array() as $page ) {
+							$pages[ $page['id'] ] = true;
+						}
+					}
+					/**
+					 * A line of its own under a source, e.g. how many videos Pro loads through the YouTube API.
+					 *
+					 * @param string $note Text, or ''.
+					 * @param array  $row  The source.
+					 */
+					$note = (string) apply_filters( 'devenzi_video_source_note', '', $row );
+					?>
+					<li class="vsfya-card vsfya-src-row<?php echo $row['error'] ? ' has-error' : ''; ?>" data-vsfy-source="<?php echo esc_attr( $row['key'] ); ?>">
+						<span class="vsfya-src-thumb">
+							<?php if ( $thumb ) : ?>
+								<img src="<?php echo esc_url( $thumb ); ?>" alt="" loading="lazy">
+							<?php endif; ?>
+							<span class="vsfya-src-badge"><?php self::the_icon( 'playlist' === $row['kind'] ? 'list' : 'user' ); ?></span>
+						</span>
+						<div class="vsfya-src-main">
+							<h3 class="vsfya-src-name"><?php echo esc_html( $name ); ?></h3>
+							<p class="vsfya-src-kind"><?php echo esc_html( self::source_kind( $row ) ); ?> · <a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'On YouTube', 'screenroom' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'screenroom' ); ?></span></a></p>
+							<div class="vsfya-chips vsfya-src-used">
+								<?php if ( $row['galleries'] ) : ?>
+									<?php foreach ( $row['galleries'] as $slug => $gname ) : ?>
+										<a class="vsfya-chip vsfya-chip--accent" href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><?php self::the_icon( 'grid' ); ?><?php echo esc_html( $gname ); ?></a>
+									<?php endforeach; ?>
+									<span class="vsfya-chip"><?php echo esc_html( $pages ? sprintf( /* translators: %d: number of pages. */ _n( 'on %d page', 'on %d pages', count( $pages ), 'screenroom' ), count( $pages ) ) : __( 'on no page yet', 'screenroom' ) ); ?></span>
+								<?php elseif ( $row['loaded'] ) : ?>
+									<span class="vsfya-chip"><?php esc_html_e( 'Only in a shortcode', 'screenroom' ); ?></span>
+								<?php endif; ?>
+							</div>
+							<?php if ( '' !== $note ) : ?>
+								<p class="vsfya-src-note"><?php echo esc_html( $note ); ?></p>
+							<?php endif; ?>
+						</div>
+						<dl class="vsfya-src-figs">
+							<div>
+								<dt><?php esc_html_e( 'Videos', 'screenroom' ); ?></dt>
+								<dd><?php echo esc_html( number_format_i18n( $row['known'] ) ); ?></dd>
+								<?php /* translators: %s: date. */ ?>
+								<small><?php echo esc_html( $row['since'] ? sprintf( __( 'collected since %s', 'screenroom' ), date_i18n( get_option( 'date_format' ), $row['since'] ) ) : __( 'none yet', 'screenroom' ) ); ?></small>
+							</div>
+							<div>
+								<dt><?php esc_html_e( 'New, 30 days', 'screenroom' ); ?></dt>
+								<dd><?php echo esc_html( $row['fresh'] ? '+' . number_format_i18n( $row['fresh'] ) : '0' ); ?></dd>
+								<?php /* translators: %s: e.g. "3 days ago". */ ?>
+								<small><?php echo esc_html( $row['last_new'] ? sprintf( __( 'last one came in %s', 'screenroom' ), self::ago( $row['last_new'] ) ) : __( 'nothing since the first load', 'screenroom' ) ); ?></small>
+							</div>
+							<div>
+								<dt><?php esc_html_e( 'Newest video', 'screenroom' ); ?></dt>
+								<dd class="is-text"><?php echo esc_html( $row['newest'] ? self::ago( $row['newest'] ) : '–' ); ?></dd>
+								<small><?php esc_html_e( 'published on YouTube', 'screenroom' ); ?></small>
+							</div>
+							<?php
+							if ( $row['loaded'] ) :
+								$overdue = ! $row['error'] && self::source_overdue( $row );
+								if ( $row['error'] ) {
+									$says = $row['error'];
+								} elseif ( $overdue ) {
+									$says = __( 'later than planned – see “Help & status”', 'screenroom' );
+								} else {
+									$says = __( 'all fine', 'screenroom' );
+								}
+								?>
+								<div class="vsfya-src-check <?php echo $row['error'] || $overdue ? 'is-warn' : 'is-ok'; ?>">
+									<dt><?php esc_html_e( 'Last check', 'screenroom' ); ?></dt>
+									<dd class="is-text"><i></i><?php echo esc_html( $row['fetched'] ? self::ago( $row['fetched'] ) : __( 'not yet', 'screenroom' ) ); ?></dd>
+									<small><?php echo esc_html( $says ); ?></small>
+								</div>
+							<?php endif; ?>
+						</dl>
+						<div class="vsfya-src-acts">
+							<?php if ( $row['known'] ) : ?>
+								<a class="vsfya-btn vsfya-btn--sm" href="<?php echo esc_url( self::url( 'videos', array( 'src' => $row['key'] ) ) ); ?>"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Show its videos', 'screenroom' ); ?></a>
+							<?php endif; ?>
+							<?php if ( $can ) : ?>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+									<input type="hidden" name="action" value="devenzi_video_source_gallery">
+									<input type="hidden" name="key" value="<?php echo esc_attr( $row['key'] ); ?>">
+									<?php wp_nonce_field( 'devenzi_video_source_gallery' ); ?>
+									<button type="submit" class="vsfya-btn vsfya-btn--sm" data-vsfy-busy><?php self::the_icon( 'plus' ); ?><?php esc_html_e( 'New gallery from it', 'screenroom' ); ?></button>
+								</form>
+							<?php endif; ?>
+						</div>
+					</li>
+					<?php
+				endforeach;
+				echo '</ul>';
+				?>
+				<?php if ( $manual ) : ?>
+					<p class="vsfya-src-manual"><?php self::the_icon( 'link' ); ?>
+						<?php /* translators: %s: number of videos. */ ?>
+						<span><?php echo esc_html( sprintf( _n( '%s video was added by link, one by one.', '%s videos were added by link, one by one.', $manual, 'screenroom' ), number_format_i18n( $manual ) ) ); ?></span>
+						<a href="<?php echo esc_url( self::url( 'videos', array( 'src' => 'manual' ) ) ); ?>"><?php esc_html_e( 'Show them', 'screenroom' ); ?></a>
+					</p>
+				<?php endif; ?>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Admin post: a new gallery that loads a source of the "Sources" view, then on to the studio.
+	 */
+	public static function source_gallery() {
+		if ( ! current_user_can( self::cap() ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'screenroom' ) );
+		}
+		check_admin_referer( 'devenzi_video_source_gallery' );
+		$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '';
+		$g   = Devenzi_Video_Settings::new_gallery();
+		if ( preg_match( '~^channel:(UC[A-Za-z0-9_-]{22})\|(videos|shorts|all)$~', $key, $m ) ) {
+			$g['source']     = 'channel';
+			$g['channel_id'] = $m[1];
+			$g['content']    = $m[2];
+		} elseif ( preg_match( '~^playlist:([A-Za-z0-9_-]{10,64})$~', $key, $m ) ) {
+			$g['source']      = 'playlist';
+			$g['playlist_id'] = $m[1];
+		} else {
+			wp_die( esc_html__( 'This source is not known.', 'screenroom' ) );
+		}
+		$name      = '';
+		$feeds     = Devenzi_Video_Feed::status();
+		$name      = isset( $feeds[ $key ]['title'] ) ? (string) $feeds[ $key ]['title'] : '';
+		$sources   = Devenzi_Video_Library::sources();
+		$name      = '' !== $name ? $name : ( isset( $sources[ $key ] ) ? (string) $sources[ $key ] : '' );
+		$g['name'] = '' !== $name ? $name : __( 'New gallery', 'screenroom' );
+		$slug      = Devenzi_Video_Settings::unique_slug( $g['name'] );
+		Devenzi_Video_Settings::save_gallery( $slug, $g );
+		Devenzi_Video_Plugin::refresh_now();
+		wp_safe_redirect( self::studio_url( $slug ) );
+		exit;
+	}
+
+	/**
 	 * Short figure for tight places: 950, 1.2K, 3.4M (the letters follow the site language).
 	 *
 	 * @param int $n Number.
@@ -329,7 +609,16 @@ trait Devenzi_Video_Admin_Library {
 			return array( 'link', __( 'Added by link', 'screenroom' ) );
 		}
 		if ( 0 === strpos( $key, 'channel:' ) ) {
-			return array( 'user', '' !== $label ? $label : __( 'Channel', 'screenroom' ) );
+			$name = '' !== $label ? $label : __( 'Channel', 'screenroom' );
+			// One channel can be loaded as videos and as Shorts: two sources with the same name otherwise.
+			if ( '|shorts' === substr( $key, -7 ) ) {
+				/* translators: %s: name of the channel. */
+				$name = sprintf( __( '%s · Shorts', 'screenroom' ), $name );
+			} elseif ( '|all' === substr( $key, -4 ) ) {
+				/* translators: %s: name of the channel. */
+				$name = sprintf( __( '%s · videos and Shorts', 'screenroom' ), $name );
+			}
+			return array( 'user', $name );
 		}
 		if ( 0 === strpos( $key, 'playlist:' ) ) {
 			return array( 'list', '' !== $label ? $label : __( 'Playlist', 'screenroom' ) );

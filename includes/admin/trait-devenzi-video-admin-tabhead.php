@@ -61,11 +61,37 @@ trait Devenzi_Video_Admin_Tabhead {
 				$lib    = Devenzi_Video_Library::entries();
 				$hidden = count( Devenzi_Video_Library::hidden() );
 				$jumps  = array();
+				if ( 'sources' === self::library_view() ) {
+					$rows   = Devenzi_Video_Library::source_overview( Devenzi_Video_Settings::galleries() );
+					$live   = array_filter( wp_list_pluck( $rows, 'loaded' ) );
+					$errors = array_filter(
+						$rows,
+						static function ( $row ) {
+							return $row['loaded'] && ( '' !== $row['error'] || self::source_overdue( $row ) );
+						}
+					);
+					if ( ! $live ) {
+						$state = array( 'text' => __( 'No source loaded', 'screenroom' ) );
+					} elseif ( $errors ) {
+						$state = array(
+							/* translators: 1: sources, 2: how many of them have a problem. */
+							'text' => sprintf( _n( '%1$d source · %2$d with a problem', '%1$d sources · %2$d with a problem', count( $live ), 'screenroom' ), count( $live ), count( $errors ) ),
+							'kind' => 'warn',
+						);
+					} else {
+						$state = array(
+							/* translators: %d: number of sources. */
+							'text' => sprintf( _n( '%d source, loads fine', '%d sources, all load fine', count( $live ), 'screenroom' ), count( $live ) ),
+							'kind' => 'ok',
+						);
+					}
+					return array( 'play', __( 'Videos', 'screenroom' ), __( 'The channels and playlists your galleries load, and what each one brought.', 'screenroom' ), $state, array() );
+				}
 				if ( $lib ) {
-					$jumps[] = array( 'search', __( 'Find a video', 'screenroom' ), '#vsfya-lib-bar', __( 'Search the titles, filter by source.', 'screenroom' ) );
-					$jumps[] = array( 'grid', __( 'In no gallery', 'screenroom' ), '[data-vsfy-lib-show="unused"]', __( 'Videos waiting for a new gallery.', 'screenroom' ), 'click' );
+					$jumps[] = array( 'search', __( 'Find a video', 'screenroom' ), '[data-vsfy-lib-q]', __( 'Search the titles, filter by source.', 'screenroom' ) );
+					$jumps[] = array( 'grid', __( 'In no gallery', 'screenroom' ), '[data-vsfy-f="status:unused"]', __( 'Videos waiting for a new gallery.', 'screenroom' ), 'click' );
 					if ( $hidden ) {
-						$jumps[] = array( 'ban', __( 'Hidden everywhere', 'screenroom' ), '[data-vsfy-lib-show="hidden"]', __( 'Show them again with one click.', 'screenroom' ), 'click' );
+						$jumps[] = array( 'ban', __( 'Hidden everywhere', 'screenroom' ), '[data-vsfy-f="status:hidden"]', __( 'Show them again with one click.', 'screenroom' ), 'click' );
 					}
 				}
 				return array(

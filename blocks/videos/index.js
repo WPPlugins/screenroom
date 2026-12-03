@@ -207,7 +207,7 @@
 					} ),
 					el( RangeControl, {
 						label: __( 'Number of videos (0 = as set in the gallery)', 'screenroom' ),
-						help: __( 'Handy when the same gallery should be compact on the home page and complete on the video page.', 'screenroom' ),
+						help: __( 'Handy when the same gallery should be compact on the home page and complete on the video page. Single videos of the gallery come on top of this number.', 'screenroom' ),
 						value: a.count,
 						min: 0,
 						max: 15,

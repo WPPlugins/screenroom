@@ -215,6 +215,13 @@ trait Devenzi_Video_Admin_Actions {
 				'views' => ! empty( $item['views'] ) || ! empty( $known['views'] ),
 			);
 		}
+		/**
+		 * What the studio learns about the source after each change: its name and its videos.
+		 *
+		 * @param array $source ok, label, count, items (id, title, thumb, dated, views).
+		 * @param array $g      Gallery.
+		 */
+		$source = (array) apply_filters( 'devenzi_video_studio_source', $source, $g );
 
 		$items = Devenzi_Video_Sources::items( $g );
 		if ( ! $items ) {

@@ -23,11 +23,15 @@ function devenzi_video_cleanup() {
 	wp_clear_scheduled_hook( 'devenzi_video_thumbs' );
 	delete_option( 'devenzi_video_thumb_fails' );
 	delete_option( 'devenzi_video_thumb_unused' );
+	delete_option( 'devenzi_video_thumb_tags' );
 	delete_transient( 'devenzi_video_cron_nudge' );
 	delete_transient( 'devenzi_video_referrer' );
 	delete_transient( 'devenzi_video_loopback' );
 	delete_transient( 'devenzi_video_usage' );
 	delete_option( 'devenzi_video_usage_index' );
+	// Pro: which post contains which video (rebuilt when needed).
+	delete_option( 'devenzi_video_pro_post_index' );
+	delete_transient( 'devenzi_video_pro_post_index_lock' );
 	// Hour-long marks of a playlist whose channel could not be read yet (one per playlist).
 	global $wpdb;
 	$marks = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_devenzi_video_channel_tried_' ) . '%', $wpdb->esc_like( '_transient_timeout_devenzi_video_channel_tried_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- this plugin's transients.
@@ -69,6 +73,7 @@ function devenzi_video_cleanup() {
 		'devenzi_video_review',
 		// Pro.
 		'devenzi_video_pro_api_key',
+		'devenzi_video_pro_playlists',
 		'devenzi_video_pro_api_cache',
 		'devenzi_video_pro_live',
 		'devenzi_video_pro_stats',

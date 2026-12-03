@@ -3,6 +3,17 @@
 ( function () {
 	'use strict';
 
+	// The panels never scroll themselves, only the boxes inside them. studio.css says so with overflow: clip; this is
+	// for browsers that do not know it (Safari before 16), where a jump to a field would push the head out of view.
+	Array.prototype.forEach.call( document.querySelectorAll( '.vsfs-left, .vsfs-right' ), function ( panel ) {
+		panel.addEventListener( 'scroll', function () {
+			if ( 'clip' !== getComputedStyle( panel ).overflowY && 'visible' !== getComputedStyle( panel ).overflowY && ( panel.scrollTop || panel.scrollLeft ) ) {
+				panel.scrollTop = 0;
+				panel.scrollLeft = 0;
+			}
+		} );
+	} );
+
 	var scroller = document.querySelector( '[data-vsfs-topics]' );
 	var rail = Array.prototype.slice.call( document.querySelectorAll( '.vsfs-rail [data-rail]' ) );
 

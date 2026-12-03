@@ -1601,6 +1601,20 @@
 			}
 			setView( 'list' === saved.v ? 'list' : 'grid' );
 		}() );
+		// From the "Sources" view: the videos of one source, without the filters left from before.
+		( function fromSource() {
+			var src = new URLSearchParams( window.location.search ).get( 'src' );
+			var opt = src ? $$( '[data-vsfy-f]', lib ).filter( function ( b ) {
+				return b.getAttribute( 'data-vsfy-f' ) === 'source:' + src;
+			} )[ 0 ] : null;
+			if ( ! opt ) {
+				return;
+			}
+			$$( '[data-vsfy-f][aria-pressed="true"]', lib ).forEach( function ( b ) {
+				setFilter( b.getAttribute( 'data-vsfy-f' ), false );
+			} );
+			setFilter( 'source:' + src, true );
+		}() );
 
 		lib.addEventListener( 'click', function ( e ) {
 			var opt = e.target.closest( '[data-vsfy-f]' );
@@ -2991,6 +3005,10 @@
 		}
 		srcNow.hidden = ! settled;
 		srcTiles.hidden = settled && ! srcChoosing;
+		var mine = $( '[data-vsfy-src-mine]', form );
+		if ( mine ) {
+			mine.hidden = srcTiles.hidden;
+		}
 		// The field, its help and what was found always stay in view: nothing in the frame goes away.
 		var srcBox = $( '[data-vsfy-src-box]', form );
 		if ( srcBox ) {
@@ -3035,6 +3053,24 @@
 			}
 		} );
 	}
+	// One of the sources the site loads already: the tile, the field and what to show, as if typed.
+	function pickSource( pick ) {
+		var content = pick.getAttribute( 'data-content' );
+		var show = content ? $( 'input[name$="[content]"][value="' + content + '"]', form ) : null;
+		if ( show && ! show.checked ) {
+			show.checked = true;
+			show.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+		srcChoosing = false;
+		useSource( pick.getAttribute( 'data-vsfy-pick-source' ), pick.getAttribute( 'data-value' ) );
+		paintSource();
+	}
+	form.addEventListener( 'click', function ( e ) {
+		var pick = e.target.closest ? e.target.closest( '[data-vsfy-pick-source]' ) : null;
+		if ( pick ) {
+			pickSource( pick );
+		}
+	} );
 	// Picking the source that is chosen already is an answer too: the choices close.
 	if ( srcTiles ) {
 		srcTiles.addEventListener( 'click', function ( e ) {
@@ -3422,6 +3458,27 @@
 					}
 				} );
 			} );
+		}
+		// The channels and playlists the site loads already: one click instead of their link again.
+		var mine = $$( '[data-vsfy-src-mine] [data-vsfy-pick-source]', form ).slice( 0, 6 );
+		if ( mine.length ) {
+			var own = document.createElement( 'div' );
+			own.className = 'vsfya-start-ways vsfya-start-mine';
+			own.innerHTML = '<span></span>';
+			$( 'span', own ).textContent = $( '.vsfya-src-mine-h', form ).textContent;
+			mine.forEach( function ( pick ) {
+				var b = document.createElement( 'button' );
+				b.type = 'button';
+				b.className = 'vsfya-btn vsfya-btn--sm';
+				b.innerHTML = $( '.vsfya-src-pick-img .vsfya-icon', pick ).outerHTML + '<span></span>';
+				$( 'span', b ).textContent = pick.getAttribute( 'data-label' ) || $( 'strong', pick ).textContent;
+				b.title = $( 'small', pick ).textContent;
+				b.addEventListener( 'click', function () {
+					pickSource( pick );
+				} );
+				own.appendChild( b );
+			} );
+			ways.parentNode.appendChild( own );
 		}
 		preview.innerHTML = '';
 		preview.appendChild( box );

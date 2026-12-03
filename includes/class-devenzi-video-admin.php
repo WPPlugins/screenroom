@@ -84,6 +84,7 @@ final class Devenzi_Video_Admin {
 		add_action( 'admin_post_devenzi_video_delete_gallery', array( __CLASS__, 'delete_gallery' ) );
 		add_action( 'admin_post_devenzi_video_make_page', array( __CLASS__, 'make_page' ) );
 		add_action( 'admin_post_devenzi_video_refresh', array( __CLASS__, 'refresh' ) );
+		add_action( 'admin_post_devenzi_video_source_gallery', array( __CLASS__, 'source_gallery' ) );
 		add_action( 'admin_post_devenzi_video_export', array( __CLASS__, 'export' ) );
 		add_action( 'admin_post_devenzi_video_import_plugin', array( __CLASS__, 'import_plugin' ) );
 		add_action( 'admin_post_devenzi_video_review', array( __CLASS__, 'review_action' ) );

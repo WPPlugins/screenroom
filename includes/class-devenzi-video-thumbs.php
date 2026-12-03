@@ -20,6 +20,10 @@ final class Devenzi_Video_Thumbs {
 	const GRACE      = 7 * DAY_IN_SECONDS;
 	const OPT_FAILS  = 'devenzi_video_thumb_fails';
 	const FAIL_PAUSE = 30 * MINUTE_IN_SECONDS;
+	// A copy is checked against YouTube once a day: an unchanged picture is answered with "304 Not Modified"
+	// and no image, so a new one arrives within a day at almost no cost.
+	const REFRESH    = DAY_IN_SECONDS;
+	const OPT_TAGS   = 'devenzi_video_thumb_tags'; // [ file name => [ variant, ETag ] ].
 
 	/**
 	 * Upload directory info for thumbnails.
@@ -58,7 +62,22 @@ final class Devenzi_Video_Thumbs {
 	}
 
 	/**
-	 * Thumbnail URL for the front end. Returns '' when local thumbnails are required but missing.
+	 * Whether a local copy exists and was checked against YouTube within REFRESH; an older one is checked in the
+	 * background and serves until then.
+	 *
+	 * @param string $id   Video ID.
+	 * @param string $size large|small.
+	 * @return bool
+	 */
+	public static function fresh( $id, $size ) {
+		$loc  = self::location();
+		$path = $loc['path'] . '/' . self::file( $id, $size );
+		return file_exists( $path ) && time() - (int) filemtime( $path ) < self::REFRESH;
+	}
+
+	/**
+	 * Thumbnail URL for the front end. Returns '' when local thumbnails are required but missing. With local
+	 * thumbnails switched off, the picture comes from YouTube even where a copy is left from before.
 	 *
 	 * @param string $id          Video ID.
 	 * @param string $size        large|small.
@@ -66,12 +85,11 @@ final class Devenzi_Video_Thumbs {
 	 * @return string
 	 */
 	public static function url( $id, $size, $allow_remote = false ) {
-		$loc = self::location();
-		if ( self::exists( $id, $size ) ) {
+		$loc     = self::location();
+		$privacy = Devenzi_Video_Settings::privacy();
+		if ( $privacy['local_thumbs'] && self::exists( $id, $size ) ) {
 			return $loc['url'] . '/' . self::file( $id, $size );
 		}
-
-		$privacy = Devenzi_Video_Settings::privacy();
 		if ( $privacy['local_thumbs'] && ! $allow_remote ) {
 			return '';
 		}
@@ -80,7 +98,7 @@ final class Devenzi_Video_Thumbs {
 	}
 
 	/**
-	 * Videos lacking a local thumbnail, excluding recent failures.
+	 * Videos lacking a local thumbnail or with one not checked within REFRESH, excluding recent failures.
 	 *
 	 * @param array $ids Video IDs.
 	 * @return string[]
@@ -95,7 +113,7 @@ final class Devenzi_Video_Thumbs {
 			if ( isset( $fails[ $id ] ) && $fails[ $id ] > time() - self::FAIL_PAUSE ) {
 				continue;
 			}
-			if ( ! self::exists( $id, 'large' ) || ! self::exists( $id, 'small' ) ) {
+			if ( ! self::fresh( $id, 'large' ) || ! self::fresh( $id, 'small' ) ) {
 				$out[] = $id;
 			}
 		}
@@ -129,6 +147,8 @@ final class Devenzi_Video_Thumbs {
 		$end   = $budget > 0 ? microtime( true ) + $budget : 0;
 		$fails = (array) get_option( self::OPT_FAILS, array() );
 		$was   = $fails;
+		$tags  = (array) get_option( self::OPT_TAGS, array() );
+		$had   = $tags;
 		$done  = 0;
 		// Per-request timeout: 10 s or the remaining budget; 0 leaves the rest to the background.
 		$timeout = function () use ( $end ) {
@@ -144,21 +164,38 @@ final class Devenzi_Video_Thumbs {
 			}
 			++$done;
 
-			if ( ! self::exists( $id, 'large' ) ) {
-				// Best quality first; not every video has maxres or sd.
-				foreach ( array( 'maxresdefault', 'sddefault', 'hqdefault' ) as $variant ) {
-					$t = $timeout();
-					if ( ! $t || self::fetch_image( $id, $variant, $loc['path'] . '/' . self::file( $id, 'large' ), $t ) ) {
-						break;
+			if ( ! self::fresh( $id, 'large' ) ) {
+				$name = self::file( $id, 'large' );
+				$t    = $timeout();
+				// A copy known to YouTube is only asked whether it changed; else best quality first (not every video
+				// has maxres or sd). A failed fetch keeps the old copy.
+				$tag = $t && isset( $tags[ $name ][1] ) && '' !== $tags[ $name ][1] && self::exists( $id, 'large' ) ? self::fetch_image( $id, $tags[ $name ][0], $loc['path'] . '/' . $name, $t, $tags[ $name ][1] ) : false;
+				if ( false !== $tag ) {
+					$tags[ $name ][1] = $tag;
+				} else {
+					foreach ( array( 'maxresdefault', 'sddefault', 'hqdefault' ) as $variant ) {
+						$t   = $timeout();
+						$tag = $t ? self::fetch_image( $id, $variant, $loc['path'] . '/' . $name, $t ) : false;
+						if ( false !== $tag ) {
+							$tags[ $name ] = array( $variant, $tag );
+						}
+						if ( ! $t || false !== $tag ) {
+							break;
+						}
 					}
 				}
 			}
 			$t = $timeout();
-			if ( $t && ! self::exists( $id, 'small' ) ) {
-				self::fetch_image( $id, 'mqdefault', $loc['path'] . '/' . self::file( $id, 'small' ), $t );
+			if ( $t && ! self::fresh( $id, 'small' ) ) {
+				$name  = self::file( $id, 'small' );
+				$known = isset( $tags[ $name ][1] ) && self::exists( $id, 'small' ) ? (string) $tags[ $name ][1] : '';
+				$tag   = self::fetch_image( $id, 'mqdefault', $loc['path'] . '/' . $name, $t, $known );
+				if ( false !== $tag ) {
+					$tags[ $name ] = array( 'mqdefault', $tag );
+				}
 			}
 
-			if ( self::exists( $id, 'large' ) && self::exists( $id, 'small' ) ) {
+			if ( self::fresh( $id, 'large' ) && self::fresh( $id, 'small' ) ) {
 				unset( $fails[ $id ] );
 			} elseif ( $timeout() ) {
 				$fails[ $id ] = time(); // A real failure, not a budget timeout.
@@ -167,20 +204,25 @@ final class Devenzi_Video_Thumbs {
 		if ( $fails !== $was ) {
 			update_option( self::OPT_FAILS, $fails, false );
 		}
+		if ( $tags !== $had ) {
+			update_option( self::OPT_TAGS, $tags, false );
+		}
 
 		return $done;
 	}
 
 	/**
-	 * Downloads one image and validates it.
+	 * Downloads one image and validates it. With the ETag of the copy, YouTube answers "304 Not Modified" for an
+	 * unchanged picture: the copy stays and counts as checked.
 	 *
 	 * @param string $id      Video ID.
 	 * @param string $variant YouTube thumbnail name.
 	 * @param string $target  Target path.
 	 * @param int    $timeout Seconds the request may take.
-	 * @return bool
+	 * @param string $etag    ETag of the copy at $target, or ''.
+	 * @return string|false The ETag of the picture now at $target ('' when YouTube sent none), false on failure.
 	 */
-	private static function fetch_image( $id, $variant, $target, $timeout = 10 ) {
+	private static function fetch_image( $id, $variant, $target, $timeout = 10, $etag = '' ) {
 		$tmp      = $target . '.part';
 		$response = wp_remote_get(
 			'https://i.ytimg.com/vi/' . rawurlencode( $id ) . '/' . $variant . '.jpg',
@@ -188,10 +230,23 @@ final class Devenzi_Video_Thumbs {
 				'timeout'  => $timeout,
 				'stream'   => true,
 				'filename' => $tmp,
+				'headers'  => '' !== $etag ? array( 'If-None-Match' => $etag ) : array(),
 			)
 		);
 
-		$ok = ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response );
+		$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		if ( 304 === $code && '' !== $etag && file_exists( $target ) ) {
+			wp_delete_file( $tmp );
+			global $wp_filesystem;
+			if ( ! function_exists( 'WP_Filesystem' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			if ( WP_Filesystem() && $wp_filesystem ) {
+				$wp_filesystem->touch( $target ); // Checked today.
+			}
+			return $etag;
+		}
+		$ok = 200 === $code;
 
 		if ( $ok ) {
 			$info = wp_getimagesize( $tmp );
@@ -204,7 +259,7 @@ final class Devenzi_Video_Thumbs {
 		}
 		wp_delete_file( $tmp );
 
-		return $ok;
+		return $ok ? (string) wp_remote_retrieve_header( $response, 'etag' ) : false;
 	}
 
 	/**
@@ -265,6 +320,17 @@ final class Devenzi_Video_Thumbs {
 			} else {
 				$seen[ $id ] = true;
 			}
+		}
+		$tags = (array) get_option( self::OPT_TAGS, array() );
+		$left = array_filter(
+			$tags,
+			static function ( $name ) use ( $loc ) {
+				return file_exists( $loc['path'] . '/' . $name );
+			},
+			ARRAY_FILTER_USE_KEY
+		);
+		if ( count( $left ) !== count( $tags ) ) {
+			update_option( self::OPT_TAGS, $left, false );
 		}
 		// Back in use, or gone: no longer waiting.
 		$unused = array_intersect_key( $unused, $seen );

@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.0
+Stable tag: 2.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,14 @@ Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
 
+= 2.10.1 =
+* Pro: links below each video – to the matching article, product or booking page. Screenroom links each video to the post or page of your site that contains it, or you enter up to three links per video. As text links or buttons, below the cards and below the player; the first one can also show when the video ends.
+* New: "Sources" under "Videos" – every channel and playlist your galleries load, with how many videos each one brought, how many came in the last 30 days, the newest video and the last check. One click shows its videos or starts a new gallery from it. A new gallery offers these sources too, so a channel you use already takes one click instead of its link.
+* Pro: with a YouTube API key, the playlists of your channels show in the studio to pick – no need to copy their links from YouTube.
+* Fixed: with "Serve thumbnails from this website" switched off, galleries showed the copies saved before instead of the current pictures from YouTube. Switched on, the copies are now checked against YouTube once a day, so a new picture arrives within a day; an unchanged one is not downloaded again.
+* Fixed: single videos no longer take the place of the videos of a channel or playlist. “Number of videos” now counts the videos of the source, and the single videos come on top – the 15 newest of your channel plus the older ones you added.
+* Fixed: in the studio, the heads of the “Videos” and “Design” panels could slide out of view after a jump to a setting.
+
 = 2.10.0 =
 Move in from another YouTube plugin, and a color for every part.
 * New: Screenroom finds the feeds of “Feeds for YouTube” and the playlists and channels of “Embed Plus for YouTube” on your site and makes galleries of them, with their name, layout and number of videos. You find it under Settings → “Move in from another plugin”. Nothing in the other plugin changes.
@@ -371,6 +379,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.1 =
+Single videos added to a channel or playlist now come on top of its videos instead of replacing them.
 
 = 2.10.0 =
 Move in from “Feeds for YouTube” or “Embed Plus for YouTube”. Every part gets a color of its own, and the design panel has a new order. Your galleries look the same as before.

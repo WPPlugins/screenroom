@@ -98,7 +98,8 @@ final class Devenzi_Video_Purge {
 	}
 
 	/**
-	 * Hashes the visible state of each gallery: videos, titles and thumbnail availability.
+	 * Hashes the visible state of each gallery: videos, titles and where each thumbnail comes from (so switching
+	 * local thumbnails on or off empties the page caches too).
 	 *
 	 * @return array [ slug => hash ]
 	 */
@@ -112,7 +113,7 @@ final class Devenzi_Video_Purge {
 			}
 			$parts = array();
 			foreach ( (array) $items as $item ) {
-				$parts[] = $item['id'] . '|' . $item['title'] . '|' . ( '' === Devenzi_Video_Thumbs::url( $item['id'], 'large' ) ? 0 : 1 );
+				$parts[] = $item['id'] . '|' . $item['title'] . '|' . Devenzi_Video_Thumbs::url( $item['id'], 'large' );
 			}
 			sort( $parts ); // Ignore shuffle order.
 			$out[ $slug ] = md5( ( null === $items ? 'loading' : 'ready' ) . implode( "\n", $parts ) );

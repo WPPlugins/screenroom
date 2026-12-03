@@ -73,7 +73,9 @@ body.vsfs-body {
 .vsfs-pop .vsfya-embed { display: grid; gap: 10px; }
 
 /* Panels */
-.vsfs-panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: #fff; border-radius: 18px; box-shadow: var(--dz-schwebe); }
+/* clip, not hidden: a hidden box can still be scrolled by a jump to one of its fields, and then its head is cut off.
+   Fields for screen readers sit far below the edge (positioned against the panel), so there is room to scroll. */
+.vsfs-panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; overflow: clip; background: #fff; border-radius: 18px; box-shadow: var(--dz-schwebe); }
 
 /* Resize handle on the panel's inner edge. */
 .vsfs-grip { position: absolute; top: 18px; bottom: 18px; z-index: 5; width: 10px; cursor: col-resize; touch-action: none; }

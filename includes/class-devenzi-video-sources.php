@@ -153,7 +153,8 @@ final class Devenzi_Video_Sources {
 	 * The videos of a source with the gallery's single videos in front. The word filters and "hide in this
 	 * gallery" only reach the source: a video added by hand was picked on purpose. A video that is in both
 	 * shows once, as the single one. With "As in the source" the single videos stay first; any other order
-	 * sorts them with the rest. "Number of videos" counts them all.
+	 * sorts them with the rest. "Number of videos" counts the videos of the source only: the single videos
+	 * come on top and never push one of them out.
 	 *
 	 * @param array $feed     Videos of the source.
 	 * @param array $g        Gallery.
@@ -176,7 +177,9 @@ final class Devenzi_Video_Sources {
 		if ( ! $filtered ) {
 			return array_merge( $singles, $feed );
 		}
-		return array_slice( self::order( array_merge( $singles, self::filter( $feed, $g ) ), $g ), 0, max( 1, (int) $g['count'] ) );
+		// The source is sorted first, so the number takes its first videos in the chosen order (pinned ones included).
+		$feed = array_slice( self::order( self::filter( $feed, $g ), $g ), 0, max( 1, (int) $g['count'] ) );
+		return $singles ? self::order( array_merge( $singles, $feed ), $g ) : $feed;
 	}
 
 	/**

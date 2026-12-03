@@ -626,7 +626,8 @@ final class Devenzi_Video_Render {
 		}
 		$target = $fill[ $layout ];
 		if ( 'manual' !== $g['source'] && ! empty( $g['count'] ) ) {
-			$target = min( $target, (int) $g['count'] );
+			// The number counts the videos of the source; single videos come on top.
+			$target = min( $target, (int) $g['count'] + count( Devenzi_Video_Sources::single_ids( $g ) ) );
 		}
 		return max( 0, $target - (int) $count );
 	}
@@ -678,6 +679,15 @@ final class Devenzi_Video_Render {
 			if ( ! empty( $g['show_desc'] ) && ! empty( $item['desc'] ) ) {
 				$body .= '<p class="vsfy-card-desc">' . self::linkify( $item['desc'] ) . '</p>';
 			}
+			/**
+			 * Filters the text below a card (title, date, description), e.g. to add links of the video.
+			 *
+			 * @param string $body   Markup, without the wrapper.
+			 * @param array  $g      Gallery.
+			 * @param array  $item   Video.
+			 * @param string $layout Layout.
+			 */
+			$body = (string) apply_filters( 'devenzi_video_card_body', $body, $g, $item, $layout );
 
 			$extra = '';
 			if ( 'slider' === $layout ) {
@@ -685,14 +695,25 @@ final class Devenzi_Video_Render {
 			} elseif ( 'list' === $layout ) {
 				$extra = ' data-published="' . esc_attr( (string) (int) $item['published'] ) . '"';
 			}
+			/**
+			 * Extra markup at the end of a card, after its text. With the titles on the pictures this is the place
+			 * below the picture.
+			 *
+			 * @param string $extra  Markup.
+			 * @param array  $g      Gallery.
+			 * @param array  $item   Video.
+			 * @param string $layout Layout.
+			 */
+			$end    = (string) apply_filters( 'devenzi_video_card_end', '', $g, $item, $layout );
 			$cards .= sprintf(
-				'<div class="vsfy-card" data-vsfy-card%1$s><div class="vsfy-media" data-vsfy-player data-video="%2$s" data-title="%3$s"%6$s>%4$s</div>%5$s</div>',
+				'<div class="vsfy-card" data-vsfy-card%1$s><div class="vsfy-media" data-vsfy-player data-video="%2$s" data-title="%3$s"%6$s>%4$s</div>%5$s%7$s</div>',
 				$extra,
 				esc_attr( $item['id'] ),
 				esc_attr( $title ),
 				self::facade( $g, $item, $sizes, $allow_remote ),
 				$body ? '<div class="vsfy-card-body">' . $body . '</div>' : '',
-				self::start_attr( $item )
+				self::start_attr( $item ),
+				$end
 			);
 		}
 
@@ -776,6 +797,15 @@ final class Devenzi_Video_Render {
 				esc_attr__( 'Less', 'screenroom' )
 			);
 		}
+		/**
+		 * Extra markup at the end of the text below the player. The front end fires 'vsfy:show' with the video ID
+		 * when another video is picked, so extensions can keep it in step.
+		 *
+		 * @param string $extra Markup.
+		 * @param array  $g     Gallery.
+		 * @param array  $first The video shown first.
+		 */
+		$main .= (string) apply_filters( 'devenzi_video_caption_end', '', $g, $first );
 		$theater = $with_list ? sprintf(
 			'<button type="button" class="vsfy-theater" data-vsfy-theater aria-pressed="%2$s" aria-label="%1$s" title="%1$s"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="15" height="10" rx="1.6"/><path d="M6 8.5 4.8 10 6 11.5M14 8.5l1.2 1.5-1.2 1.5"/></svg></button>',
 			esc_attr__( 'Theater mode', 'screenroom' ),

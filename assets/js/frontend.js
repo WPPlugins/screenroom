@@ -1509,6 +1509,10 @@
 				linkEl.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent( id );
 			}
 			reveal( item );
+			// Public: 'vsfy:show' on root with detail { id } when the player shows another video.
+			if ( typeof CustomEvent === 'function' ) {
+				root.dispatchEvent( new CustomEvent( 'vsfy:show', { bubbles: true, detail: { id: id } } ) );
+			}
 		}
 
 		// Public: 'vsfy:select' with detail { id } shows a video without playing it, e.g. for a deep link.

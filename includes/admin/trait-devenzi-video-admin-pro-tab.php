@@ -48,6 +48,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 			'api'       => array( 'server', __( 'Up to 200 videos', 'screenroom' ), __( 'Older videos too, with length and views – via your free YouTube key.', 'screenroom' ), __( 'Further down on this page', 'screenroom' ) ),
 			'pip'       => array( 'pip', __( 'Mini player', 'screenroom' ), __( 'The video keeps playing in a corner while visitors scroll.', 'screenroom' ), __( 'Gallery → Playback', 'screenroom' ) ),
 			'cta'       => array( 'link', __( 'Call-to-action button', 'screenroom' ), __( 'Turns viewers into inquiries, e.g. “Book an appointment”.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
+			'links'     => array( 'link', __( 'Links below each video', 'screenroom' ), __( 'Links or buttons below each video – to the matching article, product or booking page. Screenroom finds the post that contains a video by itself, or you enter up to three links per video.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'seo'       => array( 'search', __( 'Video SEO for Google', 'screenroom' ), __( 'Structured data, so your videos can show up in Google.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'stats'     => array( 'eye', __( 'Click statistics', 'screenroom' ), __( 'See which videos get played – without cookies.', 'screenroom' ), __( '“Statistics” tab', 'screenroom' ) ),
 			'builders'  => array( 'block', __( 'Elementor and Divi', 'screenroom' ), __( 'Drag the gallery in as a widget or module.', 'screenroom' ), __( 'In your page builder', 'screenroom' ) ),
@@ -336,6 +337,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 				array(
 					array( 'pip', $pro['pip'][1], $pro['pip'][2], false, true ),
 					array( 'link', $pro['cta'][1], $pro['cta'][2], false, true ),
+					array( 'link', $pro['links'][1], $pro['links'][2], false, true ),
 					array( 'clock', $pro['moments'][1], $pro['moments'][2], false, true ),
 				),
 			),
