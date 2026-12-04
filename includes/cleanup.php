@@ -62,6 +62,7 @@ function devenzi_video_cleanup() {
 		'devenzi_video_screenroom',
 		'devenzi_video_list_desc',
 		'devenzi_video_singles',
+		'devenzi_video_singles_on_top',
 		'devenzi_video_imported',
 		'devenzi_video_refresh_lock',
 		'devenzi_video_old_shortcode',

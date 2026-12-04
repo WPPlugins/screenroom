@@ -369,9 +369,10 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vsfy-card-min)), 1fr));
 }
 @container vsfy (min-width: 720px) {
-	/* At least three columns with the large lead card; on wide pages as many as the card size allows, so the
-	   cards keep their size there instead of growing to a third of the page. */
-	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid { grid-template-columns: repeat(auto-fill, minmax(min(var(--vsfy-card-min), calc((100% - 2 * var(--vsfy-gap)) / 3)), 1fr)); }
+	/* Three columns, as galleries were set up with (6 videos = 3 x 2). Galleries are at most 1,600 px wide, so a
+	   card stays below about 520 px. Small cards (size S) take as many columns as fit. */
+	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.vsfy--grid.vsfy--size-s:not(.vsfy--portrait) .vsfy-grid { grid-template-columns: repeat(auto-fill, minmax(min(var(--vsfy-card-min), calc((100% - 2 * var(--vsfy-gap)) / 3)), 1fr)); }
 	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; }
 	/* The large first video keeps its picture uncut (YouTube thumbnails are made for 16:9); the text below it
 	   takes the room beside the small cards. */

@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.3
+Stable tag: 2.10.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,10 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.10.4 =
+* Fixed: since 2.10.1, a gallery with videos added by hand on top of a channel or playlist showed more videos than before – “Number of videos” now counts the channel or playlist only. Galleries set up before get a number that shows what they showed before; where the videos added by hand filled every place, the gallery is set to “Own selection” (the channel or playlist stays saved).
+* Grid: three columns again with medium and large cards, as before 2.10.2. Small cards take as many columns as fit.
 
 = 2.10.3 =
 * Galleries: the list of pages a gallery is on opens over its card; the other cards keep their size.
@@ -423,6 +427,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.4 =
+Galleries with videos added by hand show the same videos as before 2.10.1 again; the grid has three columns again.
 
 = 2.10.3 =
 Pro: links such as "Read the review" also in the lightbox and in Stories.

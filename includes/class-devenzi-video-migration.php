@@ -21,6 +21,10 @@ final class Devenzi_Video_Migration {
 	const OPT_SCREENROOM = 'devenzi_video_screenroom';        // Set once blocks are renamed to screenroom/videos.
 	const OPT_LIST_DESC  = 'devenzi_video_list_desc';         // Set once compact lists got their description switch.
 	const OPT_SINGLES    = 'devenzi_video_singles';           // Set once old video lists of channel/playlist galleries are parked.
+	const OPT_ON_TOP     = 'devenzi_video_singles_on_top';    // Set once "Number of videos" was adjusted to single videos on top.
+
+	// 2.10.1 reached WordPress.org on 3 December 2026 (UTC): a gallery saved before was set up with the old count.
+	const ON_TOP_SINCE = 1796256000;
 
 	// Former block names, without the "wp:" prefix.
 	const OLD_BLOCKS = array( 'vsfy/videos', 'video-slider-for-youtube/videos' );
@@ -63,6 +67,11 @@ final class Devenzi_Video_Migration {
 		if ( ! get_option( self::OPT_SINGLES ) ) {
 			self::park_old_lists();
 			update_option( self::OPT_SINGLES, 1, true );
+		}
+		if ( ! get_option( self::OPT_ON_TOP ) ) {
+			// Reads the version this site ran before, so it must come before the version stamp below.
+			self::singles_on_top( (string) get_option( self::OPT_DB_VERSION ) );
+			update_option( self::OPT_ON_TOP, 1, true );
 		}
 		if ( false === get_option( self::OPT_PANEL_NOTE ) ) {
 			// An earlier version ran here and there are galleries: say once, in the studio, that the panel is sorted anew.
@@ -212,6 +221,67 @@ final class Devenzi_Video_Migration {
 				update_option( $opt, $all );
 			}
 		}
+	}
+
+	/**
+	 * Until 2.10.0 "Number of videos" counted a gallery's single videos and its source together; since 2.10.1 it
+	 * counts the source only and the single videos come on top. A gallery set up the old way showed more videos
+	 * after the update, a hand-picked list on top of a channel even its whole number again from the channel.
+	 * Such galleries get a number that shows what they showed before: the single videos plus the rest from the
+	 * source, or "Own selection" when the single videos filled every place. The channel or playlist stays saved,
+	 * so switching back is one click.
+	 *
+	 * On a site that already ran 2.10.1 or later, only galleries saved before 2.10.1 existed are changed: one saved
+	 * since may have been set up with the new count.
+	 *
+	 * @param string $before Version that ran before this update ('' on a new site).
+	 * @return string[] Slugs of the changed galleries.
+	 */
+	public static function singles_on_top( $before ) {
+		if ( '' === $before ) {
+			return array();
+		}
+		$all_old = version_compare( $before, '2.10.1', '<' );
+		$changed = array();
+		$hidden  = array_flip( Devenzi_Video_Library::hidden() );
+		// Only single videos that show took a place before: one gone from YouTube or hidden everywhere did not.
+		$shown = static function ( $id ) use ( $hidden ) {
+			$meta = Devenzi_Video_Feed::meta( $id );
+			return empty( $meta['unavailable'] ) && ! isset( $hidden[ $id ] );
+		};
+		foreach ( array( Devenzi_Video_Settings::OPT_GALLERIES, Devenzi_Video_Settings::OPT_TRASH ) as $opt ) {
+			$all = get_option( $opt, array() );
+			if ( ! is_array( $all ) ) {
+				continue;
+			}
+			$touched = false;
+			foreach ( $all as $slug => $g ) {
+				if ( ! is_array( $g ) || 'manual' === ( $g['source'] ?? 'channel' ) ) {
+					continue;
+				}
+				$singles = count( array_filter( Devenzi_Video_Sources::single_ids( $g ), $shown ) );
+				if ( ! $singles || ( ! $all_old && (int) ( $g['modified'] ?? 0 ) >= self::ON_TOP_SINCE ) ) {
+					continue;
+				}
+				$count = max( 1, (int) ( $g['count'] ?? 6 ) );
+				if ( $singles >= $count ) {
+					$all[ $slug ]['source'] = 'manual';
+				} else {
+					$all[ $slug ]['count'] = $count - $singles;
+				}
+				$touched = true;
+				if ( Devenzi_Video_Settings::OPT_GALLERIES === $opt ) {
+					$changed[] = (string) $slug;
+				}
+			}
+			if ( $touched ) {
+				update_option( $opt, $all, Devenzi_Video_Settings::OPT_GALLERIES === $opt );
+			}
+		}
+		if ( $changed ) {
+			Devenzi_Video_Purge::galleries( $changed );
+		}
+		return $changed;
 	}
 
 	/**
