@@ -22,7 +22,7 @@ final class Devenzi_Video_Settings {
 	const CONTENTS   = array( 'videos', 'shorts', 'all' );
 	const LAYOUTS    = array( 'slider', 'playlist', 'grid', 'shorts', 'list', 'single' );
 	const OPEN_MODES = array( 'inline', 'stage', 'lightbox' );
-	const LIST_SIDES = array( 'side', 'below' ); // Playlist position in the player layout.
+	const LIST_SIDES = array( 'side', 'below', 'grid' ); // Playlist position in the player layout.
 	const SUB_ICONS  = array( 'youtube', 'bell', 'none' ); // Subscribe button.
 	const SUB_COLORS = array( 'accent', 'red', 'dark', 'outline' ); // "accent" and "outline" use sub_fill.
 	const SUB_SHAPES = array( 'pill', 'rounded' );

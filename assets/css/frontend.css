@@ -63,6 +63,10 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-media > .vsfy-leaving { z-index: 0; pointer-events: none; }
 
 .vsfy .vsfy-facade { position: absolute; inset: 0; display: block; overflow: hidden; }
+.vsfy-lead-fill {
+	display: none; position: absolute; inset: -24px; z-index: 0; pointer-events: none;
+	background: center / cover no-repeat; filter: blur(22px) saturate(1.15);
+}
 /* Doubled class: themes often set "img { height: auto }" with the same specificity. */
 .vsfy.vsfy .vsfy-facade img,
 .vsfy .vsfy-ph {
@@ -377,6 +381,16 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	/* The large first video keeps its picture uncut (YouTube thumbnails are made for 16:9); the text below it
 	   takes the room beside the small cards. */
 	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-media { flex: none; }
+	/* The large card ends level with the two small ones beside it: its picture area grows to fill the two rows,
+	   the picture stays whole in the middle and a blurred copy fills the edges. */
+	.vsfy--grid:not(.vsfy--portrait):not(.vsfy--cap-overlay):not(.is-searching) .vsfy-grid > .vsfy-card:first-child .vsfy-media { flex: 1 0 auto; }
+	/* The picture sits whole in the middle; its upper and lower edge fade into the blurred copy behind it. */
+	.vsfy.vsfy--grid:not(.vsfy--portrait):not(.vsfy--cap-overlay):not(.is-searching) .vsfy-grid > .vsfy-card:first-child .vsfy-facade img {
+		inset: auto 0; top: 50%; height: auto; aspect-ratio: var(--vsfy-ratio); translate: 0 -50%;
+		-webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+		mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+	}
+	.vsfy--grid:not(.vsfy--portrait):not(.vsfy--cap-overlay):not(.is-searching) .vsfy-grid > .vsfy-card:first-child .vsfy-lead-fill { display: block; }
 	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-lead-desc { display: -webkit-box; -webkit-line-clamp: 4; max-width: 70ch; font-size: 14.5px; }
 	.vsfy--grid:not(.vsfy--portrait) .vsfy-grid > .vsfy-card:first-child .vsfy-card-title { font-size: 20px; }
 	/* Titles on the picture: the title and two lines of the description lie on the lower edge of the uncut
@@ -446,7 +460,14 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-shorts {
 	--vsfy-short-min: 150px;
 	display: grid; gap: calc(var(--vsfy-gap) * 1.2) var(--vsfy-gap);
-	grid-template-columns: repeat(auto-fill, minmax(var(--vsfy-short-min), 1fr));
+	/* auto-fit drops the empty columns, so a row that is not full sits across the width instead of on the left.
+	   The number of columns stays the same as with auto-fill: it follows the minimum width. */
+	grid-template-columns: repeat(auto-fit, minmax(var(--vsfy-short-min), 1fr));
+}
+/* With few videos the columns get wide; the card keeps its size and sits in the middle of its column. The cap is
+   wider than any column of a full row (two or more columns), so full walls look as before. */
+@container vsfy (min-width: 560px) {
+	.vsfy-shorts > .vsfy-card { width: 100%; max-width: calc(var(--vsfy-short-min) * 1.5 + var(--vsfy-gap)); justify-self: center; }
 }
 .vsfy--size-s .vsfy-shorts { --vsfy-short-min: 120px; }
 .vsfy--size-l .vsfy-shorts { --vsfy-short-min: 200px; }
@@ -507,7 +528,8 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 
 .vsfy .vsfy-item { display: block; width: 100%; border-radius: var(--vsfy-radius); transition: background .2s; }
 .vsfy .vsfy-item:hover { background: var(--vsfy-surface); }
-.vsfy .vsfy-item.is-active { background: var(--vsfy-surface); background: color-mix(in srgb, var(--vsfy-accent) 12%, transparent); }
+.vsfy .vsfy-item.is-active { background: transparent; }
+.vsfy .vsfy-item.is-active .vsfy-item-thumb { outline: 2px solid var(--vsfy-accent); outline-offset: 2px; }
 .vsfy-item-thumb {
 	position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
 	border-radius: max(0px, calc(var(--vsfy-radius) - 4px));
@@ -542,6 +564,10 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	.vsfy-aside { position: relative; align-self: stretch; min-height: 240px; }
 	.vsfy .vsfy-list { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 	.vsfy .vsfy-list .vsfy-item { display: grid; grid-template-columns: 42% minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px; }
+	.vsfy .vsfy-list.is-more-below {
+		-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
+		mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
+	}
 }
 /* Theater mode: only where the list sits beside the player. */
 .vsfy .vsfy-theater {
@@ -568,6 +594,24 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	.vsfy .vsfy-list li { flex: 0 0 clamp(150px, 42%, 220px); scroll-snap-align: start; }
 	.vsfy .vsfy-list .vsfy-item { padding: 6px; }
 	.vsfy-item-text { padding-top: 8px; }
+}
+
+/* "Grid below": the whole list in rows below the player – three across, two on phones. Nothing scrolls sideways. */
+.vsfy.vsfy--list-grid .vsfy-layout { grid-template-columns: minmax(0, 1fr); }
+.vsfy.vsfy--list-grid .vsfy-aside { position: static; min-height: 0; }
+.vsfy.vsfy--list-grid .vsfy-list {
+	position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px;
+	overflow: visible; scroll-snap-type: none; padding: 0;
+}
+.vsfy.vsfy--list-grid .vsfy-list li { flex: none; min-width: 0; }
+.vsfy.vsfy--list-grid .vsfy-list .vsfy-item { display: block; padding: 6px; }
+.vsfy.vsfy--list-grid .vsfy-item-text { padding-top: 8px; }
+@container vsfy (min-width: 560px) {
+	.vsfy.vsfy--list-grid .vsfy-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container vsfy (min-width: 900px) {
+	.vsfy.vsfy--list-grid .vsfy-list { gap: 18px 16px; }
+	.vsfy.vsfy--list-grid .vsfy-item-title { font-size: 14.5px; }
 }
 
 /* What follows a video sits below the player: YouTube allows nothing in front of it. */

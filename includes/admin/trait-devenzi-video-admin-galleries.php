@@ -681,19 +681,21 @@ trait Devenzi_Video_Admin_Galleries {
 						<span class="vsfya-set-ic"><?php self::the_icon( 'list' ); ?></span>
 						<div class="vsfya-setting-body">
 							<div class="vsfya-setting-head">
-								<span class="vsfya-toggle-text"><strong><?php esc_html_e( 'The list', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Beside: next to the player when the gallery is wide enough, below it on phones. Below: the video gets the whole width. Visitors can switch with the theater button.', 'screenroom' ); ?></span></span>
+								<span class="vsfya-toggle-text"><strong><?php esc_html_e( 'The list', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Beside: next to the player when the gallery is wide enough, below it on phones. Below: the video gets the whole width, the list is a row to swipe. Visitors can switch with the theater button. Grid below: all videos in rows of three below the player – good for long playlists.', 'screenroom' ); ?></span></span>
 								<?php
 								self::segmented(
 									$n . '[list]',
 									array(
 										'side'  => __( 'Beside the player', 'screenroom' ),
 										'below' => __( 'Below the player', 'screenroom' ),
+										'grid'  => __( 'Grid below', 'screenroom' ),
 									),
 									$g['list'],
 									__( 'The list', 'screenroom' ),
 									array(
 										'side'  => 'plside',
 										'below' => 'plbelow',
+										'grid'  => 'plgrid',
 									),
 									'shapes'
 								);

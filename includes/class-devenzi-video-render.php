@@ -461,6 +461,10 @@ final class Devenzi_Video_Render {
 		if ( 'playlist' === $layout && 'below' === $g['list'] ) {
 			$classes[] = 'is-theater';
 		}
+		// "Grid below": the whole list in rows below the player, no theater switch.
+		if ( 'playlist' === $layout && 'grid' === $g['list'] ) {
+			$classes[] = 'vsfy--list-grid';
+		}
 
 		$uid  = 'vsfy-' . ( ++self::$instance );
 		$attr = array(
@@ -697,6 +701,13 @@ final class Devenzi_Video_Render {
 				// two rows of small cards (shown only where the card is large, see frontend.css).
 				$body .= '<p class="vsfy-card-desc vsfy-lead-desc">' . self::linkify( $item['desc'] ) . '</p>';
 			}
+			// Behind the large picture: the same picture, blurred, for the edges when the card is stretched to the
+			// height of the two small cards beside it (frontend.css). The picture itself stays uncut.
+			$fill = '';
+			if ( $lead ) {
+				$fill_url = Devenzi_Video_Thumbs::url( $item['id'], 'small', $allow_remote );
+				$fill     = $fill_url ? '<span class="vsfy-lead-fill" aria-hidden="true" style="background-image:url(&quot;' . esc_url( $fill_url ) . '&quot;)"></span>' : '';
+			}
 			$lead = false;
 			/**
 			 * Filters the text below a card (title, date, description), e.g. to add links of the video.
@@ -729,7 +740,7 @@ final class Devenzi_Video_Render {
 				$extra,
 				esc_attr( $item['id'] ),
 				esc_attr( $title ),
-				self::facade( $g, $item, $sizes, $allow_remote ),
+				$fill . self::facade( $g, $item, $sizes, $allow_remote ),
 				$body ? '<div class="vsfy-card-body">' . $body . '</div>' : '',
 				self::start_attr( $item ),
 				$end
@@ -828,7 +839,7 @@ final class Devenzi_Video_Render {
 		 * @param array  $first The video shown first.
 		 */
 		$main .= (string) apply_filters( 'devenzi_video_caption_end', '', $g, $first );
-		$theater = $with_list ? sprintf(
+		$theater = $with_list && 'grid' !== $g['list'] ? sprintf(
 			'<button type="button" class="vsfy-theater" data-vsfy-theater aria-pressed="%2$s" aria-label="%1$s" title="%1$s"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="15" height="10" rx="1.6"/><path d="M6 8.5 4.8 10 6 11.5M14 8.5l1.2 1.5-1.2 1.5"/></svg></button>',
 			esc_attr__( 'Theater mode', 'screenroom' ),
 			'below' === $g['list'] ? 'true' : 'false'
@@ -850,7 +861,7 @@ final class Devenzi_Video_Render {
 				esc_attr( $t ),
 				esc_attr( $m ),
 				0 === $i ? ' aria-current="true"' : '',
-				self::image( $item['id'], '160px', $allow_remote ),
+				self::image( $item['id'], 'grid' === $g['list'] ? '(max-width: 600px) 50vw, 340px' : '160px', $allow_remote ),
 				self::badges( $g, $item ),
 				/* translators: %d: position of the video in the list. */
 				esc_html( $t ? $t : sprintf( __( 'Video %d', 'screenroom' ), $i + 1 ) ),

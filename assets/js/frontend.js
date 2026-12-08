@@ -1720,6 +1720,16 @@
 			} ).observe( column );
 		}
 
+		// Beside the player the list fades out where more videos follow, so the cut does not look broken.
+		function edge() {
+			var down = getComputedStyle( list ).flexDirection === 'column';
+			list.classList.toggle( 'is-more-below', down && list.scrollTop + list.clientHeight < list.scrollHeight - 4 );
+		}
+		if ( list && typeof ResizeObserver === 'function' ) {
+			new ResizeObserver( edge ).observe( list );
+			list.addEventListener( 'scroll', edge, { passive: true } );
+		}
+
 		function onEnd() {
 			if ( ! autonext ) {
 				return;
@@ -1790,6 +1800,11 @@
 		function reveal( el ) {
 			if ( ! list || ! el ) {
 				return;
+			}
+			// A grid with "Show more" (Pro) may hide the next video: open pages until it is there.
+			var more = root.querySelector( '[data-vsfy-more]' );
+			for ( var guard = 0; more && guard < 60 && ! el.offsetParent && ! more.parentNode.hidden; guard++ ) {
+				more.click();
 			}
 			var l = list.getBoundingClientRect();
 			var r = el.getBoundingClientRect();
@@ -1958,6 +1973,10 @@
 				}
 				show( n );
 				play( root, media, onEnd );
+				// In the grid below, a pick far down the page brings the player back into view.
+				if ( root.classList.contains( 'vsfy--list-grid' ) && media.getBoundingClientRect().top < 0 ) {
+					media.scrollIntoView( { block: 'center', behavior: calm() ? 'auto' : 'smooth' } );
+				}
 			} );
 			el.addEventListener( 'keydown', function ( e ) {
 				var dir = ( e.key === 'ArrowDown' || e.key === 'ArrowRight' ) ? 1 : ( e.key === 'ArrowUp' || e.key === 'ArrowLeft' ) ? -1 : 0;
@@ -1966,6 +1985,9 @@
 				}
 				e.preventDefault();
 				var target = items[ ( n + dir + items.length ) % items.length ];
+				if ( ! target.offsetParent ) {
+					reveal( target );
+				}
 				target.focus();
 				reveal( target );
 			} );

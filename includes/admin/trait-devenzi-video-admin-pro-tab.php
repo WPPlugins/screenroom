@@ -198,6 +198,55 @@ trait Devenzi_Video_Admin_Pro_Tab {
 				echo '</div>';
 				break;
 
+			case 'styles':
+				// Three cards, each in a style world of its own.
+				$looks = array(
+					'neon'     => __( 'Neon', 'screenroom' ),
+					'polaroid' => __( 'Polaroid', 'screenroom' ),
+					'film'     => __( 'Film reel', 'screenroom' ),
+				);
+				echo '<div class="vsfya-sc-styles">';
+				$i = 0;
+				foreach ( $looks as $look => $name ) {
+					echo '<div class="vsfya-sc-style is-' . esc_attr( $look ) . '" style="--n:' . (int) $i . '">';
+					self::the_sc_video( $v, $i + 1 );
+					echo '<strong>' . esc_html( self::sc_title( $v, $i + 1 ) ) . '</strong><span class="vsfya-sc-style-name">' . esc_html( $name ) . '</span></div>';
+					++$i;
+				}
+				echo '</div>';
+				break;
+
+			case 'aura':
+				echo '<div class="vsfya-sc-aura"><span class="vsfya-sc-aura-glow"></span>';
+				self::the_sc_video( $v, 0, 'vsfya-sc-aura-video' );
+				echo self::icon( 'cursor' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+				break;
+
+			case 'pages':
+				$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+				$slug = sanitize_title( self::sc_title( $v, 0 ) );
+				echo '<div class="vsfya-sc-browser vsfya-sc-pages"><div class="vsfya-sc-browser-bar"><i></i><i></i><i></i><span class="vsfya-sc-pages-url">' . esc_html( $host . '/videos/' . mb_substr( $slug, 0, 40 ) ) . '</span></div><div class="vsfya-sc-pages-body">';
+				self::the_sc_video( $v, 0, 'vsfya-sc-pages-video' );
+				echo '<div class="vsfya-sc-pages-text"><strong>' . esc_html( self::sc_title( $v, 0 ) ) . '</strong><small>' . esc_html( date_i18n( get_option( 'date_format' ), time() - 3 * DAY_IN_SECONDS ) ) . '</small><p></p><p></p><p></p><p></p></div></div></div>';
+				break;
+
+			case 'moments':
+				echo '<div class="vsfya-sc-moments">';
+				self::the_sc_video( $v, 3, 'vsfya-sc-moments-video' );
+				echo '<div class="vsfya-sc-moments-bar"><i></i><b></b><span>0:42</span></div>';
+				echo '<div class="vsfya-sc-moments-note">' . self::icon( 'sparkle' ) . '<span>' . esc_html__( 'Our tip: 10 % off this week', 'screenroom' ) . '</span><em>' . esc_html__( 'Get the code', 'screenroom' ) . '</em></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG, escaped text.
+				break;
+
+			case 'links':
+				echo '<div class="vsfya-sc-links">';
+				for ( $i = 0; $i < 2; $i++ ) {
+					echo '<div class="vsfya-sc-links-card" style="--n:' . (int) $i . '">';
+					self::the_sc_video( $v, $i + 4 );
+					echo '<strong>' . esc_html( self::sc_title( $v, $i + 4 ) ) . '</strong><span class="vsfya-sc-links-btn">' . esc_html__( 'Read the review', 'screenroom' ) . self::icon( 'arrow' ) . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG, escaped text.
+				}
+				echo self::icon( 'cursor' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+				break;
+
 			case 'tabs':
 				$names = array( __( 'Tutorials', 'screenroom' ), __( 'Reviews', 'screenroom' ), __( 'Behind the scenes', 'screenroom' ) );
 				echo '<div class="vsfya-sc-tabs" data-vsfy-sc-tabs><div class="vsfya-sc-tabs-bar">';

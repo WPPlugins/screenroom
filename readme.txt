@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.4
+Stable tag: 2.10.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,14 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.10.5 =
+* Player with playlist: new choice “Grid below” – all videos in rows of three below the player, two on phones. With Pro, “Show more” works there too.
+* Player with the list beside it: the list fades out at the bottom where more videos follow; the current video is marked with a ring instead of a coloured area. Pro: the call-to-action button sits under the player, level with the title, instead of floating in the middle.
+* Pro: “Only public videos” for galleries that load via the YouTube API – unlisted videos in a playlist wait until they are public on YouTube.
+* Grid: the large first video ends level with the two small ones beside it – its picture stays whole, a blurred copy fills the edges.
+* Shorts wall: when the videos do not fill a row, they sit centered instead of on the left.
+* Pro tab: Style worlds, Aura, Video pages, Moments and Links below each video show a preview too.
 
 = 2.10.4 =
 * Fixed: since 2.10.1, a gallery with videos added by hand on top of a channel or playlist showed more videos than before – “Number of videos” now counts the channel or playlist only. Galleries set up before get a number that shows what they showed before; where the videos added by hand filled every place, the gallery is set to “Own selection” (the channel or playlist stays saved).
@@ -427,6 +435,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.5 =
+The player can show its list as a grid below, and the list beside it looks tidier; a Shorts wall with only a few videos sits centered.
 
 = 2.10.4 =
 Galleries with videos added by hand show the same videos as before 2.10.1 again; the grid has three columns again.

@@ -80,6 +80,7 @@ trait Devenzi_Video_Admin_Ui {
 			'pill'    => '<rect x="2" y="6.5" width="16" height="7" rx="3.5"/>',
 			'roundsq' => '<rect x="2" y="6" width="16" height="8" rx="2"/>',
 			'plbelow' => '<rect x="2.5" y="1" width="15" height="8.5" rx="1.5"/><path d="M2.5 12.5h15M2.5 15.5h9M2.5 18.5h12"/>',
+			'plgrid'  => '<rect x="2.5" y="1" width="15" height="8.5" rx="1.5"/><rect x="2.5" y="12" width="4" height="3" rx=".6"/><rect x="8" y="12" width="4" height="3" rx=".6"/><rect x="13.5" y="12" width="4" height="3" rx=".6"/><rect x="2.5" y="16.5" width="4" height="2.5" rx=".6"/><rect x="8" y="16.5" width="4" height="2.5" rx=".6"/>',
 			'r4x3'    => '<rect x="3" y="4.5" width="14" height="10.5" rx="1.5"/>',
 			'r1x1'    => '<rect x="4" y="4" width="12" height="12" rx="1.5"/>',
 			'r9x16'   => '<rect x="5.5" y="1.5" width="9" height="17" rx="1.5"/>',
