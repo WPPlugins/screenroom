@@ -347,22 +347,71 @@
 		}
 	}() );
 
-	// Review card. Without JavaScript the buttons are admin-post links; here they save over REST and remove
-	// the card in place.
+	// The video window at the top of the overview: it looks, blinks now and then (sometimes twice, never in a beat) and answers
+	// the review buttons in its bubble. Without JavaScript the buttons are admin-post links; here they save over REST.
 	( function () {
-		var card = $( '[data-vsfy-review-card]' );
-		if ( ! card || ! cfg.restUrl ) {
+		var card = $( '[data-vsfy-buddy]' );
+		if ( ! card ) {
 			return;
 		}
+		var face = $( '.vsfya-buddy-face', card );
+		var eyes = $( '.vsfya-buddy-eyes', card );
+		var bubble = $( '.vsfya-buddy-bubble', card );
+		var still = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		var MOUTH = { calm: 'M30 30q6 2 12 0', smile: 'M29.5 30q6.5 4 13 0', big: 'M29 30q7 5 14 0' };
+		function blink() {
+			eyes.classList.add( 'is-shut' );
+			setTimeout( function () {
+				eyes.classList.remove( 'is-shut' );
+			}, 120 );
+		}
+		function next( wait ) {
+			setTimeout( function () {
+				if ( ! card.isConnected ) {
+					return;
+				}
+				blink();
+				if ( Math.random() < 0.25 ) {
+					setTimeout( blink, 260 );
+				}
+				next( 2200 + Math.random() * 4800 );
+			}, wait );
+		}
+		if ( ! still && face ) {
+			next( 900 );
+		}
+		function say( text, mouth ) {
+			bubble.textContent = text;
+			$( '.vsfya-buddy-mouth', card ).setAttribute( 'd', MOUTH[ mouth ] );
+			if ( ! still ) {
+				face.classList.remove( 'is-hop' );
+				bubble.classList.remove( 'is-new' );
+				void face.offsetWidth;
+				face.classList.add( 'is-hop' );
+				bubble.classList.add( 'is-new' );
+			}
+		}
+		if ( ! card.hasAttribute( 'data-vsfy-review-card' ) || ! cfg.restUrl ) {
+			return;
+		}
+		var actions = $( '.vsfya-buddy-actions', card );
 		var rate = $( '[data-vsfy-review="rate"]', card );
 		if ( rate ) {
 			rate.href = rate.getAttribute( 'data-vsfy-review-url' );
 		}
-		function gone() {
-			card.classList.add( 'is-gone' );
+		var answer = {
+			rate: [ i18n.buddyRate, 'big' ],
+			later: [ i18n.buddyLater, 'smile' ],
+			done: [ i18n.buddyDone, 'big' ]
+		};
+		function answered( choice ) {
+			actions.classList.add( 'is-gone' );
+			say( answer[ choice ][ 0 ], answer[ choice ][ 1 ] );
+			// After a while the bubble goes back to what the galleries do.
 			setTimeout( function () {
-				card.remove();
-			}, 200 );
+				bubble.textContent = card.getAttribute( 'data-vsfy-buddy-calm' );
+				$( '.vsfya-buddy-mouth', card ).setAttribute( 'd', MOUTH.calm );
+			}, 6000 );
 		}
 		card.addEventListener( 'click', function ( e ) {
 			var btn = e.target.closest( '[data-vsfy-review]' );
@@ -378,7 +427,7 @@
 				body: 'do=' + encodeURIComponent( choice )
 			} );
 			if ( 'rate' === choice ) {
-				gone(); // the link opens WordPress.org in a new tab itself
+				answered( choice ); // the link opens WordPress.org in a new tab itself
 				return;
 			}
 			e.preventDefault();
@@ -386,7 +435,7 @@
 				if ( ! res.ok ) {
 					throw new Error();
 				}
-				gone();
+				answered( choice );
 			} ).catch( function () {
 				location.href = btn.href; // fall back to the admin-post link
 			} );

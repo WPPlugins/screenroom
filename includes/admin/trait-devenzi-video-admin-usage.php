@@ -50,6 +50,9 @@ trait Devenzi_Video_Admin_Usage {
 		}
 		$slugs = in_array( $post->post_status, self::USAGE_STATUSES, true ) ? self::galleries_in( $post->post_content ) : array();
 		$known = $index[ $post_id ] ?? array();
+		if ( $slugs && 'publish' === $post->post_status ) {
+			self::review_start( $slugs );
+		}
 		if ( $known === $slugs ) {
 			return;
 		}

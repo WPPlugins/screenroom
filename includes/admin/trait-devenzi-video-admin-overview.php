@@ -106,7 +106,13 @@ trait Devenzi_Video_Admin_Overview {
 			$attention[] = array( 'info', __( 'The thumbnails come from YouTube – your own server would be more private.', 'screenroom' ), self::url( 'privacy' ), __( 'Change', 'screenroom' ) );
 		}
 
-		self::welcome( $configured || ! $galleries ? '' : (string) key( $galleries ), (bool) $configured );
+		// Once a gallery is on a published page the three steps are done: the video window takes their place, and asks for
+		// a review up here when it is due instead of at the bottom, where hardly anyone scrolled.
+		if ( self::review_embedded( $usage ) ) {
+			self::buddy( self::review_show( $usage ), $videos, count( $pages ) );
+		} else {
+			self::welcome( $configured || ! $galleries ? '' : (string) key( $galleries ), (bool) $configured );
+		}
 		if ( ! $galleries ) {
 			return;
 		}
@@ -208,8 +214,5 @@ trait Devenzi_Video_Admin_Overview {
 			</section>
 		</div>
 		<?php
-		if ( self::review_show( $usage ) ) {
-			self::review_card();
-		}
 	}
 }

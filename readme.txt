@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.7
+Stable tag: 2.10.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,9 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.10.8 =
+* Once a gallery is live, the overview greets you with a small video window instead of the three first steps; it also asks for a review at the top of the page, a week after the gallery went onto a published page.
 
 = 2.10.7 =
 * Pro: the “Search field” switch of a tabs gallery gives every tab its own search.
@@ -447,6 +450,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.8 =
+Once a gallery is live, the overview shows a small video window in place of the first steps.
 
 = 2.10.7 =
 Pro tabs: search in every tab, order with arrows, one swipeable row on phones; “Show more” can start with 3 videos.
