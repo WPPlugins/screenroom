@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.6
+Stable tag: 2.10.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,12 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.10.7 =
+* Pro: the “Search field” switch of a tabs gallery gives every tab its own search.
+* Pro: tabs can be moved up and down in the studio to change their order.
+* Pro: tabs stay in one row and can be swiped when they do not fit, instead of wrapping into a block on phones. The bar behind them can have a soft background or none.
+* Pro: “Show more” can start with 3 videos.
 
 = 2.10.6 =
 * Studio: the name in the shortcode can be changed under “Add to a page”. Pages, blocks and tabs that use the old name keep working.
@@ -441,6 +447,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.7 =
+Pro tabs: search in every tab, order with arrows, one swipeable row on phones; “Show more” can start with 3 videos.
 
 = 2.10.6 =
 The name in the shortcode can be changed without breaking pages; long playlists show their newest videos.

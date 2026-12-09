@@ -4311,6 +4311,22 @@
 			refreshPreview();
 		} );
 
+		// Tabs gallery: the arrows move a gallery up or down; the order of the boxes is the order of the tabs.
+		form.addEventListener( 'click', function ( e ) {
+			var move = e.target.closest( '[data-vsfy-tab-move]' );
+			if ( ! move ) {
+				return;
+			}
+			var row = move.closest( '.vsfya-tab-row' );
+			var down = '1' === move.getAttribute( 'data-vsfy-tab-move' );
+			var other = down ? row.nextElementSibling : row.previousElementSibling;
+			if ( ! other ) {
+				return;
+			}
+			row.parentNode.insertBefore( row, down ? other.nextElementSibling : other );
+			move.focus();
+			row.querySelector( 'input' ).dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		} );
 		// "Switch to the grid" at the Shorts wall's image format: picks that layout as if clicked.
 		form.addEventListener( 'click', function ( e ) {
 			var go = e.target.closest( '[data-vsfy-use-layout]' );

@@ -318,7 +318,16 @@
 .vsfya-stats-toggle { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 .vsfya-stats-toggle .vsfya-toggle { flex: 1; border-top: 0; }
 @media (max-width: 782px) { .vsfya-stat-tiles { grid-template-columns: 1fr; } }
-.vsfya-tab-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.vsfya-tab-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.vsfya-tab-row:has(input:checked) { flex-basis: 100%; }
+/* One row per gallery: the pill, and arrows to move a chosen one (2.10.7). */
+.vsfya-tab-row { display: flex; align-items: center; gap: 6px; }
+.vsfya-tab-move { display: inline-flex; gap: 2px; }
+.vsfya-tab-move button { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; color: var(--a-muted); }
+.vsfya-tab-move button:hover { background: color-mix(in srgb, var(--a-accent) 10%, transparent); color: var(--a-accent); }
+.vsfya-tab-move button:focus-visible { box-shadow: var(--dz-halo); }
+.vsfya-tab-move svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vsfya-tab-row:not(:has(input:checked)) .vsfya-tab-move { display: none; }
 .vsfya-tab-option { position: relative; cursor: pointer; }
 .vsfya-tab-option input { position: absolute; opacity: 0; }
 .vsfya-tab-option span { display: inline-block; padding: 7px 14px; border: 0; box-shadow: var(--dz-hauch); border-radius: 999px; font-weight: 600; transition: background .15s, border-color .15s, color .15s; }
