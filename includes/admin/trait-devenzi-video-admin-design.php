@@ -324,7 +324,7 @@ trait Devenzi_Video_Admin_Design {
 					}
 					?>
 					<?php self::look_group( __( 'Card', 'screenroom' ), $studio ); ?>
-					<div class="vsfya-row" data-vsfy-ratio-row<?php echo $not_in( 'playlist|shorts|list|single' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
+					<div class="vsfya-row" data-vsfy-ratio-row<?php echo $not_in( 'playlist|shorts|list|single|bento|spotlight|stories' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
 						<span class="vsfya-row-label"><?php self::the_icon( 'image' ); ?><?php esc_html_e( 'Image format', 'screenroom' ); ?> <?php self::help( __( 'For slider and grid. Portrait 9:16 suits Shorts perfectly – the thumbnails are cropped automatically.', 'screenroom' ) ); ?></span>
 						<?php
 						self::segmented(
@@ -347,6 +347,14 @@ trait Devenzi_Video_Admin_Design {
 						);
 						?>
 					</div>
+					<?php if ( $layout ) : ?>
+						<?php /* The Shorts wall has no image format to choose: say where 16:9 is instead of leaving people searching. */ ?>
+						<div class="vsfya-row vsfya-ratio-hint" data-vsfy-show-if="<?php echo esc_attr( $layout . '=shorts' ); ?>">
+							<span class="vsfya-row-label"><?php self::the_icon( 'image' ); ?><?php esc_html_e( 'Image format', 'screenroom' ); ?></span>
+							<p class="vsfya-hint"><?php esc_html_e( 'The Shorts wall is always portrait (9:16). For 16:9, pick the grid or the slider.', 'screenroom' ); ?></p>
+							<button type="button" class="vsfya-btn vsfya-btn--sm" data-vsfy-use-layout="grid"><?php self::the_icon( 'grid' ); ?><?php esc_html_e( 'Switch to the grid', 'screenroom' ); ?></button>
+						</div>
+					<?php endif; ?>
 					<div class="vsfya-row"<?php echo $not_in( 'playlist|grid|list|single' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
 						<span class="vsfya-row-label"><?php self::the_icon( 'grid' ); ?><?php esc_html_e( 'Card size', 'screenroom' ); ?> <?php self::help( __( 'How large the videos are. Smaller cards show more videos side by side.', 'screenroom' ) ); ?></span>
 						<?php

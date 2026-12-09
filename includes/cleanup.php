@@ -69,6 +69,7 @@ function devenzi_video_cleanup() {
 		'devenzi_video_last_refresh',
 		'devenzi_video_retry',
 		'devenzi_video_general',
+		'devenzi_video_gallery_aliases',
 		'devenzi_video_library',
 		'devenzi_video_hidden',
 		'devenzi_video_review',

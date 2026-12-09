@@ -44,7 +44,7 @@ trait Devenzi_Video_Admin_Studio {
 			return;
 		}
 		$page = sanitize_key( wp_unslash( $_GET['page'] ) );
-		$slug = isset( $_GET['gallery'] ) ? sanitize_key( wp_unslash( $_GET['gallery'] ) ) : null;
+		$slug = isset( $_GET['gallery'] ) ? Devenzi_Video_Settings::resolve( sanitize_key( wp_unslash( $_GET['gallery'] ) ) ) : null;
 		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 		// Set when opened as an overlay from the block editor.
 		$embed = ! empty( $_GET['embed'] );

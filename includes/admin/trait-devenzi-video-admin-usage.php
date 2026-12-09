@@ -26,6 +26,8 @@ trait Devenzi_Video_Admin_Usage {
 		foreach ( $index as $post_id => $slugs ) {
 			$title = get_the_title( $post_id );
 			foreach ( $slugs as $slug ) {
+				// Pages with an old shortcode name show the gallery it has now.
+				$slug             = Devenzi_Video_Settings::resolve( $slug );
 				$usage[ $slug ][] = array(
 					'id'    => (int) $post_id,
 					'title' => $title ? $title : __( '(no title)', 'screenroom' ),

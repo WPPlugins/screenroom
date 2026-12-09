@@ -1478,17 +1478,18 @@
 	var done = document.querySelector( '[data-vsfs-done]' );
 	if ( data.embed && done && window.parent !== window ) {
 		var closing = false;
-		var tell = function ( action ) {
+		var tell = function ( action, renamed ) {
 			var name = form.querySelector( '[name="' + N + '[name]"]' );
 			window.parent.postMessage( {
 				type: 'devenzi-video-studio',
 				action: action,
 				slug: form.getAttribute( 'data-slug' ) || '',
-				name: name ? name.value : ''
+				name: name ? name.value : '',
+				renamed: renamed || ''
 			}, window.location.origin );
 		};
 		form.addEventListener( 'vsfy-saved', function ( e ) {
-			tell( 'saved' );
+			tell( 'saved', e.detail && e.detail.renamed );
 			// Changes made while that save ran are saved next; close only once nothing is left.
 			if ( closing && ! ( e.detail && e.detail.dirty ) ) {
 				tell( 'close' );

@@ -47,6 +47,15 @@ trait Devenzi_Video_Admin_Actions {
 		);
 		register_rest_route(
 			'devenzi-video/v1',
+			'/galleries/(?P<slug>[a-z0-9_-]+)/rename',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'rest_rename_gallery' ),
+				'permission_callback' => $can,
+			)
+		);
+		register_rest_route(
+			'devenzi-video/v1',
 			'/galleries/(?P<slug>[a-z0-9_-]+)/restore',
 			array(
 				'methods'             => 'POST',
@@ -289,7 +298,9 @@ trait Devenzi_Video_Admin_Actions {
 	 */
 	private static function store_gallery( $slug, array $raw ) {
 		$old = $slug ? Devenzi_Video_Settings::gallery( $slug ) : null;
-		$g   = Devenzi_Video_Settings::sanitize_gallery( $raw, $old ? $old : Devenzi_Video_Settings::new_gallery() );
+		// Saved under an old shortcode name (a studio open since before a rename): it is this gallery.
+		$slug = $old ? $old['slug'] : $slug;
+		$g    = Devenzi_Video_Settings::sanitize_gallery( $raw, $old ? $old : Devenzi_Video_Settings::new_gallery() );
 
 		if ( '' === $g['name'] ) {
 			$g['name'] = __( 'Untitled gallery', 'screenroom' );
@@ -488,13 +499,36 @@ trait Devenzi_Video_Admin_Actions {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function rest_delete_gallery( WP_REST_Request $request ) {
-		$slug = sanitize_key( (string) $request['slug'] );
+		$slug = Devenzi_Video_Settings::resolve( sanitize_key( (string) $request['slug'] ) );
 		if ( ! $slug || ! Devenzi_Video_Settings::trash_gallery( $slug ) ) {
 			return new WP_Error( 'devenzi_video_gallery', __( 'This gallery does not exist.', 'screenroom' ), array( 'status' => 404 ) );
 		}
 		Devenzi_Video_Purge::galleries( array( $slug ) );
 		Devenzi_Video_Plugin::refresh_soon();
 		return rest_ensure_response( array( 'deleted' => $slug ) );
+	}
+
+	/**
+	 * REST: new shortcode name. Pages with the old one keep working.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function rest_rename_gallery( WP_REST_Request $request ) {
+		$old = Devenzi_Video_Settings::resolve( sanitize_key( (string) $request['slug'] ) );
+		$now = Devenzi_Video_Settings::rename_gallery( $old, (string) $request->get_param( 'to' ) );
+		if ( is_wp_error( $now ) ) {
+			return $now;
+		}
+		Devenzi_Video_Purge::galleries( array( $old, $now ) );
+		return rest_ensure_response(
+			array(
+				'slug'      => $now,
+				'shortcode' => self::shortcode( $now ),
+				'url'       => self::studio_url( $now ),
+				'rev'       => (string) ( Devenzi_Video_Settings::gallery( $now )['rev'] ?? '' ),
+			)
+		);
 	}
 
 	/**

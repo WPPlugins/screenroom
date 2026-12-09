@@ -17,7 +17,7 @@ trait Devenzi_Video_Admin_Galleries {
 	 */
 	private static function tab_galleries() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation parameter.
-		$edit = isset( $_GET['gallery'] ) ? sanitize_key( wp_unslash( $_GET['gallery'] ) ) : null;
+		$edit = isset( $_GET['gallery'] ) ? Devenzi_Video_Settings::resolve( sanitize_key( wp_unslash( $_GET['gallery'] ) ) ) : null;
 
 		// Fallback for old edit links; studio_route() normally redirects them.
 		if ( null !== $edit ) {
@@ -981,6 +981,15 @@ trait Devenzi_Video_Admin_Galleries {
 									<strong><?php esc_html_e( 'Shortcode – for page builders', 'screenroom' ); ?></strong>
 									<code class="vsfya-code-line"><?php echo esc_html( self::shortcode( $slug ) ); ?></code>
 									<span><?php echo esc_html( __( 'Paste it where the gallery should appear: a “Shortcode” block, Elementor’s “Shortcode” widget or any other page builder.', 'screenroom' ) ); ?></span>
+									<button type="button" class="vsfya-btn vsfya-btn--ghost vsfya-btn--sm vsfya-rename-open" data-vsfy-rename-open><?php self::the_icon( 'edit' ); ?><?php esc_html_e( 'Change the name in the shortcode', 'screenroom' ); ?></button>
+									<span class="vsfya-rename" data-vsfy-rename hidden>
+										<label class="screen-reader-text" for="vsfy-rename-input"><?php esc_html_e( 'Name in the shortcode', 'screenroom' ); ?></label>
+										<?php /* No name attribute: the gallery's own saving leaves it alone, only "Save" renames. */ ?>
+										<input id="vsfy-rename-input" class="vsfya-input" type="text" value="<?php echo esc_attr( $slug ); ?>" maxlength="60" spellcheck="false" autocomplete="off" data-vsfy-rename-input>
+										<button type="button" class="vsfya-btn vsfya-btn--primary vsfya-btn--sm" data-vsfy-rename-save><?php esc_html_e( 'Save', 'screenroom' ); ?></button>
+										<button type="button" class="vsfya-btn vsfya-btn--ghost vsfya-btn--sm" data-vsfy-rename-cancel><?php esc_html_e( 'Cancel', 'screenroom' ); ?></button>
+										<small><?php esc_html_e( 'Letters, numbers and dashes. Pages that already use the old name keep working.', 'screenroom' ); ?></small>
+									</span>
 								</div>
 								<?php self::copy_button( self::shortcode( $slug ), __( 'Copy', 'screenroom' ) ); ?>
 							</div>

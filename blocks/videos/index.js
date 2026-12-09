@@ -18,6 +18,11 @@
 
 	// Set by PHP.
 	var data = window.devenziVideoBlockData || { galleries: [], adminUrl: '', studio: '' };
+	// Old shortcode names of renamed galleries: [ old => current ].
+	var aliases = data.aliases || {};
+	function current( slug ) {
+		return Object.prototype.hasOwnProperty.call( aliases, slug ) ? aliases[ slug ] : slug;
+	}
 
 	// Full-screen iframe over the editor; the studio posts "saved" and "close" back.
 	function openStudio( slug, onMessage ) {
@@ -49,6 +54,13 @@
 		if ( ! msg.slug ) {
 			return;
 		}
+		// Renamed in the studio: the old name leaves the list and leads to the new one.
+		if ( msg.renamed && msg.renamed !== msg.slug ) {
+			data.galleries = data.galleries.filter( function ( g ) {
+				return g.slug !== msg.renamed;
+			} );
+			aliases[ msg.renamed ] = msg.slug;
+		}
 		var known = data.galleries.filter( function ( g ) {
 			return g.slug === msg.slug;
 		} )[ 0 ];
@@ -76,7 +88,7 @@
 	}
 	function blockAttributes( named ) {
 		named = named || {};
-		var slug = named.gallery || 'default';
+		var slug = current( named.gallery || 'default' );
 		var known = data.galleries.some( function ( g ) {
 			return g.slug === slug;
 		} );
@@ -157,12 +169,14 @@
 			var galleryOptions = data.galleries.map( function ( g ) {
 				return { label: g.name, value: g.slug };
 			} );
-			// A missing or deleted gallery falls back to the first one.
+			// A renamed gallery: the block takes its new name. A missing or deleted one falls back to the first.
 			var known = galleryOptions.some( function ( o ) {
 				return o.value === a.gallery;
 			} );
 			wp.element.useEffect( function () {
-				if ( ! known && galleryOptions.length ) {
+				if ( ! known && current( a.gallery ) !== a.gallery ) {
+					props.setAttributes( { gallery: current( a.gallery ) } );
+				} else if ( ! known && galleryOptions.length ) {
 					props.setAttributes( { gallery: galleryOptions[ 0 ].value } );
 				}
 			}, [ known ] );

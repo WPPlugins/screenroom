@@ -342,6 +342,14 @@
 .vsfya-embed-opt span { color: var(--a-muted); font-size: 12px; }
 .vsfya-embed-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; background: #fff; border: 0; box-shadow: var(--dz-hauch); color: var(--a-accent); }
 .vsfy-admin .vsfya-code-line { display: block; margin-top: 4px; padding: 6px 8px; background: #fff; border: 0; box-shadow: var(--dz-hauch); border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Changing the name in the shortcode: a line of its own under the code; the old name keeps working. */
+.vsfy-admin .vsfya-rename-open { margin: 6px 0 0 -10px; }
+.vsfy-admin .vsfya-rename-open svg { width: 14px; height: 14px; }
+.vsfy-admin .vsfya-rename-open[hidden] { display: none; }
+.vsfya-rename { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.vsfya-rename[hidden] { display: none; }
+.vsfy-admin .vsfya-rename .vsfya-input { flex: 1 1 160px; min-width: 0; min-height: 30px; padding: 4px 8px; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.vsfya-rename small { flex-basis: 100%; color: var(--a-muted); font-size: 12px; }
 .vsfya-uses { margin: 0; padding: 0; list-style: none; }
 .vsfya-uses li { margin: 0 0 6px; }
 

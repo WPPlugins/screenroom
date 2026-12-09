@@ -16,6 +16,7 @@ final class Devenzi_Video_Settings {
 	const OPT_APPEARANCE = 'devenzi_video_appearance';
 	const OPT_PRIVACY    = 'devenzi_video_privacy';
 	const OPT_GENERAL    = 'devenzi_video_general'; // Refresh interval, new-gallery defaults, access, uninstall.
+	const OPT_ALIASES    = 'devenzi_video_gallery_aliases'; // [ old shortcode name => new one ]: renamed galleries.
 	const REFRESH        = array( 'hourly', 'twicedaily', 'daily' );
 
 	const SOURCES    = array( 'channel', 'playlist', 'manual' );
@@ -167,8 +168,96 @@ final class Devenzi_Video_Settings {
 	 * @return array|null
 	 */
 	public static function gallery( $slug ) {
-		$all = self::galleries();
+		$all  = self::galleries();
+		$slug = self::resolve( (string) $slug, $all );
 		return isset( $all[ $slug ] ) ? $all[ $slug ] : null;
+	}
+
+	/**
+	 * The gallery a shortcode name stands for now: a renamed gallery still answers to its old names, so pages that
+	 * use them keep working.
+	 *
+	 * @param string     $slug Shortcode name.
+	 * @param array|null $all  Galleries, if already loaded.
+	 * @return string
+	 */
+	public static function resolve( $slug, $all = null ) {
+		$all     = null === $all ? get_option( self::OPT_GALLERIES, array() ) : $all;
+		$aliases = (array) get_option( self::OPT_ALIASES, array() );
+		$hops    = 0;
+		while ( ! isset( $all[ $slug ] ) && isset( $aliases[ $slug ] ) && $hops < 10 ) {
+			$slug = (string) $aliases[ $slug ];
+			++$hops;
+		}
+		return $slug;
+	}
+
+	/**
+	 * Old shortcode names that still lead to a gallery: [ old => current ].
+	 *
+	 * @return array
+	 */
+	public static function aliases() {
+		$all = get_option( self::OPT_GALLERIES, array() );
+		$out = array();
+		foreach ( array_keys( (array) get_option( self::OPT_ALIASES, array() ) ) as $old ) {
+			$now = self::resolve( (string) $old, $all );
+			if ( $now !== $old && isset( $all[ $now ] ) ) {
+				$out[ $old ] = $now;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Gives a gallery a new shortcode name. The old one keeps working, and everything that points to the gallery by
+	 * name (tabs, statistics, imported shortcodes) follows through the "devenzi_video_gallery_renamed" action.
+	 *
+	 * @param string $slug Current name (or an old one).
+	 * @param string $want New name.
+	 * @return string|WP_Error The new name.
+	 */
+	public static function rename_gallery( $slug, $want ) {
+		$all  = get_option( self::OPT_GALLERIES, array() );
+		$slug = self::resolve( (string) $slug, $all );
+		if ( ! isset( $all[ $slug ] ) ) {
+			return new WP_Error( 'devenzi_video_gallery', __( 'This gallery does not exist.', 'screenroom' ), array( 'status' => 404 ) );
+		}
+		$want = self::clean_slug( sanitize_title( (string) $want ) );
+		if ( '' === $want ) {
+			return new WP_Error( 'devenzi_video_rename', __( 'Use letters, numbers and dashes.', 'screenroom' ), array( 'status' => 400 ) );
+		}
+		if ( $want === $slug ) {
+			return $slug;
+		}
+		$aliases = (array) get_option( self::OPT_ALIASES, array() );
+		// Taken: another gallery has this name, or still answers to it. Its own old names are free to take back.
+		if ( isset( $all[ $want ] ) || ( isset( $aliases[ $want ] ) && self::resolve( $want, $all ) !== $slug && isset( $all[ self::resolve( $want, $all ) ] ) ) ) {
+			return new WP_Error( 'devenzi_video_rename', __( 'Another gallery already uses this name.', 'screenroom' ), array( 'status' => 409 ) );
+		}
+		// Same place in the list, new key.
+		$moved = array();
+		foreach ( $all as $key => $g ) {
+			$moved[ $key === $slug ? $want : $key ] = $g;
+		}
+		update_option( self::OPT_GALLERIES, $moved, true );
+		unset( $aliases[ $want ] );
+		foreach ( $aliases as $old => $to ) {
+			if ( $to === $slug ) {
+				$aliases[ $old ] = $want;
+			}
+		}
+		$aliases[ $slug ] = $want;
+		update_option( self::OPT_ALIASES, $aliases, false );
+
+		/**
+		 * A gallery got a new shortcode name.
+		 *
+		 * @param string $slug Old name.
+		 * @param string $want New name.
+		 */
+		do_action( 'devenzi_video_gallery_renamed', $slug, $want );
+		return $want;
 	}
 
 	/**
@@ -258,6 +347,7 @@ final class Devenzi_Video_Settings {
 		if ( ! $g ) {
 			return false;
 		}
+		$slug = $g['slug'];
 		$trash          = self::trashed();
 		$trash[ $slug ] = array(
 			'gallery' => $g,
@@ -299,6 +389,16 @@ final class Devenzi_Video_Settings {
 	}
 
 	/**
+	 * A shortcode name as the routes and shortcodes accept it: lower-case letters, digits, "-" and "_".
+	 *
+	 * @param string $s Text.
+	 * @return string
+	 */
+	public static function clean_slug( $s ) {
+		return trim( (string) preg_replace( '/-+/', '-', sanitize_key( preg_replace( '/%[0-9a-f]{2}/i', '', (string) $s ) ) ), '-' );
+	}
+
+	/**
 	 * Builds a unique slug from a name.
 	 *
 	 * @param string $name Gallery name.
@@ -307,12 +407,13 @@ final class Devenzi_Video_Settings {
 	public static function unique_slug( $name ) {
 		// Only what the routes and shortcodes accept: sanitize_title() keeps "%ab" and encodes non-Latin letters
 		// as "%e4…", which no route matches.
-		$base = trim( (string) preg_replace( '/-+/', '-', sanitize_key( preg_replace( '/%[0-9a-f]{2}/i', '', sanitize_title( $name ) ) ) ), '-' );
+		$base = self::clean_slug( sanitize_title( $name ) );
 		$base = '' !== $base ? $base : 'gallery';
 		$all  = self::galleries();
 		$slug = $base;
 		$i    = 2;
-		while ( isset( $all[ $slug ] ) ) {
+		// Old names of renamed galleries stay with them.
+		while ( isset( $all[ $slug ] ) || isset( $all[ self::resolve( $slug, $all ) ] ) ) {
 			$slug = $base . '-' . $i;
 			++$i;
 		}

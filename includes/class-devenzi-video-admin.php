@@ -232,6 +232,7 @@ final class Devenzi_Video_Admin {
 					'deleted'       => __( 'Gallery deleted.', 'screenroom' ),
 					'undo'          => __( 'Undo', 'screenroom' ),
 					'saveError'     => __( 'Could not save. Please try again.', 'screenroom' ),
+					'renamed'       => __( 'New name saved. Pages with the old one keep working.', 'screenroom' ),
 					'stateSaved'    => __( 'All changes saved', 'screenroom' ),
 					'stateDirty'    => __( 'Unsaved changes', 'screenroom' ),
 					'stateSaving'   => __( 'Saving…', 'screenroom' ),
@@ -366,6 +367,7 @@ final class Devenzi_Video_Admin {
 			'window.devenziVideoBlockData = ' . wp_json_encode(
 				array(
 					'galleries' => $galleries,
+					'aliases'   => (object) Devenzi_Video_Settings::aliases(),
 					'adminUrl'  => current_user_can( self::cap() ) ? self::url() : '',
 					'studio'    => current_user_can( self::cap() ) ? add_query_arg( 'page', self::STUDIO, admin_url( 'admin.php' ) ) : '',
 				)

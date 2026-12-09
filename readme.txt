@@ -4,7 +4,7 @@ Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.5
+Stable tag: 2.10.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,12 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.10.6 =
+* Studio: the name in the shortcode can be changed under “Add to a page”. Pages, blocks and tabs that use the old name keep working.
+* Pro: a playlist with more than 200 videos shows its 200 newest additions instead of the first 200 – good for playlists that keep growing. Shorter playlists stay as they are.
+* Studio: the Shorts wall says at “Image format” that it is always portrait, with a button to switch to the grid for 16:9. Layouts with a fixed format (Bento, Spotlight, Stories) no longer show a format switch that does nothing.
+* Feedback: sending without an e-mail address asks once whether you would like an answer.
 
 = 2.10.5 =
 * Player with playlist: new choice “Grid below” – all videos in rows of three below the player, two on phones. With Pro, “Show more” works there too.
@@ -435,6 +441,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.6 =
+The name in the shortcode can be changed without breaking pages; long playlists show their newest videos.
 
 = 2.10.5 =
 The player can show its list as a grid below, and the list beside it looks tidier; a Shorts wall with only a few videos sits centered.

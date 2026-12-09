@@ -2820,6 +2820,83 @@
 				}
 			} ).catch( function () {} );
 		}
+		// "Change the name in the shortcode": its own request, apart from saving the gallery. The page then goes on
+		// under the new name; the old one keeps working on the site.
+		form.addEventListener( 'click', function ( e ) {
+			var open = e.target.closest( '[data-vsfy-rename-open]' );
+			var save = e.target.closest( '[data-vsfy-rename-save]' );
+			var cancel = e.target.closest( '[data-vsfy-rename-cancel]' );
+			if ( ! open && ! save && ! cancel ) {
+				return;
+			}
+			var box = $( '[data-vsfy-rename]', form );
+			var opener = $( '[data-vsfy-rename-open]', form );
+			var input = $( '[data-vsfy-rename-input]', form );
+			if ( ! box || ! input ) {
+				return;
+			}
+			if ( open || cancel ) {
+				box.hidden = !! cancel;
+				opener.hidden = ! cancel;
+				input.value = form.getAttribute( 'data-slug' ) || '';
+				( cancel ? opener : input ).focus();
+				if ( open ) {
+					input.select();
+				}
+				return;
+			}
+			renameGallery( input, save );
+		} );
+		// Typing the new name is no change to the gallery: it must not start its saving.
+		[ 'input', 'change' ].forEach( function ( type ) {
+			form.addEventListener( type, function ( e ) {
+				if ( e.target.matches && e.target.matches( '[data-vsfy-rename-input]' ) ) {
+					e.stopImmediatePropagation();
+				}
+			}, true );
+		} );
+		form.addEventListener( 'keydown', function ( e ) {
+			if ( 'Enter' === e.key && e.target.matches( '[data-vsfy-rename-input]' ) ) {
+				e.preventDefault();
+				renameGallery( e.target, $( '[data-vsfy-rename-save]', form ) );
+			} else if ( 'Escape' === e.key && e.target.matches( '[data-vsfy-rename-input]' ) ) {
+				e.preventDefault();
+				$( '[data-vsfy-rename-cancel]', form ).click();
+			}
+		} );
+		function renameGallery( input, button ) {
+			var slug = form.getAttribute( 'data-slug' );
+			var want = input.value.trim();
+			if ( ! slug || ! cfg.restUrl || button.disabled ) {
+				return;
+			}
+			if ( want === slug ) {
+				$( '[data-vsfy-rename-cancel]', form ).click();
+				return;
+			}
+			button.disabled = true;
+			restFetch( cfg.restUrl + 'galleries/' + slug + '/rename', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: new URLSearchParams( { to: want } ).toString()
+			} ).then( function ( r ) {
+				return r.json().then( function ( data ) {
+					if ( ! r.ok ) {
+						throw new Error( ( data && data.message ) || i18n.saveError );
+					}
+					return data;
+				} );
+			} ).then( function ( res ) {
+				adopt( res );
+				toast( i18n.renamed );
+				// The block that opened the studio takes the new name.
+				form.dispatchEvent( new CustomEvent( 'vsfy-saved', { detail: { slug: res.slug, dirty: dirty, renamed: slug } } ) );
+			} ).catch( function ( err ) {
+				button.disabled = false;
+				toast( err.message, null, true );
+				input.focus();
+			} );
+		}
 		// Back from the editor (another tab, or the browser's "Back" out of its cache): the page that was just
 		// made or published shows under "Used on" right away, with its "View" link.
 		var embedSeen = 0;
@@ -4234,6 +4311,15 @@
 			refreshPreview();
 		} );
 
+		// "Switch to the grid" at the Shorts wall's image format: picks that layout as if clicked.
+		form.addEventListener( 'click', function ( e ) {
+			var go = e.target.closest( '[data-vsfy-use-layout]' );
+			var radio = go ? $( 'input[name$="[layout]"][value="' + go.getAttribute( 'data-vsfy-use-layout' ) + '"]', form ) : null;
+			if ( radio ) {
+				radio.checked = true;
+				radio.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}
+		} );
 		// Player, single video and list always show 16:9, the Shorts wall 9:16: say so at the image format.
 		var ratioNote = $( '[data-vsfy-ratio-note]', form );
 		var syncRatio = function () {

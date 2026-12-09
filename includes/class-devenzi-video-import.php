@@ -71,7 +71,8 @@ final class Devenzi_Video_Import {
 		$map = isset( $map[ $key ] ) ? (array) $map[ $key ] : array();
 		foreach ( $items as $i => $item ) {
 			$slug                = isset( $map[ $item['id'] ] ) && self::MARK !== $item['id'] ? (string) $map[ $item['id'] ] : '';
-			$items[ $i ]['slug'] = $slug && Devenzi_Video_Settings::gallery( $slug ) ? $slug : '';
+			$now                 = $slug ? Devenzi_Video_Settings::gallery( $slug ) : null;
+			$items[ $i ]['slug'] = $now ? $now['slug'] : '';
 		}
 		return $items;
 	}

@@ -78,10 +78,26 @@
 			}
 		} );
 		box.querySelector( '.dvf-x' ).addEventListener( 'click', close );
+		var mail = box.querySelector( '.dvf-mail' );
+		var asked = false;
 		box.querySelector( '.dvf-send' ).addEventListener( 'click', function ( e ) {
 			var btn = e.currentTarget;
 			if ( '' === text.value.trim() ) {
 				text.focus();
+				return;
+			}
+			// Without an address there is no way to answer: say so once, then sending goes ahead.
+			if ( '' === mail.value.trim() && ! asked ) {
+				asked = true;
+				var ask = document.createElement( 'p' );
+				ask.className = 'dvf-ask';
+				ask.textContent = __( 'Without your e-mail we cannot answer you. Add it above, or send it anyway.', 'screenroom' );
+				mail.after( ask );
+				btn.textContent = __( 'Send without e-mail', 'screenroom' );
+				mail.focus();
+				mail.addEventListener( 'input', function () {
+					btn.textContent = '' === mail.value.trim() ? __( 'Send without e-mail', 'screenroom' ) : __( 'Send', 'screenroom' );
+				} );
 				return;
 			}
 			btn.disabled = true;
