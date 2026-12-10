@@ -297,13 +297,16 @@ final class Devenzi_Video_Import {
 		$prefs = get_option( 'youtubeprefs_alloptions', array() );
 		$count = is_array( $prefs ) && ! empty( $prefs['gallery_pagesize'] ) ? (int) $prefs['gallery_pagesize'] : 15;
 		$items = array();
+		$start = microtime( true );
 		foreach ( (array) $found['lists'] as $list => $uses ) {
 			$list    = (string) $list;
 			$channel = 0 === strpos( $list, 'UU' ); // The uploads of a channel are the list "UU…" of the channel "UC…".
+			$title   = self::list_title( $channel ? Devenzi_Video_Feed::key( 'channel', 'UC' . substr( $list, 2 ), 'videos' ) : Devenzi_Video_Feed::key( 'playlist', $list ), $start );
 			$items[] = array(
 				'id'        => $list,
 				/* translators: %s: ID of a channel or playlist. */
-				'name'      => sprintf( $channel ? __( 'Channel %s', 'screenroom' ) : __( 'Playlist %s', 'screenroom' ), $channel ? 'UC' . substr( $list, 2 ) : $list ),
+				'name'      => '' !== $title ? $title : sprintf( $channel ? __( 'Channel %s', 'screenroom' ) : __( 'Playlist %s', 'screenroom' ), $channel ? 'UC' . substr( $list, 2 ) : $list ),
+				'named'     => '' !== $title,
 				'source'    => $channel ? 'channel' : 'playlist',
 				'value'     => $channel ? 'UC' . substr( $list, 2 ) : $list,
 				'content'   => '',
@@ -316,10 +319,36 @@ final class Devenzi_Video_Import {
 				'uses'      => (int) $uses,
 			);
 		}
+		$items = self::with_slugs( 'embedplus', $items );
+		// Once imported, a line carries the name of its gallery, as the studio shows it.
+		foreach ( $items as $i => $item ) {
+			$g = '' !== $item['slug'] ? Devenzi_Video_Settings::gallery( $item['slug'] ) : null;
+			if ( $g && '' !== (string) $g['name'] ) {
+				$items[ $i ]['name'] = (string) $g['name'];
+			}
+		}
 		return array(
-			'items'   => self::with_slugs( 'embedplus', $items ),
+			'items'   => $items,
 			'singles' => (int) $found['singles'],
 		);
+	}
+
+	/**
+	 * Name of a channel or playlist that Embed Plus shows, from its YouTube feed: the cached one, or fetched now while
+	 * the time for the whole list lasts (a few seconds; the rest keeps its ID until the next look). A feed that failed
+	 * once is not asked again here: the import itself tries once more.
+	 *
+	 * @param string $feed  Feed key.
+	 * @param float  $start When the list began.
+	 * @return string '' if unknown.
+	 */
+	private static function list_title( $feed, $start ) {
+		$title = (string) Devenzi_Video_Feed::title( $feed );
+		if ( '' === $title && ! isset( Devenzi_Video_Feed::status()[ $feed ] ) && microtime( true ) - $start < 6 ) {
+			Devenzi_Video_Feed::refresh( $feed );
+			$title = (string) Devenzi_Video_Feed::title( $feed );
+		}
+		return $title;
 	}
 
 	/**

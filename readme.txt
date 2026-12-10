@@ -1,10 +1,10 @@
-=== Screenroom – YouTube Video Gallery & Slider ===
+=== Screenroom – YouTube Gallery & Video Slider for Channels, Playlists & Shorts ===
 Contributors: devenzi
 Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.8
+Stable tag: 2.10.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,10 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 
 == Changelog ==
+
+= 2.10.9 =
+* The plugin is now called “Screenroom – YouTube Gallery & Video Slider for Channels, Playlists & Shorts”. Nothing else changes.
+* Moving in from Embed Plus for YouTube: its channels and playlists are listed by their names from YouTube instead of their IDs, and once imported by the name of their gallery.
 
 = 2.10.8 =
 * Once a gallery is live, the overview greets you with a small video window instead of the three first steps; it also asks for a review at the top of the page, a week after the gallery went onto a published page.
@@ -450,6 +454,9 @@ This release is about not losing work.
 * If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
 
 == Upgrade Notice ==
+
+= 2.10.9 =
+New plugin name; channels and playlists from Embed Plus for YouTube are listed by their names.
 
 = 2.10.8 =
 Once a gallery is live, the overview shows a small video window in place of the first steps.
