@@ -855,7 +855,7 @@ final class Devenzi_Video_Render {
 			$t     = self::clean_title( $item['title'] );
 			$m     = self::meta( $g, $item );
 			$list .= sprintf(
-				'<li><button type="button" class="vsfy-item%1$s" data-vsfy-item data-video="%2$s" data-title="%3$s" data-date="%4$s"%10$s%5$s><span class="vsfy-item-thumb">%6$s%7$s</span><span class="vsfy-item-text"><span class="vsfy-item-title">%8$s</span>%9$s<span class="vsfy-eq" aria-hidden="true"><i></i><i></i><i></i></span></span></button></li>',
+				'<li><button type="button" class="vsfy-item%1$s" data-vsfy-item data-video="%2$s" data-title="%3$s" data-date="%4$s"%10$s%5$s><span class="vsfy-item-thumb">%6$s%7$s</span><span class="vsfy-item-text"><span class="vsfy-item-title">%8$s</span>%9$s<span class="vsfy-eq" aria-hidden="true"><i></i><i></i><i></i></span></span></button>%11$s</li>',
 				0 === $i ? ' is-active' : '',
 				esc_attr( $item['id'] ),
 				esc_attr( $t ),
@@ -866,7 +866,15 @@ final class Devenzi_Video_Render {
 				/* translators: %d: position of the video in the list. */
 				esc_html( $t ? $t : sprintf( __( 'Video %d', 'screenroom' ), $i + 1 ) ),
 				$m ? '<span class="vsfy-item-date">' . esc_html( $m ) . '</span>' : '',
-				( ! empty( $g['show_desc'] ) && ! empty( $item['desc'] ) ? ' data-desc="' . esc_attr( $item['desc'] ) . '"' : '' ) . self::start_attr( $item )
+				( ! empty( $g['show_desc'] ) && ! empty( $item['desc'] ) ? ' data-desc="' . esc_attr( $item['desc'] ) . '"' : '' ) . self::start_attr( $item ),
+				/**
+				 * Extra markup after an entry of the list beside the player (outside its button), e.g. a link.
+				 *
+				 * @param string $extra Markup.
+				 * @param array  $g     Gallery.
+				 * @param array  $item  Video.
+				 */
+				(string) apply_filters( 'devenzi_video_list_item_end', '', $g, $item )
 			);
 		}
 		for ( $i = 0; $i < self::$ghosts; $i++ ) {

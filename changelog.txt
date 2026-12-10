@@ -1,0 +1,148 @@
+Screenroom – changes of version 2.9.2 and before.
+The newer versions are listed in readme.txt.
+
+= 2.9.2 =
+* When you deactivate Screenroom, each reason now offers a few buttons to click – several can be picked, and the text field stays optional. One click tells us more than an empty field.
+
+= 2.9.1 =
+A clearer start, and the shortcode in plain sight.
+* After activating, Screenroom opens its welcome page, and “Let’s go” starts the step-by-step guide for your first gallery too. Until now the first gallery opened the full studio.
+* The shortcode of a gallery is visible on its card and at the top of the studio. One click copies it, and a note says where it goes: a “Shortcode” block, Elementor or another page builder.
+* Fixed: a gallery that has no videos yet no longer shows a source as chosen.
+* Back from the editor, the studio shows the new page under “Used on” right away.
+
+= 2.9.0 =
+One clear source per gallery, single videos on top, and a studio that answers at once.
+* New: add single videos to a channel or playlist – an older video the channel no longer lists, or one from another channel. They come first and count towards the number of videos.
+* The source is one line now: the studio shows the source the gallery uses, and “Change” brings the three choices back. No more wondering which one counts.
+* “Show the description” now counts in the compact list too. Lists you already have keep it switched on.
+* Faster studio: a switch like “Show dates” saves at once instead of waiting for thumbnails, and the play buttons no longer turn into spinners while the preview reloads.
+* The Design tab names the galleries a change reaches and says how many keep a style of their own.
+* “New galleries start with” is folded away and says that it only applies to galleries you create from now on.
+* Block editor: a pasted shortcode becomes the Screenroom block, and the block can be aligned left or right so text flows around it.
+* Deactivating: “I’m just pausing it” instead of “Only for a moment”.
+
+= 2.8.0 =
+A calmer studio: the basics in view, the fine-tuning folded away.
+* Layout, style and color now sit together at the top of the design panel – the three choices that change the most.
+* Rarely changed settings wait under “More …”: order and Shorts, the slider’s arrows, the playback switches, the filter. A closed “More …” says what is chosen inside, and opens by itself where you changed something.
+* Sections you can leave as they are carry an “optional” tag.
+* “Shared or own style” is no longer a question up front: change the style and the gallery gets its own; one line says which it uses and brings the shared style back.
+* “Slider moves on by itself” and the glow behind the player moved to “Playback”, where they belong.
+
+= 2.7.0 =
+Step by step to your first gallery, a clearer name and a calmer look.
+* New: a new gallery starts step by step – your YouTube link, then layout, style and color, then onto a page. The panels with all other settings wait until you click “Show all settings” or “Done”.
+* The plugin is now called “Screenroom – YouTube Video Gallery & Slider”, so it is clear at first sight that it shows YouTube videos. Nothing else changes.
+* When you deactivate Screenroom and pick a reason, the optional text field asks a matching question, for example “Which feature were you looking for?”. Pro asks the same in its deactivation form.
+* Each hover effect tile shows its effect at rest: zoom, drift, shine, lift, aura and room light are told apart at a glance.
+* Buttons and switches follow the new Devenzi style: a night-blue main button, a clear edge on the other buttons, green switches. Nothing jumps on hover any more. Buttons use the plugin’s own font in Safari too.
+* The small pictures in the design tiles are gray-blue instead of lilac, so the tiles no longer compete with your preview. Tiles for the accent color show the color of your gallery.
+* Pro: the style world “Glass” is now called “Frosted”, so “Glass” only means the glass look of arrows and the play button. Your galleries keep their style.
+
+= 2.6.0 =
+Easier to start, calmer to design, and new looks for Pro.
+* New: pin videos to the top of a gallery. Click a video in the studio preview and choose “Pin to the top”.
+* “Add to a page” now creates a draft page with the gallery in one click and opens it in the editor.
+* The design panel shows less at once: rarely changed settings wait under “More”, and stay open where you changed them. Settings → Your settings → “Show every design option” opens all of them.
+* “Try it” in the studio is as wide as the content of your theme, so it shows as many videos side by side as your page.
+* A card smaller than YouTube’s minimum player size (200 × 200 px) plays its video in the lightbox. On phones the lightbox uses the full width.
+* A channel link with an @name now says right away that Screenroom needs the channel ID, and shows where to find it.
+* A new gallery takes the name of its channel or playlist. The gallery list shows the channel name instead of its ID.
+* Undo for pinning and hiding a video. After deleting a gallery, the count and “Recently deleted” update at once.
+* New: a “Feedback” button in the studio and on the admin pages, and a short, skippable question when you deactivate Screenroom. Nothing is sent unless you press “Send”.
+* Pro: the style worlds Film reel and Polaroid, and the hover effects Room light and Aura in your colors. Every Pro option now carries the Pro tag.
+
+= 2.5.0 =
+A big update: nothing on top of the YouTube player any more, a color gradient for everyone and five new Pro features.
+* The “Up next” card now appears below the player instead of on it, as YouTube’s rules ask. With the title on the image, the title steps aside while a video plays in its card.
+* The next video starts by itself only while the player is in view and the browser tab is open.
+* New: a color gradient. A second color turns the play button, buttons and badges into a gradient, in the direction you choose.
+* Pro: Moments. At a set second, a note, a button, a coupon or a form appears below the video. Visitors can close it.
+* Pro: video pages. Every video can get a page of its own that Google can find, with the player, chapters and description. Off until you switch it on.
+* Pro: the style worlds Neon, Glass, Editorial and Retro TV, and the Aura hover effect, where each video glows in its own colors.
+* Pro: the statistics show how far visitors watch each video and what they click.
+* Pro: the end card also sits below the player, the close button of the mini player has a strip of its own, stories move on only while the tab is open, and the video SEO data no longer contains a wrong content URL.
+
+= 2.4.2 =
+A smoother studio and a first tap that does something on phones.
+* Phones that block a video with sound after the tap (Safari on iPhone above all) now start it muted instead of waiting for a second tap; YouTube offers to turn the sound on.
+* “Own selection” is a list now: paste a link and press Enter, drag or use the arrow keys to sort, remove with undo. Sorting by date or views uses what Screenroom knows from your channels and playlists.
+* The studio preview keeps the chosen layout with only one or two videos and shows empty slots; “Try it” shows the gallery exactly as on the website.
+* Clicking a video in the studio shows a small card with what appears where, actions as cards, and a way to the style settings. “Reset” brings the design, or just one part, back to the defaults, with undo.
+* “Style of this gallery”: the shared style or its own; changing a style option switches to its own style by itself. Colors you pick are remembered under “Your colors”.
+* “Colors and shapes” is sorted into colors, cards, play button and motion. The text color is picked like the accent color (or left on “Automatic”), and the hover effects are tiles that play in the preview when you point at them.
+* The studio preview is as wide as a website, and “Try it” shows the gallery in a page column like most themes.
+* The “Subscribe” button can now be shown for playlists too (off until you switch it on), and its text, symbol, color and shape can be changed per gallery.
+* Videos tab: filters in a column (status, type, gallery, source, published, views), counts, sorting, tiles or list, and likes from YouTube.
+* Notices of other plugins no longer appear on Screenroom's pages.
+* Help & status has guides now: short steps for the most common tasks, a “Show me” button that opens the right place in the studio, and one search for guides and questions.
+* Finding the ID of someone else’s channel is explained step by step, with small drawings.
+
+= 2.4.1 =
+This release is about not losing work.
+* Deleted galleries stay under “Recently deleted” for 30 days and can be restored there.
+* Two windows on the same gallery no longer overwrite each other: the studio asks which version to keep. “Done” in the block editor waits until everything is saved.
+* A video that was private for a while comes back by itself; an empty answer from YouTube no longer empties a gallery, and pictures that cached pages may still show are kept for a week.
+* Names keep “%”, “&” and “<” as typed; imports keep the start times of videos; adding from the library says when a gallery is full.
+* The studio's videos column is laid out like the design column, with sections for source, selection and filters.
+* Pro: testimonials of videos not shown in the editor are kept, and deleting Pro while the free version is active works.
+
+= 2.4.0 =
+* New: set the slider's arrows and progress yourself (left, center, right, far apart or on the pictures); arrows as ring, filled, glass or arrow only, in three sizes; progress as lines, dots, a number (“2 / 8”), a bar or none.
+* The studio: click the arrows or the progress to set them right there, and every choice shows the gallery with it while you point at it.
+* Choices in the studio and under Design are now small pictures of the result: the play button on a video picture, the arrows and progress as they will look.
+
+= 2.3.4 =
+* “Try it” in the studio: the panels make room and the gallery sits on a page of your website (with a browser bar, a head, a heading and a section below), on desktop, tablet and phone, light or dark.
+
+= 2.3.3 =
+* The welcome picture of the overview shows the same three videos as the new icon.
+
+= 2.3.2 =
+* A new icon: the video in front, the ones before and after it beside it.
+
+= 2.3.1 =
+* The plugin now shows its full name, “Screenroom – Video Gallery & Slider for YouTube”. Nothing else changes.
+
+= 2.3.0 =
+* Only one video plays at a time: with several galleries on one page, starting a video now pauses the videos of the other galleries too.
+* New: lines in “Video links” that are not a YouTube video are named right below the field, instead of being left out silently.
+* New name: Video Slider for YouTube is now Screenroom. Galleries, settings, blocks and shortcodes stay as they are; blocks saved with the old name move over by themselves.
+* Changed: “Follow the cookie banner” is on for existing websites too. Where a banner has not allowed YouTube, visitors now see the notice before a video plays, even with “Play right away”.
+* New: the studio. Each gallery is edited full screen with the real gallery in the middle, videos on the left, design on the right, device and a light or dark website below. Click a part of the gallery to change it or “Try it” as a visitor; undo and redo, keyboard shortcuts, panels you can widen. The block opens it right over the block editor.
+* New: a style of its own for a single gallery, besides the design of the whole website.
+* New layouts: Shorts wall and compact list. Player with playlist: the list also below the player, and a cinema mode. Grids can open a video large right below its row.
+* Videos in the order you choose (newest, oldest, A–Z, most viewed, random); start time per video, subtitles on, start muted; the description below the player and on the cards.
+* Smoother playback: soft transitions, a lightbox that grows from the card, an “Up next” card with a countdown, swipe and keyboard in every layout, an endless slider, hover effects “Drift” and “Shine”.
+* Follows your cookie banner: Borlabs Cookie, Complianz, Real Cookie Banner, CookieYes, Cookiebot, Usercentrics and Klaro are asked at the moment of the click.
+* New tabs: Overview (what needs attention), Videos (every loaded video: search, hide everywhere, make a gallery from a selection) and Settings (refresh interval, defaults for new galleries, editors may edit galleries, export and import). Gallery cards show the real gallery in small.
+* No more gray boxes: saving a gallery copies the thumbnails it shows first right away, and the background loads the rest until all are there.
+* Pages that show a changed gallery leave the page cache (WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, SiteGround Optimizer, Elementor).
+* A channel’s @name in the studio or the shortcode now explains how to find the channel ID, instead of “no videos found”.
+* Help & status: “Copy diagnostics” for the support forum, help for YouTube’s “Error 153”; a clear message for private playlists, right under the field.
+* A studio tab left open overnight keeps saving (it fetches a fresh security token), and a change made just before closing the page is still saved.
+* Without WP-Cron, an overdue refresh starts wp-cron.php instead of an own background request.
+* Pro: smart galleries, stories, bento, spotlight and testimonial layouts, shelf and search, live streams first, chapters and course mode, “Show more”, end card with a call to action, a free trial. When Pro ends, paid galleries stay as built and a trial falls back to the free version.
+
+= 2.2.0 =
+* Settings save themselves, with “Undo”; a gallery saves without reloading the page, also with Ctrl+S; deleting a gallery can be undone.
+* Saving a gallery no longer waits for YouTube: videos and thumbnails load in the background.
+* Channels are entered by their ID; YouTube's web pages are never read. Old /user/ links still work.
+* “Used on” is kept up to date page by page instead of searching all posts.
+* New switch: remove all data when the plugin is deleted (off by default); multisite aware.
+* A slider that moves by itself has a pause button; video titles are headings for screen readers; better contrast.
+* New admin look; all names in the code now carry the prefix devenzi_video. Settings, blocks and the shortcode [vsfy_videos] of 2.1 move over by themselves.
+
+= 2.1.0 =
+* Initial release.
+* Guided gallery editor with live preview, design options with four styles, privacy check, help and status page.
+* Sources: channel, playlist or your own list of videos; hide single videos or filter by title.
+* Layouts: slider, player with playlist, grid, single video; lightbox, ambient glow, next video plays automatically.
+* View counts and “New” badge.
+* Play button with three colors, four shapes and four triangle styles.
+* Local thumbnails and optional notice before playing.
+* Block for the block editor.
+* Imports settings from “NR Video Slider” and videos from “Video Slider Rich”; their shortcodes keep working.
+* Works without WP-Cron: refreshes itself in the background when WP-Cron is disabled.
+* If YouTube does not answer when a new gallery is first loaded, it tries again after 5, 15 and 30 minutes instead of waiting an hour.
