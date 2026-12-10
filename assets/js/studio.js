@@ -1163,8 +1163,9 @@
 		} );
 		// Capture phase, so it runs before the gallery's own handlers: in design mode nothing plays, opens or scrolls.
 		preview.addEventListener( 'click', function ( e ) {
-			// The start card of an empty gallery is no part of the gallery: its buttons work as usual.
-			if ( ! designing() || e.target.closest( '.vsfya-start, .vsfya-linkbox' ) ) {
+			// The start card of an empty gallery is no part of the gallery: its buttons work as usual. So do the handles
+			// of an own layout (Pro).
+			if ( ! designing() || e.target.closest( '.vsfya-start, .vsfya-linkbox, [data-vsfy-fh]' ) ) {
 				return;
 			}
 			e.preventDefault();
@@ -2039,5 +2040,127 @@
 			observer.observe( foundBox, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [ 'hidden', 'class' ] } );
 		}
 		draw();
+	}() );
+
+	// 2.11.0: the Devenzi helper (helfer/). It reads the state of this gallery when it answers – plain values, read
+	// fresh each time – and its "likely cause" cards hand their fix to the studio, which does it with its own undo.
+	( function () {
+		if ( ! form ) {
+			return;
+		}
+		var store = window.devenzi_helfer_kontext = window.devenzi_helfer_kontext || {};
+		var mine = store.screenroom = store.screenroom || {};
+		function checked( name ) {
+			var on = form.querySelector( '[name="' + N + '[' + name + ']"]:checked' );
+			return on ? on.value : '';
+		}
+		var state = {
+			layout: function () {
+				return checked( 'layout' );
+			},
+			quelle: function () {
+				return checked( 'source' );
+			},
+			inhalt: function () {
+				return checked( 'content' );
+			},
+			eigener_stil: function () {
+				return !! ownLook();
+			},
+			modus: function () {
+				return designing() ? 'design' : 'preview';
+			},
+			// An @name or /c/ address instead of the channel ID (as admin.js tells it).
+			kanal_handle: function () {
+				var f = form.querySelector( '[name="' + N + '[channel_input]"]' );
+				var v = f ? f.value.trim() : '';
+				return '' !== v && ! /UC[A-Za-z0-9_-]{22}/.test( v ) && ( -1 !== v.indexOf( '@' ) || /youtube\.com\/c\//i.test( v ) );
+			},
+			leer: function () {
+				return !! preview && ! preview.querySelector( '[data-vsfy-card], [data-vsfy-item], [data-vsfy-story], [data-vsfy-player]' );
+			},
+		};
+		Object.keys( state ).forEach( function ( key ) {
+			Object.defineProperty( mine, key, { get: state[ key ], enumerable: true, configurable: true } );
+		} );
+
+		// A change of the form, undone by itself: only the fields it changed go back, later edits stay.
+		function asStep( fn ) {
+			var before = snap();
+			if ( ! fn() ) {
+				return null;
+			}
+			commit();
+			var back = {};
+			Object.keys( current ).forEach( function ( k ) {
+				if ( k in before && before[ k ] !== current[ k ] ) {
+					back[ k ] = before[ k ];
+				}
+			} );
+			return function () {
+				commit();
+				past.push( current );
+				future = [];
+				restore( back );
+				toast( L.undone );
+			};
+		}
+		function pick( name, value ) {
+			var radio = form.querySelector( '[name="' + N + '[' + name + ']"][value="' + value + '"]' );
+			if ( ! radio ) {
+				return false;
+			}
+			if ( ! radio.checked ) {
+				radio.click();
+			}
+			return true;
+		}
+		var actions = {
+			layout: function ( v ) {
+				return asStep( function () {
+					return pick( 'layout', v );
+				} );
+			},
+			inhalt: function ( v ) {
+				return asStep( function () {
+					return pick( 'content', v );
+				} );
+			},
+			stil: function () {
+				return asStep( function () {
+					return pick( 'look_own', '0' );
+				} );
+			},
+			modus: function ( v ) {
+				if ( 'preview' !== v && 'design' !== v ) {
+					return null;
+				}
+				var was = designing() ? 'design' : 'preview';
+				setMode( v );
+				return function () {
+					setMode( was );
+				};
+			},
+		};
+		window.addEventListener( 'devenzi-helfer:aktion', function ( e ) {
+			var d = e.detail || {};
+			if ( 'screenroom' !== d.plugin || ! Object.prototype.hasOwnProperty.call( actions, d.ereignis ) ) {
+				return;
+			}
+			var back = actions[ d.ereignis ]( String( d.wert ) );
+			if ( back ) {
+				d.erledigt = true;
+				d.zurueck = back;
+			}
+		} );
+
+		// "Show me" a topic of the design panel: open it there, as a click on the rail does.
+		window.addEventListener( 'devenzi-helfer:zeige', function ( e ) {
+			var m = /^screenroom\/studio\.([a-z]+)$/.exec( ( e.detail && e.detail.key ) || '' );
+			var railButton = m ? document.querySelector( '.vsfs-rail [data-rail="' + m[ 1 ] + '"]' ) : null;
+			if ( railButton ) {
+				railButton.click();
+			}
+		} );
 	}() );
 } )();

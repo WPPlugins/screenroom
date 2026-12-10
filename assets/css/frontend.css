@@ -26,6 +26,9 @@
 	max-width: 1600px;
 	margin: 0 auto 1.5em;
 }
+/* Full width (block alignment "Full width"): card layouts keep a small margin to the screen edge, carousels
+   run edge to edge so the next card peeks in. */
+.alignfull > .vsfy:not(.vsfy--slider, .vsfy--coverflow, .vsfy--stories) { padding-inline: clamp(12px, 2.5vw, 24px); }
 .vsfy--light { --vsfy-ink: #1b1d24; }
 .vsfy--dark { --vsfy-ink: #eef0f6; }
 .vsfy *, .vsfy *::before, .vsfy *::after { box-sizing: border-box; }

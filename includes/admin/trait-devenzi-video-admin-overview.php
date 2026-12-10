@@ -99,7 +99,7 @@ trait Devenzi_Video_Admin_Overview {
 				$attention[] = array( 'warn', sprintf( __( 'YouTube shows nothing for “%s” right now.', 'screenroom' ), $name ), $edit, __( 'Check', 'screenroom' ) );
 			} elseif ( empty( $usage[ $slug ] ) ) {
 				/* translators: %s: name of the gallery. */
-				$attention[] = array( 'info', sprintf( __( '“%s” is not on any page yet.', 'screenroom' ), $name ), current_user_can( 'edit_pages' ) ? self::make_page_url( $slug ) : $new_page, __( 'Add to a page', 'screenroom' ) );
+				$attention[] = array( 'info', sprintf( __( '“%s” is not on any page yet.', 'screenroom' ), $name ), current_user_can( 'edit_pages' ) ? self::make_page_url( $slug ) : $new_page, __( 'New page with this gallery', 'screenroom' ) );
 			}
 		}
 		if ( $galleries && empty( $privacy['local_thumbs'] ) ) {
@@ -108,8 +108,9 @@ trait Devenzi_Video_Admin_Overview {
 
 		// Once a gallery is on a published page the three steps are done: the video window takes their place, and asks for
 		// a review up here when it is due instead of at the bottom, where hardly anyone scrolled.
-		if ( self::review_embedded( $usage ) ) {
-			self::buddy( self::review_show( $usage ), $videos, count( $pages ) );
+		$stage = self::review_embedded( $usage );
+		if ( $stage ) {
+			self::buddy( self::review_show( $usage ), $videos, count( $pages ), $attention, count( $galleries ), $last );
 		} else {
 			self::welcome( $configured || ! $galleries ? '' : (string) key( $galleries ), (bool) $configured );
 		}
@@ -117,7 +118,8 @@ trait Devenzi_Video_Admin_Overview {
 			return;
 		}
 
-		$kpis = array(
+		// The video window shows the numbers itself; the tiles are for the time before, next to the welcome.
+		$kpis = $stage ? array() : array(
 			/* translators: %d: number of galleries that are set up. */
 			array( 'grid', count( $galleries ), _nx( 'Gallery', 'Galleries', count( $galleries ), 'number on the overview', 'screenroom' ), sprintf( _n( '%d set up', '%d set up', count( $configured ), 'screenroom' ), count( $configured ) ), self::url( 'galleries' ) ),
 			array( 'play', $videos, _nx( 'Video', 'Videos', $videos, 'number on the overview', 'screenroom' ), __( 'in all galleries together', 'screenroom' ), '' ),
@@ -126,6 +128,7 @@ trait Devenzi_Video_Admin_Overview {
 			array( 'refresh', $last ? sprintf( __( '%s ago', 'screenroom' ), human_time_diff( $last ) ) : '–', __( 'Last update', 'screenroom' ), __( 'New videos come in every hour by themselves', 'screenroom' ), self::url( 'help' ) ),
 		);
 		?>
+		<?php if ( $kpis ) : ?>
 		<div class="vsfya-kpis">
 			<?php foreach ( $kpis as $k ) : ?>
 				<?php $tag = $k[4] ? 'a' : 'div'; ?>
@@ -139,6 +142,7 @@ trait Devenzi_Video_Admin_Overview {
 				</<?php echo esc_attr( $tag ); ?>>
 			<?php endforeach; ?>
 		</div>
+		<?php endif; ?>
 
 		<div class="vsfya-dash">
 			<section class="vsfya-card vsfya-block">
@@ -188,14 +192,14 @@ trait Devenzi_Video_Admin_Overview {
 				</ul>
 			</section>
 
-			<section class="vsfya-card vsfya-block">
+			<section class="vsfya-card vsfya-block" id="vsfya-attention">
 				<div class="vsfya-dash-h">
-					<h3 class="vsfya-block-h"><?php self::the_icon( 'bell' ); ?><?php esc_html_e( 'Needs attention', 'screenroom' ); ?></h3>
+					<h3 class="vsfya-block-h"><?php self::the_icon( 'bell' ); ?><?php esc_html_e( 'Needs attention', 'screenroom' ); ?><?php echo $attention ? '<span class="vsfya-dash-count">' . esc_html( number_format_i18n( count( $attention ) ) ) . '</span>' : ''; ?></h3>
 				</div>
 				<?php if ( $attention ) : ?>
 					<ul class="vsfya-attn">
-						<?php foreach ( $attention as $a ) : ?>
-							<li class="is-<?php echo esc_attr( $a[0] ); ?>">
+						<?php foreach ( $attention as $i => $a ) : ?>
+							<li class="is-<?php echo esc_attr( $a[0] ); ?>" data-vsfy-attn="<?php echo esc_attr( (string) $i ); ?>">
 								<span class="vsfya-attn-ic"><?php self::the_icon( 'warn' === $a[0] ? 'warn' : 'bulb' ); ?></span>
 								<span><?php echo esc_html( $a[1] ); ?></span>
 								<a class="vsfya-btn vsfya-btn--sm" href="<?php echo esc_url( $a[2] ); ?>"><?php echo esc_html( $a[3] ); ?></a>

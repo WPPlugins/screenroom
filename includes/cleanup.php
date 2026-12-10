@@ -11,6 +11,24 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * What the Devenzi helper keeps (learned phrases, open questions, a lock) – unless another active
+ * Devenzi plugin still brings the helper along.
+ */
+function devenzi_video_cleanup_helfer() {
+	$own     = basename( dirname( __DIR__ ) );
+	$plugins = array_merge( (array) get_option( 'active_plugins', array() ), array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+	foreach ( $plugins as $plugin ) {
+		$dir = dirname( (string) $plugin );
+		if ( '.' !== $dir && $own !== $dir && file_exists( WP_PLUGIN_DIR . '/' . $dir . '/helfer/helfer.php' ) ) {
+			return;
+		}
+	}
+	foreach ( array( 'devenzi_helfer_gelernt', 'devenzi_helfer_offen', 'devenzi_helfer_sperre' ) as $option ) {
+		delete_option( $option );
+	}
+}
+
+/**
  * Cleans up the current site.
  *
  * @return bool Whether galleries and settings were removed.
@@ -38,6 +56,8 @@ function devenzi_video_cleanup() {
 	foreach ( $marks as $mark ) {
 		delete_option( $mark );
 	}
+
+	devenzi_video_cleanup_helfer();
 
 	$general = (array) get_option( 'devenzi_video_general', array() );
 	$privacy = (array) get_option( 'devenzi_video_privacy', array() );

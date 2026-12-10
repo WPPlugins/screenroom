@@ -29,25 +29,7 @@ trait Devenzi_Video_Admin_Help {
 		);
 		$ok      = ! $errors;
 
-		$faq = array(
-			array( __( 'How do I get the gallery onto my page?', 'screenroom' ), __( 'In the block editor, add the “Screenroom” block and pick the gallery on the right. In page builders such as Elementor or BeTheme, paste the shortcode, e.g. [devenzi_video gallery="default"].', 'screenroom' ), 'embed' ),
-			array( __( 'Do I need a YouTube API key?', 'screenroom' ), __( 'No. The plugin uses the public video feeds of YouTube. You do not need to set up anything at Google.', 'screenroom' ), 'videos' ),
-			array( __( 'Why at most 15 videos per channel or playlist?', 'screenroom' ), __( 'The public feeds contain the 15 newest entries. To show older videos, pick them as a list.', 'screenroom' ), 'videos' ),
-			array( __( 'A new video does not show up yet.', 'screenroom' ), __( 'Lists refresh every hour. Use “Refresh now” on the right to update immediately.', 'screenroom' ), 'videos' ),
-			array( __( 'Can I show only Shorts?', 'screenroom' ), __( 'Yes. Choose “Shorts” for the channel and the 9:16 image format under Design – then they look like in the YouTube app.', 'screenroom' ), 'videos' ),
-			array( __( 'Do plays on my website count as views on YouTube?', 'screenroom' ), __( 'Visitors watch in YouTube’s own player, so YouTube can count the views. Which plays it counts is YouTube’s decision – very short ones, for example, often do not count. The plugin cannot see or change this.', 'screenroom' ), 'videos' ),
-			array( __( 'A video shows “Error 153”.', 'screenroom' ), __( 'YouTube needs to know on which website its player runs. The plugin asks the browser to tell it, but some security plugins or servers forbid that for the whole site (rule “Referrer-Policy: no-referrer”). Set this rule to “strict-origin-when-cross-origin” in the security plugin or ask your host – the status on the right shows the rule your site sends.', 'screenroom' ), 'videos' ),
-			array( __( 'Can I hide single videos?', 'screenroom' ), __( 'Yes. In the gallery, go to “Filter” in the Videos panel and click “Hide” next to the video. You can also filter by words in the title.', 'screenroom' ), 'videos' ),
-			array( __( 'Is the plugin GDPR compliant?', 'screenroom' ), __( 'It is built so that no data reaches Google before the click, and it can ask for consent first. Still mention YouTube in your privacy policy – you find a text suggestion under “Privacy”.', 'screenroom' ), 'privacy' ),
-			array( __( 'Does it slow down my site?', 'screenroom' ), __( 'No. Video lists are loaded in the background and cached. Pages never wait for YouTube, and the player is only loaded after a click.', 'screenroom' ), 'speed' ),
-		);
-
-		/**
-		 * Filters the FAQ entries.
-		 *
-		 * @param array $faq Entries as array( question, answer, topic ); topic is embed, videos, privacy or speed.
-		 */
-		$faq = (array) apply_filters( 'devenzi_video_admin_faq', $faq );
+		$faq = self::faq();
 
 		$guides = self::guides();
 
@@ -67,6 +49,8 @@ trait Devenzi_Video_Admin_Help {
 				<label class="screen-reader-text" for="vsfy-faq-search"><?php esc_html_e( 'Search guides and questions', 'screenroom' ); ?></label>
 				<input id="vsfy-faq-search" class="vsfya-input" type="search" placeholder="<?php esc_attr_e( 'What do you want to do? e.g. “Shorts”, “shortcode” or “privacy”', 'screenroom' ); ?>" data-vsfy-faq-search>
 			</div>
+
+			<?php self::tutorial_card(); ?>
 
 			<section class="vsfya-card vsfya-block" id="vsfya-guides">
 				<h3 class="vsfya-block-h"><?php esc_html_e( 'Guides', 'screenroom' ); ?></h3>
@@ -98,7 +82,7 @@ trait Devenzi_Video_Admin_Help {
 				<p class="vsfya-hint vsfya-guides-more"><?php esc_html_e( 'More detail, with pictures:', 'screenroom' ); ?> <a href="<?php echo esc_url( self::guide_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Screenroom explained on devenzi.com', 'screenroom' ); ?> ↗</a></p>
 			</section>
 
-			<section class="vsfya-card vsfya-block" id="vsfya-faq">
+			<section class="vsfya-card vsfya-block" id="vsfya-faq" data-devenzi-helfer-ort="screenroom/hilfe.fragen">
 				<h3 class="vsfya-block-h"><?php esc_html_e( 'Frequently asked questions', 'screenroom' ); ?></h3>
 				<div class="vsfya-topics" role="group" aria-label="<?php esc_attr_e( 'Topics', 'screenroom' ); ?>">
 					<?php foreach ( $topics as $key => $t ) : ?>
@@ -107,10 +91,12 @@ trait Devenzi_Video_Admin_Help {
 				</div>
 				<div class="vsfya-faq" data-vsfy-faq>
 					<?php
-					foreach ( $faq as $i => $qa ) :
+					$first = true;
+					foreach ( $faq as $qa ) :
 						$qt = isset( $qa[2], $topics[ $qa[2] ] ) ? $qa[2] : 'embed';
 						?>
-						<details data-topic="<?php echo esc_attr( $qt ); ?>" <?php echo 0 === $i ? 'open' : ''; ?>><summary><span class="vsfya-faq-ic"><?php self::the_icon( $topics[ $qt ][0] ); ?></span><span class="vsfya-faq-q"><?php echo esc_html( $qa[0] ); ?></span></summary><p><?php echo esc_html( $qa[1] ); ?></p></details>
+						<details data-topic="<?php echo esc_attr( $qt ); ?>" <?php echo $first ? 'open' : ''; ?>><summary><span class="vsfya-faq-ic"><?php self::the_icon( $topics[ $qt ][0] ); ?></span><span class="vsfya-faq-q"><?php echo esc_html( $qa[0] ); ?></span></summary><p><?php echo esc_html( $qa[1] ); ?></p></details>
+						<?php $first = false; ?>
 					<?php endforeach; ?>
 				</div>
 				<p class="vsfya-hint" data-vsfy-faq-empty hidden><?php esc_html_e( 'Nothing found. Feel free to ask us directly – see “Need help?”.', 'screenroom' ); ?></p>
@@ -118,7 +104,7 @@ trait Devenzi_Video_Admin_Help {
 			</div>
 
 			<aside>
-				<section class="vsfya-card vsfya-block" id="vsfya-status">
+				<section class="vsfya-card vsfya-block" id="vsfya-status" data-devenzi-helfer-ort="screenroom/hilfe.status">
 					<div class="vsfya-status-h <?php echo $ok ? 'is-ok' : 'is-warn'; ?>">
 						<span><?php self::the_icon( $ok ? 'check' : 'warn' ); ?></span>
 						<div>
@@ -192,6 +178,143 @@ trait Devenzi_Video_Admin_Help {
 	}
 
 	/**
+	 * The video guide and the channel ('' when not set).
+	 *
+	 * @param string $which tutorial or channel.
+	 * @return string
+	 */
+	public static function video_url( $which = 'tutorial' ) {
+		$url = 'channel' === $which ? self::CHANNEL_URL : self::TUTORIAL_URL;
+		/**
+		 * Filters the address of the video guide or of the channel.
+		 *
+		 * @param string $url   Address.
+		 * @param string $which tutorial or channel.
+		 */
+		return (string) apply_filters( 'devenzi_video_guide_video', $url, $which );
+	}
+
+	/**
+	 * Our videos for the three places of the welcome picture, front first, then left and right: [ id, title ].
+	 * The places without a video keep the drawn ones.
+	 *
+	 * @return array[]
+	 */
+	public static function hero_videos() {
+		$list = array();
+		$id   = self::video_id( self::video_url() );
+		if ( '' !== $id ) {
+			$list[] = array( $id, __( 'How to add a YouTube video gallery to WordPress', 'screenroom' ) );
+		}
+		/**
+		 * Filters the videos in the welcome picture (at most three): [ [ YouTube id, title ], … ].
+		 *
+		 * @param array[] $list Videos.
+		 */
+		$list = (array) apply_filters( 'devenzi_video_hero_videos', $list );
+		$out  = array();
+		foreach ( $list as $v ) {
+			if ( is_array( $v ) && isset( $v[0], $v[1] ) && preg_match( '/^[A-Za-z0-9_-]{11}$/', (string) $v[0] ) ) {
+				$out[] = array( (string) $v[0], (string) $v[1] );
+			}
+		}
+		return array_slice( $out, 0, 3 );
+	}
+
+	/**
+	 * The YouTube id in a watch address – '' when there is none.
+	 *
+	 * @param string $url Address.
+	 * @return string
+	 */
+	private static function video_id( $url ) {
+		$q = array();
+		wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $q );
+		return isset( $q['v'] ) && preg_match( '/^[A-Za-z0-9_-]{11}$/', $q['v'] ) ? $q['v'] : '';
+	}
+
+	/**
+	 * Attributes that let admin.js play the video guide in the galleries' own lightbox (youtube-nocookie, only after
+	 * the click) – the link to YouTube stays for when scripts are off.
+	 *
+	 * @return string
+	 */
+	public static function tutorial_attrs() {
+		$id = self::video_id( self::video_url() );
+		return '' === $id ? '' : self::play_attrs( $id, __( 'How to add a YouTube video gallery to WordPress', 'screenroom' ) );
+	}
+
+	/**
+	 * Attributes for admin.js to play a video in the lightbox.
+	 *
+	 * @param string $id    YouTube id.
+	 * @param string $title Title.
+	 * @return string
+	 */
+	public static function play_attrs( $id, $title ) {
+		return sprintf( ' data-vsfy-tutorial="%s" data-title="%s" data-label-close="%s"', esc_attr( $id ), esc_attr( $title ), esc_attr__( 'Close', 'screenroom' ) );
+	}
+
+	/**
+	 * The video guide as a card: a picture drawn here, not the thumbnail from YouTube – the admin loads nothing from
+	 * Google before the click, just like the galleries. The click opens the video on YouTube.
+	 */
+	private static function tutorial_card() {
+		$url = self::video_url();
+		if ( '' === $url ) {
+			return;
+		}
+		$channel = self::video_url( 'channel' );
+		?>
+		<section class="vsfya-card vsfya-block vsfya-tut" id="vsfya-video-guide">
+			<a class="vsfya-tut-pic" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener" aria-label="<?php esc_attr_e( 'Play the video guide', 'screenroom' ); ?>"<?php echo self::tutorial_attrs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in tutorial_attrs(). ?>>
+				<span class="vsfya-tut-play" aria-hidden="true"></span>
+				<span class="vsfya-tut-cap"><?php esc_html_e( 'How to add a YouTube video gallery to WordPress', 'screenroom' ); ?></span>
+			</a>
+			<div class="vsfya-tut-body">
+				<h3 class="vsfya-block-h"><?php esc_html_e( 'Rather watch than read?', 'screenroom' ); ?></h3>
+				<p class="vsfya-hint"><?php esc_html_e( 'The video shows every step: pick the videos, choose the look, add the gallery to a page.', 'screenroom' ); ?></p>
+				<p class="vsfya-btn-row">
+					<a class="vsfya-btn vsfya-btn--primary vsfya-btn--sm" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"<?php echo self::tutorial_attrs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in tutorial_attrs(). ?>><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Play the video', 'screenroom' ); ?></a>
+					<a class="vsfya-btn vsfya-btn--sm" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Watch on YouTube', 'screenroom' ); ?> ↗</a>
+					<?php if ( '' !== $channel ) : ?>
+						<a class="vsfya-btn vsfya-btn--sm" href="<?php echo esc_url( $channel ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'All videos on our channel', 'screenroom' ); ?> ↗</a>
+					<?php endif; ?>
+				</p>
+				<p class="vsfya-hint vsfya-tut-note"><?php esc_html_e( 'Plays right here, in the same window as your galleries – nothing loads from YouTube before you click.', 'screenroom' ); ?></p>
+			</div>
+		</section>
+		<?php
+	}
+
+	/**
+	 * Frequently asked questions of the help tab – also the knowledge of the helper (class-devenzi-video-helfer.php).
+	 *
+	 * @return array[] Key => array( question, answer, topic ).
+	 */
+	public static function faq() {
+		$faq = array(
+			'embed'    => array( __( 'How do I get the gallery onto my page?', 'screenroom' ), __( 'In the block editor, add the “Screenroom” block and pick the gallery on the right. In page builders such as Elementor or BeTheme, paste the shortcode, e.g. [devenzi_video gallery="default"].', 'screenroom' ), 'embed' ),
+			'apikey'   => array( __( 'Do I need a YouTube API key?', 'screenroom' ), __( 'No. The plugin uses the public video feeds of YouTube. You do not need to set up anything at Google.', 'screenroom' ), 'videos' ),
+			'fifteen'  => array( __( 'Why at most 15 videos per channel or playlist?', 'screenroom' ), __( 'The public feeds contain the 15 newest entries. To show older videos, pick them as a list.', 'screenroom' ), 'videos' ),
+			'newvideo' => array( __( 'A new video does not show up yet.', 'screenroom' ), __( 'Lists refresh every hour. Use “Refresh now” on the right to update immediately.', 'screenroom' ), 'videos' ),
+			'shorts'   => array( __( 'Can I show only Shorts?', 'screenroom' ), __( 'Yes. Choose “Shorts” for the channel and the 9:16 image format under Design – then they look like in the YouTube app.', 'screenroom' ), 'videos' ),
+			'views'    => array( __( 'Do plays on my website count as views on YouTube?', 'screenroom' ), __( 'Visitors watch in YouTube’s own player, so YouTube can count the views. Which plays it counts is YouTube’s decision – very short ones, for example, often do not count. The plugin cannot see or change this.', 'screenroom' ), 'videos' ),
+			'error153' => array( __( 'A video shows “Error 153”.', 'screenroom' ), __( 'YouTube needs to know on which website its player runs. The plugin asks the browser to tell it, but some security plugins or servers forbid that for the whole site (rule “Referrer-Policy: no-referrer”). Set this rule to “strict-origin-when-cross-origin” in the security plugin or ask your host – the status on the right shows the rule your site sends.', 'screenroom' ), 'videos' ),
+			'hide'     => array( __( 'Can I hide single videos?', 'screenroom' ), __( 'Yes. In the gallery, go to “Filter” in the Videos panel and click “Hide” next to the video. You can also filter by words in the title.', 'screenroom' ), 'videos' ),
+			'gdpr'     => array( __( 'Is the plugin GDPR compliant?', 'screenroom' ), __( 'It is built so that no data reaches Google before the click, and it can ask for consent first. Still mention YouTube in your privacy policy – you find a text suggestion under “Privacy”.', 'screenroom' ), 'privacy' ),
+			'speed'    => array( __( 'Does it slow down my site?', 'screenroom' ), __( 'No. Video lists are loaded in the background and cached. Pages never wait for YouTube, and the player is only loaded after a click.', 'screenroom' ), 'speed' ),
+		);
+
+		/**
+		 * Filters the FAQ entries.
+		 *
+		 * @param array $faq Entries as key => array( question, answer, topic ); topic is embed, videos, privacy or speed.
+		 */
+		return (array) apply_filters( 'devenzi_video_admin_faq', $faq );
+	}
+
+	/**
 	 * The long guide on devenzi.com, in German for German admins.
 	 *
 	 * @return string
@@ -203,9 +326,10 @@ trait Devenzi_Video_Admin_Help {
 	/**
 	 * Short guides for the help tab: steps for one task and a way to the right place.
 	 *
+	 * @param bool $all Also those for administrators only, whoever asks (the helper's index is the same for everyone).
 	 * @return array[] Key => array( icon, title, summary, steps, links ); a link is array( label, url ).
 	 */
-	private static function guides() {
+	public static function guides( $all = false ) {
 		// "Show me" opens the gallery edited last (or a new one) and points at the part.
 		$galleries = Devenzi_Video_Settings::galleries();
 		uasort(
@@ -323,7 +447,7 @@ trait Devenzi_Video_Admin_Help {
 			),
 		);
 
-		if ( ! current_user_can( self::CAP ) ) {
+		if ( ! $all && ! current_user_can( self::CAP ) ) {
 			unset( $guides['style'], $guides['privacy'] );
 		}
 

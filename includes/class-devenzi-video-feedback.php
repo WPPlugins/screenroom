@@ -174,7 +174,7 @@ class Devenzi_Video_Feedback {
 			'reason'  => $reason,
 			'text'    => mb_substr( $text, 0, 5000 ),
 			'email'   => is_email( $email ) ? $email : '',
-			'version' => DEVENZI_VIDEO_VERSION . ( self::is_pro() ? ' Pro' : '' ),
+			'version' => DEVENZI_VIDEO_VERSION . ( self::is_pro() ? ' Pro' : '' ) . ( self::newer() ? ' · ' . sprintf( 'newest %s', self::newer() ) : '' ),
 			'wp'      => get_bloginfo( 'version' ),
 			'locale'  => get_user_locale(),
 			'screen'  => 'deactivate' === $kind ? 'deactivate' : mb_substr( sanitize_key( (string) $screen ), 0, 40 ),
@@ -222,6 +222,57 @@ class Devenzi_Video_Feedback {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * The newer version WordPress knows of (it asks WordPress.org, or Freemius for Pro, by itself) – '' when this one is
+	 * the newest or nobody has asked yet.
+	 *
+	 * @return string
+	 */
+	public static function newer() {
+		$t    = get_site_transient( 'update_plugins' );
+		$file = plugin_basename( DEVENZI_VIDEO_FILE );
+		if ( ! is_object( $t ) || empty( $t->response[ $file ] ) || ! is_object( $t->response[ $file ] ) || empty( $t->response[ $file ]->new_version ) ) {
+			return '';
+		}
+		$new = (string) $t->response[ $file ]->new_version;
+		return preg_match( '/^\d+(\.\d+)*$/', $new ) && version_compare( $new, DEVENZI_VIDEO_VERSION, '>' ) ? $new : '';
+	}
+
+	/**
+	 * The hint at the top of the feedback and deactivation question when an update is waiting: how far behind this
+	 * version is, that the matter may be solved already, and a button that updates right away.
+	 *
+	 * @param string $now This version.
+	 * @param string $new The newest.
+	 * @return array{text: string, url: string, button: string}|array Empty when up to date.
+	 */
+	public static function update_hint( $now = DEVENZI_VIDEO_VERSION, $new = null ) {
+		$new = null === $new ? self::newer() : (string) $new;
+		if ( '' === $new || ! version_compare( $new, $now, '>' ) ) {
+			return array();
+		}
+		$a = array_map( 'intval', array_pad( explode( '.', $now ), 3, 0 ) );
+		$b = array_map( 'intval', array_pad( explode( '.', $new ), 3, 0 ) );
+		if ( $b[0] > $a[0] ) {
+			/* translators: 1: version in use, 2: newest version */
+			$lead = sprintf( __( 'You are using Screenroom %1$s – since then there has been a new major version, %2$s.', 'screenroom' ), $now, $new );
+		} elseif ( $b[1] > $a[1] ) {
+			$n = $b[1] - $a[1];
+			/* translators: 1: version in use, 2: number of updates, 3: newest version */
+			$lead = sprintf( _n( 'You are using Screenroom %1$s – since then there has been %2$d larger update (now %3$s).', 'You are using Screenroom %1$s – since then there have been %2$d larger updates (now %3$s).', $n, 'screenroom' ), $now, $n, $new );
+		} else {
+			/* translators: 1: version in use, 2: newest version */
+			$lead = sprintf( __( 'You are using Screenroom %1$s – %2$s is out, with fixes.', 'screenroom' ), $now, $new );
+		}
+		$file = plugin_basename( DEVENZI_VIDEO_FILE );
+		$can  = current_user_can( 'update_plugins' );
+		return array(
+			'text'   => $lead . ' ' . __( 'Maybe what you are about to tell us is solved there already.', 'screenroom' ),
+			'url'    => $can ? wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $file ) ), 'upgrade-plugin_' . $file ) : '',
+			'button' => __( 'Update now', 'screenroom' ),
+		);
 	}
 
 	/**
@@ -275,6 +326,8 @@ class Devenzi_Video_Feedback {
 					'mail'   => 'hey@devenzi.com',
 					// Buttons under each reason of the deactivation question: [ reason => [ [ key, label ], … ] ].
 					'picks'  => 'deactivate' === $where ? self::picks_for_script() : array(),
+					// An update is waiting: the hint at the top of both questions.
+					'update' => self::update_hint(),
 				)
 			) . ';',
 			'before'

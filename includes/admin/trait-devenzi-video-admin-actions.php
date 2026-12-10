@@ -63,6 +63,39 @@ trait Devenzi_Video_Admin_Actions {
 				'permission_callback' => $can,
 			)
 		);
+		// The quick settings of the info window: only the number of videos and the layout, everything else stays.
+		register_rest_route(
+			'devenzi-video/v1',
+			'/galleries/(?P<slug>[a-z0-9_-]+)/quick',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'rest_quick_gallery' ),
+				'permission_callback' => $can,
+			)
+		);
+		// "Add to a page" in the info window: find a page, then put the gallery at its end.
+		register_rest_route(
+			'devenzi-video/v1',
+			'/galleries/(?P<slug>[a-z0-9_-]+)/page-search',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'rest_page_search' ),
+				'permission_callback' => function () {
+					return current_user_can( 'edit_pages' );
+				},
+			)
+		);
+		register_rest_route(
+			'devenzi-video/v1',
+			'/galleries/(?P<slug>[a-z0-9_-]+)/place',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'rest_place_gallery' ),
+				'permission_callback' => function () {
+					return current_user_can( 'edit_pages' );
+				},
+			)
+		);
 		// Export is a file download and runs through admin-post instead.
 		register_rest_route(
 			'devenzi-video/v1',
@@ -86,7 +119,7 @@ trait Devenzi_Video_Admin_Actions {
 		);
 		register_rest_route(
 			'devenzi-video/v1',
-			'/library/(?P<do>gallery|add|hide|forget)',
+			'/library/(?P<do>gallery|add|remove|hide|forget)',
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'rest_library_do' ),
@@ -493,6 +526,40 @@ trait Devenzi_Video_Admin_Actions {
 	}
 
 	/**
+	 * REST: changes the number of videos or the layout of a gallery from the info window. Unlike a studio save it
+	 * touches nothing else – the studio form would send every switch, this sends two values.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function rest_quick_gallery( WP_REST_Request $request ) {
+		$slug = Devenzi_Video_Settings::resolve( sanitize_key( (string) $request['slug'] ) );
+		$g    = $slug ? Devenzi_Video_Settings::gallery( $slug ) : null;
+		if ( ! $g ) {
+			return new WP_Error( 'devenzi_video_gallery', __( 'This gallery does not exist.', 'screenroom' ), array( 'status' => 404 ) );
+		}
+		$count  = $request->get_param( 'count' );
+		$layout = (string) $request->get_param( 'layout' );
+		if ( null !== $count && '' !== $count ) {
+			$g['count'] = max( 1, min( Devenzi_Video_Settings::max_count(), absint( $count ) ) );
+		}
+		if ( '' !== $layout && in_array( $layout, Devenzi_Video_Settings::layouts(), true ) ) {
+			$g['layout'] = $layout;
+		}
+		unset( $g['slug'] );
+		Devenzi_Video_Settings::save_gallery( $slug, $g );
+		Devenzi_Video_Purge::galleries( array( $slug ) );
+		$items = Devenzi_Video_Sources::items( array_merge( $g, array( 'slug' => $slug ) ) );
+		return rest_ensure_response(
+			array(
+				'count'  => (int) $g['count'],
+				'layout' => $g['layout'],
+				'videos' => is_array( $items ) ? count( $items ) : 0,
+			)
+		);
+	}
+
+	/**
 	 * REST: moves a gallery to "Recently deleted".
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -573,6 +640,32 @@ trait Devenzi_Video_Admin_Actions {
 	}
 
 	/**
+	 * Copies a gallery under a new name ("… (copy)") and its own shortcode; pages keep showing the original.
+	 */
+	public static function copy_gallery() {
+		if ( ! current_user_can( self::cap() ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'screenroom' ) );
+		}
+		$slug = isset( $_GET['gallery'] ) ? sanitize_key( wp_unslash( $_GET['gallery'] ) ) : '';
+		check_admin_referer( 'devenzi_video_copy_gallery_' . $slug );
+
+		$all = get_option( Devenzi_Video_Settings::OPT_GALLERIES, array() );
+		if ( empty( $all[ $slug ] ) || ! is_array( $all[ $slug ] ) ) {
+			wp_safe_redirect( self::url( 'galleries' ) );
+			exit;
+		}
+		$g = $all[ $slug ];
+		/* translators: %s: gallery name. */
+		$g['name'] = sprintf( __( '%s (copy)', 'screenroom' ), '' !== (string) ( $g['name'] ?? '' ) ? $g['name'] : $slug );
+		unset( $g['slug'] );
+		$new = Devenzi_Video_Settings::unique_slug( $g['name'] );
+		Devenzi_Video_Settings::save_gallery( $new, $g );
+
+		wp_safe_redirect( self::url( 'galleries', array( 'notice' => 'copied' ) ) );
+		exit;
+	}
+
+	/**
 	 * Link that puts a gallery on a new draft page and opens it in the editor.
 	 *
 	 * @param string $slug Gallery slug.
@@ -607,6 +700,99 @@ trait Devenzi_Video_Admin_Actions {
 				)
 			),
 			true
+		);
+	}
+
+	/**
+	 * REST: pages to put a gallery on – the last edited first, or those whose title matches.
+	 *
+	 * @param WP_REST_Request $request Request (search).
+	 * @return WP_REST_Response
+	 */
+	public static function rest_page_search( WP_REST_Request $request ) {
+		$slug  = sanitize_key( (string) $request['slug'] );
+		$query = new WP_Query(
+			array(
+				'post_type'              => 'page',
+				'post_status'            => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+				's'                      => sanitize_text_field( (string) $request->get_param( 'search' ) ),
+				'search_columns'         => array( 'post_title' ), // The title only: a word of the text finds too much.
+				'posts_per_page'         => 30,
+				'orderby'                => 'modified',
+				'order'                  => 'DESC',
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+			)
+		);
+		$states = get_post_statuses();
+		$out    = array();
+		foreach ( $query->posts as $post ) {
+			if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+				continue;
+			}
+			$out[] = array(
+				'id'     => $post->ID,
+				'title'  => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'screenroom' ),
+				'status' => 'publish' === $post->post_status ? '' : ( isset( $states[ $post->post_status ] ) ? $states[ $post->post_status ] : $post->post_status ),
+				'has'    => self::page_shows( $post->post_content, $slug ),
+			);
+		}
+		return rest_ensure_response( $out );
+	}
+
+	/**
+	 * Whether page content already holds the gallery, as block or shortcode.
+	 *
+	 * @param string $content Post content.
+	 * @param string $slug    Gallery slug.
+	 * @return bool
+	 */
+	private static function page_shows( $content, $slug ) {
+		return (bool) preg_match( '/(?:"gallery":"|gallery=["\']?)' . preg_quote( $slug, '/' ) . '(?:["\'\s\]])/', (string) $content );
+	}
+
+	/**
+	 * REST: puts the gallery at the end of a page – as a block, or the shortcode where the page is not built of blocks.
+	 *
+	 * @param WP_REST_Request $request Request (page).
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function rest_place_gallery( WP_REST_Request $request ) {
+		$slug = Devenzi_Video_Settings::resolve( sanitize_key( (string) $request['slug'] ) );
+		$post = get_post( absint( $request->get_param( 'page' ) ) );
+		if ( ! $slug || ! Devenzi_Video_Settings::gallery( $slug ) ) {
+			return new WP_Error( 'devenzi_video_gallery', __( 'This gallery does not exist.', 'screenroom' ), array( 'status' => 404 ) );
+		}
+		if ( ! $post || 'page' !== $post->post_type || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return new WP_Error( 'devenzi_video_page', __( 'You may not edit this page.', 'screenroom' ), array( 'status' => 403 ) );
+		}
+		$content = (string) $post->post_content;
+		if ( ! self::page_shows( $content, $slug ) ) {
+			$blocks = has_blocks( $content ) || ( '' === trim( $content ) && use_block_editor_for_post( $post ) );
+			$add    = $blocks
+				? '<!-- wp:screenroom/videos ' . wp_json_encode( array( 'gallery' => $slug ) ) . ' /-->'
+				: self::shortcode( $slug );
+			// wp_update_post() unslashes; the block comment holds JSON.
+			$done = wp_update_post(
+				wp_slash(
+					array(
+						'ID'           => $post->ID,
+						'post_content' => rtrim( $content ) . ( '' !== trim( $content ) ? "\n\n" : '' ) . $add,
+					)
+				),
+				true
+			);
+			if ( is_wp_error( $done ) ) {
+				return $done;
+			}
+		}
+		return rest_ensure_response(
+			array(
+				'id'    => $post->ID,
+				'title' => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'screenroom' ),
+				'view'  => (string) get_permalink( $post->ID ),
+				'edit'  => (string) get_edit_post_link( $post->ID, 'raw' ),
+			)
 		);
 	}
 

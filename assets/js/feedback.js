@@ -27,6 +27,16 @@
 		return window.wp.apiFetch( { path: '/devenzi-video/v1/feedback', method: 'POST', data: Object.assign( { screen: conf.screen, browser: browser() }, body ) } );
 	}
 
+	// An update is waiting: say how far behind this version is, maybe the matter is solved there already.
+	function hint() {
+		var u = conf.update;
+		if ( ! u || ! u.text ) {
+			return '';
+		}
+		return '<div class="dvf-update" role="note"><span>' + esc( u.text ) + '</span>'
+			+ ( u.url ? '<a class="dvf-update-go" href="' + esc( u.url ) + '">' + esc( u.button ) + '</a>' : '' ) + '</div>';
+	}
+
 	// The window: one field, an optional address for an answer, and what goes with it.
 	function panel( anchor ) {
 		var box = document.createElement( 'div' );
@@ -36,6 +46,7 @@
 		box.innerHTML = '<div class="dvf-head"><span class="dvf-ic">' + ICON + '</span><div><strong>' + esc( __( 'What bothers you, what is missing?', 'screenroom' ) ) + '</strong>'
 			+ '<small>' + esc( __( 'Just write it down – a sentence is enough. Every message is read by a person.', 'screenroom' ) ) + '</small></div>'
 			+ '<button type="button" class="dvf-x" aria-label="' + esc( __( 'Close', 'screenroom' ) ) + '">×</button></div>'
+			+ hint()
 			+ '<textarea class="dvf-text" rows="5" maxlength="5000" placeholder="' + esc( __( 'Something unclear, a bug, an idea …', 'screenroom' ) ) + '"></textarea>'
 			+ '<input type="email" class="dvf-text dvf-mail" autocomplete="email" placeholder="' + esc( __( 'Your e-mail, if you would like an answer (optional)', 'screenroom' ) ) + '">'
 			+ '<div class="dvf-foot"><small class="dvf-note">' + esc( __( 'Sent with it: Screenroom and WordPress version, language, this screen and your browser – not your site address.', 'screenroom' ) ) + '</small>'
@@ -189,6 +200,7 @@
 			wrap.innerHTML = '<div class="dvf-panel" role="dialog" aria-modal="true" aria-labelledby="dvf-q">'
 				+ '<div class="dvf-head"><span class="dvf-ic">' + ICON + '</span><div><strong id="dvf-q">' + esc( __( 'Before you go – what did not fit?', 'screenroom' ) ) + '</strong>'
 				+ '<small>' + esc( __( 'One click helps make Screenroom better. You can also skip this. Your galleries stay.', 'screenroom' ) ) + '</small></div></div>'
+				+ hint()
 				+ '<div class="dvf-reasons">' + reasons.map( function ( r ) {
 					return '<label><input type="radio" name="dvf-reason" value="' + r[ 0 ] + '"><span>' + esc( r[ 1 ] ) + '</span></label>';
 				} ).join( '' ) + '</div>'

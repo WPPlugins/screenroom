@@ -69,7 +69,7 @@ trait Devenzi_Video_Admin_Privacy {
 					</ol>
 				</section>
 
-				<section class="vsfya-card vsfya-block" id="vsfya-privacy-settings">
+				<section class="vsfya-card vsfya-block" id="vsfya-privacy-settings" data-devenzi-helfer-ort="screenroom/datenschutz.klick">
 					<h3 class="vsfya-block-h"><?php esc_html_e( 'Settings', 'screenroom' ); ?></h3>
 					<?php
 					self::toggle( $opt . '[local_thumbs]', $p['local_thumbs'], __( 'Serve thumbnails from this website (recommended)', 'screenroom' ), __( 'No connection to Google before the click.', 'screenroom' ), 'image' );
@@ -139,7 +139,7 @@ trait Devenzi_Video_Admin_Privacy {
 						<li class="is-warn"><?php self::the_icon( 'warn' ); ?><?php esc_html_e( 'Mention YouTube in your privacy policy', 'screenroom' ); ?></li>
 					</ul>
 				</section>
-				<section class="vsfya-card vsfya-block" id="vsfya-privacy-policy">
+				<section class="vsfya-card vsfya-block" id="vsfya-privacy-policy" data-devenzi-helfer-ort="screenroom/datenschutz.text">
 					<div class="vsfya-policy-h">
 						<span class="vsfya-set-ic"><?php self::the_icon( 'doc' ); ?></span>
 						<div>

@@ -58,7 +58,7 @@ trait Devenzi_Video_Admin_Tabhead {
 				);
 
 			case 'videos':
-				$lib    = Devenzi_Video_Library::entries();
+				$lib    = Devenzi_Video_Library::all(); // the same list as below it, own lists included
 				$hidden = count( Devenzi_Video_Library::hidden() );
 				$jumps  = array();
 				if ( 'sources' === self::library_view() ) {

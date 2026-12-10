@@ -39,8 +39,11 @@ trait Devenzi_Video_Admin_Library {
 
 		$in    = array();
 		$pages = array();
+		$gn    = array(); // Gallery => videos it shows and the first of them, for the menu on a card.
 		foreach ( $galleries as $slug => $g ) {
-			foreach ( (array) Devenzi_Video_Sources::items( $g ) as $item ) {
+			$its         = (array) Devenzi_Video_Sources::items( $g );
+			$gn[ $slug ] = array( count( $its ), $its ? $its[0]['id'] : '' );
+			foreach ( $its as $item ) {
 				$in[ $item['id'] ][ $slug ] = $g['name'] ? $g['name'] : $slug;
 				foreach ( isset( $usage[ $slug ] ) ? $usage[ $slug ] : array() as $page ) {
 					$pages[ $item['id'] ][ $page['id'] ] = true;
@@ -150,14 +153,32 @@ trait Devenzi_Video_Admin_Library {
 		if ( null !== $clicks ) {
 			$sorts['clicks'] = __( 'Most played here', 'screenroom' );
 		}
-		$own = array();
+		$own  = array();
+		$lays = self::admin_layouts() + self::pro_layouts(); // Inactive Pro layouts still need a label.
+		$gals = array(); // Every gallery, for the "In galleries" menu on a card: name, studio, takes single videos.
+		$hand = array(); // Video => galleries it was added to by hand (those can take it out again).
 		foreach ( $galleries as $slug => $g ) {
-			if ( in_array( $g['source'], Devenzi_Video_Settings::SINGLE_SOURCES, true ) ) {
+			$takes  = in_array( $g['source'], Devenzi_Video_Settings::SINGLE_SOURCES, true );
+			$lname  = isset( $lays[ $g['layout'] ] ) ? $lays[ $g['layout'] ] : $g['layout'];
+			$gals[] = array(
+				'slug'   => $slug,
+				'name'   => $g['name'] ? $g['name'] : $slug,
+				'url'    => self::studio_url( $slug ),
+				'own'    => $takes,
+				'videos' => $gn[ $slug ][0],
+				'layout' => preg_replace( '/ · Pro$/', '', is_array( $lname ) ? (string) reset( $lname ) : (string) $lname ),
+				'icon'   => self::icon( self::layout_icon( $g['layout'] ) ),
+				'thumb'  => '' !== $gn[ $slug ][1] ? Devenzi_Video_Thumbs::url( $gn[ $slug ][1], 'small', true ) : '',
+			);
+			if ( $takes ) {
 				$own[] = array(
 					'slug'  => $slug,
 					'name'  => $g['name'] ? $g['name'] : $slug,
 					'count' => count( (array) $g['videos'] ),
 				);
+				foreach ( (array) $g['videos'] as $vid ) {
+					$hand[ is_array( $vid ) ? ( $vid['id'] ?? '' ) : (string) $vid ][] = $slug;
+				}
 			}
 		}
 		?>
@@ -178,7 +199,7 @@ trait Devenzi_Video_Admin_Library {
 		endif;
 		?>
 
-		<div class="vsfya-lib" data-vsfy-lib data-own="<?php echo esc_attr( wp_json_encode( $own ) ); ?>">
+		<div class="vsfya-lib" data-vsfy-lib data-own="<?php echo esc_attr( wp_json_encode( $own ) ); ?>" data-gals="<?php echo esc_attr( wp_json_encode( $gals ) ); ?>">
 			<?php // Left: search and filters. admin.js counts each option against the other filters. ?>
 			<aside class="vsfya-card vsfya-lib-side" aria-label="<?php esc_attr_e( 'Filters', 'screenroom' ); ?>">
 				<label class="vsfya-lib-search">
@@ -241,7 +262,7 @@ trait Devenzi_Video_Admin_Library {
 					$likes = isset( $v['likes'] ) ? (int) $v['likes'] : 0;
 					$plays = null !== $clicks && isset( $clicks[ $id ] ) ? (int) $clicks[ $id ] : 0;
 					?>
-					<li class="vsfya-vid<?php echo isset( $hidden[ $id ] ) ? ' is-hidden' : ''; ?>" data-vsfy-vid="<?php echo esc_attr( $id ); ?>" data-q="<?php echo esc_attr( Devenzi_Video_Settings::lower( $title ) ); ?>" data-src="<?php echo esc_attr( implode( ' ', array_keys( $v['from'] ) ) ); ?>" data-used="<?php echo $used ? '1' : '0'; ?>" data-live="<?php echo $v['live'] ? '1' : '0'; ?>" data-galleries="<?php echo esc_attr( implode( ' ', array_keys( $used ) ) ); ?>" data-gnames="<?php echo esc_attr( (string) wp_json_encode( array_values( $used ) ) ); ?>" data-pages="<?php echo esc_attr( (string) $n ); ?>" data-kind="<?php echo $v['short'] ? 'short' : 'video'; ?>" data-date="<?php echo esc_attr( (string) (int) $v['published'] ); ?>" data-views="<?php echo esc_attr( (string) (int) $v['views'] ); ?>" data-likes="<?php echo esc_attr( (string) $likes ); ?>" data-added="<?php echo esc_attr( (string) (int) ( $v['added'] ?? 0 ) ); ?>"<?php echo null !== $clicks ? ' data-clicks="' . esc_attr( (string) $plays ) . '"' : ''; ?>>
+					<li class="vsfya-vid<?php echo isset( $hidden[ $id ] ) ? ' is-hidden' : ''; ?>" data-vsfy-vid="<?php echo esc_attr( $id ); ?>" data-q="<?php echo esc_attr( Devenzi_Video_Settings::lower( $title ) ); ?>" data-src="<?php echo esc_attr( implode( ' ', array_keys( $v['from'] ) ) ); ?>" data-used="<?php echo $used ? '1' : '0'; ?>" data-live="<?php echo $v['live'] ? '1' : '0'; ?>" data-galleries="<?php echo esc_attr( implode( ' ', array_keys( $used ) ) ); ?>" data-hand="<?php echo esc_attr( implode( ' ', isset( $hand[ $id ] ) ? $hand[ $id ] : array() ) ); ?>" data-gnames="<?php echo esc_attr( (string) wp_json_encode( array_values( $used ) ) ); ?>" data-pages="<?php echo esc_attr( (string) $n ); ?>" data-kind="<?php echo $v['short'] ? 'short' : 'video'; ?>" data-date="<?php echo esc_attr( (string) (int) $v['published'] ); ?>" data-views="<?php echo esc_attr( (string) (int) $v['views'] ); ?>" data-likes="<?php echo esc_attr( (string) $likes ); ?>" data-added="<?php echo esc_attr( (string) (int) ( $v['added'] ?? 0 ) ); ?>"<?php echo null !== $clicks ? ' data-clicks="' . esc_attr( (string) $plays ) . '"' : ''; ?>>
 						<button type="button" class="vsfya-vid-pick" aria-pressed="false">
 							<span class="vsfya-vid-thumb">
 								<?php if ( $thumb ) : ?>
@@ -280,16 +301,12 @@ trait Devenzi_Video_Admin_Library {
 							<a class="vsfya-vid-yt" href="<?php echo esc_url( self::watch_url( $id ) ); ?>" target="_blank" rel="noopener" title="<?php esc_attr_e( 'Watch on YouTube', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Watch on YouTube', 'screenroom' ); ?>"><?php self::the_icon( 'next' ); ?></a>
 						</div>
 						<div class="vsfya-vid-in" data-vsfy-vid-in>
-							<?php if ( $used ) : ?>
-								<?php foreach ( array_slice( $used, 0, 2, true ) as $slug => $name ) : ?>
-									<a class="vsfya-chip vsfya-chip--accent" href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><?php self::the_icon( 'grid' ); ?><?php echo esc_html( $name ); ?></a>
-								<?php endforeach; ?>
-								<?php if ( count( $used ) > 2 ) : ?>
-									<span class="vsfya-chip" title="<?php echo esc_attr( implode( ', ', array_slice( $used, 2 ) ) ); ?>">+<?php echo esc_html( number_format_i18n( count( $used ) - 2 ) ); ?></span>
-								<?php endif; ?>
-							<?php else : ?>
-								<span class="vsfya-chip"><?php esc_html_e( 'In no gallery', 'screenroom' ); ?></span>
-							<?php endif; ?>
+							<?php // One button whatever the number: no gallery, its name, or how many. A click opens the list with ticks. ?>
+							<button type="button" class="vsfya-vid-gals<?php echo $used ? '' : ' is-none'; ?>" data-vsfy-vid-add aria-haspopup="dialog" title="<?php echo esc_attr( $used ? implode( ', ', $used ) : __( 'Add to gallery', 'screenroom' ) ); ?>">
+								<?php self::the_icon( $used ? 'grid' : 'plus' ); ?>
+								<span><?php echo esc_html( ! $used ? __( 'In no gallery', 'screenroom' ) : ( 1 === count( $used ) ? reset( $used ) : sprintf( /* translators: %d: number of galleries */ _n( 'In %d gallery', 'In %d galleries', count( $used ), 'screenroom' ), count( $used ) ) ) ); ?></span>
+								<?php self::the_icon( 'chevron' ); ?>
+							</button>
 						</div>
 					</li>
 				<?php endforeach; ?>
@@ -698,6 +715,18 @@ trait Devenzi_Video_Admin_Library {
 						'url'   => self::studio_url( $slug ),
 					)
 				);
+
+			case 'remove':
+				// Only what was added by hand leaves: videos that come from the gallery's channel or playlist stay.
+				$slug = sanitize_key( (string) $request->get_param( 'slug' ) );
+				$g    = Devenzi_Video_Settings::gallery( $slug );
+				if ( ! $g || ! in_array( $g['source'], Devenzi_Video_Settings::SINGLE_SOURCES, true ) ) {
+					return new WP_Error( 'devenzi_video_gallery', __( 'Videos cannot be added to this kind of gallery.', 'screenroom' ), array( 'status' => 400 ) );
+				}
+				$g['videos'] = array_values( array_diff( (array) $g['videos'], $ids ) );
+				Devenzi_Video_Settings::save_gallery( $slug, $g );
+				Devenzi_Video_Plugin::refresh_now();
+				return rest_ensure_response( array( 'name' => $g['name'] ? $g['name'] : $slug ) );
 
 			case 'hide':
 				Devenzi_Video_Library::set_hidden( $ids, (bool) $request->get_param( 'hide' ) );

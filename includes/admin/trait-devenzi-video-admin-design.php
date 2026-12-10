@@ -324,7 +324,7 @@ trait Devenzi_Video_Admin_Design {
 					}
 					?>
 					<?php self::look_group( __( 'Card', 'screenroom' ), $studio ); ?>
-					<div class="vsfya-row" data-vsfy-ratio-row<?php echo $not_in( 'playlist|shorts|list|single|bento|spotlight|stories' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
+					<div class="vsfya-row" data-vsfy-ratio-row<?php echo $not_in( 'playlist|shorts|list|single|bento|spotlight|stories|custom' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
 						<span class="vsfya-row-label"><?php self::the_icon( 'image' ); ?><?php esc_html_e( 'Image format', 'screenroom' ); ?> <?php self::help( __( 'For slider and grid. Portrait 9:16 suits Shorts perfectly – the thumbnails are cropped automatically.', 'screenroom' ) ); ?></span>
 						<?php
 						self::segmented(

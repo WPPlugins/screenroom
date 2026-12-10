@@ -59,6 +59,10 @@ final class Devenzi_Video_Admin {
 	const REVIEW_URL   = 'https://wordpress.org/support/plugin/screenroom/reviews/#new-post';
 	const SUPPORT_URL  = 'https://wordpress.org/support/plugin/screenroom/';
 
+	/* The video guide and our YouTube channel; '' hides the places that show them. */
+	const TUTORIAL_URL = 'https://www.youtube.com/watch?v=VsxRvbcqK5c';
+	const CHANNEL_URL  = 'https://www.youtube.com/@Devenzi';
+
 	// Post statuses that count for the "used on" index.
 	const USAGE_STATUSES = array( 'publish', 'draft', 'pending', 'private', 'future' );
 
@@ -82,6 +86,7 @@ final class Devenzi_Video_Admin {
 		add_action( 'rest_api_init', array( __CLASS__, 'rest' ) );
 		add_action( 'admin_post_devenzi_video_save_gallery', array( __CLASS__, 'save_gallery' ) );
 		add_action( 'admin_post_devenzi_video_delete_gallery', array( __CLASS__, 'delete_gallery' ) );
+		add_action( 'admin_post_devenzi_video_copy_gallery', array( __CLASS__, 'copy_gallery' ) );
 		add_action( 'admin_post_devenzi_video_make_page', array( __CLASS__, 'make_page' ) );
 		add_action( 'admin_post_devenzi_video_refresh', array( __CLASS__, 'refresh' ) );
 		add_action( 'admin_post_devenzi_video_source_gallery', array( __CLASS__, 'source_gallery' ) );
@@ -267,6 +272,20 @@ final class Devenzi_Video_Admin {
 						2 => _n( 'video', 'videos', 2, 'screenroom' ),
 						5 => _n( 'video', 'videos', 5, 'screenroom' ),
 					),
+					'saving'        => __( 'Saving…', 'screenroom' ),
+					'placeLoading'  => __( 'Loading pages…', 'screenroom' ),
+					'placeNone'     => __( 'No page found.', 'screenroom' ),
+					'placeHas'      => __( 'Already shows it', 'screenroom' ),
+					/* translators: %s: page title */
+					'placeDone'     => __( 'Added to “%s” – at the end of the page.', 'screenroom' ),
+					'placeOpen'     => __( 'Open page', 'screenroom' ),
+					'placeEdit'     => __( 'Edit', 'screenroom' ),
+					'saved'         => __( 'Saved', 'screenroom' ),
+					'galForms'      => array(
+						1 => _n( 'gallery', 'galleries', 1, 'screenroom' ),
+						2 => _n( 'gallery', 'galleries', 2, 'screenroom' ),
+						5 => _n( 'gallery', 'galleries', 5, 'screenroom' ),
+					),
 					'libLess'       => __( 'Show fewer', 'screenroom' ),
 					'srcChange'     => __( 'Change', 'screenroom' ),
 					'srcCancel'     => __( 'Cancel', 'screenroom' ),
@@ -339,6 +358,21 @@ final class Devenzi_Video_Admin {
 					'libRemoveRest' => __( 'Remove the other %d', 'screenroom' ),
 					'okay'          => __( 'Okay', 'screenroom' ),
 					'libPickTo'     => __( 'Add to which gallery?', 'screenroom' ),
+					'libInGals'     => __( 'Galleries', 'screenroom' ),
+					/* translators: 1: galleries the video is in, 2: all galleries in the list */
+					'libInOf'       => __( 'In %1$d of %2$d', 'screenroom' ),
+					'libOutAll'     => __( 'Take out of all', 'screenroom' ),
+					'libCountOne'   => __( '1 video', 'screenroom' ),
+					'libFindGal'    => __( 'Search galleries', 'screenroom' ),
+					/* translators: %d: number of galleries */
+					'libOutDone'    => __( 'Taken out of %d galleries.', 'screenroom' ),
+					'libInNone'     => __( 'In no gallery', 'screenroom' ),
+					/* translators: %d: number of galleries */
+					'libInN'        => __( 'In %d galleries', 'screenroom' ),
+					'libFromSrc'    => __( 'from its source', 'screenroom' ),
+					'libOpenGal'    => __( 'Open in the studio', 'screenroom' ),
+					/* translators: %s: name of the gallery */
+					'libTakenOut'   => __( 'Taken out of “%s”.', 'screenroom' ),
 					'libNoOwn'      => __( 'Videos go into galleries with “Own selection”. You have none yet – make one with “New gallery”.', 'screenroom' ),
 					/* translators: %d: number of videos. */
 					'libCount'      => __( '%d videos', 'screenroom' ),
@@ -502,18 +536,52 @@ final class Devenzi_Video_Admin {
 				<a class="vsfya-new" href="<?php echo esc_url( self::studio_url( '' ) ); ?>"><span class="vsfya-new-plus"><?php self::the_icon( 'plus' ); ?></span><span class="vsfya-new-text"><?php esc_html_e( 'New gallery', 'screenroom' ); ?></span></a>
 			</header>
 
-			<?php ob_start(); ?>
-				<?php $group = 0; ?>
-				<?php foreach ( $tabs as $key => $info ) : ?>
-					<?php
-					$in = intdiv( isset( $groups[ $key ] ) ? $groups[ $key ] : 15, 10 );
-					if ( $group && $in !== $group ) {
-						echo '<span class="vsfya-nav-sep" aria-hidden="true"></span>';
+			<?php
+			// The tabs stand in areas, each under a quiet heading: Overview alone, then what you have (content), how it
+			// looks and behaves, help, and Pro under "Extras" – a tab like the others, marked only by a gold star and line.
+			$areas = array(
+				1 => '',
+				2 => __( 'Content', 'screenroom' ),
+				3 => __( 'Look & rules', 'screenroom' ),
+				4 => __( 'Support', 'screenroom' ),
+				9 => __( 'Extras', 'screenroom' ),
+			);
+			$area_of = static function ( $key ) use ( $groups ) {
+				$g = isset( $groups[ $key ] ) ? $groups[ $key ] : 15;
+				if ( 'pro' === $key ) {
+					return 9;
+				}
+				return min( 4, intdiv( $g, 10 ) + 1 );
+			};
+			ob_start();
+			$open = 0;
+			// One line that scrolls sideways (wipe, wheel or the arrows admin.js adds) instead of wrapping.
+			echo '<span class="vsfya-nav-scroll" data-vsfy-navscroll>';
+			foreach ( $tabs as $key => $info ) {
+				$area = $area_of( $key );
+				if ( $area !== $open ) {
+					if ( $open ) {
+						echo '</span></span>';
 					}
-					$group = $in;
-					?>
-					<a href="<?php echo esc_url( self::url( $key ) ); ?>" class="<?php echo $tab === $key ? 'is-active' : ''; ?>"<?php echo $tab === $key ? ' aria-current="page"' : ''; ?>><?php self::the_icon( $info[1] ); ?><?php echo esc_html( $info[0] ); ?></a>
-				<?php endforeach; ?>
+					$open = $area;
+					echo '<span class="vsfya-nav-area' . ( 9 === $area ? ' is-pro' : '' ) . '">';
+					echo '' !== $areas[ $area ] ? '<small class="vsfya-nav-label" aria-hidden="true">' . esc_html( $areas[ $area ] ) . '</small>' : '';
+					echo '<span class="vsfya-nav-row">';
+				}
+				printf(
+					'<a href="%1$s" class="%2$s"%3$s>%4$s%5$s</a>',
+					esc_url( self::url( $key ) ),
+					esc_attr( trim( ( $tab === $key ? 'is-active' : '' ) . ( 'pro' === $key ? ' is-pro' : '' ) ) ),
+					$tab === $key ? ' aria-current="page"' : '',
+					self::icon( $info[1] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG markup.
+					esc_html( $info[0] )
+				);
+			}
+			if ( $open ) {
+				echo '</span></span>';
+			}
+			echo '</span>';
+			?>
 			<?php $links = ob_get_clean(); ?>
 			<?php // Compact sticky nav; admin.js reveals it once the tab bar scrolls out of view. ?>
 			<div class="vsfya-stickybar-wrap"><div class="vsfya-stickybar" data-vsfy-stickybar inert>
@@ -584,6 +652,7 @@ final class Devenzi_Video_Admin {
 		$messages = array(
 			'saved'     => __( 'Gallery saved.', 'screenroom' ),
 			'deleted'   => __( 'Gallery deleted.', 'screenroom' ),
+			'copied'    => __( 'Gallery duplicated – the copy has its own shortcode.', 'screenroom' ),
 			'refreshed' => __( 'Videos and thumbnails have been refreshed.', 'screenroom' ),
 		);
 

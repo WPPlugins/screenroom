@@ -459,14 +459,14 @@ trait Devenzi_Video_Admin_Studio {
 			<span class="vsfya-state" data-vsfy-state><i></i><span><?php echo $slug && Devenzi_Video_Settings::is_configured( $g ) ? esc_html__( 'All changes saved', 'screenroom' ) : esc_html__( 'Saved as soon as videos are found', 'screenroom' ); ?></span></span>
 			<noscript><button type="submit" class="vsfya-btn vsfya-btn--primary vsfya-btn--sm"><?php esc_html_e( 'Save gallery', 'screenroom' ); ?></button></noscript>
 		</div>
-		<div class="vsfs-mode vsfs-float" role="group" aria-label="<?php esc_attr_e( 'Mode', 'screenroom' ); ?>">
+		<div class="vsfs-mode vsfs-float" data-devenzi-helfer-ort="screenroom/studio.modus" role="group" aria-label="<?php esc_attr_e( 'Mode', 'screenroom' ); ?>">
 			<button type="button" data-vsfs-mode="design" aria-pressed="true"><?php self::the_icon( 'cursor' ); ?><?php echo esc_html_x( 'Design', 'studio mode', 'screenroom' ); ?></button>
 			<button type="button" data-vsfs-mode="preview" aria-pressed="false"><?php self::the_icon( 'play' ); ?><?php esc_html_e( 'Try it', 'screenroom' ); ?></button>
 		</div>
 		<?php if ( $embed ) : ?>
 			<button type="button" class="vsfs-btn vsfs-btn--done" data-vsfs-done><?php self::the_icon( 'check' ); ?><?php esc_html_e( 'Done', 'screenroom' ); ?></button>
 		<?php else : ?>
-			<div class="vsfs-embedwrap">
+			<div class="vsfs-embedwrap" data-devenzi-helfer-ort="screenroom/studio.einbinden">
 				<?php // The shortcode always in view, one click copies it; a new gallery gets it once it is saved (admin.js). ?>
 				<button type="button" class="vsfs-code" data-vsfs-code data-vsfy-copy="<?php echo esc_attr( self::shortcode( $slug ) ); ?>" data-vsfy-copy-note="<?php echo esc_attr( __( 'Paste it where the gallery should appear: a “Shortcode” block, Elementor’s “Shortcode” widget or any other page builder.', 'screenroom' ) ); ?>" title="<?php esc_attr_e( 'Copy the shortcode', 'screenroom' ); ?>"<?php echo $slug && Devenzi_Video_Settings::is_configured( $g ) ? '' : ' hidden'; ?>><code><?php echo esc_html( self::shortcode( $slug ) ); ?></code><?php self::the_icon( 'copy' ); ?><span><?php esc_html_e( 'Copy', 'screenroom' ); ?></span></button>
 				<button type="button" class="vsfs-btn" data-vsfs-embed aria-expanded="false"><?php self::the_icon( 'code' ); ?><?php esc_html_e( 'Add to a page', 'screenroom' ); ?></button>
@@ -520,11 +520,11 @@ trait Devenzi_Video_Admin_Studio {
 					<button type="button" class="vsfs-note-ok" data-vsfy-panel-note-ok><?php esc_html_e( 'Got it', 'screenroom' ); ?></button>
 				</div>
 			<?php endif; ?>
-			<section class="vsfs-sect" data-topic="layout">
+			<section class="vsfs-sect" data-topic="layout" data-devenzi-helfer-ort="screenroom/studio.layout">
 				<?php self::studio_sh( $topics['layout'][0], $topics['layout'][1], $topics['layout'][2], 'layout' ); ?>
 				<?php self::editor_layout( $g, $n, $look ); ?>
 			</section>
-			<section class="vsfs-sect" data-topic="style">
+			<section class="vsfs-sect" data-topic="style" data-devenzi-helfer-ort="screenroom/studio.style">
 				<?php self::studio_sh( $topics['style'][0], $topics['style'][1], $topics['style'][2], 'style' ); ?>
 				<div class="vsfs-look vsfs-look--quick">
 					<?php self::appearance_fields( $look, $n . '[look]', true, 'style' ); ?>
@@ -537,7 +537,7 @@ trait Devenzi_Video_Admin_Studio {
 					<p class="vsfs-look-line is-own"><?php self::the_icon( 'palette' ); ?><span><?php esc_html_e( 'This gallery has a style of its own.', 'screenroom' ); ?> <button type="button" data-vsfs-look-shared><?php esc_html_e( 'Use the shared style again', 'screenroom' ); ?></button></span></p>
 				</div>
 			</section>
-			<section class="vsfs-sect" data-topic="cards">
+			<section class="vsfs-sect" data-topic="cards" data-devenzi-helfer-ort="screenroom/studio.cards">
 				<?php self::studio_sh( $topics['cards'][0], $topics['cards'][1], $topics['cards'][2], '', true ); ?>
 				<?php // Changing a value here gives the gallery a style of its own (studio.js); the line under "Style and colors" says which. ?>
 				<div class="vsfs-look">
@@ -545,21 +545,21 @@ trait Devenzi_Video_Admin_Studio {
 					<?php self::appearance_fields( $look, $n . '[look]', true, 'cards' ); ?>
 				</div>
 			</section>
-			<section class="vsfs-sect" data-topic="play">
+			<section class="vsfs-sect" data-topic="play" data-devenzi-helfer-ort="screenroom/studio.play">
 				<?php self::studio_sh( $topics['play'][0], $topics['play'][1], $topics['play'][2], '', true ); ?>
 				<div class="vsfs-look">
 					<?php self::appearance_fields( $look, $n . '[look]', true, 'play' ); ?>
 				</div>
 			</section>
-			<section class="vsfs-sect" data-topic="shown">
+			<section class="vsfs-sect" data-topic="shown" data-devenzi-helfer-ort="screenroom/studio.shown">
 				<?php self::studio_sh( $topics['shown'][0], $topics['shown'][1], $topics['shown'][2], '', true ); ?>
 				<?php self::editor_shown( $g, $n, $look ); ?>
 			</section>
-			<section class="vsfs-sect" data-topic="playback">
+			<section class="vsfs-sect" data-topic="playback" data-devenzi-helfer-ort="screenroom/studio.playback">
 				<?php self::studio_sh( $topics['playback'][0], $topics['playback'][1], $topics['playback'][2] ); ?>
 				<?php self::editor_playback( $g, $n, $look ); ?>
 			</section>
-			<section class="vsfs-sect" data-topic="extras">
+			<section class="vsfs-sect" data-topic="extras" data-devenzi-helfer-ort="screenroom/studio.extras">
 				<?php self::studio_sh( $topics['extras'][0], $topics['extras'][1], $topics['extras'][2], '', true ); ?>
 				<?php self::editor_extras( $g, $n, $look ); ?>
 			</section>

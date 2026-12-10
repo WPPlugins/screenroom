@@ -638,10 +638,17 @@ final class Devenzi_Video_Render {
 			'shorts'   => 6,
 			'list'     => 4,
 		);
-		if ( empty( $fill[ $layout ] ) ) {
+		/**
+		 * Number of slots the studio's design mode shows at least, per layout (0: no empty slots).
+		 *
+		 * @param int    $target Slots.
+		 * @param array  $g      Gallery.
+		 * @param string $layout Layout.
+		 */
+		$target = (int) apply_filters( 'devenzi_video_ghost_target', isset( $fill[ $layout ] ) ? $fill[ $layout ] : 0, $g, $layout );
+		if ( $target < 1 ) {
 			return 0;
 		}
-		$target = $fill[ $layout ];
 		if ( 'manual' !== $g['source'] && ! empty( $g['count'] ) ) {
 			// The number counts the videos of the source; single videos come on top.
 			$target = min( $target, (int) $g['count'] + count( Devenzi_Video_Sources::single_ids( $g ) ) );

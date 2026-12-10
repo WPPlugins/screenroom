@@ -163,6 +163,24 @@
 		}
 	}
 
+	// A player that disappears – a theme's or page builder's tab, accordion or popup is switched or closed – pauses,
+	// so nothing plays on unseen. Scrolling it out of view does not count: it is still there and may be listened to.
+	function hidden( el ) {
+		if ( typeof el.checkVisibility === 'function' ) {
+			return ! el.checkVisibility( { visibilityProperty: true } );
+		}
+		return ! el.getClientRects().length;
+	}
+	var hideWatch = typeof IntersectionObserver === 'function' ? new IntersectionObserver( function ( entries ) {
+		entries.forEach( function ( en ) {
+			if ( ! document.contains( en.target ) ) {
+				hideWatch.unobserve( en.target );
+			} else if ( ! en.isIntersecting && hidden( en.target ) ) {
+				pauseFrame( en.target );
+			}
+		} );
+	} ) : null;
+
 	// fn( 1 ) next, fn( -1 ) previous. Touches inside a playing iframe never reach the page, so the player keeps them.
 	function swipe( el, fn ) {
 		var x = 0;
@@ -437,6 +455,14 @@
 			return;
 		}
 		var state = data.event === 'onStateChange' ? data.info : ( data.info && data.info.playerState );
+		// One video per page, also when a paused one is started again with YouTube's own play button.
+		if ( state === 1 ) {
+			Array.prototype.forEach.call( document.querySelectorAll( 'iframe.vsfy-frame' ), function ( other ) {
+				if ( other.contentWindow && other.contentWindow !== e.source ) {
+					pauseFrame( other );
+				}
+			} );
+		}
 		// Playing (1) or buffering (3): the tap started the video, no muted fallback needed.
 		// Unstarted (-1) or cued (5): the player answers but waits, which is what a blocked start looks like.
 		if ( typeof state === 'number' ) {
@@ -506,6 +532,11 @@
 		iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
 		iframe.allowFullscreen = true;
 		iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+		if ( hideWatch ) {
+			setTimeout( function () {
+				hideWatch.observe( iframe );
+			}, 0 );
+		}
 
 		if ( onEnd ) {
 			var pid = ++playerId;
@@ -1022,8 +1053,8 @@
 	}
 
 	function lightboxList( root, stage ) {
-		var nodes = root.querySelectorAll( '[data-vsfy-item], [data-vsfy-card] [data-vsfy-player]' );
-		return Array.prototype.map.call( nodes, function ( el ) {
+		var nodes = own( root, root.querySelectorAll( '[data-vsfy-item], [data-vsfy-card] [data-vsfy-player]' ) );
+		return nodes.map( function ( el ) {
 			return {
 				id: el.getAttribute( 'data-video' ),
 				start: +el.getAttribute( 'data-start' ) || 0,
@@ -1035,6 +1066,13 @@
 	}
 
 	// Slider
+	// Only the parts of this gallery: a gallery inside a block of it (Pro "Own layout": slider, player) runs its own.
+	function own( root, nodes ) {
+		return Array.prototype.filter.call( nodes, function ( el ) {
+			return el.parentElement.closest( '[data-vsfy]' ) === root;
+		} );
+	}
+
 	function setupSlider( root ) {
 		var track = root.querySelector( '[data-vsfy-track]' );
 		var prev = root.querySelector( '[data-vsfy-prev]' );
@@ -1315,7 +1353,7 @@
 	}
 
 	function setupCards( root ) {
-		var medias = Array.prototype.slice.call( root.querySelectorAll( '[data-vsfy-player]' ) );
+		var medias = own( root, root.querySelectorAll( '[data-vsfy-player]' ) );
 		var lightbox = root.getAttribute( 'data-open' ) === 'lightbox';
 		// The compact list opens videos in place: a 150 px thumbnail is too small to watch.
 		var open = root.getAttribute( 'data-open' );

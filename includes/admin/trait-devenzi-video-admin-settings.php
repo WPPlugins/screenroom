@@ -43,7 +43,7 @@ trait Devenzi_Video_Admin_Settings {
 			<form class="vsfya-settings-col" method="post" action="options.php" data-vsfy-autosave="general">
 				<?php settings_fields( 'devenzi_video_general' ); ?>
 
-				<section class="vsfya-card vsfya-block" id="vsfya-set-refresh">
+				<section class="vsfya-card vsfya-block" id="vsfya-set-refresh" data-devenzi-helfer-ort="screenroom/einstellungen.aktualisierung">
 					<?php self::settings_head( 'refresh', __( 'Updates from YouTube', 'screenroom' ), __( 'New videos of a channel or playlist appear in the galleries by then at the latest.', 'screenroom' ) ); ?>
 					<?php
 					self::segmented(
@@ -123,7 +123,7 @@ trait Devenzi_Video_Admin_Settings {
 					?>
 				</section>
 
-				<section class="vsfya-card vsfya-block">
+				<section class="vsfya-card vsfya-block" data-devenzi-helfer-ort="screenroom/einstellungen.rechte">
 					<?php self::settings_head( 'user', __( 'Who may edit galleries', 'screenroom' ), __( 'Design, privacy and these settings stay with administrators.', 'screenroom' ) ); ?>
 					<?php
 					self::segmented(
@@ -138,7 +138,7 @@ trait Devenzi_Video_Admin_Settings {
 					?>
 				</section>
 
-				<section class="vsfya-card vsfya-block">
+				<section class="vsfya-card vsfya-block" data-devenzi-helfer-ort="screenroom/einstellungen.entfernen">
 					<?php self::settings_head( 'trash', __( 'When the plugin is deleted', 'screenroom' ), '' ); ?>
 					<?php self::toggle( $opt . '[remove]', $s['remove'], __( 'Remove all galleries and settings', 'screenroom' ), __( 'Off: deleting the plugin keeps your galleries and settings – for example to switch to Pro. On: deleting it removes the galleries, all settings, the statistics and the stored thumbnails for good.', 'screenroom' ) ); ?>
 				</section>
@@ -228,7 +228,7 @@ trait Devenzi_Video_Admin_Settings {
 		// Without a YouTube API key a channel or playlist brings its 15 newest videos.
 		$cap = self::editor_max_count();
 		?>
-		<section class="vsfya-card vsfya-block" id="vsfya-set-import">
+		<section class="vsfya-card vsfya-block" id="vsfya-set-import" data-devenzi-helfer-ort="screenroom/umzug">
 			<?php self::settings_head( 'layers', __( 'Move in from another plugin', 'screenroom' ), __( 'Screenroom found YouTube galleries of another plugin on this site. Bring them over with one click – nothing in the other plugin changes.', 'screenroom' ) ); ?>
 			<?php if ( is_array( $done ) ) : ?>
 				<div class="vsfya-found vsfya-imp-done">

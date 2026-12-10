@@ -358,7 +358,7 @@
 		var eyes = $( '.vsfya-buddy-eyes', card );
 		var bubble = $( '.vsfya-buddy-bubble', card );
 		var still = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-		var MOUTH = { calm: 'M30 30q6 2 12 0', smile: 'M29.5 30q6.5 4 13 0', big: 'M29 30q7 5 14 0' };
+		var MOUTH = { calm: 'M30 30q6 2 12 0', smile: 'M29.5 30q6.5 4 13 0', big: 'M29 30q7 5 14 0', glad: 'M30 30q6 3 12 0' };
 		function blink() {
 			eyes.classList.add( 'is-shut' );
 			setTimeout( function () {
@@ -391,6 +391,51 @@
 				bubble.classList.add( 'is-new' );
 			}
 		}
+		// Hovering the figure (it is the "Rate Screenroom" link) makes it smile; leaving brings back the mouth it had.
+		var me = $( '.vsfya-buddy-me', card );
+		var mouthEl = $( '.vsfya-buddy-mouth', card );
+		if ( me && mouthEl ) {
+			var before = '';
+			var glad = function () {
+				if ( ! before ) { // mouseenter and focus can both come: keep the first mouth
+					before = mouthEl.getAttribute( 'd' );
+				}
+				mouthEl.setAttribute( 'd', MOUTH.glad );
+			};
+			var back = function () {
+				if ( before ) {
+					mouthEl.setAttribute( 'd', before );
+					before = '';
+				}
+			};
+			me.addEventListener( 'mouseenter', glad );
+			me.addEventListener( 'mouseleave', back );
+			me.addEventListener( 'focus', glad );
+			me.addEventListener( 'blur', back );
+		}
+		// "Show me": scroll to "Needs attention" and light it up, the entry the figure spoke about a little longer.
+		card.addEventListener( 'click', function ( e ) {
+			var btn = e.target.closest( '[data-vsfy-buddy-show]' );
+			var box = document.getElementById( 'vsfya-attention' );
+			if ( ! btn || ! box ) {
+				return;
+			}
+			e.preventDefault();
+			var item = box.querySelector( '[data-vsfy-attn="' + btn.getAttribute( 'data-vsfy-buddy-show' ) + '"]' );
+			box.scrollIntoView( { behavior: still ? 'auto' : 'smooth', block: 'start' } );
+			box.classList.add( 'is-lit' );
+			if ( item ) {
+				item.classList.add( 'is-lit' );
+			}
+			setTimeout( function () {
+				box.classList.remove( 'is-lit' );
+			}, 2200 );
+			setTimeout( function () {
+				if ( item ) {
+					item.classList.remove( 'is-lit' );
+				}
+			}, 4000 );
+		} );
 		if ( ! card.hasAttribute( 'data-vsfy-review-card' ) || ! cfg.restUrl ) {
 			return;
 		}
@@ -1319,6 +1364,63 @@
 		} );
 	} )();
 
+	// The tab bar stays on one line: where tabs are cut off, the edge fades and an arrow scrolls on; the open tab is in view.
+	$$( '[data-vsfy-navscroll]' ).forEach( function ( sc ) {
+		var nav = sc.parentNode;
+		var arrows = [ -1, 1 ].map( function ( dir ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'vsfya-nav-arrow ' + ( dir < 0 ? 'is-prev' : 'is-next' );
+			b.tabIndex = -1; // The tabs themselves are reachable with Tab; the arrows are for the mouse.
+			b.setAttribute( 'aria-hidden', 'true' );
+			b.innerHTML = icon( dir < 0 ? '<path d="m12 5-5 5 5 5"/>' : '<path d="m8 5 5 5-5 5"/>' );
+			b.addEventListener( 'click', function () {
+				sc.scrollBy( { left: dir * Math.max( 160, sc.clientWidth * 0.6 ), behavior: 'smooth' } );
+			} );
+			nav.appendChild( b );
+			return b;
+		} );
+		var edges = function () {
+			var max = sc.scrollWidth - sc.clientWidth;
+			var l = sc.scrollLeft > 2;
+			var r = sc.scrollLeft < max - 2;
+			sc.classList.toggle( 'is-l', l );
+			sc.classList.toggle( 'is-r', r );
+			arrows[ 0 ].hidden = ! l;
+			arrows[ 1 ].hidden = ! r;
+			// The arrows sit on the row of the tabs, not on the headings above them.
+			var row = $( '.vsfya-nav-row', sc );
+			if ( row ) {
+				var n = nav.getBoundingClientRect();
+				var rr = row.getBoundingClientRect();
+				var sr = sc.getBoundingClientRect();
+				arrows.forEach( function ( a ) {
+					a.style.top = ( rr.top - n.top + ( rr.height - a.offsetHeight ) / 2 - nav.clientTop ) + 'px';
+					a.style.left = ( dir( a ) < 0 ? sr.left - n.left : sr.right - n.left - a.offsetWidth ) - nav.clientLeft + 'px';
+				} );
+			}
+		};
+		function dir( a ) {
+			return a.classList.contains( 'is-prev' ) ? -1 : 1;
+		}
+		var on = sc.querySelector( 'a.is-active' );
+		// Not under the faded edge either: then it moves to the middle.
+		var rel = on ? on.offsetLeft - sc.offsetLeft : 0;
+		if ( on && rel + on.offsetWidth > sc.clientWidth - 64 ) {
+			sc.scrollLeft = rel - sc.clientWidth / 2 + on.offsetWidth / 2;
+		}
+		// A mouse wheel without a sideways axis scrolls the row too.
+		sc.addEventListener( 'wheel', function ( e ) {
+			if ( Math.abs( e.deltaY ) > Math.abs( e.deltaX ) && sc.scrollWidth > sc.clientWidth ) {
+				sc.scrollLeft += e.deltaY;
+				e.preventDefault();
+			}
+		}, { passive: false } );
+		sc.addEventListener( 'scroll', edges, { passive: true } );
+		window.addEventListener( 'resize', edges );
+		edges();
+	} );
+
 	( function () {
 		var bar = $( '[data-vsfy-stickybar]' );
 		var tabbar = $( '[data-vsfy-tabbar]' );
@@ -1450,6 +1552,500 @@
 			} );
 		} );
 	}
+
+	// The "Galleries" tab: search, filters, order and view like the "Videos" tab, for the gallery cards.
+	( function () {
+		var root = $( '[data-vsfy-gals]' );
+		if ( ! root ) {
+			return;
+		}
+		var grid = $( '[data-vsfy-gals-grid]', root );
+		var q = $( '[data-vsfy-gals-q]', root );
+		var addCard = $( '.vsfya-gal-new', grid );
+		var chosen = {};
+		var sortBy = 'edited';
+		var STORE = 'vsfy-gals-view';
+		var NF = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat( document.documentElement.lang || undefined ) : null;
+		var PR = window.Intl && Intl.PluralRules ? new Intl.PluralRules( document.documentElement.lang || undefined ) : null;
+		function fmt( n ) {
+			return NF ? NF.format( n ) : String( n );
+		}
+		function word( n ) {
+			var forms = i18n.galForms || {};
+			var cat = PR ? PR.select( n ) : ( 1 === n ? 'one' : 'other' );
+			return ( 'one' === cat ? forms[ 1 ] : 'many' === cat ? forms[ 5 ] : forms[ 2 ] ) || '';
+		}
+		// Read live: deleting a card takes it out of the counts.
+		function cards() {
+			return $$( '[data-vsfy-gal]', grid );
+		}
+		function tokens( c, group ) {
+			return [ c.getAttribute( 'data-' + group ) || '' ];
+		}
+		function fits( c, term, skip ) {
+			if ( term && ( c.getAttribute( 'data-q' ) || '' ).indexOf( term ) === -1 ) {
+				return false;
+			}
+			return Object.keys( chosen ).every( function ( group ) {
+				if ( group === skip || ! chosen[ group ].length ) {
+					return true;
+				}
+				return chosen[ group ].indexOf( tokens( c, group )[ 0 ] ) !== -1;
+			} );
+		}
+		function filter() {
+			var term = q.value.trim().toLowerCase(), n = 0, any = false;
+			cards().forEach( function ( c ) {
+				c.hidden = ! fits( c, term, '' );
+				n += c.hidden ? 0 : 1;
+			} );
+			Object.keys( chosen ).forEach( function ( g ) {
+				any = any || chosen[ g ].length > 0;
+			} );
+			// "New gallery" stays at the end, but not under a search that found nothing.
+			addCard.hidden = !! term || any;
+			$( '[data-vsfy-gals-none]', root ).hidden = n > 0;
+			$( '[data-vsfy-gals-total]', root ).textContent = fmt( n );
+			$( '[data-vsfy-gals-word]', root ).textContent = word( n );
+			count();
+			chips();
+			remember();
+		}
+		function count() {
+			var term = q.value.trim().toLowerCase();
+			$$( '[data-vsfy-fgroup]', root ).forEach( function ( sect ) {
+				var group = sect.getAttribute( 'data-vsfy-fgroup' );
+				var c = {};
+				cards().forEach( function ( card ) {
+					if ( fits( card, term, group ) ) {
+						var v = tokens( card, group )[ 0 ];
+						c[ v ] = ( c[ v ] || 0 ) + 1;
+					}
+				} );
+				$$( '[data-vsfy-f]', sect ).forEach( function ( b ) {
+					var v = b.getAttribute( 'data-vsfy-f' ).split( ':' ).slice( 1 ).join( ':' );
+					b.querySelector( '.vsfya-fopt-n' ).textContent = fmt( c[ v ] || 0 );
+					b.classList.toggle( 'is-empty', ! c[ v ] && b.getAttribute( 'aria-pressed' ) !== 'true' );
+				} );
+			} );
+		}
+		function chips() {
+			var box = $( '[data-vsfy-lib-active]', root );
+			box.innerHTML = '';
+			$$( '[data-vsfy-f][aria-pressed="true"]', root ).forEach( function ( b ) {
+				var pill = document.createElement( 'button' );
+				pill.type = 'button';
+				pill.className = 'vsfya-lib-pill';
+				pill.setAttribute( 'data-vsfy-unf', b.getAttribute( 'data-vsfy-f' ) );
+				pill.textContent = b.querySelector( '.vsfya-fopt-name' ).textContent;
+				pill.insertAdjacentHTML( 'beforeend', icon( '<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>' ) );
+				pill.setAttribute( 'aria-label', ( i18n.libUnfilter || '%s' ).replace( '%s', pill.textContent ) );
+				box.appendChild( pill );
+			} );
+			var fcount = $( '[data-vsfy-fcount]', root );
+			if ( fcount ) {
+				fcount.textContent = box.children.length ? fmt( box.children.length ) : '';
+			}
+			if ( box.children.length > 1 ) {
+				var all = document.createElement( 'button' );
+				all.type = 'button';
+				all.className = 'vsfya-lib-reset';
+				all.setAttribute( 'data-vsfy-unf', '*' );
+				all.textContent = i18n.libReset || 'Reset';
+				box.appendChild( all );
+			}
+		}
+		function setFilter( key, on ) {
+			var parts = key.split( ':' );
+			var group = parts.shift();
+			var value = parts.join( ':' );
+			var list = ( chosen[ group ] || [] ).filter( function ( v ) {
+				return v !== value;
+			} );
+			if ( on ) {
+				list.push( value );
+			}
+			chosen[ group ] = list;
+			var b = $( '[data-vsfy-f="' + key + '"]', root );
+			if ( b ) {
+				b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+			}
+		}
+		function num( c, key ) {
+			return +c.getAttribute( 'data-' + key ) || 0;
+		}
+		function sort() {
+			cards().sort( function ( a, b ) {
+				if ( 'title' === sortBy ) {
+					return a.getAttribute( 'data-name' ).localeCompare( b.getAttribute( 'data-name' ) );
+				}
+				return num( b, sortBy ) - num( a, sortBy ) || a.getAttribute( 'data-name' ).localeCompare( b.getAttribute( 'data-name' ) );
+			} ).forEach( function ( c ) {
+				grid.insertBefore( c, addCard );
+			} );
+			$$( '[data-vsfy-sort]', root ).forEach( function ( b ) {
+				var on = b.getAttribute( 'data-vsfy-sort' ) === sortBy;
+				b.setAttribute( 'aria-checked', on ? 'true' : 'false' );
+				if ( on ) {
+					$( '[data-vsfy-lib-sort-label]', root ).textContent = b.textContent;
+				}
+			} );
+		}
+		function setView( view ) {
+			grid.classList.toggle( 'is-list', 'list' === view );
+			$$( '[data-vsfy-view]', root ).forEach( function ( b ) {
+				b.setAttribute( 'aria-pressed', b.getAttribute( 'data-vsfy-view' ) === view ? 'true' : 'false' );
+			} );
+		}
+		function remember() {
+			try {
+				window.localStorage.setItem( STORE, JSON.stringify( { f: chosen, s: sortBy, v: grid.classList.contains( 'is-list' ) ? 'list' : 'grid' } ) );
+			} catch ( e ) {}
+		}
+		function closeSort( refocus ) {
+			var menu = $( '[data-vsfy-lib-sortmenu]', root );
+			var opener = $( '[data-vsfy-lib-sort]', root );
+			if ( menu.hidden ) {
+				return;
+			}
+			menu.hidden = true;
+			opener.setAttribute( 'aria-expanded', 'false' );
+			if ( refocus ) {
+				opener.focus();
+			}
+		}
+		( function restore() {
+			var saved = null;
+			try {
+				saved = JSON.parse( window.localStorage.getItem( STORE ) || 'null' );
+			} catch ( e ) {}
+			if ( ! saved ) {
+				return;
+			}
+			Object.keys( saved.f || {} ).forEach( function ( group ) {
+				( saved.f[ group ] || [] ).forEach( function ( value ) {
+					if ( $( '[data-vsfy-f="' + group + ':' + value + '"]', root ) ) {
+						setFilter( group + ':' + value, true );
+					}
+				} );
+			} );
+			if ( saved.s && $( '[data-vsfy-sort="' + saved.s + '"]', root ) ) {
+				sortBy = saved.s;
+			}
+			setView( 'list' === saved.v ? 'list' : 'grid' );
+		}() );
+		root.addEventListener( 'click', function ( e ) {
+			var opt = e.target.closest( '[data-vsfy-f]' );
+			if ( opt ) {
+				setFilter( opt.getAttribute( 'data-vsfy-f' ), opt.getAttribute( 'aria-pressed' ) !== 'true' );
+				filter();
+				return;
+			}
+			var un = e.target.closest( '[data-vsfy-unf]' );
+			if ( un ) {
+				var key = un.getAttribute( 'data-vsfy-unf' );
+				$$( '[data-vsfy-f][aria-pressed="true"]', root ).forEach( function ( b ) {
+					if ( '*' === key || b.getAttribute( 'data-vsfy-f' ) === key ) {
+						setFilter( b.getAttribute( 'data-vsfy-f' ), false );
+					}
+				} );
+				filter();
+				return;
+			}
+			var ftoggle = e.target.closest( '[data-vsfy-ftoggle]' );
+			if ( ftoggle ) {
+				var opened = ftoggle.getAttribute( 'aria-expanded' ) !== 'true';
+				ftoggle.setAttribute( 'aria-expanded', opened ? 'true' : 'false' );
+				ftoggle.closest( '.vsfya-lib-side' ).classList.toggle( 'is-open', opened );
+				return;
+			}
+			var view = e.target.closest( '[data-vsfy-view]' );
+			if ( view ) {
+				setView( view.getAttribute( 'data-vsfy-view' ) );
+				remember();
+				return;
+			}
+			var opener = e.target.closest( '[data-vsfy-lib-sort]' );
+			if ( opener ) {
+				var menu = $( '[data-vsfy-lib-sortmenu]', root );
+				menu.hidden = ! menu.hidden;
+				opener.setAttribute( 'aria-expanded', menu.hidden ? 'false' : 'true' );
+				if ( ! menu.hidden ) {
+					$( '[aria-checked="true"]', menu ).focus();
+				}
+				return;
+			}
+			var s = e.target.closest( '[data-vsfy-sort]' );
+			if ( s ) {
+				sortBy = s.getAttribute( 'data-vsfy-sort' );
+				closeSort( true );
+				sort();
+				remember();
+			}
+		} );
+		document.addEventListener( 'mousedown', function ( e ) {
+			if ( ! e.target.closest( '[data-vsfy-gals] .vsfya-lib-sortwrap' ) ) {
+				closeSort( false );
+			}
+		} );
+		$( '[data-vsfy-lib-sortmenu]', root ).addEventListener( 'keydown', function ( e ) {
+			var items = $$( '[data-vsfy-sort]', this );
+			var at = items.indexOf( document.activeElement );
+			if ( 'ArrowDown' === e.key || 'ArrowUp' === e.key ) {
+				e.preventDefault();
+				items[ ( at + ( 'ArrowDown' === e.key ? 1 : items.length - 1 ) ) % items.length ].focus();
+			} else if ( 'Escape' === e.key ) {
+				e.preventDefault();
+				e.stopPropagation();
+				closeSort( true );
+			} else if ( 'Tab' === e.key ) {
+				closeSort( false );
+			}
+		} );
+		// The info window of a card: opens from "Info" or "On 2 pages", closes with ×, Escape or a click beside it.
+		grid.addEventListener( 'click', function ( e ) {
+			var open = e.target.closest( '[data-vsfy-galinfo]' );
+			if ( open ) {
+				var dlg = $( 'dialog.vsfya-galinfo', open.closest( '[data-vsfy-gal]' ) );
+				if ( dlg && dlg.showModal ) {
+					galTab( dlg, 'pages' ); // Opens on the pages, whichever tab was open last time.
+					dlg.showModal();
+				}
+				return;
+			}
+			var tab = e.target.closest( '[data-vsfy-galtab]' );
+			if ( tab ) {
+				galTab( tab.closest( 'dialog' ), tab.getAttribute( 'data-vsfy-galtab' ) );
+				return;
+			}
+			var shut = e.target.closest( '[data-vsfy-galinfo-close]' );
+			var box = e.target.closest( 'dialog.vsfya-galinfo' );
+			if ( shut || ( box && e.target === box ) ) {
+				box.close();
+				return;
+			}
+			// Quick change of the layout: saved at once.
+			var lay = e.target.closest( '[data-vsfy-quick-layout]' );
+			if ( lay && box ) {
+				$$( '[data-vsfy-quick-layout]', box ).forEach( function ( b ) {
+					b.setAttribute( 'aria-checked', b === lay ? 'true' : 'false' );
+				} );
+				quickSave( box, { layout: lay.getAttribute( 'data-vsfy-quick-layout' ) } );
+				return;
+			}
+			// Delete from the window: close it and ask (or delete) as the card's own button does.
+			if ( e.target.closest( '[data-vsfy-galinfo-del]' ) ) {
+				box.close();
+				var del = $( '.vsfya-gal-tools [data-vsfy-delete]', box.closest( '[data-vsfy-gal]' ) );
+				if ( del ) {
+					del.click();
+				}
+			}
+		} );
+		// "Add to a page": the list of pages, searched as one types; a click puts the gallery at the page's end.
+		document.addEventListener( 'click', function ( e ) {
+			var open = e.target.closest( '[data-vsfy-place-open]' );
+			var box = e.target.closest( 'dialog.vsfya-galinfo' );
+			if ( open && box ) {
+				var place = $( '[data-vsfy-place]', box );
+				place.hidden = ! place.hidden;
+				open.setAttribute( 'aria-expanded', place.hidden ? 'false' : 'true' );
+				if ( ! place.hidden ) {
+					var q = $( '[data-vsfy-place-q]', place );
+					q.value = '';
+					placeLoad( box, '' );
+					q.focus();
+				}
+				return;
+			}
+			var row = e.target.closest( '[data-vsfy-place-page]' );
+			if ( row && box && ! row.disabled ) {
+				row.disabled = true;
+				placeOn( box, row.getAttribute( 'data-vsfy-place-page' ) );
+			}
+		} );
+		var placeTyping = 0;
+		document.addEventListener( 'input', function ( e ) {
+			if ( e.target.matches && e.target.matches( '[data-vsfy-place-q]' ) ) {
+				var box = e.target.closest( 'dialog.vsfya-galinfo' );
+				clearTimeout( placeTyping );
+				placeTyping = setTimeout( function () {
+					placeLoad( box, e.target.value );
+				}, 220 );
+			}
+		} );
+		function placeLoad( box, search ) {
+			var list = $( '[data-vsfy-place-list]', box );
+			list.setAttribute( 'aria-busy', 'true' );
+			if ( ! list.children.length ) {
+				list.innerHTML = '<li class="vsfya-galinfo-place-msg"></li>';
+				list.firstChild.textContent = i18n.placeLoading;
+			}
+			var ask = ( box.placeAsk || 0 ) + 1;
+			box.placeAsk = ask;
+			restFetch( cfg.restUrl + 'galleries/' + encodeURIComponent( box.getAttribute( 'data-slug' ) ) + '/page-search?search=' + encodeURIComponent( search ), { method: 'GET', headers: {} } ).then( function ( res ) {
+				return res.json();
+			} ).then( function ( pages ) {
+				if ( ask !== box.placeAsk ) {
+					return; // An older answer after a newer search.
+				}
+				list.removeAttribute( 'aria-busy' );
+				list.innerHTML = '';
+				if ( ! Array.isArray( pages ) || ! pages.length ) {
+					list.innerHTML = '<li class="vsfya-galinfo-place-msg"></li>';
+					list.firstChild.textContent = i18n.placeNone;
+					return;
+				}
+				pages.forEach( function ( p ) {
+					var li = document.createElement( 'li' );
+					var b = document.createElement( 'button' );
+					b.type = 'button';
+					b.setAttribute( 'data-vsfy-place-page', p.id );
+					b.innerHTML = '<span></span><small></small>';
+					b.firstChild.textContent = p.title;
+					b.lastChild.textContent = p.has ? i18n.placeHas : p.status;
+					if ( p.has ) {
+						b.disabled = true;
+					}
+					li.appendChild( b );
+					list.appendChild( li );
+				} );
+			} ).catch( function () {
+				list.removeAttribute( 'aria-busy' );
+			} );
+		}
+		function placeOn( box, page ) {
+			restFetch( cfg.restUrl + 'galleries/' + encodeURIComponent( box.getAttribute( 'data-slug' ) ) + '/place', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: 'page=' + encodeURIComponent( page )
+			} ).then( function ( res ) {
+				return res.json().then( function ( data ) {
+					if ( ! res.ok ) {
+						throw new Error( ( data && data.message ) || i18n.saveError );
+					}
+					return data;
+				} );
+			} ).then( function ( data ) {
+				box.setAttribute( 'data-changed', '1' );
+				$( '[data-vsfy-place]', box ).hidden = true;
+				$( '[data-vsfy-place-open]', box ).setAttribute( 'aria-expanded', 'false' );
+				var done = $( '[data-vsfy-placed]', box );
+				done.hidden = false;
+				done.className = 'vsfya-galinfo-placed';
+				done.textContent = i18n.placeDone.replace( '%s', data.title );
+				// The page joins the list right away.
+				var panel = $( '[data-vsfy-galtab-panel="pages"]', box );
+				var ul = $( '[data-vsfy-pages-list]', panel );
+				if ( ! ul ) {
+					var none = $( '.vsfya-galinfo-none', panel );
+					ul = document.createElement( 'ul' );
+					ul.className = 'vsfya-galinfo-pages';
+					ul.setAttribute( 'data-vsfy-pages-list', '' );
+					if ( none ) {
+						none.replaceWith( ul );
+					} else {
+						panel.appendChild( ul );
+					}
+				}
+				var li = document.createElement( 'li' );
+				li.innerHTML = '<span></span><a class="vsfya-galinfo-act" target="_blank" rel="noopener"></a><a class="vsfya-galinfo-act"></a>';
+				li.children[ 0 ].textContent = data.title;
+				li.children[ 1 ].href = data.view;
+				li.children[ 1 ].textContent = i18n.placeOpen;
+				li.children[ 2 ].href = data.edit;
+				li.children[ 2 ].textContent = i18n.placeEdit;
+				ul.insertBefore( li, ul.firstChild );
+				var n = $( '[data-vsfy-galtab="pages"] b', box );
+				if ( n ) {
+					n.textContent = ul.children.length;
+				}
+			} ).catch( function ( err ) {
+				var done = $( '[data-vsfy-placed]', box );
+				done.hidden = false;
+				done.className = 'vsfya-galinfo-placed is-err';
+				done.textContent = err.message;
+				$$( '[data-vsfy-place-page]', box ).forEach( function ( b ) {
+					b.disabled = false;
+				} );
+			} );
+		}
+		// Tabs of the info window: one part at a time, the pages first.
+		function galTab( box, name ) {
+			$$( '[data-vsfy-galtab]', box ).forEach( function ( t ) {
+				t.setAttribute( 'aria-selected', t.getAttribute( 'data-vsfy-galtab' ) === name ? 'true' : 'false' );
+			} );
+			$$( '[data-vsfy-galtab-panel]', box ).forEach( function ( panel ) {
+				panel.hidden = panel.getAttribute( 'data-vsfy-galtab-panel' ) !== name;
+			} );
+			var body = $( '.vsfya-galinfo-body', box );
+			if ( body ) {
+				body.scrollTop = 0;
+			}
+		}
+		// The number of videos: the label follows the slider, the value is saved once it rests.
+		var quickTimer = 0;
+		function quickOut( range ) {
+			var out = $( '[data-vsfy-quick-out]', range.closest( 'dialog' ) );
+			var max = parseInt( range.max, 10 ) || 1;
+			var val = parseInt( range.value, 10 ) || 1;
+			range.style.setProperty( '--p', ( max > 1 ? Math.round( ( val - 1 ) / ( max - 1 ) * 100 ) : 100 ) + '%' );
+			if ( out ) {
+				out.textContent = out.getAttribute( 'data-of' ).replace( '%1$s', val.toLocaleString() ).replace( '%2$s', max.toLocaleString() );
+			}
+		}
+		grid.addEventListener( 'input', function ( e ) {
+			if ( e.target.matches( '[data-vsfy-quick-count]' ) ) {
+				quickOut( e.target );
+				clearTimeout( quickTimer );
+				var range = e.target;
+				quickTimer = setTimeout( function () {
+					quickSave( range.closest( 'dialog' ), { count: range.value } );
+				}, 450 );
+			}
+		} );
+		// Saves, then says so in the window; the card and its preview are redrawn when the window closes.
+		function quickSave( box, values ) {
+			var saved = $( '[data-vsfy-quick-saved]', box );
+			if ( saved ) {
+				saved.className = 'vsfya-galinfo-saved is-busy';
+				saved.textContent = i18n.saving || 'Saving…';
+			}
+			restFetch( cfg.restUrl + 'galleries/' + encodeURIComponent( box.getAttribute( 'data-slug' ) ) + '/quick', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: new URLSearchParams( values ).toString()
+			} ).then( function ( res ) {
+				if ( ! res.ok ) {
+					throw new Error( 'save' );
+				}
+				return res.json();
+			} ).then( function () {
+				box.setAttribute( 'data-changed', '1' );
+				if ( saved ) {
+					saved.className = 'vsfya-galinfo-saved is-ok';
+					saved.textContent = i18n.saved || 'Saved';
+				}
+			} ).catch( function () {
+				if ( saved ) {
+					saved.className = 'vsfya-galinfo-saved is-err';
+					saved.textContent = i18n.saveError || 'Could not save';
+				}
+			} );
+		}
+		document.addEventListener( 'close', function ( e ) {
+			if ( e.target.matches && e.target.matches( 'dialog.vsfya-galinfo[data-changed]' ) ) {
+				window.location.reload();
+			}
+		}, true );
+		q.addEventListener( 'input', filter );
+		// A deleted card leaves (and an undone one comes back): the counts follow.
+		new MutationObserver( function () {
+			count();
+		} ).observe( grid, { childList: true } );
+		sort();
+		filter();
+	}() );
 
 	( function () {
 		var lib = $( '[data-vsfy-lib]' );
@@ -1856,30 +2452,235 @@
 				}
 			}, fail );
 		}
+		var gals = JSON.parse( lib.getAttribute( 'data-gals' ) || '[]' );
+		function galOf( slug ) {
+			for ( var k = 0; k < gals.length; k++ ) {
+				if ( gals[ k ].slug === slug ) {
+					return gals[ k ];
+				}
+			}
+			return null;
+		}
+		function words( t, attr ) {
+			return ( t.getAttribute( attr ) || '' ).split( ' ' ).filter( Boolean );
+		}
+		// The button on a card: "In no gallery", the one gallery's name, or how many.
+		function drawIn( t ) {
+			var inG = words( t, 'data-galleries' );
+			var btn = $( '[data-vsfy-vid-add]', t );
+			var names = inG.map( function ( s ) {
+				var g = galOf( s );
+				return g ? g.name : s;
+			} );
+			t.setAttribute( 'data-used', inG.length ? '1' : '0' );
+			t.setAttribute( 'data-gnames', JSON.stringify( names ) );
+			if ( ! btn ) {
+				return;
+			}
+			btn.classList.toggle( 'is-none', ! inG.length );
+			btn.title = inG.length ? names.join( ', ' ) : i18n.libPickTo;
+			var ic = btn.querySelector( 'svg' );
+			var grid = '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>';
+			var plus = '<path d="M10 4v12M4 10h12"/>';
+			if ( ic ) {
+				ic.innerHTML = inG.length ? grid : plus;
+			}
+			$( 'span', btn ).textContent = ! inG.length ? i18n.libInNone : ( 1 === inG.length ? names[ 0 ] : i18n.libInN.replace( '%d', inG.length ) );
+		}
+		function setIn( t, slug, on, byHand ) {
+			var inG = words( t, 'data-galleries' );
+			var hand = words( t, 'data-hand' );
+			var fromSrc = inG.indexOf( slug ) !== -1 && hand.indexOf( slug ) === -1;
+			if ( on ) {
+				if ( inG.indexOf( slug ) === -1 ) {
+					inG.push( slug );
+				}
+				if ( byHand && hand.indexOf( slug ) === -1 ) {
+					hand.push( slug );
+				}
+			} else {
+				hand = hand.filter( function ( s ) {
+					return s !== slug;
+				} );
+				if ( ! fromSrc ) {
+					inG = inG.filter( function ( s ) {
+						return s !== slug;
+					} );
+				}
+			}
+			t.setAttribute( 'data-galleries', inG.join( ' ' ) );
+			t.setAttribute( 'data-hand', hand.join( ' ' ) );
+			drawIn( t );
+		}
 		function markIn( list, name, url, slug ) {
 			list.forEach( function ( t ) {
-				var in_ = ( t.getAttribute( 'data-galleries' ) || '' ).split( ' ' ).filter( Boolean );
-				if ( slug && in_.indexOf( slug ) === -1 ) {
-					t.setAttribute( 'data-galleries', in_.concat( [ slug ] ).join( ' ' ) );
-				}
-				var box = $( '[data-vsfy-vid-in]', t );
-				if ( t.getAttribute( 'data-used' ) !== '1' ) {
-					box.innerHTML = '';
-				}
-				var has = $$( 'a', box ).some( function ( a ) {
-					return a.getAttribute( 'href' ) === url;
-				} );
-				if ( ! has ) {
-					var a = document.createElement( 'a' );
-					a.className = 'vsfya-chip vsfya-chip--accent';
-					a.href = url;
-					a.innerHTML = icon( '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>' );
-					a.appendChild( document.createTextNode( name ) );
-					box.appendChild( a );
-				}
-				t.setAttribute( 'data-used', '1' );
+				setIn( t, slug, true, true );
 			} );
 			filter();
+		}
+		// One card: every gallery the video is in, and every gallery that takes single videos – with ticks.
+		function galMenu( btn, t ) {
+			$$( '.vsfya-ask' ).forEach( function ( el ) {
+				el.remove();
+			} );
+			var box = document.createElement( 'div' );
+			box.className = 'vsfya-ask vsfya-pickto vsfya-galmenu';
+			box.setAttribute( 'role', 'dialog' );
+			box.setAttribute( 'aria-label', i18n.libInGals );
+			box.innerHTML = '<div class="vsfya-galmenu-head"><strong></strong><small></small></div><label class="vsfya-galmenu-find" hidden><input type="search" autocomplete="off"></label><div class="vsfya-pickto-list"></div><div class="vsfya-galmenu-foot"><button type="button" class="vsfya-galmenu-out"></button></div>';
+			box.querySelector( 'strong' ).textContent = i18n.libInGals;
+			var wrap = $( '.vsfya-pickto-list', box );
+			var find = $( '.vsfya-galmenu-find', box );
+			var findIn = $( 'input', find );
+			findIn.placeholder = i18n.libFindGal;
+			findIn.setAttribute( 'aria-label', i18n.libFindGal );
+			find.insertAdjacentHTML( 'afterbegin', icon( '<circle cx="9" cy="9" r="5.5"/><path d="m13 13 4 4"/>' ) );
+			var outAll = $( '.vsfya-galmenu-out', box );
+			outAll.textContent = i18n.libOutAll;
+			var busy = false;
+			findIn.addEventListener( 'input', function () {
+				rows();
+			} );
+			outAll.addEventListener( 'click', function () {
+				var hand = words( t, 'data-hand' );
+				if ( ! hand.length || busy ) {
+					return;
+				}
+				busy = true;
+				outAll.disabled = true;
+				var id = t.getAttribute( 'data-vsfy-vid' );
+				hand.reduce( function ( chain, slug ) {
+					return chain.then( function () {
+						return libPost( 'remove', { ids: [ id ], slug: slug } ).then( function () {
+							var g = galOf( slug );
+							if ( g ) {
+								g.videos = Math.max( 0, ( g.videos || 1 ) - 1 );
+							}
+							setIn( t, slug, false, true );
+						} );
+					} );
+				}, Promise.resolve() ).then( function () {
+					toast( i18n.libOutDone.replace( '%d', hand.length ) );
+				}, fail ).then( function () {
+					busy = false;
+					filter();
+					rows();
+				} );
+			} );
+			function rows() {
+				wrap.innerHTML = '';
+				var inG = words( t, 'data-galleries' );
+				var hand = words( t, 'data-hand' );
+				var all = gals.filter( function ( g ) {
+					return g.own || inG.indexOf( g.slug ) !== -1;
+				} );
+				// What the video is in comes first.
+				all.sort( function ( a, b ) {
+					return ( inG.indexOf( b.slug ) !== -1 ) - ( inG.indexOf( a.slug ) !== -1 );
+				} );
+				$( 'small', box ).textContent = i18n.libInOf.replace( '%1$d', inG.length ).replace( '%2$d', all.length );
+				find.hidden = all.length < 7;
+				outAll.disabled = ! hand.length || busy;
+				var q = findIn.value.trim().toLowerCase();
+				var shown = q ? all.filter( function ( g ) {
+					return g.name.toLowerCase().indexOf( q ) !== -1;
+				} ) : all;
+				if ( ! all.length ) {
+					var p = document.createElement( 'p' );
+					p.textContent = i18n.libNoOwn;
+					wrap.appendChild( p );
+					return;
+				}
+				shown.forEach( function ( g ) {
+					var isIn = inG.indexOf( g.slug ) !== -1;
+					var fixed = isIn && ( ! g.own || hand.indexOf( g.slug ) === -1 );
+					var row = document.createElement( 'div' );
+					row.className = 'vsfya-galmenu-row' + ( isIn ? ' is-in' : '' );
+					var lab = document.createElement( 'label' );
+					lab.innerHTML = '<input type="checkbox"><span class="vsfya-galmenu-pic"></span><span class="vsfya-galmenu-txt"><b></b><small></small></span>';
+					var cb = lab.firstChild;
+					cb.checked = isIn;
+					cb.disabled = fixed || busy;
+					var pic = $( '.vsfya-galmenu-pic', lab );
+					if ( g.thumb ) {
+						pic.style.backgroundImage = 'url("' + g.thumb.replace( /"/g, '%22' ) + '")';
+					} else {
+						pic.innerHTML = g.icon || '';
+					}
+					$( 'b', lab ).textContent = g.name;
+					var meta = $( 'small', lab );
+					meta.innerHTML = g.icon || '';
+					meta.appendChild( document.createTextNode( ( 1 === g.videos ? i18n.libCountOne : ( i18n.libCount || '%d' ).replace( '%d', g.videos || 0 ) ) + ( g.layout ? ' · ' + g.layout : '' ) + ( fixed ? ' · ' + i18n.libFromSrc : '' ) ) );
+					var open = document.createElement( 'a' );
+					open.href = g.url;
+					open.className = 'vsfya-galmenu-open';
+					open.title = i18n.libOpenGal;
+					open.setAttribute( 'aria-label', i18n.libOpenGal + ': ' + g.name );
+					open.innerHTML = icon( '<path d="M8 5h7v7M15 5l-9 9"/>' );
+					row.appendChild( lab );
+					row.appendChild( open );
+					cb.addEventListener( 'change', function () {
+						cb.disabled = true;
+						var on = cb.checked;
+						libPost( on ? 'add' : 'remove', { ids: [ t.getAttribute( 'data-vsfy-vid' ) ], slug: g.slug } ).then( function ( data ) {
+							if ( on && ! data.added && data.left ) {
+								throw new Error( i18n.libLeft.replace( '%1$d', data.left ).replace( '%2$d', cfg.maxManual ) );
+							}
+							g.videos = Math.max( 0, ( g.videos || 0 ) + ( on ? ( data.added ? 1 : 0 ) : -1 ) );
+							setIn( t, g.slug, on, true );
+							filter();
+							toast( on ? i18n.libAdded.replace( '%1$d', 1 ).replace( '%2$s', g.name ) : i18n.libTakenOut.replace( '%s', g.name ) );
+							rows();
+						}, function ( err ) {
+							cb.checked = ! on;
+							cb.disabled = false;
+							fail( err );
+						} );
+					} );
+					wrap.appendChild( row );
+				} );
+			}
+			rows();
+			lib.appendChild( box );
+			// A dropdown: it hangs on its button and moves with it when the page scrolls; once the button is gone, it closes.
+			var r0 = btn.getBoundingClientRect();
+			var below = r0.bottom + 8 + box.offsetHeight <= window.innerHeight - 12 || r0.top - box.offsetHeight - 10 < 12;
+			function place() {
+				var r = btn.getBoundingClientRect();
+				if ( r.bottom < 0 || r.top > window.innerHeight ) {
+					close();
+					return;
+				}
+				box.style.top = ( below ? r.bottom + 8 : r.top - box.offsetHeight - 10 ) + 'px';
+				box.style.left = Math.max( 12, Math.min( r.left, window.innerWidth - box.offsetWidth - 12 ) ) + 'px';
+			}
+			place();
+			window.addEventListener( 'scroll', place, { passive: true } );
+			window.addEventListener( 'resize', place );
+			function close() {
+				window.removeEventListener( 'scroll', place );
+				window.removeEventListener( 'resize', place );
+				box.remove();
+				document.removeEventListener( 'keydown', onKey );
+				document.removeEventListener( 'mousedown', onOut );
+			}
+			function onKey( ev ) {
+				if ( 'Escape' === ev.key ) {
+					close();
+					btn.focus();
+				}
+			}
+			function onOut( ev ) {
+				if ( ! box.contains( ev.target ) && ! btn.contains( ev.target ) ) {
+					close();
+				}
+			}
+			document.addEventListener( 'keydown', onKey );
+			document.addEventListener( 'mousedown', onOut );
+			var first = box.querySelector( 'input:not(:disabled)' );
+			if ( first ) {
+				first.focus();
+			}
 		}
 		// Only galleries with the "Own selection" source take single videos.
 		function pickTo( btn, list ) {
@@ -1920,7 +2721,8 @@
 			}
 			lib.appendChild( box );
 			var r = btn.getBoundingClientRect();
-			box.style.top = Math.max( 12, r.top - box.offsetHeight - 10 ) + 'px';
+			// Above the button when there is room (the selection bar sits at the bottom), else below it.
+			box.style.top = ( r.top - box.offsetHeight - 10 >= 12 ? r.top - box.offsetHeight - 10 : Math.min( r.bottom + 8, window.innerHeight - box.offsetHeight - 12 ) ) + 'px';
 			box.style.left = Math.max( 12, Math.min( r.left, window.innerWidth - box.offsetWidth - 12 ) ) + 'px';
 			function close() {
 				box.remove();
@@ -1954,6 +2756,17 @@
 		sort();
 		filter();
 		lib.addEventListener( 'click', function ( e ) {
+			// "In no gallery" on a card: pick a gallery for just this video.
+			var addTo = e.target.closest( '[data-vsfy-vid-add]' );
+			if ( addTo ) {
+				var card = addTo.closest( '[data-vsfy-vid]' );
+				if ( $( '.vsfya-galmenu' ) ) {
+					$( '.vsfya-galmenu' ).remove();
+					return;
+				}
+				galMenu( addTo, card );
+				return;
+			}
 			var btn = e.target.closest( '.vsfya-vid-pick' );
 			if ( btn ) {
 				var t = btn.closest( '[data-vsfy-vid]' );
@@ -3949,7 +4762,8 @@
 		if ( e.target.matches( '[data-vsfy-source]' ) ) {
 			updatePanels();
 		}
-		if ( e.target.matches( 'select, input[type=radio], input[type=checkbox], input[type=number]' ) ) {
+		// [data-vsfy-refresh]: a hidden field a script fills (e.g. the fields of an own layout, Pro).
+		if ( e.target.matches( 'select, input[type=radio], input[type=checkbox], input[type=number], [data-vsfy-refresh]' ) ) {
 			schedule( 150 );
 		}
 	} );
@@ -4482,3 +5296,87 @@
 		}
 	} );
 } )();
+
+// The video guide plays in the galleries' own lightbox: youtube-nocookie, nothing before the click. Without the
+// lightbox (or with a modifier key) the link opens YouTube as before.
+document.addEventListener( 'click', function ( e ) {
+	var a = e.target.closest && e.target.closest( '[data-vsfy-tutorial]' );
+	if ( ! a || ! window.DevenziVideo || ! window.DevenziVideo.lightbox || e.ctrlKey || e.metaKey || e.shiftKey || e.button ) {
+		return;
+	}
+	e.preventDefault();
+	window.DevenziVideo.lightbox( a, [ { id: a.getAttribute( 'data-vsfy-tutorial' ), start: 0, title: a.getAttribute( 'data-title' ) || '', thumb: '', home: a } ], 0, { className: 'vsfy-lightbox--guide' } );
+} );
+
+// Welcome picture: a small coverflow. The card in front plays (the lightbox above); a side card, the arrows,
+// the dots, the arrow keys or a swipe turn it.
+Array.prototype.forEach.call( document.querySelectorAll( '[data-vsfy-flow]' ), function ( flow ) {
+	var cards = Array.prototype.slice.call( flow.querySelectorAll( '[data-vsfy-flow-card]' ) );
+	var dots = Array.prototype.slice.call( flow.querySelectorAll( '[data-vsfy-flow-to]' ) );
+	var n = cards.length;
+	var cur = +flow.getAttribute( 'data-current' ) || 0;
+	if ( n < 2 ) {
+		return;
+	}
+	function place() {
+		cards.forEach( function ( c, i ) {
+			var d = ( ( i - cur ) % n + n ) % n;
+			var pos = d > n / 2 ? d - n : d;
+			c.setAttribute( 'data-pos', pos );
+			if ( 'A' === c.tagName ) {
+				c.tabIndex = 0 === pos ? 0 : -1;
+			}
+		} );
+		dots.forEach( function ( dot, i ) {
+			dot.classList.toggle( 'is-on', i === cur );
+			dot.setAttribute( 'aria-current', i === cur ? 'true' : 'false' );
+		} );
+	}
+	function go( to ) {
+		cur = ( ( to % n ) + n ) % n;
+		place();
+	}
+	flow.addEventListener( 'click', function ( e ) {
+		var card = e.target.closest( '[data-vsfy-flow-card]' );
+		var step = e.target.closest( '[data-vsfy-flow-go]' );
+		var dot = e.target.closest( '[data-vsfy-flow-to]' );
+		if ( step ) {
+			go( cur + +step.getAttribute( 'data-vsfy-flow-go' ) );
+		} else if ( dot ) {
+			go( +dot.getAttribute( 'data-vsfy-flow-to' ) );
+		} else if ( card && '0' !== card.getAttribute( 'data-pos' ) ) {
+			e.preventDefault();
+			e.stopPropagation();
+			go( cards.indexOf( card ) );
+		}
+	} );
+	flow.addEventListener( 'keydown', function ( e ) {
+		if ( 'ArrowLeft' === e.key || 'ArrowRight' === e.key ) {
+			e.preventDefault();
+			go( cur + ( 'ArrowLeft' === e.key ? -1 : 1 ) );
+		}
+	} );
+	// A swipe turns it; the click that ends the swipe does not open anything.
+	var x0 = null;
+	var swiped = 0;
+	flow.addEventListener( 'dragstart', function ( e ) {
+		e.preventDefault();
+	} );
+	flow.addEventListener( 'pointerdown', function ( e ) {
+		x0 = e.clientX;
+	} );
+	flow.addEventListener( 'pointerup', function ( e ) {
+		if ( null !== x0 && Math.abs( e.clientX - x0 ) > 40 ) {
+			go( cur + ( e.clientX < x0 ? 1 : -1 ) );
+			swiped = Date.now();
+		}
+		x0 = null;
+	} );
+	flow.addEventListener( 'click', function ( e ) {
+		if ( Date.now() - swiped < 400 ) {
+			e.preventDefault();
+			e.stopPropagation();
+		}
+	}, true );
+	place();
+} );

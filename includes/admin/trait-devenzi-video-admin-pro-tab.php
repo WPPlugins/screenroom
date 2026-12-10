@@ -37,7 +37,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	 */
 	public static function pro_features() {
 		return array(
-			'coverflow' => array( 'layers', __( 'Coverflow', 'screenroom' ), __( 'A 3D carousel that puts the current video center stage.', 'screenroom' ), __( 'Gallery → Layout', 'screenroom' ) ),
+			'coverflow' => array( 'coverflow', __( 'Coverflow', 'screenroom' ), __( 'A 3D carousel that puts the current video center stage.', 'screenroom' ), __( 'Gallery → Layout', 'screenroom' ) ),
 			'styles'    => array( 'palette', __( 'Style worlds', 'screenroom' ), __( 'Neon, Frosted, Editorial, Retro TV, Film reel and Polaroid: a complete look with one click.', 'screenroom' ), __( 'Design → Quick start', 'screenroom' ) ),
 			'aura'      => array( 'sparkle', __( 'Aura and room light', 'screenroom' ), __( 'Each video glows in its own colors or in yours when visitors point at it – or the room around the gallery lights up.', 'screenroom' ), __( 'Design → On hover', 'screenroom' ) ),
 			'pages'     => array( 'doc', __( 'Video pages', 'screenroom' ), __( 'Every video gets a page of its own that Google can find – made automatically.', 'screenroom' ), __( 'Pro → Video pages', 'screenroom' ) ),

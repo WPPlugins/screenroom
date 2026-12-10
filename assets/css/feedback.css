@@ -68,3 +68,8 @@
 
 /* In the studio the button sits right before "Add to a page", in the same wrapper. */
 .vsfs-embedwrap.dvf-with { display: flex; align-items: center; gap: 10px; }
+/* An update is waiting: calm, above the question, never in the way. */
+.dvf-update { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fff7ed; color: #7c2d12; font-size: 12.5px; }
+.dvf-update span { flex: 1; }
+.dvf-update-go { flex: none; padding: 7px 12px; border-radius: 9px; background: var(--dvf-accent); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.dvf-update-go:hover, .dvf-update-go:focus-visible { background: #0a1424; color: #fff; }

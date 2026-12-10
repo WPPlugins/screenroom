@@ -30,8 +30,10 @@ trait Devenzi_Video_Admin_Ui {
 			'w-full'    => '<path d="M2.5 4v12M17.5 4v12"/><rect x="2.5" y="7" width="15" height="6" rx="1.2"/>',
 			'close'   => '<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>',
 			'check'   => '<path d="m5 10.5 3 3 7-7"/>',
+			'chevron' => '<path d="m6 8 4 4 4-4"/>',
 			'warn'    => '<circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14v.1"/>',
 			'copy'    => '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>',
+			'duplicate' => '<path d="M13 4.5V4a1.5 1.5 0 0 0-1.5-1.5h-7A1.5 1.5 0 0 0 3 4v7a1.5 1.5 0 0 0 1.5 1.5H5"/><rect x="7" y="6.5" width="10" height="10" rx="2"/><path d="M12 9.5v4M10 11.5h4"/>',
 			'trash'   => '<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>',
 			'user'    => '<circle cx="10" cy="7.5" r="3"/><path d="M4.5 17c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6"/>',
 			'list'    => '<path d="M3.5 5.5h9M3.5 9.5h9M3.5 13.5h5.5"/><path d="m13 12 4 2.5-4 2.5z"/>',
@@ -75,6 +77,7 @@ trait Devenzi_Video_Admin_Ui {
 			'bolt'    => '<path d="M11 2.5 4.5 11H10l-1 6.5L15.5 9H10z"/>',
 			'edit'    => '<path d="M12.5 4.5l3 3L7 16H4v-3z"/><path d="m11 6 3 3"/>',
 			'slides'  => '<rect x="5.5" y="4.5" width="9" height="11" rx="1.5"/><path d="M2.5 6.5v7M17.5 6.5v7"/>',
+			'slider'  => '<rect x="5" y="4" width="10" height="9" rx="1.5"/><path d="M2.8 6.6 1.2 8.5l1.6 1.9M17.2 6.6l1.6 1.9-1.6 1.9"/><circle cx="7" cy="16.3" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="16.3" r="1" fill="currentColor" stroke="none"/><circle cx="13" cy="16.3" r="1" fill="currentColor" stroke="none" opacity=".4"/>',
 			'r16x9'   => '<rect x="1.5" y="5.5" width="17" height="9.5" rx="1.5"/>',
 			'plside'  => '<rect x="1" y="4.5" width="9.5" height="11" rx="1.5"/><path d="M13.5 6h5.5M13.5 9h3.5M13.5 12h5.5M13.5 15h3"/>',
 			'pill'    => '<rect x="2" y="6.5" width="16" height="7" rx="3.5"/>',
@@ -91,6 +94,7 @@ trait Devenzi_Video_Admin_Ui {
 			'cap-on'  => '<rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M5.5 11.5h9M5.5 14.5h6"/>',
 			'tabs'    => '<rect x="2.5" y="7" width="15" height="10" rx="1.5"/><path d="M2.5 8.5V5a1 1 0 0 1 1-1h4l1.5 3M9 4h3.5l1.5 3"/>',
 			'layers'  => '<rect x="6" y="4" width="8" height="12" rx="1.5"/><path d="M3.5 6l-1 1v6l1 1M16.5 6l1 1v6l-1 1"/>',
+			'coverflow' => '<rect x="7" y="4" width="6" height="12" rx="1.2"/><path d="M5 6.2 2 7.4v5.2L5 13.8zM15 6.2l3 1.2v5.2l-3 1.2z"/>',
 			'link'    => '<path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.9.9M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.9-.9"/>',
 			'pin'     => '<path d="M7.5 3h5l-.8 4.2 2.8 2.8v1.5h-9V10l2.8-2.8z"/><path d="M10 11.5v5.5"/>',
 			'clock'   => '<circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l2.8 1.8"/>',
@@ -503,13 +507,18 @@ trait Devenzi_Video_Admin_Ui {
 	 */
 	private static function layout_icon( $layout ) {
 		$icons = array(
-			'slider'    => 'slides',
+			'slider'    => 'slider',
 			'playlist'  => 'list',
 			'grid'      => 'grid',
 			'shorts'    => 'phone',
 			'list'      => 'list',
 			'single'    => 'play',
-			'coverflow' => 'layers',
+			'coverflow'    => 'coverflow',
+			'spotlight'    => 'sun',
+			'bento'        => 'plgrid',
+			'stories'      => 'image',
+			'testimonials' => 'chat',
+			'custom'       => 'sparkle',
 		);
 		return isset( $icons[ $layout ] ) ? $icons[ $layout ] : 'slides';
 	}

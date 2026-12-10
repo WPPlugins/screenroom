@@ -28,24 +28,115 @@ trait Devenzi_Video_Admin_Galleries {
 		$galleries = Devenzi_Video_Settings::galleries();
 		$usage     = self::usage();
 		$layouts   = self::admin_layouts();
-		?>
-		<div class="vsfya-galleries" id="vsfya-galleries">
-			<?php
-			$status = Devenzi_Video_Feed::status();
-			foreach ( $galleries as $slug => $g ) {
-				self::the_gallery_card( $slug, $g, $usage, $layouts, $status );
-			}
-			?>
-			<a class="vsfya-card vsfya-gal vsfya-gal-new" href="<?php echo esc_url( self::studio_url( '' ) ); ?>">
-				<span class="vsfya-gal-new-plus"><?php self::the_icon( 'plus' ); ?></span>
-				<strong><?php esc_html_e( 'New gallery', 'screenroom' ); ?></strong>
-				<span><?php esc_html_e( 'Takes less than a minute', 'screenroom' ); ?></span>
-			</a>
-		</div>
+		$status    = Devenzi_Video_Feed::status();
+		$all_lay   = $layouts + self::pro_layouts(); // Inactive Pro layouts still need a label.
+		/** This filter is documented in includes/admin/trait-devenzi-video-admin-library.php */
+		$clicks    = apply_filters( 'devenzi_video_library_clicks', null );
+		$clicks    = is_array( $clicks ) ? $clicks : null;
 
-		<div class="vsfya-tip">
-			<?php self::the_icon( 'bulb' ); ?>
-			<p><?php esc_html_e( 'Tip: In the block editor, add the “Screenroom” block and pick a gallery – no shortcode needed.', 'screenroom' ); ?></p>
+		// One pass for the cards and the filter counts: the card reads its own data, the filter options list what occurs.
+		$cards = array();
+		$lay_o = array();
+		$src_o = array();
+		foreach ( $galleries as $slug => $g ) {
+			$card  = self::gallery_card_data( $slug, $g, $usage, $status );
+			$label = isset( $all_lay[ $g['layout'] ] ) ? $all_lay[ $g['layout'] ][0] : $g['layout'];
+			$lay_o[ $g['layout'] ] = array( preg_replace( '/ · Pro$/', '', $label ), self::layout_icon( $g['layout'] ) );
+			$src_o[ $card['src'] ] = array( preg_replace( '/ · Pro$/', '', $card['source'][1] ), $card['source'][0] );
+			$cards[ $slug ]        = $card;
+		}
+		$groups = array(
+			'status' => array(
+				'label'   => __( 'Status', 'screenroom' ),
+				'icon'    => 'check',
+				'options' => array(
+					'onpage'  => array( __( 'On a page', 'screenroom' ), 'doc' ),
+					'offpage' => array( __( 'On no page', 'screenroom' ), 'ban' ),
+					'unset'   => array( __( 'Not set up yet', 'screenroom' ), 'clock' ),
+					'error'   => array( __( 'Problem loading', 'screenroom' ), 'warn' ),
+				),
+			),
+		);
+		if ( count( $lay_o ) > 1 ) {
+			$groups['layout'] = array(
+				'label'   => __( 'Layout', 'screenroom' ),
+				'icon'    => 'palette',
+				'options' => $lay_o,
+			);
+		}
+		if ( count( $src_o ) > 1 ) {
+			$groups['source'] = array(
+				'label'   => __( 'Source', 'screenroom' ),
+				'icon'    => 'link',
+				'options' => $src_o,
+			);
+		}
+		$sorts = array(
+			'edited' => __( 'Edited last', 'screenroom' ),
+			'title'  => __( 'A–Z', 'screenroom' ),
+			'videos' => __( 'Most videos', 'screenroom' ),
+			'pages'  => __( 'On most pages', 'screenroom' ),
+		);
+		?>
+		<div class="vsfya-lib vsfya-gals" data-vsfy-gals>
+			<?php // Left: search and filters, as in the "Videos" tab. admin.js counts each option against the other filters. ?>
+			<aside class="vsfya-card vsfya-lib-side" aria-label="<?php esc_attr_e( 'Filters', 'screenroom' ); ?>">
+				<label class="vsfya-lib-search">
+					<?php self::the_icon( 'search' ); ?>
+					<input type="search" data-vsfy-gals-q placeholder="<?php esc_attr_e( 'Search galleries', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Search galleries', 'screenroom' ); ?>">
+				</label>
+				<button type="button" class="vsfya-lib-ftoggle" data-vsfy-ftoggle aria-expanded="false"><?php self::the_icon( 'search' ); ?><?php esc_html_e( 'Filters', 'screenroom' ); ?><b data-vsfy-fcount></b></button>
+				<?php foreach ( $groups as $group => $info ) : ?>
+					<section class="vsfya-fgroup" data-vsfy-fgroup="<?php echo esc_attr( $group ); ?>">
+						<h3 class="vsfya-fgroup-h"><?php self::the_icon( $info['icon'] ); ?><?php echo esc_html( $info['label'] ); ?></h3>
+						<div class="vsfya-fopts" role="group" aria-label="<?php echo esc_attr( $info['label'] ); ?>">
+							<?php foreach ( $info['options'] as $value => $option ) : ?>
+								<button type="button" class="vsfya-fopt" data-vsfy-f="<?php echo esc_attr( $group . ':' . $value ); ?>" aria-pressed="false">
+									<span class="vsfya-fopt-box" aria-hidden="true"><?php self::the_icon( 'check' ); ?></span>
+									<?php if ( ! empty( $option[1] ) ) : ?>
+										<?php self::the_icon( $option[1] ); ?>
+									<?php endif; ?>
+									<span class="vsfya-fopt-name"><?php echo esc_html( $option[0] ); ?></span>
+									<b class="vsfya-fopt-n"></b>
+								</button>
+							<?php endforeach; ?>
+						</div>
+					</section>
+				<?php endforeach; ?>
+			</aside>
+
+			<div class="vsfya-lib-main">
+				<div class="vsfya-lib-tools">
+					<span class="vsfya-lib-total"><b data-vsfy-gals-total><?php echo esc_html( number_format_i18n( count( $cards ) ) ); ?></b> <span data-vsfy-gals-word><?php echo esc_html( _n( 'gallery', 'galleries', count( $cards ), 'screenroom' ) ); ?></span></span>
+					<div class="vsfya-lib-active" data-vsfy-lib-active></div>
+					<div class="vsfya-lib-sortwrap">
+						<button type="button" class="vsfya-lib-sort" data-vsfy-lib-sort aria-haspopup="true" aria-expanded="false"><?php self::the_icon( 'sort' ); ?><span data-vsfy-lib-sort-label><?php echo esc_html( $sorts['edited'] ); ?></span></button>
+						<div class="vsfya-lib-sortmenu" data-vsfy-lib-sortmenu role="menu" hidden>
+							<?php foreach ( $sorts as $key => $label ) : ?>
+								<button type="button" role="menuitemradio" data-vsfy-sort="<?php echo esc_attr( $key ); ?>" aria-checked="<?php echo 'edited' === $key ? 'true' : 'false'; ?>"><?php echo esc_html( $label ); ?></button>
+							<?php endforeach; ?>
+						</div>
+					</div>
+					<span class="vsfya-seg vsfya-seg--icons vsfya-lib-view" role="group" aria-label="<?php echo esc_attr_x( 'View', 'tiles or list', 'screenroom' ); ?>">
+						<button type="button" data-vsfy-view="grid" aria-pressed="true" title="<?php esc_attr_e( 'Tiles', 'screenroom' ); ?>"><?php self::the_icon( 'grid' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Tiles', 'screenroom' ); ?></span></button>
+						<button type="button" data-vsfy-view="list" aria-pressed="false" title="<?php esc_attr_e( 'List', 'screenroom' ); ?>"><?php self::the_icon( 'rows' ); ?><span class="screen-reader-text"><?php esc_html_e( 'List', 'screenroom' ); ?></span></button>
+					</span>
+				</div>
+
+				<div class="vsfya-galleries" id="vsfya-galleries" data-vsfy-gals-grid>
+					<?php
+					foreach ( $cards as $slug => $card ) {
+						self::the_gallery_card( $slug, $galleries[ $slug ], $card, $all_lay, $clicks );
+					}
+					?>
+					<a class="vsfya-gal vsfya-gal-new" href="<?php echo esc_url( self::studio_url( '' ) ); ?>">
+						<span class="vsfya-gal-new-plus"><?php self::the_icon( 'plus' ); ?></span>
+						<strong><?php esc_html_e( 'New gallery', 'screenroom' ); ?></strong>
+						<span><?php esc_html_e( 'Takes less than a minute', 'screenroom' ); ?></span>
+					</a>
+				</div>
+				<p class="vsfya-lib-none" data-vsfy-gals-none hidden><?php esc_html_e( 'No gallery matches.', 'screenroom' ); ?></p>
+			</div>
 		</div>
 		<?php // admin.js refreshes this slot (and the count in the head) after deleting or bringing back a gallery. ?>
 		<div data-vsfy-trash-slot><?php self::trash_list(); ?></div>
@@ -76,7 +167,7 @@ trait Devenzi_Video_Admin_Galleries {
 			return;
 		}
 		?>
-		<details class="vsfya-trash" id="vsfya-trash">
+		<details class="vsfya-trash" id="vsfya-trash" data-devenzi-helfer-ort="screenroom/galerien.papierkorb">
 			<summary>
 				<?php
 				/* translators: %d: number of galleries */
@@ -108,121 +199,311 @@ trait Devenzi_Video_Admin_Galleries {
 	}
 
 	/**
-	 * Renders a gallery card (used on "Galleries" and "Overview").
+	 * What a gallery card shows and what the filters and the order read from it.
 	 *
-	 * @param string $slug    Slug.
-	 * @param array  $g       Gallery.
-	 * @param array  $usage   Pages per gallery (usage()).
-	 * @param array  $layouts Layouts (admin_layouts()).
-	 * @param array  $status  Feed states (Devenzi_Video_Feed::status()).
+	 * @param string $slug   Gallery slug.
+	 * @param array  $g      Gallery.
+	 * @param array  $usage  Pages per gallery.
+	 * @param array  $status Feed status.
+	 * @return array
 	 */
-	private static function the_gallery_card( $slug, $g, $usage, $layouts, $status ) {
-			$edit_url   = self::studio_url( $slug );
-			$delete_url = wp_nonce_url(
-				add_query_arg(
-					array(
-						'action'  => 'devenzi_video_delete_gallery',
-						'gallery' => $slug,
-					),
-					admin_url( 'admin-post.php' )
+	private static function gallery_card_data( $slug, $g, $usage, $status ) {
+		$shown = Devenzi_Video_Settings::as_shown( $g ); // Resolves expired Pro sources to what the site shows.
+		$items = Devenzi_Video_Sources::items( $shown );
+		$key   = Devenzi_Video_Sources::feed_key( $shown );
+		$error = $key && ! empty( $status[ $key ]['error'] ) ? $status[ $key ]['error'] : '';
+		$fetch = $key && ! empty( $status[ $key ]['fetched'] ) ? (int) $status[ $key ]['fetched'] : 0;
+		$set   = Devenzi_Video_Settings::is_configured( $g );
+		$pages = isset( $usage[ $slug ] ) ? $usage[ $slug ] : array();
+		return array(
+			'shown'  => $shown,
+			'items'  => $items,
+			'error'  => $error,
+			'fetched' => $fetch,
+			'set'    => $set,
+			'pages'  => $pages,
+			'videos' => is_array( $items ) ? count( $items ) : 0,
+			'source' => self::source_parts( $g ),
+			'src'    => (string) $g['source'],
+			'state'  => ! $set ? 'unset' : ( $error ? 'error' : ( $pages ? 'onpage' : 'offpage' ) ),
+		);
+	}
+
+	/**
+	 * One gallery as a compact card: the preview with layout and state on it, the name, one line of facts and the
+	 * shortcode to copy. Edit, duplicate and delete sit on the picture.
+	 *
+	 * @param string $slug    Gallery slug.
+	 * @param array  $g       Gallery.
+	 * @param array  $c       From gallery_card_data().
+	 * @param array  $layouts Layout labels.
+	 * @param array|null $clicks Plays per video, last 30 days (null: nothing counts them).
+	 */
+	private static function the_gallery_card( $slug, $g, $c, $layouts, $clicks = null ) {
+		$edit_url   = self::studio_url( $slug );
+		$name       = $g['name'] ? $g['name'] : $slug;
+		$delete_url = wp_nonce_url(
+			add_query_arg(
+				array(
+					'action'  => 'devenzi_video_delete_gallery',
+					'gallery' => $slug,
 				),
-				'devenzi_video_delete_gallery_' . $slug
-			);
-			$shown      = Devenzi_Video_Settings::as_shown( $g ); // Resolves expired Pro sources to what the site shows.
-			$items      = Devenzi_Video_Sources::items( $shown );
-			$key        = Devenzi_Video_Sources::feed_key( $shown );
-			$error      = $key && ! empty( $status[ $key ]['error'] ) ? $status[ $key ]['error'] : '';
-			$uses       = isset( $usage[ $slug ] ) ? count( $usage[ $slug ] ) : 0;
+				admin_url( 'admin-post.php' )
+			),
+			'devenzi_video_delete_gallery_' . $slug
+		);
+		$copy_url   = wp_nonce_url(
+			add_query_arg(
+				array(
+					'action'  => 'devenzi_video_copy_gallery',
+					'gallery' => $slug,
+				),
+				admin_url( 'admin-post.php' )
+			),
+			'devenzi_video_copy_gallery_' . $slug
+		);
+		$items      = $c['items'];
+		$thumb      = '';
+		foreach ( array_slice( (array) $items, 0, 1 ) as $item ) {
+			$thumb = (string) Devenzi_Video_Thumbs::url( $item['id'], 'large', true );
+		}
+		$mini   = self::mini_widget( $c['shown'], $items );
+		$source = $c['source'];
+		$uses   = count( $c['pages'] );
+		$states = array(
+			'onpage'  => array( 'is-live', __( 'Live', 'screenroom' ) ),
+			'offpage' => array( 'is-off', __( 'On no page', 'screenroom' ) ),
+			'unset'   => array( 'is-warn', __( 'Not set up yet', 'screenroom' ) ),
+			'error'   => array( 'is-warn', __( 'Problem loading', 'screenroom' ) ),
+		);
+		$state  = $states[ $c['state'] ];
 		?>
-			<?php
-			$thumbs = array();
-			foreach ( array_slice( (array) $items, 0, 3 ) as $item ) {
-				$size  = $thumbs ? 'small' : 'large';
-				$thumb = Devenzi_Video_Thumbs::url( $item['id'], $size, true );
-				if ( $thumb ) {
-					$thumbs[] = $thumb;
-				}
+		<article class="vsfya-gal" data-vsfy-gal data-q="<?php echo esc_attr( Devenzi_Video_Settings::lower( $name . ' ' . $slug . ' ' . $source[2] ) ); ?>" data-name="<?php echo esc_attr( Devenzi_Video_Settings::lower( $name ) ); ?>" data-status="<?php echo esc_attr( $c['state'] ); ?>" data-layout="<?php echo esc_attr( $g['layout'] ); ?>" data-source="<?php echo esc_attr( $c['src'] ); ?>" data-videos="<?php echo esc_attr( (string) $c['videos'] ); ?>" data-pages="<?php echo esc_attr( (string) $uses ); ?>" data-edited="<?php echo esc_attr( (string) (int) ( $g['modified'] ?? 0 ) ); ?>">
+			<div class="vsfya-gal-cover<?php echo $mini ? ' has-mini' : ''; ?>">
+				<?php if ( $mini ) : ?>
+					<div class="vsfya-gal-mini" inert><div class="vsfya-gal-mini-in" data-vsfy-mini><?php echo $mini; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built and escaped by the renderer, as on the site. ?></div></div>
+				<?php elseif ( $thumb ) : ?>
+					<img class="vsfya-gal-main" src="<?php echo esc_url( $thumb ); ?>" alt="" loading="lazy">
+				<?php else : ?>
+					<span class="vsfya-gal-empty"><?php self::the_icon( 'play' ); ?></span>
+				<?php endif; ?>
+				<span class="vsfya-gal-badge"><?php self::the_icon( self::layout_icon( $g['layout'] ) ); ?><?php self::the_label( isset( $layouts[ $g['layout'] ] ) ? $layouts[ $g['layout'] ][0] : $g['layout'] ); ?></span>
+				<span class="vsfya-gal-state <?php echo esc_attr( $state[0] ); ?>"<?php echo $c['error'] ? ' title="' . esc_attr( $c['error'] ) . '"' : ''; ?>><?php echo 'onpage' === $c['state'] ? '<i></i>' : ''; ?><?php echo esc_html( $state[1] ); ?></span>
+				<a class="vsfya-gal-hit" href="<?php echo esc_url( $edit_url ); ?>" tabindex="-1" aria-hidden="true"></a>
+				<span class="vsfya-gal-tools">
+					<a class="vsfya-gal-tool" href="<?php echo esc_url( $edit_url ); ?>"><?php self::the_icon( 'edit' ); ?><?php esc_html_e( 'Edit', 'screenroom' ); ?></a>
+					<a class="vsfya-gal-tool" href="<?php echo esc_url( $copy_url ); ?>" title="<?php esc_attr_e( 'Duplicate', 'screenroom' ); ?>"><?php self::the_icon( 'duplicate' ); ?><span><?php esc_html_e( 'Duplicate', 'screenroom' ); ?></span></a>
+					<a class="vsfya-gal-tool is-danger" href="<?php echo esc_url( $delete_url ); ?>" data-vsfy-delete data-vsfy-name="<?php echo esc_attr( $name ); ?>" title="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>"><?php self::the_icon( 'trash' ); ?></a>
+				</span>
+			</div>
+			<div class="vsfya-gal-body">
+				<h3><a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $name ); ?></a></h3>
+				<div class="vsfya-gal-facts">
+					<span class="vsfya-gal-src"><?php self::the_icon( $source[0] ); ?><?php echo esc_html( preg_replace( '/ · Pro$/', '', $source[1] ) . ( '' !== $source[2] ? ' ' . $source[2] : '' ) ); ?></span>
+					<?php if ( $c['set'] && is_array( $items ) ) : ?>
+						<?php /* translators: %d: number of videos. */ ?>
+						<span><?php echo esc_html( sprintf( _n( '%d video', '%d videos', $c['videos'], 'screenroom' ), $c['videos'] ) ); ?></span>
+					<?php endif; ?>
+					<?php // Where it is shown opens the info window, with the pages to view or edit. ?>
+					<span><button type="button" class="vsfya-gal-pageslink" data-vsfy-galinfo><?php self::the_icon( $uses ? 'doc' : 'ban' ); ?>
+						<?php /* translators: %d: number of pages. */ ?>
+						<?php echo esc_html( $uses ? sprintf( _n( 'On %d page', 'On %d pages', $uses, 'screenroom' ), $uses ) : __( 'Not on any page yet', 'screenroom' ) ); ?>
+					</button></span>
+				</div>
+				<?php // Two buttons instead of the shortcode as text: copy it, or open everything about the gallery. ?>
+				<div class="vsfya-gal-bar">
+					<button type="button" class="vsfya-gal-btn is-code" data-vsfy-copy="<?php echo esc_attr( self::shortcode( $slug ) ); ?>" title="<?php echo esc_attr( __( 'Copy the shortcode', 'screenroom' ) . ': ' . self::shortcode( $slug ) ); ?>"><?php self::the_icon( 'copy' ); ?><span><?php esc_html_e( 'Shortcode', 'screenroom' ); ?></span></button>
+					<button type="button" class="vsfya-gal-btn" data-vsfy-galinfo aria-haspopup="dialog"><?php self::the_icon( 'info' ); ?><span><?php esc_html_e( 'Info', 'screenroom' ); ?></span></button>
+				</div>
+			</div>
+			<?php self::the_gallery_info( $slug, $g, $c, $layouts, $thumb, $clicks, $edit_url, $copy_url ); ?>
+		</article>
+		<?php
+	}
+
+/**
+	 * Whether a gallery has a layout of its own: linked to a layout of the site, or a pattern other than the start.
+	 *
+	 * @param array $g Gallery.
+	 * @return bool
+	 */
+	private static function has_own_layout( array $g ) {
+		if ( ! empty( $g['custom_layout'] ) ) {
+			return true;
+		}
+		$d = Devenzi_Video_Settings::gallery_defaults();
+		return isset( $g['custom_fields'], $d['custom_fields'] ) && $g['custom_fields'] != $d['custom_fields']; // phpcs:ignore Universal.Operators.StrictComparisons -- Same fields, numbers may be strings.
+	}
+
+		/**
+	 * The info window of a gallery: where it is shown, how to embed it, what it is made of, and what to do with it.
+	 *
+	 * @param string     $slug     Gallery slug.
+	 * @param array      $g        Gallery.
+	 * @param array      $c        From gallery_card_data().
+	 * @param array      $layouts  Layout labels.
+	 * @param string     $thumb    Picture of the first video.
+	 * @param array|null $clicks   Plays per video, last 30 days.
+	 * @param string     $edit_url Studio link.
+	 * @param string     $copy_url Duplicate link.
+	 */
+	private static function the_gallery_info( $slug, $g, $c, $layouts, $thumb, $clicks, $edit_url, $copy_url ) {
+		$name   = $g['name'] ? $g['name'] : $slug;
+		$source = $c['source'];
+		$code   = self::shortcode( $slug );
+		$id     = 'vsfya-galinfo-' . $slug;
+		$plays  = null;
+		if ( null !== $clicks && is_array( $c['items'] ) ) {
+			$plays = 0;
+			foreach ( $c['items'] as $item ) {
+				$plays += isset( $clicks[ $item['id'] ] ) ? (int) $clicks[ $item['id'] ] : 0;
 			}
-			$more   = is_array( $items ) ? count( $items ) - count( $thumbs ) : 0;
-			$source = self::source_parts( $g );
-			$mini   = self::mini_widget( $shown, $items );
-			?>
-			<article class="vsfya-card vsfya-gal">
-				<div class="vsfya-gal-cover<?php echo $mini ? ' has-mini' : ''; ?>">
-					<?php if ( $mini ) : ?>
-						<div class="vsfya-gal-mini" inert><div class="vsfya-gal-mini-in" data-vsfy-mini><?php echo $mini; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built and escaped by the renderer, as on the site. ?></div></div>
-					<?php elseif ( $thumbs ) : ?>
-						<img class="vsfya-gal-main" src="<?php echo esc_url( $thumbs[0] ); ?>" alt="" loading="lazy">
+		}
+		$lay_name = preg_replace( '/ · Pro$/', '', isset( $layouts[ $g['layout'] ] ) ? $layouts[ $g['layout'] ][0] : $g['layout'] );
+		// How many videos the source has: a channel or playlist brings more than the gallery shows; the slider
+		// goes up to that. Own selections and tabs show what they hold, there is nothing to set.
+		$pool = null;
+		if ( $c['set'] && ! in_array( $g['source'], array( 'manual', 'tabs' ), true ) ) {
+			$all  = Devenzi_Video_Sources::items( array_merge( $c['shown'], array( 'count' => Devenzi_Video_Settings::max_count() ) ) );
+			$pool = is_array( $all ) ? count( $all ) : null;
+		}
+		$quick_lay = 'tabs' !== $g['source'] ? array_values( array_diff( Devenzi_Video_Settings::layouts(), array( 'single' ) ) ) : array();
+		$states    = array(
+			'onpage'  => array( 'is-live', __( 'Live', 'screenroom' ) ),
+			'offpage' => array( 'is-off', __( 'On no page', 'screenroom' ) ),
+			'unset'   => array( 'is-warn', __( 'Not set up yet', 'screenroom' ) ),
+			'error'   => array( 'is-warn', __( 'Problem loading', 'screenroom' ) ),
+		);
+		$state     = $states[ $c['state'] ];
+		$facts     = array(
+			array( $source[0], __( 'Source', 'screenroom' ), preg_replace( '/ · Pro$/', '', $source[1] ) . ( '' !== $source[2] ? ' – ' . $source[2] : '' ) ),
+			array( 'play', __( 'Videos', 'screenroom' ), $c['set'] && is_array( $c['items'] ) ? number_format_i18n( $c['videos'] ) : '–' ),
+		);
+		if ( null !== $plays ) {
+			$facts[] = array( 'eye', __( 'Plays on your website, last 30 days', 'screenroom' ), number_format_i18n( $plays ) );
+		}
+		?>
+		<dialog class="vsfya-galinfo" id="<?php echo esc_attr( $id ); ?>" aria-labelledby="<?php echo esc_attr( $id ); ?>-h" data-slug="<?php echo esc_attr( $slug ); ?>">
+			<div class="vsfya-galinfo-head">
+				<span class="vsfya-galinfo-pic">
+					<?php if ( $thumb ) : ?>
+						<img src="<?php echo esc_url( $thumb ); ?>" alt="" loading="lazy">
 					<?php else : ?>
-						<span class="vsfya-gal-empty"><?php self::the_icon( 'play' ); ?></span>
+						<?php self::the_icon( 'play' ); ?>
 					<?php endif; ?>
-					<?php $layout = $layouts + self::pro_layouts(); // Inactive Pro layouts still need a label. ?>
-					<span class="vsfya-gal-badge"><?php self::the_icon( self::layout_icon( $g['layout'] ) ); ?><?php self::the_label( isset( $layout[ $g['layout'] ] ) ? $layout[ $g['layout'] ][0] : $g['layout'] ); ?></span>
-					<?php if ( ! $mini && count( $thumbs ) > 1 ) : ?>
-						<span class="vsfya-gal-strip">
-							<?php foreach ( array_slice( $thumbs, 1 ) as $thumb ) : ?>
-								<img src="<?php echo esc_url( $thumb ); ?>" alt="" loading="lazy">
-							<?php endforeach; ?>
-							<?php if ( $more > 0 ) : ?>
-								<span>+<?php echo esc_html( number_format_i18n( $more ) ); ?></span>
-							<?php endif; ?>
-						</span>
-					<?php endif; ?>
-					<span class="vsfya-gal-hover"><?php self::the_icon( 'edit' ); ?><?php esc_html_e( 'Edit', 'screenroom' ); ?></span>
-					<a class="vsfya-gal-hit" href="<?php echo esc_url( $edit_url ); ?>" tabindex="-1" aria-hidden="true"></a>
-				</div>
-				<div class="vsfya-gal-body">
-					<h3><a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $g['name'] ? $g['name'] : $slug ); ?></a></h3>
-					<ul class="vsfya-gal-meta">
-						<li><?php self::the_icon( $source[0] ); ?><span><?php self::the_label( $source[1] ); ?>
-						<?php
-						if ( '' !== $source[2] ) :
-							?>
-							<strong><?php echo esc_html( $source[2] ); ?></strong><?php endif; ?></span></li>
-						<?php if ( $uses ) : ?>
-							<?php // Which pages: unfolds to the list, each page to view or to edit. ?>
-							<li class="vsfya-gal-pages"><?php self::the_icon( 'doc' ); ?>
-								<details>
-									<?php /* translators: %d: number of pages. */ ?>
-									<summary><?php echo esc_html( sprintf( _n( 'On %d page', 'On %d pages', $uses, 'screenroom' ), $uses ) ); ?></summary>
-									<ul>
-										<?php foreach ( $usage[ $slug ] as $page ) : ?>
-											<li>
-												<a href="<?php echo esc_url( (string) get_permalink( $page['id'] ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $page['title'] ); ?></a>
-												<?php $edit = get_edit_post_link( $page['id'] ); ?>
-												<?php if ( $edit ) : ?>
-													<a class="vsfya-gal-pages-edit" href="<?php echo esc_url( $edit ); ?>"><?php esc_html_e( 'Edit', 'screenroom' ); ?></a>
-												<?php endif; ?>
-											</li>
-										<?php endforeach; ?>
-									</ul>
-								</details>
-							</li>
-						<?php else : ?>
-							<li><?php self::the_icon( 'doc' ); ?><span><?php esc_html_e( 'Not on any page yet', 'screenroom' ); ?></span></li>
+				</span>
+				<span class="vsfya-galinfo-title">
+					<span class="vsfya-galinfo-state <?php echo esc_attr( $state[0] ); ?>"><?php echo 'onpage' === $c['state'] ? '<i></i>' : ''; ?><?php echo esc_html( $state[1] ); ?></span>
+					<h2 id="<?php echo esc_attr( $id ); ?>-h"><?php echo esc_html( $name ); ?></h2>
+					<span class="vsfya-galinfo-times">
+						<?php if ( $c['fetched'] ) : ?>
+							<?php /* translators: %s: time span, e.g. "2 hours". */ ?>
+							<span title="<?php esc_attr_e( 'Videos updated', 'screenroom' ); ?>"><?php self::the_icon( 'refresh' ); ?><?php echo esc_html( sprintf( __( 'Videos updated %s ago', 'screenroom' ), human_time_diff( $c['fetched'] ) ) ); ?></span>
 						<?php endif; ?>
-					</ul>
-					<?php // The shortcode in plain sight (a visitor's "short-code ?" on leaving): what it is, a button to copy it, where it goes. ?>
-					<button type="button" class="vsfya-gal-code" data-vsfy-copy="<?php echo esc_attr( self::shortcode( $slug ) ); ?>" title="<?php esc_attr_e( 'Copy the shortcode', 'screenroom' ); ?>"><code><?php echo esc_html( self::shortcode( $slug ) ); ?></code><?php self::the_icon( 'copy' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Copy the shortcode', 'screenroom' ); ?></span></button>
-					<p class="vsfya-gal-code-hint"><?php echo esc_html( __( 'Paste it where the gallery should appear: a “Shortcode” block, Elementor’s “Shortcode” widget or any other page builder.', 'screenroom' ) ); ?></p>
-					<div class="vsfya-gal-foot">
-						<?php if ( ! Devenzi_Video_Settings::is_configured( $g ) ) : ?>
-							<span class="vsfya-chip vsfya-chip--warn"><?php esc_html_e( 'Not set up yet', 'screenroom' ); ?></span>
-						<?php elseif ( $error ) : ?>
-							<span class="vsfya-chip vsfya-chip--warn" title="<?php echo esc_attr( $error ); ?>"><?php esc_html_e( 'Problem loading', 'screenroom' ); ?></span>
-						<?php elseif ( null === $items ) : ?>
-							<span class="vsfya-chip"><?php esc_html_e( 'Loading…', 'screenroom' ); ?></span>
-						<?php else : ?>
-							<?php /* translators: %d: number of videos. */ ?>
-							<span class="vsfya-chip vsfya-chip--ok"><i class="vsfya-dot"></i><?php echo esc_html( sprintf( _n( '%d video', '%d videos', count( $items ), 'screenroom' ), count( $items ) ) ); ?></span>
+						<?php if ( ! empty( $g['modified'] ) ) : ?>
+							<?php /* translators: %s: time span, e.g. "2 hours". */ ?>
+							<span title="<?php esc_attr_e( 'Last edited', 'screenroom' ); ?>"><?php self::the_icon( 'edit' ); ?><?php echo esc_html( sprintf( __( 'Edited %s ago', 'screenroom' ), human_time_diff( (int) $g['modified'] ) ) ); ?></span>
 						<?php endif; ?>
-						<span class="vsfya-gal-actions">
-							<a class="vsfya-icon-btn" href="<?php echo esc_url( $edit_url ); ?>" title="<?php esc_attr_e( 'Edit', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Edit', 'screenroom' ); ?>"><?php self::the_icon( 'edit' ); ?></a>
-							<a class="vsfya-icon-btn" href="<?php echo esc_url( $delete_url ); ?>" data-vsfy-delete data-vsfy-name="<?php echo esc_attr( $g['name'] ? $g['name'] : $slug ); ?>" title="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>"><?php self::the_icon( 'trash' ); ?></a>
-						</span>
+					</span>
+				</span>
+				<button type="button" class="vsfya-galinfo-x" data-vsfy-galinfo-close aria-label="<?php esc_attr_e( 'Close', 'screenroom' ); ?>"><?php self::the_icon( 'close' ); ?></button>
+			</div>
+			<div class="vsfya-galinfo-tabs" role="tablist">
+				<button type="button" role="tab" aria-selected="true" aria-controls="<?php echo esc_attr( $id . '-pages' ); ?>" data-vsfy-galtab="pages"><?php self::the_icon( 'doc' ); ?><?php esc_html_e( 'Pages', 'screenroom' ); ?><b><?php echo esc_html( number_format_i18n( count( $c['pages'] ) ) ); ?></b></button>
+				<?php if ( $quick_lay || null !== $pool ) : ?>
+					<button type="button" role="tab" aria-selected="false" aria-controls="<?php echo esc_attr( $id . '-quick' ); ?>" data-vsfy-galtab="quick"><?php self::the_icon( 'sparkle' ); ?><?php esc_html_e( 'Quick changes', 'screenroom' ); ?></button>
+				<?php endif; ?>
+				<button type="button" role="tab" aria-selected="false" aria-controls="<?php echo esc_attr( $id . '-embed' ); ?>" data-vsfy-galtab="embed"><?php self::the_icon( 'code' ); ?><?php esc_html_e( 'Embed', 'screenroom' ); ?></button>
+				<button type="button" role="tab" aria-selected="false" aria-controls="<?php echo esc_attr( $id . '-details' ); ?>" data-vsfy-galtab="details"><?php self::the_icon( 'info' ); ?><?php esc_html_e( 'Details', 'screenroom' ); ?></button>
+			</div>
+			<div class="vsfya-galinfo-body">
+				<section class="vsfya-galinfo-panel" role="tabpanel" id="<?php echo esc_attr( $id . '-pages' ); ?>" data-vsfy-galtab-panel="pages">
+					<?php // The new page sits up here: with many pages it would be out of sight at the end of the list. ?>
+					<div class="vsfya-galinfo-lead">
+						<span><?php esc_html_e( 'Pages and posts that show this gallery.', 'screenroom' ); ?></span>
+						<?php if ( current_user_can( 'edit_pages' ) ) : ?>
+							<span class="vsfya-galinfo-adds">
+								<button type="button" class="vsfya-galinfo-add" data-vsfy-place-open aria-expanded="false"><?php self::the_icon( 'doc' ); ?><?php esc_html_e( 'Add to a page', 'screenroom' ); ?></button>
+								<a class="vsfya-galinfo-add" href="<?php echo esc_url( self::make_page_url( $slug ) ); ?>"><?php self::the_icon( 'plus' ); ?><?php esc_html_e( 'New page', 'screenroom' ); ?></a>
+							</span>
+						<?php endif; ?>
 					</div>
-				</div>
-			</article>
+					<?php if ( current_user_can( 'edit_pages' ) ) : ?>
+						<?php // Pick a page that exists: the gallery goes to its end, the page stays as it is otherwise. ?>
+						<div class="vsfya-galinfo-place" data-vsfy-place hidden>
+							<label class="vsfya-galinfo-place-q"><?php self::the_icon( 'search' ); ?><input type="search" data-vsfy-place-q placeholder="<?php esc_attr_e( 'Search pages', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Search pages', 'screenroom' ); ?>" autocomplete="off"></label>
+							<ul class="vsfya-galinfo-place-list" data-vsfy-place-list></ul>
+							<p class="vsfya-galinfo-place-hint"><?php esc_html_e( 'The gallery goes to the end of the page. Move it there in the editor if you like.', 'screenroom' ); ?></p>
+						</div>
+					<?php endif; ?>
+					<p class="vsfya-galinfo-placed" data-vsfy-placed aria-live="polite" hidden></p>
+					<?php if ( $c['pages'] ) : ?>
+						<ul class="vsfya-galinfo-pages" data-vsfy-pages-list>
+							<?php foreach ( $c['pages'] as $page ) : ?>
+								<li>
+									<span><?php echo esc_html( $page['title'] ); ?></span>
+									<a class="vsfya-galinfo-act" href="<?php echo esc_url( (string) get_permalink( $page['id'] ) ); ?>" target="_blank" rel="noopener" title="<?php esc_attr_e( 'Open page', 'screenroom' ); ?>"><?php self::the_icon( 'eye' ); ?><span><?php esc_html_e( 'Open page', 'screenroom' ); ?></span></a>
+									<?php $edit = get_edit_post_link( $page['id'] ); ?>
+									<?php if ( $edit ) : ?>
+										<a class="vsfya-galinfo-act" href="<?php echo esc_url( $edit ); ?>" title="<?php esc_attr_e( 'Edit', 'screenroom' ); ?>"><?php self::the_icon( 'edit' ); ?><span><?php esc_html_e( 'Edit', 'screenroom' ); ?></span></a>
+									<?php endif; ?>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					<?php else : ?>
+						<p class="vsfya-galinfo-none"><?php esc_html_e( 'Not on any page yet', 'screenroom' ); ?></p>
+					<?php endif; ?>
+				</section>
+				<?php if ( $quick_lay || null !== $pool ) : ?>
+					<section class="vsfya-galinfo-panel vsfya-galinfo-quick" role="tabpanel" id="<?php echo esc_attr( $id . '-quick' ); ?>" data-vsfy-galtab-panel="quick" hidden>
+						<p class="vsfya-galinfo-lead"><?php esc_html_e( 'Saved at once – for more, open the studio.', 'screenroom' ); ?><span class="vsfya-galinfo-saved" data-vsfy-quick-saved aria-live="polite"></span></p>
+						<?php if ( $quick_lay ) : ?>
+							<div class="vsfya-galinfo-lays" role="radiogroup" aria-label="<?php esc_attr_e( 'Layout', 'screenroom' ); ?>">
+								<?php foreach ( $quick_lay as $lay ) : ?>
+									<?php $label = preg_replace( '/ · Pro$/', '', isset( $layouts[ $lay ] ) ? $layouts[ $lay ][0] : $lay ); ?>
+									<?php if ( 'custom' === $lay && $lay !== $g['layout'] && ! self::has_own_layout( $g ) ) : ?>
+										<?php // Without a layout of its own the gallery would show the starting pattern: build it first. ?>
+										<a class="vsfya-galinfo-lay is-off" href="<?php echo esc_url( $edit_url ); ?>" title="<?php esc_attr_e( 'This gallery has no layout of its own yet. Build one in the studio first.', 'screenroom' ); ?>"><?php self::the_icon( self::layout_icon( $lay ) ); ?><span><?php echo esc_html( $label ); ?></span><small><?php esc_html_e( 'Build in the studio', 'screenroom' ); ?></small></a>
+									<?php else : ?>
+										<button type="button" class="vsfya-galinfo-lay" role="radio" aria-checked="<?php echo $lay === $g['layout'] ? 'true' : 'false'; ?>" data-vsfy-quick-layout="<?php echo esc_attr( $lay ); ?>" data-label="<?php echo esc_attr( $label ); ?>"><?php self::the_icon( self::layout_icon( $lay ) ); ?><span><?php echo esc_html( $label ); ?></span></button>
+									<?php endif; ?>
+								<?php endforeach; ?>
+							</div>
+						<?php endif; ?>
+						<?php if ( null !== $pool && $pool > 1 ) : ?>
+							<?php $now = min( (int) $g['count'], $pool ); ?>
+							<div class="vsfya-galinfo-count">
+								<div class="vsfya-galinfo-count-top">
+									<span><?php esc_html_e( 'Videos shown', 'screenroom' ); ?></span>
+									<?php /* translators: 1: videos shown, 2: videos available. */ ?>
+									<b data-vsfy-quick-out data-of="<?php echo esc_attr( __( '%1$s of %2$s available', 'screenroom' ) ); ?>" data-pool="<?php echo esc_attr( (string) $pool ); ?>"><?php echo esc_html( sprintf( __( '%1$s of %2$s available', 'screenroom' ), number_format_i18n( $now ), number_format_i18n( $pool ) ) ); ?></b>
+								</div>
+								<input type="range" min="1" max="<?php echo esc_attr( (string) $pool ); ?>" value="<?php echo esc_attr( (string) $now ); ?>" data-vsfy-quick-count aria-label="<?php esc_attr_e( 'Videos shown', 'screenroom' ); ?>" style="--p: <?php echo esc_attr( (string) ( $pool > 1 ? round( ( $now - 1 ) / ( $pool - 1 ) * 100 ) : 100 ) ); ?>%">
+							</div>
+						<?php endif; ?>
+					</section>
+				<?php endif; ?>
+				<section class="vsfya-galinfo-panel" role="tabpanel" id="<?php echo esc_attr( $id . '-embed' ); ?>" data-vsfy-galtab-panel="embed" hidden>
+					<button type="button" class="vsfya-galinfo-code" data-vsfy-copy="<?php echo esc_attr( $code ); ?>"><code><?php echo esc_html( $code ); ?></code><b><?php self::the_icon( 'copy' ); ?><span><?php esc_html_e( 'Copy', 'screenroom' ); ?></span></b></button>
+					<p class="vsfya-galinfo-hint"><?php esc_html_e( 'Tip: In the block editor, add the “Screenroom” block and pick a gallery – no shortcode needed.', 'screenroom' ); ?> <?php echo esc_html( __( 'Paste it where the gallery should appear: a “Shortcode” block, Elementor’s “Shortcode” widget or any other page builder.', 'screenroom' ) ); ?></p>
+				</section>
+				<section class="vsfya-galinfo-panel" role="tabpanel" id="<?php echo esc_attr( $id . '-details' ); ?>" data-vsfy-galtab-panel="details" hidden>
+					<dl class="vsfya-galinfo-facts">
+						<?php foreach ( $facts as $fact ) : ?>
+							<div><?php self::the_icon( $fact[0] ); ?><dt><?php echo esc_html( $fact[1] ); ?></dt><dd><?php echo esc_html( $fact[2] ); ?></dd></div>
+						<?php endforeach; ?>
+					</dl>
+					<?php if ( $c['error'] ) : ?>
+						<p class="vsfya-galinfo-warn"><?php self::the_icon( 'warn' ); ?><?php echo esc_html( $c['error'] ); ?></p>
+					<?php endif; ?>
+				</section>
+			</div>
+			<div class="vsfya-galinfo-foot">
+				<a class="vsfya-btn vsfya-btn--primary" href="<?php echo esc_url( $edit_url ); ?>"><?php self::the_icon( 'edit' ); ?><?php esc_html_e( 'Edit in the studio', 'screenroom' ); ?></a>
+				<a class="vsfya-btn" href="<?php echo esc_url( $copy_url ); ?>"><?php self::the_icon( 'duplicate' ); ?><?php esc_html_e( 'Duplicate', 'screenroom' ); ?></a>
+				<button type="button" class="vsfya-btn vsfya-galinfo-del" data-vsfy-galinfo-del><?php self::the_icon( 'trash' ); ?><?php esc_html_e( 'Delete', 'screenroom' ); ?></button>
+			</div>
+		</dialog>
 		<?php
 	}
 
@@ -256,9 +537,9 @@ trait Devenzi_Video_Admin_Galleries {
 	 */
 	private static function welcome( $slug, $again = false ) {
 		?>
-		<section class="vsfya-card vsfya-hero">
+		<section class="vsfya-hero vsfya-hero--stage">
 			<div>
-				<span class="vsfya-chip vsfya-chip--accent"><?php esc_html_e( 'Welcome', 'screenroom' ); ?></span>
+				<p class="vsfya-buddy-eyebrow"><?php esc_html_e( 'Welcome', 'screenroom' ); ?></p>
 				<h2><?php echo $again ? esc_html__( 'Your next video gallery – in three easy steps.', 'screenroom' ) : esc_html__( 'Your first video gallery – in three easy steps.', 'screenroom' ); ?></h2>
 				<p><?php esc_html_e( 'No API key, no Google account – and a live preview for every change.', 'screenroom' ); ?></p>
 				<?php // A look ahead at the three steps of the guide, not three doors: until 2.9.0 step 2 led to the Design tab and step 3 to an empty new page without the gallery. The one button below leads into them. ?>
@@ -267,16 +548,104 @@ trait Devenzi_Video_Admin_Galleries {
 					<li><span class="vsfya-wstep"><span class="vsfya-wstep-ic"><?php self::the_icon( 'palette' ); ?><b>2</b></span><strong><?php esc_html_e( 'Choose the look', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Slider, player, grid or single', 'screenroom' ); ?></span></span></li>
 					<li><span class="vsfya-wstep"><span class="vsfya-wstep-ic"><?php self::the_icon( 'block' ); ?><b>3</b></span><strong><?php esc_html_e( 'Add it to a page', 'screenroom' ); ?></strong><span><?php esc_html_e( 'Block or shortcode', 'screenroom' ); ?></span></span></li>
 				</ol>
-				<a class="vsfya-btn vsfya-btn--primary vsfya-btn--lg" href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><?php esc_html_e( 'Let’s go', 'screenroom' ); ?><?php self::the_icon( 'arrow' ); ?></a>
+				<span class="vsfya-buddy-actions"><a class="vsfya-btn vsfya-btn--primary vsfya-btn--lg" href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><?php esc_html_e( 'Let’s go', 'screenroom' ); ?><?php self::the_icon( 'arrow' ); ?></a>
+				<?php if ( '' !== self::video_url() ) : ?>
+					<a class="vsfya-btn vsfya-btn--lg vsfya-hero-video" href="<?php echo esc_url( self::video_url() ); ?>" target="_blank" rel="noopener"<?php echo self::tutorial_attrs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in tutorial_attrs(). ?>><span class="vsfya-hero-video-play" aria-hidden="true"></span><?php esc_html_e( 'Rather watch? Every step in the video', 'screenroom' ); ?></a>
+				<?php endif; ?></span>
 				<ul class="vsfya-trust vsfya-trust--light">
 					<li><?php self::the_icon( 'server' ); ?><?php esc_html_e( 'Loads nothing from YouTube when a page opens', 'screenroom' ); ?></li>
 					<li><?php self::the_icon( 'shield' ); ?><?php esc_html_e( 'No connection to Google before the click', 'screenroom' ); ?></li>
 					<li><?php self::the_icon( 'refresh' ); ?><?php esc_html_e( 'New videos appear automatically', 'screenroom' ); ?></li>
 				</ul>
 			</div>
-			<div class="vsfya-hero-art" aria-hidden="true"><img src="<?php echo esc_url( DEVENZI_VIDEO_URL . 'assets/img/hero.svg' ); ?>" alt="" width="520" height="300"></div>
+			<?php self::hero_flow(); ?>
 		</section>
 		<?php
+	}
+
+	/**
+	 * The welcome picture as a small coverflow: our own videos and the two drawn ones, the first video in front, its
+	 * neighbours tilted left and right. Arrows, dots, keys, a swipe or a click on a side card turn it (admin.js); a
+	 * click on the video in front plays it in the lightbox. Nothing loads from YouTube before that click.
+	 */
+	private static function hero_flow() {
+		$cards = array();
+		foreach ( self::hero_videos() as $v ) {
+			$cards[] = $v;
+		}
+		foreach ( array( 'night', 'dusk', 'hills' ) as $art ) {
+			if ( count( $cards ) >= 3 ) {
+				break;
+			}
+			$cards[] = $art;
+		}
+		// The first video in the middle: one card before it on the left.
+		$n     = count( $cards );
+		$first = $n > 1 ? 1 : 0;
+		if ( $n > 1 ) {
+			$last = array_pop( $cards );
+			array_unshift( $cards, $last );
+		}
+		?>
+		<?php
+		$pos = static function ( $i ) use ( $first, $n ) {
+			$d = ( ( $i - $first ) % $n + $n ) % $n;
+			return $d > $n / 2 ? $d - $n : $d;
+		};
+		?>
+		<div class="vsfya-hero-art vsfya-flow" data-vsfy-flow data-current="<?php echo esc_attr( (string) $first ); ?>" tabindex="0" role="group" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Video guides', 'screenroom' ); ?>">
+			<div class="vsfya-flow-stage">
+				<?php foreach ( $cards as $i => $c ) : ?>
+					<?php if ( is_array( $c ) ) : ?>
+						<a class="vsfya-flow-card vsfya-hero-vid" data-vsfy-flow-card data-pos="<?php echo esc_attr( (string) $pos( $i ) ); ?>" href="<?php echo esc_url( 'https://www.youtube.com/watch?v=' . $c[0] ); ?>" target="_blank" rel="noopener"<?php echo self::play_attrs( $c[0], $c[1] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in play_attrs(). ?>>
+							<span class="vsfya-hero-vid-chip"><?php esc_html_e( 'Video guide', 'screenroom' ); ?></span>
+							<span class="vsfya-hero-vid-play" aria-hidden="true"></span>
+							<span class="vsfya-hero-vid-t"><?php echo esc_html( $c[1] ); ?></span>
+						</a>
+					<?php else : ?>
+						<span class="vsfya-flow-card vsfya-flow-art" data-vsfy-flow-card data-pos="<?php echo esc_attr( (string) $pos( $i ) ); ?>" aria-hidden="true"><?php echo self::hero_art( $c ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG markup. ?></span>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</div>
+			<?php if ( $n > 1 ) : ?>
+				<div class="vsfya-flow-nav">
+					<button type="button" class="vsfya-flow-btn" data-vsfy-flow-go="-1" aria-label="<?php esc_attr_e( 'Previous', 'screenroom' ); ?>"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+					<span class="vsfya-flow-dots">
+						<?php for ( $i = 0; $i < $n; $i++ ) : ?>
+							<button type="button" class="vsfya-flow-dot" data-vsfy-flow-to="<?php echo esc_attr( (string) $i ); ?>" aria-label="<?php /* translators: %d: number of the card */ echo esc_attr( sprintf( __( 'Card %d', 'screenroom' ), $i + 1 ) ); ?>"></button>
+						<?php endfor; ?>
+					</span>
+					<button type="button" class="vsfya-flow-btn" data-vsfy-flow-go="1" aria-label="<?php esc_attr_e( 'Next', 'screenroom' ); ?>"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The drawn pictures of the welcome (the same as in the icon): a mountain by moonlight, the sea at sunset, hills at dusk.
+	 *
+	 * @param string $art night, dusk or hills.
+	 * @return string SVG.
+	 */
+	private static function hero_art( $art ) {
+		$svg = '<svg viewBox="0 0 300 169" preserveAspectRatio="xMidYMid slice" focusable="false">';
+		if ( 'night' === $art ) {
+			$svg .= '<defs><linearGradient id="vsfya-fa-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3f8f"/><stop offset="1" stop-color="#3fa7c9"/></linearGradient></defs>'
+				. '<rect width="300" height="169" fill="url(#vsfya-fa-n)"/><circle cx="68" cy="48" r="18" fill="#eaf3ff"/>'
+				. '<path d="M0 169 L106 63 L157 114 L197 80 L300 149 V169 Z" fill="#14285e"/><path d="M106 63 L129 86 L109 80 L91 86 Z" fill="#eaf3ff" opacity=".9"/>'
+				. '<path d="M0 169 C71 149 171 152 300 163 V169 Z" fill="#0d1a42"/>';
+		} elseif ( 'dusk' === $art ) {
+			$svg .= '<defs><linearGradient id="vsfya-fa-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ab6"/><stop offset="1" stop-color="#ffb46b"/></linearGradient></defs>'
+				. '<rect width="300" height="169" fill="url(#vsfya-fa-d)"/><circle cx="211" cy="80" r="28" fill="#fff3c4"/><rect y="97" width="300" height="72" fill="#6a3a8a"/>'
+				. '<path d="M34 117 H137 M171 117 H251 M86 137 H214 M23 154 H100 M157 154 H280" stroke="#ffd2a0" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>';
+		} else {
+			$svg .= '<defs><linearGradient id="vsfya-fa-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".55" stop-color="#c46bd6"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient>'
+				. '<linearGradient id="vsfya-fa-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#ffb36b"/></linearGradient></defs>'
+				. '<rect width="300" height="169" fill="url(#vsfya-fa-h)"/><circle cx="206" cy="72" r="34" fill="url(#vsfya-fa-s)"/>'
+				. '<path d="M0 132 C60 92 116 100 160 122 C204 144 248 114 300 100 V169 H0 Z" fill="#2b2f6b" opacity=".85"/><path d="M0 150 C80 128 170 132 300 144 V169 H0 Z" fill="#171a42"/>';
+		}
+		return $svg . '</svg>';
 	}
 
 	/**
@@ -331,7 +700,7 @@ trait Devenzi_Video_Admin_Galleries {
 	 */
 	public static function editor_source( array $g, $n ) {
 		?>
-				<section class="vsfs-sect" data-vsfs-sect="source">
+				<section class="vsfs-sect" data-vsfs-sect="source" data-devenzi-helfer-ort="screenroom/studio.quelle">
 					<?php self::studio_sh( 'link', __( 'Source', 'screenroom' ), __( 'Where the videos come from', 'screenroom' ), 'sources' ); ?>
 					<?php // The source is a state, not three tabs: once the gallery has videos, admin.js shows only the chosen one here. ?>
 					<?php // One frame around all that belongs to the source: its line, its field, what was found. ?>
@@ -450,7 +819,7 @@ trait Devenzi_Video_Admin_Galleries {
 						<p class="vsfya-hint vsfya-singles-bare" data-vsfy-singles-bare hidden><?php self::the_icon( 'info' ); ?><span><?php esc_html_e( 'A video added by link brings only its title: YouTube gives date, views and description only for videos that are in one of your channels or playlists.', 'screenroom' ); ?></span></p>
 				</section>
 
-				<section class="vsfs-sect" data-vsfs-sect="selection">
+				<section class="vsfs-sect" data-vsfs-sect="selection" data-devenzi-helfer-ort="screenroom/studio.auswahl">
 					<?php self::studio_sh( 'slides', __( 'Selection', 'screenroom' ), __( 'How many videos and in which order', 'screenroom' ) ); ?>
 					<div data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?>">
 						<div class="vsfs-field">
@@ -531,7 +900,7 @@ trait Devenzi_Video_Admin_Galleries {
 
 				</section>
 
-				<section class="vsfs-sect" data-vsfs-sect="filter" data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?>">
+				<section class="vsfs-sect" data-vsfs-sect="filter" data-devenzi-helfer-ort="screenroom/studio.filter" data-vsfy-panel="<?php echo esc_attr( self::feed_like_sources() ); ?>">
 					<?php self::studio_sh( 'search', __( 'Filter', 'screenroom' ), __( 'Show only some of the videos', 'screenroom' ), 'filter', true ); ?>
 						<?php $hidden_count = count( array_filter( (array) $g['hidden'] ) ); ?>
 						<?php self::more_open( __( 'Words in titles, hide single videos', 'screenroom' ), '' !== trim( (string) $g['include_words'] ) || '' !== trim( (string) $g['exclude_words'] ) || $hidden_count > 0 ); ?>
@@ -703,6 +1072,15 @@ trait Devenzi_Video_Admin_Galleries {
 							</div>
 						</div>
 					</div>
+					<?php
+					/**
+					 * Fires to add options of a layout below the layout tiles.
+					 *
+					 * @param array  $g Gallery.
+					 * @param string $n Field name prefix.
+					 */
+					do_action( 'devenzi_video_admin_layout_fields', $g, $n );
+					?>
 		<?php
 	}
 

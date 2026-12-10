@@ -1,22 +1,27 @@
 === Screenroom – YouTube Gallery & Video Slider for Channels, Playlists & Shorts ===
 Contributors: devenzi
-Tags: youtube, youtube feed, video gallery, youtube shorts, gdpr
+Tags: youtube gallery, youtube feed, youtube slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.10.10
+Stable tag: 2.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Gallery and slider for YouTube videos: a channel’s newest videos, playlists and Shorts. No API key, nothing from Google before the click.
+YouTube gallery and slider for channels, playlists and Shorts. GDPR-friendly: thumbnails on your site, no API key, no Google before the click.
 
 == Description ==
 
-Screenroom is made for YouTube videos: it shows a YouTube channel’s newest videos, a playlist or your own pick as a slider, a player with playlist, a grid, a Shorts wall, a list or a single video. Your website stays fast, and visitors are not connected to Google before they click play.
-
-Looking for a slider of pictures or of videos stored on your own website? Screenroom is not that: it shows YouTube videos only.
+Screenroom is made for YouTube videos: it shows a YouTube channel’s newest videos, a playlist or your own pick as a slider, a player with playlist, a grid, a Shorts wall, a list or a single video. Your website stays fast, and visitors are not connected to Google before they click play. Build as many galleries as you like and manage all their videos in one library: search them, hide one everywhere or make a new gallery from a selection.
 
 https://www.youtube.com/watch?v=zMInyorzlmE
+
+**Why Screenroom**
+
+* **No API key, no Google account.** Paste a channel, playlist or video link.
+* **Built for GDPR.** Thumbnails are stored on your website, visitors connect to YouTube only when they click play, and your cookie banner is asked first.
+* **One library for all galleries.** Unlimited galleries, every video in one place.
+* **Fast pages.** Video lists load in the background; a page with ten videos loads like one with none.
 
 Use it as a YouTube channel feed on your homepage, a video gallery for your portfolio, courses or products, a Shorts wall or a playlist player. You no longer embed videos one by one, and unlike other YouTube feed plugins it does not ask for an API key.
 
@@ -58,7 +63,7 @@ Show them as they come, newest or oldest first, A–Z, most viewed first or in r
 
 Video lists are loaded in the background about once an hour and cached, so pages never wait for YouTube. The YouTube player is only loaded when a visitor clicks play. A page with ten videos loads as fast as a page with none.
 
-**Privacy-friendly**
+**Privacy and GDPR**
 
 * Thumbnails are copied to your own website. Before clicking play, visitors do not connect to Google at all.
 * Videos play from youtube-nocookie.com, YouTube’s privacy-enhanced mode.
@@ -69,7 +74,8 @@ Video lists are loaded in the background about once an hour and cached, so pages
 
 * The studio: each gallery is edited full screen, with the real gallery in the middle. Where the videos come from is on the left, its design on the right, and below it you pick the device (desktop, tablet, phone) and a light or dark website. Click a part of the gallery to change it, or switch to “Try it” and use it like a visitor. Undo and redo, keyboard shortcuts and panels you can widen are there too. It saves itself.
 * From the block editor, the block opens the studio right over the page.
-* Overview: what needs attention at a glance. Videos: every video your galleries have loaded. Search them, hide one everywhere or make a gallery from a selection.
+* **Video library:** every video your galleries have loaded, in one place. Search them, hide one everywhere or make a new gallery from a selection.
+* **Overview:** what needs attention at a glance.
 * Shows on which pages each gallery is used.
 * Privacy check with a text suggestion for your privacy policy.
 * Settings: how often YouTube is asked, how new galleries start, whether editors may edit galleries, export and import.
@@ -80,7 +86,15 @@ Video lists are loaded in the background about once an hour and cached, so pages
 
 **Pro version**
 
-Everything above is free, without limits on galleries. An optional Pro version adds coverflow, stories, bento, spotlight and testimonial layouts, smart galleries that fill themselves by rules, chapters and a course mode, “Show more” for long galleries, an end card with a call to action, moments that show a note, a button, a coupon or a form below the video at a set second, a page of its own for every video that Google can find, the style worlds Neon, Frosted, Editorial, Retro TV, Film reel and Polaroid, the hover effects Aura, Aura in your colors and Room light, galleries as tabs or as a shelf of tiles, a search field, a link to each video, several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, a mini player, a call-to-action button, video SEO, statistics without cookies on starts, how far each video is watched and what visitors click, and an Elementor widget and Divi module. The free version works fully on its own.
+Everything above is free, without limits on galleries. An optional Pro version adds:
+
+* **Layouts:** coverflow, stories, bento, spotlight and testimonials; galleries as tabs or as a shelf of tiles
+* **More videos:** several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, smart galleries that fill themselves by rules
+* **Engage:** moments that show a note, a button, a coupon or a form below the video at a set second, an end card with a call to action, a call-to-action button, a link to each video, a search field, “Show more” for long galleries, chapters and a course mode
+* **Grow:** a page of its own for every video that Google can find, video SEO, statistics without cookies on starts, how far each video is watched and what visitors click
+* **Look:** the style worlds Neon, Frosted, Editorial, Retro TV, Film reel and Polaroid, the hover effects Aura, Aura in your colors and Room light, a mini player, an Elementor widget and Divi module
+
+The free version works fully on its own.
 
 == Installation ==
 
@@ -89,59 +103,71 @@ Everything above is free, without limits on galleries. An optional Pro version a
 3. Open the “Default” gallery in the studio: enter a channel (its ID, which starts with “UC”, or a link that contains it), a playlist link or a list of video links. The gallery saves itself.
 4. Add the **Screenroom** block to a page, or paste the shortcode shown next to the gallery, for example `[devenzi_video gallery="default"]`.
 
+Rather watch? Every step in the video guide – more on [our YouTube channel](https://www.youtube.com/@Devenzi):
+
+https://www.youtube.com/watch?v=VsxRvbcqK5c
+
 == Frequently Asked Questions ==
 
 = Do I need a YouTube API key? =
 
 No. The plugin uses the public video feeds that YouTube offers for every channel and playlist.
 
-= How do I find the channel ID? =
+= Is it GDPR compliant (DSGVO)? =
 
-It starts with “UC”. Your own: on YouTube under Settings → Advanced settings (the studio links there). Any channel: on its page under “more” → “Share channel” → “Copy channel ID”. A link that contains the ID works too. The plugin never reads YouTube's web pages to look it up, so an @name alone does not work. If you paste one, the studio shows these steps. With Pro and your own YouTube API key, an @handle works as well.
-
-= What happens when I delete the plugin? =
-
-By default your galleries and settings stay, so you can switch to Pro or reinstall without losing anything. Turn on “Remove all galleries and settings” under **Screenroom → Settings** to remove everything when the plugin is deleted: galleries, settings, statistics and the stored thumbnails. On a multisite network every site decides for itself.
-
-= Why at most 15 videos per channel or playlist? =
-
-The public feeds contain the 15 newest entries. To show older videos, add them as your own list.
+Screenroom is built for it: thumbnails are stored on your website, visitors connect to YouTube (youtube-nocookie.com) only after they click play, an optional notice can ask first, and your cookie banner is asked at that moment. **Screenroom → Privacy** has a check and a text for your privacy policy. Whether this is enough for your website depends on your situation. Please check with your privacy advisor and mention YouTube in your privacy policy.
 
 = Does it slow down my website? =
 
 No. All data is loaded in the background (WP-Cron) and cached. Visitors only download the thumbnails from your own server; the YouTube player loads after a click.
 
-= Do plays on my website count as views on YouTube? =
+= Can it show YouTube Shorts? =
 
-Visitors watch in YouTube’s own player, so YouTube can count the views. Which plays it counts is YouTube’s decision; very short ones, for example, often do not count. The plugin cannot see or change this.
+Yes. Choose “Shorts” for a channel, or add Shorts links to your own list. The Shorts wall shows them upright side by side, swipeable on phones; with the 9:16 image format they look like in the YouTube app.
 
-= A video shows “Error 153”. =
+= Can I have several galleries and manage all videos in one place? =
 
-YouTube needs to know on which website its player runs. The plugin asks the browser to tell it, but some security plugins or servers forbid that for the whole site (rule “Referrer-Policy: no-referrer”). Set this rule to “strict-origin-when-cross-origin” in the security plugin or ask your host. Screenroom → Help & status shows the rule your site sends.
+Yes, as many galleries as you like, free. **Screenroom → Videos** lists every video they have loaded: search them, hide one everywhere, or select some and make a new gallery from them.
 
-= Is it GDPR compliant (DSGVO)? =
+= How is it different from other YouTube feed plugins, like Feeds for YouTube or Embed Plus? =
 
-The plugin is built to avoid data transfers to Google until a visitor actively clicks play, and it can show a notice before playing. Whether this is sufficient for your website depends on your situation. Please check with your privacy advisor and mention YouTube in your privacy policy.
-
-= How is it different from other YouTube feed plugins? =
-
-Most of them need a YouTube API key, a Google account or a connection to YouTube as soon as the page opens. Screenroom reads YouTube's public feeds on your server, keeps the thumbnails on your website and connects visitors to YouTube only when they click play. You design each gallery in a full-screen studio with the real gallery in the middle.
+Most of them need a YouTube API key, a Google account or a connection to YouTube as soon as the page opens. Screenroom reads YouTube's public feeds on your server, keeps the thumbnails on your website and connects visitors to YouTube only when they click play. You design each gallery in a full-screen studio with the real gallery in the middle. Coming from one of them? See “Can I move to Screenroom?” below.
 
 = Does it work with my cookie banner? =
 
 Yes. With “Follow the cookie banner” switched on (Screenroom → Privacy, on by default), the plugin asks Borlabs Cookie, Complianz, Real Cookie Banner, CookieYes, Cookiebot, Usercentrics or Klaro at the moment a visitor clicks play. If YouTube is allowed there, the video starts right away. If not, the plugin’s own notice appears first, even when “Play right away” is set. Other banners can answer through a small function in your theme: `window.devenziVideoConsent = function () { return true; }` (true: allowed, false: not allowed, null: no answer).
 
+= Is there a Pro version? =
+
+Yes, optional. See **Screenroom → Pro** in your admin area for what it adds. Your galleries and settings stay as they are when you upgrade. If Pro ends later, nothing breaks. After a paid licence the galleries keep showing as built; after a trial (or without the Pro plugin) they show the closest free version (a Pro layout as a slider, several channels as the first one). Visitors never see an error.
+
+= Can it show videos from my media library or Vimeo? =
+
+No. Screenroom shows YouTube videos only. For pictures or videos stored on your own website, use a general gallery or slider plugin.
+
+= How do I find the channel ID? =
+
+It starts with “UC”. Your own: on YouTube under Settings → Advanced settings (the studio links there). Any channel: on its page under “more” → “Share channel” → “Copy channel ID”. A link that contains the ID works too. The plugin never reads YouTube's web pages to look it up, so an @name alone does not work. If you paste one, the studio shows these steps. With Pro and your own YouTube API key, an @handle works as well.
+
+= Why at most 15 videos per channel or playlist? =
+
+The public feeds contain the 15 newest entries. To show older videos, add them as your own list. With Pro and your own YouTube API key, a gallery can show up to 200.
+
+= A video shows “Error 153”. =
+
+YouTube needs to know on which website its player runs. The plugin asks the browser to tell it, but some security plugins or servers forbid that for the whole site (rule “Referrer-Policy: no-referrer”). Set this rule to “strict-origin-when-cross-origin” in the security plugin or ask your host. Screenroom → Help & status shows the rule your site sends.
+
 = A new video does not show up yet. =
 
 Video lists refresh every hour (under **Screenroom → Settings** also twice or once a day). Use **Screenroom → Help & status → Refresh now** to update immediately. If WP-Cron is disabled on your site and no server cron runs it either, a page view starts the refresh in the background once it is 15 minutes overdue. Visitors do not wait for it.
 
-= Does it work with caching plugins? =
-
-Yes. When a gallery changes (you save it, or the background refresh brings new videos or their thumbnails), the pages that show it are removed from the page cache, so visitors never keep seeing an old or half-loaded state. Supported: WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, SiteGround Optimizer and Elementor’s cache; other cache plugins can listen to the action `devenzi_video_purge_post`.
-
 = Visitors see gray boxes instead of thumbnails. =
 
 The thumbnails of a gallery are copied to your website when you save it; the rest follow in the background. If they still do not appear, your site probably cannot start its own background jobs (WP-Cron). **Screenroom → Help & status → Copy diagnostics** shows whether it can. Paste the text in the support forum and we will help.
+
+= Does it work with caching plugins? =
+
+Yes. When a gallery changes (you save it, or the background refresh brings new videos or their thumbnails), the pages that show it are removed from the page cache, so visitors never keep seeing an old or half-loaded state. Supported: WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, SiteGround Optimizer and Elementor’s cache; other cache plugins can listen to the action `devenzi_video_purge_post`.
 
 = Can I use it with page builders? =
 
@@ -155,19 +181,23 @@ Yes, under Screenroom → Design: pick a style, any accent color, corners, spaci
 
 Yes. In the gallery, open “Filter and hide videos” and click the videos you do not want to show. You can also show only videos whose title contains certain words, or leave out videos with certain words.
 
-= Is there a Pro version? =
+= Do plays on my website count as views on YouTube? =
 
-Yes, optional. See **Screenroom → Pro** in your admin area for what it adds. Your galleries and settings stay as they are when you upgrade. If Pro ends later, nothing breaks. After a paid licence the galleries keep showing as built; after a trial (or without the Pro plugin) they show the closest free version (a Pro layout as a slider, several channels as the first one). Visitors never see an error.
-
-= I used “NR Video Slider” or “Video Slider Rich” before. What happens? =
-
-On activation, the plugin imports their channel or video list into the “Default” gallery. Their shortcodes `[nr_videos]` and `[Rich_Web_Video]` then show that gallery, so existing pages keep working. These two shortcodes are only registered when such an import took place and no other plugin uses them. For new content, use `[devenzi_video]`.
+Visitors watch in YouTube’s own player, so YouTube can count the views. Which plays it counts is YouTube’s decision; very short ones, for example, often do not count. The plugin cannot see or change this.
 
 = I use “Feeds for YouTube” or “Embed Plus for YouTube”. Can I move to Screenroom? =
 
 Yes. Under **Screenroom → Settings → Move in from another plugin**, Screenroom lists what it found on your site: the channel, playlist, Shorts and single-video feeds of “Feeds for YouTube”, and the playlists and channels in the `[embedyt]` shortcodes of “Embed Plus for YouTube”. Tick what you want and import it; each becomes a gallery you can edit in the studio. Nothing in the other plugin is changed, and as long as it is active it keeps showing its own output.
 
 Once you deactivate the other plugin, Screenroom answers its shortcodes (`[youtube-feed]`, `[embedyt]`) and blocks with the imported galleries, and shows single videos in their place, so your pages need no change. Search, live and favorites feeds have no counterpart and are left out, as are widgets for Elementor or Divi. Without a YouTube API key a channel or playlist shows its 15 newest videos.
+
+= I used “NR Video Slider” or “Video Slider Rich” before. What happens? =
+
+On activation, the plugin imports their channel or video list into the “Default” gallery. Their shortcodes `[nr_videos]` and `[Rich_Web_Video]` then show that gallery, so existing pages keep working. These two shortcodes are only registered when such an import took place and no other plugin uses them. For new content, use `[devenzi_video]`.
+
+= What happens when I delete the plugin? =
+
+By default your galleries and settings stay, so you can switch to Pro or reinstall without losing anything. Turn on “Remove all galleries and settings” under **Screenroom → Settings** to remove everything when the plugin is deleted: galleries, settings, statistics and the stored thumbnails. On a multisite network every site decides for itself.
 
 == External services ==
 
@@ -208,8 +238,21 @@ Google Privacy Policy: https://policies.google.com/privacy
 5. Switch between six layouts with one click: slider, player with playlist, grid, Shorts wall, compact list and single video.
 6. The overview: your galleries, how many videos they show, where they are used and what needs attention.
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
+8. The video library: every video of all your galleries in one place. Search and filter them, hide one everywhere or make a new gallery from a selection.
 
 == Changelog ==
+
+= 2.11.0 =
+* A new overview: Screenroom's figure on a dark stage tells you what needs your attention, with one button to fix it, and shows your videos, galleries, pages and the last update at a glance.
+* The Galleries tab is new: filter by status, sort, and switch between a list and compact cards. Each card has a button for the shortcode and one for a new info window.
+* The info window of a gallery: the pages that show it, quick changes (layout, number of videos), the code to embed it, and the details. From there a gallery goes onto an existing page in one click – Screenroom adds it at the end of the page.
+* Videos tab: each video shows the galleries it is in. A click opens a list to tick: add the video to a gallery or take it out again, with a picture, the number of videos and the layout of each gallery.
+* The tab bar is grouped into Content, Look & rules, Support and Extras and stays on one line. On small screens swipe it, scroll it or use the arrows at its edge.
+* The welcome screen and all main buttons and checkboxes in the new look.
+* New: a video pauses when its player is hidden – for example when you switch to another tab or close an accordion or popup of your theme or page builder. Scrolling it out of view does not pause it.
+* German comes with the plugin now, informal (du) and formal (Sie). Until now German sites saw Screenroom in English.
+* Changed: with the block alignment “Full width”, grids, lists, the player with playlist and the other card layouts keep a small margin to the screen edge (12–24 px). Slider, Coverflow and Stories still run edge to edge.
+* Fixed: only one video plays at a time on a page. Until now a paused video that was started again with YouTube's own play button did not stop the others.
 
 = 2.10.10 =
 * Pro: on phones, tabs that do not fit show a round arrow at the edge of the bar. A tap moves the bar on; an arrow back appears on the other side.
@@ -317,6 +360,9 @@ Move in from another YouTube plugin, and a color for every part.
 The changes of 2.9.2 and before are in [changelog.txt](https://plugins.svn.wordpress.org/screenroom/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 2.11.0 =
+A new overview and Galleries tab, galleries onto existing pages in one click, and videos pause when their tab is hidden.
 
 = 2.10.10 =
 Pro: an arrow for tabs that do not fit, the search field where you want it, and links in the list beside the player.

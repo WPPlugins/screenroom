@@ -248,6 +248,9 @@ final class Devenzi_Video_Plugin {
 	 * Init: migration, cron, shortcodes, block.
 	 */
 	public static function on_init() {
+		// German comes with the plugin (free and Pro); language packs from translate.wordpress.org take precedence.
+		add_filter( 'load_script_translation_file', array( __CLASS__, 'bundled_script_translation' ), 10, 3 );
+		self::load_bundled_translation();
 
 		Devenzi_Video_Migration::maybe_run();
 		self::ensure_cron();
@@ -297,6 +300,40 @@ final class Devenzi_Video_Plugin {
 				add_shortcode( $tag, array( __CLASS__, 'legacy_shortcode' ) );
 			}
 		}
+	}
+
+	// Bundled translations (see on_init).
+	/**
+	 * Loads the bundled translation unless a language pack is installed; de_* variants fall back to de_DE.
+	 */
+	public static function load_bundled_translation() {
+		$locale = determine_locale();
+		if ( file_exists( WP_LANG_DIR . '/plugins/screenroom-' . $locale . '.mo' ) ) {
+			return;
+		}
+		$file = DEVENZI_VIDEO_DIR . 'languages/screenroom-' . $locale . '.mo';
+		if ( ! file_exists( $file ) && 0 === strpos( $locale, 'de_' ) ) {
+			$file = DEVENZI_VIDEO_DIR . 'languages/screenroom-de_DE.mo';
+		}
+		if ( file_exists( $file ) ) {
+			load_textdomain( 'screenroom', $file, $locale );
+		}
+	}
+
+	/**
+	 * Same fallback for the block editor script.
+	 *
+	 * @param string|false $file   Translation file.
+	 * @param string       $handle Script handle.
+	 * @param string       $domain Text domain.
+	 * @return string|false
+	 */
+	public static function bundled_script_translation( $file, $handle, $domain ) {
+		if ( 'screenroom' !== $domain || ! $file || is_readable( $file ) ) {
+			return $file;
+		}
+		$fallback = preg_replace( '~-de_[A-Za-z_]+-([0-9a-f]{32})\.json$~', '-de_DE-$1.json', $file );
+		return $fallback && is_readable( $fallback ) ? $fallback : $file;
 	}
 
 	/**
