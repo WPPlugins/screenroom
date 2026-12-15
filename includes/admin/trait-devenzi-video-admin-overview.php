@@ -52,7 +52,7 @@ trait Devenzi_Video_Admin_Overview {
 		$last       = (int) get_option( 'devenzi_video_last_refresh', 0 );
 		$new_page   = admin_url( 'post-new.php?post_type=page' );
 
-		$videos    = 0;
+		$ids       = array();
 		$pages     = array();
 		$attention = array();
 		$items_of  = array();
@@ -86,7 +86,9 @@ trait Devenzi_Video_Admin_Overview {
 			$edit              = self::studio_url( $slug );
 			$items             = Devenzi_Video_Sources::items( $g );
 			$items_of[ $slug ] = is_array( $items ) ? $items : array();
-			$videos           += count( $items_of[ $slug ] );
+			foreach ( $items_of[ $slug ] as $item ) {
+				$ids[ isset( $item['id'] ) ? $item['id'] : count( $ids ) ] = true; // a video in two galleries counts once
+			}
 			$key               = Devenzi_Video_Sources::feed_key( $g );
 			if ( ! Devenzi_Video_Settings::is_configured( $g ) && ! $configured ) {
 				// Nothing set up yet: the welcome above leads the way, so this is a next step, not a warning.
@@ -102,6 +104,8 @@ trait Devenzi_Video_Admin_Overview {
 				$attention[] = array( 'info', sprintf( __( '“%s” is not on any page yet.', 'screenroom' ), $name ), current_user_can( 'edit_pages' ) ? self::make_page_url( $slug ) : $new_page, __( 'New page with this gallery', 'screenroom' ) );
 			}
 		}
+		// The same number as in the "Videos" tab the figure leads to: each video once, also when two galleries show it.
+		$videos = max( count( $ids ), count( Devenzi_Video_Library::all() ) );
 		if ( $galleries && empty( $privacy['local_thumbs'] ) ) {
 			$attention[] = array( 'info', __( 'The thumbnails come from YouTube – your own server would be more private.', 'screenroom' ), self::url( 'privacy' ), __( 'Change', 'screenroom' ) );
 		}
@@ -122,7 +126,7 @@ trait Devenzi_Video_Admin_Overview {
 		$kpis = $stage ? array() : array(
 			/* translators: %d: number of galleries that are set up. */
 			array( 'grid', count( $galleries ), _nx( 'Gallery', 'Galleries', count( $galleries ), 'number on the overview', 'screenroom' ), sprintf( _n( '%d set up', '%d set up', count( $configured ), 'screenroom' ), count( $configured ) ), self::url( 'galleries' ) ),
-			array( 'play', $videos, _nx( 'Video', 'Videos', $videos, 'number on the overview', 'screenroom' ), __( 'in all galleries together', 'screenroom' ), '' ),
+			array( 'play', $videos, _nx( 'Video', 'Videos', $videos, 'number on the overview', 'screenroom' ), __( 'in all galleries together', 'screenroom' ), self::url( 'videos' ) ),
 			array( 'doc', count( $pages ), _nx( 'Page', 'Pages', count( $pages ), 'number on the overview', 'screenroom' ), __( 'show a gallery', 'screenroom' ), '' ),
 			/* translators: %s: time span, e.g. "5 mins". */
 			array( 'refresh', $last ? sprintf( __( '%s ago', 'screenroom' ), human_time_diff( $last ) ) : '–', __( 'Last update', 'screenroom' ), __( 'New videos come in every hour by themselves', 'screenroom' ), self::url( 'help' ) ),

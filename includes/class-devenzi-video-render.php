@@ -37,6 +37,15 @@ final class Devenzi_Video_Render {
 	private static $ghosts = 0;
 
 	/**
+	 * How many times wider than its box the 16:9 picture is shown in the gallery being rendered: the picture covers
+	 * the box, so a square box shows it 16/9 as wide, a portrait 9:16 box (Shorts) about 3.2 times. image() asks
+	 * for a picture that wide, else the browser takes the small copy and blows it up.
+	 *
+	 * @var float
+	 */
+	private static $stretch = 1.0;
+
+	/**
 	 * Strips hashtags from a title, keeping the original if nothing would remain.
 	 *
 	 * @param string $title Raw title.
@@ -130,6 +139,8 @@ final class Devenzi_Video_Render {
 		if ( $a['text_color'] ) {
 			$vars['--vsfy-ink'] = $a['text_color'];
 		}
+		// Text on a light fill is dark, with a thin edge so a white button still shows on a light page.
+		$vars += self::on_vars( $fills['active_fill'], '', false );
 		if ( '' !== $marked[1] ) {
 			$vars['--vsfy-accent-2'] = $marked[1];
 			$vars['--vsfy-fill']     = self::fill_css( $fills['active_fill'] );
@@ -159,6 +170,7 @@ final class Devenzi_Video_Render {
 				$one                         = Devenzi_Video_Settings::fill_parts( $fills[ $key ] );
 				$vars[ '--vsfy-c-' . $part ] = $one[0];
 				$vars[ '--vsfy-f-' . $part ] = self::fill_css( $fills[ $key ] );
+				$vars                       += self::on_vars( $fills[ $key ], '-' . $part, true );
 			}
 		}
 
@@ -173,11 +185,12 @@ final class Devenzi_Video_Render {
 	 * Thumbnail markup, or a placeholder while no local copy exists.
 	 *
 	 * @param string $id           Video ID.
-	 * @param string $sizes        The sizes attribute.
+	 * @param string $sizes        The sizes attribute: the width of the box.
 	 * @param bool   $allow_remote Allow YouTube URLs.
+	 * @param float  $stretch      How many times wider than the box the picture is shown (cut to a narrower box).
 	 * @return string
 	 */
-	public static function image( $id, $sizes, $allow_remote ) {
+	public static function image( $id, $sizes, $allow_remote, $stretch = 1.0 ) {
 		$large = Devenzi_Video_Thumbs::url( $id, 'large', $allow_remote );
 		$small = Devenzi_Video_Thumbs::url( $id, 'small', $allow_remote );
 
@@ -191,15 +204,46 @@ final class Devenzi_Video_Render {
 			$srcset[] = esc_url( $small ) . ' 320w';
 		}
 		if ( $large ) {
-			$srcset[] = esc_url( $large ) . ' 640w';
+			$srcset[] = esc_url( $large ) . ' ' . Devenzi_Video_Thumbs::width( $id ) . 'w';
+		}
+		// The CSS sets the picture's size, so width and height only matter to WordPress: in a post it puts "auto" in
+		// front of the sizes of a lazy picture with a width, and the browser then picks by the box, the small copy.
+		// A cut picture leaves them out and keeps the sizes given here.
+		$dims = ' width="640" height="360"';
+		if ( $stretch > 1 ) {
+			$sizes = self::stretch_sizes( $sizes, $stretch );
+			$dims  = '';
 		}
 
 		return sprintf(
-			'<img src="%1$s" srcset="%2$s" sizes="%3$s" alt="" width="640" height="360" loading="lazy" decoding="async">',
+			'<img src="%1$s" srcset="%2$s" sizes="%3$s" alt=""%4$s loading="lazy" decoding="async">',
 			esc_url( $src ),
 			esc_attr( implode( ', ', $srcset ) ),
-			esc_attr( $sizes )
+			esc_attr( $sizes ),
+			$dims
 		);
+	}
+
+	/**
+	 * A sizes attribute for a picture shown $stretch times as wide as its box: each width (the last value of each
+	 * entry, not the media condition) grows by that factor.
+	 *
+	 * @param string $sizes   The sizes attribute.
+	 * @param float  $stretch Factor.
+	 * @return string
+	 */
+	public static function stretch_sizes( $sizes, $stretch ) {
+		$out = array();
+		foreach ( explode( ',', $sizes ) as $part ) {
+			$out[] = preg_replace_callback(
+				'~(\d+(?:\.\d+)?)(px|vw)\s*$~',
+				static function ( $m ) use ( $stretch ) {
+					return (int) ceil( (float) $m[1] * $stretch ) . $m[2];
+				},
+				trim( $part )
+			);
+		}
+		return implode( ', ', $out );
 	}
 
 	/**
@@ -303,6 +347,39 @@ final class Devenzi_Video_Render {
 	}
 
 	/**
+	 * Text color and edge for what sits on a fill: dark text and a thin edge on a light fill (white, amber …), so the
+	 * subscribe button, the "New" badge, filled arrows and pressed buttons stay readable. A gradient counts by the
+	 * color halfway.
+	 *
+	 * @param string $fill   Fill ("#hex" or "#hex,#hex,direction").
+	 * @param string $suffix Name suffix of the variables, e.g. "-nav".
+	 * @param bool   $always Also give white text and no edge (a part inside a light gallery color).
+	 * @return array CSS variables.
+	 */
+	public static function on_vars( $fill, $suffix = '', $always = false ) {
+		$parts = Devenzi_Video_Settings::fill_parts( $fill );
+		$color = $parts ? self::hex6( $parts[0] ) : '';
+		if ( $parts && '' !== $parts[1] && 7 === strlen( $color ) ) {
+			$two = self::hex6( $parts[1] );
+			$mid = '#';
+			for ( $i = 1; $i < 7; $i += 2 ) {
+				$mid .= sprintf( '%02x', (int) round( ( hexdec( substr( $color, $i, 2 ) ) + hexdec( substr( $two, $i, 2 ) ) ) / 2 ) );
+			}
+			$color = $mid;
+		}
+		if ( self::is_light( $color ) ) {
+			return array(
+				'--vsfy-on' . $suffix   => '#14161b',
+				'--vsfy-edge' . $suffix => 'inset 0 0 0 1px rgba(20, 22, 27, .16)',
+			);
+		}
+		return $always ? array(
+			'--vsfy-on' . $suffix   => '#fff',
+			'--vsfy-edge' . $suffix => '0 0 0 0 transparent',
+		) : array();
+	}
+
+	/**
 	 * Whether a color is light, so that what sits on it has to be dark.
 	 *
 	 * @param string $hex Color.
@@ -354,7 +431,7 @@ final class Devenzi_Video_Render {
 		return sprintf(
 			'<button type="button" class="vsfy-facade" data-vsfy-facade aria-label="%1$s">%2$s%3$s%4$s</button>',
 			esc_attr( $label ),
-			self::image( $item['id'], $sizes, $allow_remote ),
+			self::image( $item['id'], $sizes, $allow_remote, self::$stretch ),
 			self::play_icon(),
 			self::badges( $g, $item )
 		);
@@ -390,6 +467,12 @@ final class Devenzi_Video_Render {
 		if ( 'shorts' === $layout ) {
 			$a['ratio'] = '9x16';
 		}
+		$stretches     = array(
+			'4x3'  => 4 / 3,
+			'1x1'  => 16 / 9,
+			'9x16' => 256 / 81,
+		);
+		self::$stretch = isset( $stretches[ $a['ratio'] ] ) ? $stretches[ $a['ratio'] ] : 1.0;
 
 		// On the site a single video is shown as the single player. The studio's design mode keeps the
 		// chosen layout and fills it up with empty slots instead, so the layout can be judged with one video.
@@ -601,8 +684,22 @@ final class Devenzi_Video_Render {
 			esc_attr( $g['sub_shape'] ),
 			self::subscribe_icon( $g['sub_icon'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG markup.
 			// The button's own fill takes the place of the general color for this button only.
-			in_array( $g['sub_color'], array( 'accent', 'outline' ), true ) && ! empty( $g['sub_fill'] ) ? ' style="' . esc_attr( '--vsfy-accent:' . Devenzi_Video_Settings::fill_parts( $g['sub_fill'] )[0] . ';--vsfy-fill:' . self::fill_css( $g['sub_fill'] ) ) . '"' : ''
+			in_array( $g['sub_color'], array( 'accent', 'outline' ), true ) && ! empty( $g['sub_fill'] ) ? ' style="' . esc_attr( '--vsfy-accent:' . Devenzi_Video_Settings::fill_parts( $g['sub_fill'] )[0] . ';--vsfy-fill:' . self::fill_css( $g['sub_fill'] ) . self::on_css( $g['sub_fill'] ) ) . '"' : ''
 		);
+	}
+
+	/**
+	 * on_vars() of a fill of its own as inline CSS, starting with ";".
+	 *
+	 * @param string $fill Fill.
+	 * @return string
+	 */
+	private static function on_css( $fill ) {
+		$css = '';
+		foreach ( self::on_vars( $fill, '', true ) as $name => $value ) {
+			$css .= ';' . $name . ':' . $value;
+		}
+		return $css;
 	}
 
 	/**
@@ -686,7 +783,8 @@ final class Devenzi_Video_Render {
 	 * @return string
 	 */
 	public static function layout_cards( array $g, array $items, $allow_remote, $layout ) {
-		$sizes = '(max-width: 600px) 85vw, 480px';
+		// The Shorts wall's cards are narrower (Card size large: about 320 px); facade() widens it for the portrait cut.
+		$sizes = 'shorts' === $layout ? '(max-width: 600px) 45vw, 340px' : '(max-width: 600px) 85vw, 480px';
 		$cards = '';
 		$lead  = 'grid' === $layout; // The first card of the grid is the large one.
 

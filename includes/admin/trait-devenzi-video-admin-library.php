@@ -72,25 +72,25 @@ trait Devenzi_Video_Admin_Library {
 				'label'   => __( 'Status', 'screenroom' ),
 				'icon'    => 'check',
 				'options' => array(
-					'used'    => array( __( 'In a gallery', 'screenroom' ), '' ),
-					'unused'  => array( __( 'In no gallery', 'screenroom' ), '' ),
-					'onpage'  => array( __( 'On a page', 'screenroom' ), '' ),
-					'offpage' => array( __( 'On no page', 'screenroom' ), '' ),
-					'hidden'  => array( __( 'Hidden everywhere', 'screenroom' ), '' ),
+					'used'    => array( __( 'In a gallery', 'screenroom' ), 'grid' ),
+					'unused'  => array( __( 'In no gallery', 'screenroom' ), 'grid-off' ),
+					'onpage'  => array( __( 'On a page', 'screenroom' ), 'doc' ),
+					'offpage' => array( __( 'On no page', 'screenroom' ), 'doc-off' ),
+					'hidden'  => array( __( 'Hidden everywhere', 'screenroom' ), 'eye-off' ),
 				),
 			),
 			'kind'   => array(
 				'label'   => __( 'Type', 'screenroom' ),
 				'icon'    => 'play',
 				'options' => array(
-					'video' => array( __( 'Videos', 'screenroom' ), '' ),
-					'short' => array( __( 'Shorts', 'screenroom' ), '' ),
+					'video' => array( __( 'Videos', 'screenroom' ), 'r16x9' ),
+					'short' => array( __( 'Shorts', 'screenroom' ), 'r9x16' ),
 				),
 			),
 		);
 		$gallery_opts = array();
 		foreach ( $galleries as $slug => $g ) {
-			$gallery_opts[ $slug ] = array( $g['name'] ? $g['name'] : $slug, '' );
+			$gallery_opts[ $slug ] = array( $g['name'] ? $g['name'] : $slug, self::layout_icon( $g['layout'] ) ); // its layout's icon
 		}
 		if ( $gallery_opts ) {
 			$groups['gallery'] = array(
@@ -115,21 +115,21 @@ trait Devenzi_Video_Admin_Library {
 			'label'   => __( 'Published', 'screenroom' ),
 			'icon'    => 'date',
 			'options' => array(
-				'd30'    => array( __( 'Last 30 days', 'screenroom' ), '' ),
-				'y1'     => array( __( 'Last 12 months', 'screenroom' ), '' ),
-				'older'  => array( __( 'Older', 'screenroom' ), '' ),
-				'nodate' => array( __( 'Date unknown', 'screenroom' ), '' ),
+				'd30'    => array( __( 'Last 30 days', 'screenroom' ), 'clock' ),
+				'y1'     => array( __( 'Last 12 months', 'screenroom' ), 'date' ),
+				'older'  => array( __( 'Older', 'screenroom' ), 'history' ),
+				'nodate' => array( __( 'Date unknown', 'screenroom' ), 'help' ),
 			),
 		);
 		$groups['views'] = array(
 			'label'   => __( 'Views on YouTube', 'screenroom' ),
 			'icon'    => 'eye',
 			'options' => array(
-				'v1k'     => array( sprintf( /* translators: %s: number. */ __( 'Under %s', 'screenroom' ), number_format_i18n( 1000 ) ), '' ),
-				'v10k'    => array( sprintf( /* translators: 1: number, 2: number. */ __( '%1$s to %2$s', 'screenroom' ), number_format_i18n( 1000 ), number_format_i18n( 10000 ) ), '' ),
-				'v100k'   => array( sprintf( /* translators: 1: number, 2: number. */ __( '%1$s to %2$s', 'screenroom' ), number_format_i18n( 10000 ), number_format_i18n( 100000 ) ), '' ),
-				'vmore'   => array( sprintf( /* translators: %s: number. */ __( 'Over %s', 'screenroom' ), number_format_i18n( 100000 ) ), '' ),
-				'noviews' => array( __( 'Unknown', 'screenroom' ), '' ),
+				'v1k'     => array( sprintf( /* translators: %s: number. */ __( 'Under %s', 'screenroom' ), number_format_i18n( 1000 ) ), 'bars1' ),
+				'v10k'    => array( sprintf( /* translators: 1: number, 2: number. */ __( '%1$s to %2$s', 'screenroom' ), number_format_i18n( 1000 ), number_format_i18n( 10000 ) ), 'bars2' ),
+				'v100k'   => array( sprintf( /* translators: 1: number, 2: number. */ __( '%1$s to %2$s', 'screenroom' ), number_format_i18n( 10000 ), number_format_i18n( 100000 ) ), 'bars3' ),
+				'vmore'   => array( sprintf( /* translators: %s: number. */ __( 'Over %s', 'screenroom' ), number_format_i18n( 100000 ) ), 'bars4' ),
+				'noviews' => array( __( 'Unknown', 'screenroom' ), 'help' ),
 			),
 		);
 		if ( null !== $clicks ) {
@@ -137,8 +137,8 @@ trait Devenzi_Video_Admin_Library {
 				'label'   => __( 'Plays on your website', 'screenroom' ),
 				'icon'    => 'cursor',
 				'options' => array(
-					'some' => array( __( 'Played in the last 30 days', 'screenroom' ), '' ),
-					'none' => array( __( 'Not played', 'screenroom' ), '' ),
+					'some' => array( __( 'Played in the last 30 days', 'screenroom' ), 'cursor' ),
+					'none' => array( __( 'Not played', 'screenroom' ), 'ban' ),
 				),
 			);
 		}
@@ -479,14 +479,25 @@ trait Devenzi_Video_Admin_Library {
 							<p class="vsfya-src-kind"><?php echo esc_html( self::source_kind( $row ) ); ?> · <a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'On YouTube', 'screenroom' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'screenroom' ); ?></span></a></p>
 							<div class="vsfya-chips vsfya-src-used">
 								<?php if ( $row['galleries'] ) : ?>
-									<?php foreach ( $row['galleries'] as $slug => $gname ) : ?>
-										<a class="vsfya-chip vsfya-chip--accent" href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"><?php self::the_icon( 'grid' ); ?><?php echo esc_html( $gname ); ?></a>
+									<?php
+									// The first four galleries, the rest behind "+N more": a source in many galleries keeps its card small.
+									$shown = 0;
+									foreach ( $row['galleries'] as $slug => $gname ) :
+										$shown++;
+										?>
+										<a class="vsfya-chip vsfya-chip--accent" href="<?php echo esc_url( self::studio_url( $slug ) ); ?>"<?php echo $shown > 4 ? ' hidden' : ''; ?>><?php self::the_icon( 'grid' ); ?><?php echo esc_html( '' !== trim( (string) $gname ) ? $gname : __( 'Untitled gallery', 'screenroom' ) ); ?></a>
 									<?php endforeach; ?>
-									<span class="vsfya-chip"><?php echo esc_html( $pages ? sprintf( /* translators: %d: number of pages. */ _n( 'on %d page', 'on %d pages', count( $pages ), 'screenroom' ), count( $pages ) ) : __( 'on no page yet', 'screenroom' ) ); ?></span>
+									<?php if ( $shown > 4 ) : ?>
+										<?php /* translators: %d: number of further galleries. */ ?>
+										<button type="button" class="vsfya-chip vsfya-chip--more" data-vsfy-src-more><?php echo esc_html( sprintf( __( '+%d more', 'screenroom' ), $shown - 4 ) ); ?></button>
+									<?php endif; ?>
 								<?php elseif ( $row['loaded'] ) : ?>
 									<span class="vsfya-chip"><?php esc_html_e( 'Only in a shortcode', 'screenroom' ); ?></span>
 								<?php endif; ?>
 							</div>
+							<?php if ( $row['galleries'] ) : ?>
+								<p class="vsfya-src-pages"><?php self::the_icon( $pages ? 'doc' : 'doc-off' ); ?><?php echo esc_html( $pages ? sprintf( /* translators: %d: number of pages. */ _n( 'on %d page', 'on %d pages', count( $pages ), 'screenroom' ), count( $pages ) ) : __( 'on no page yet', 'screenroom' ) ); ?></p>
+							<?php endif; ?>
 							<?php if ( '' !== $note ) : ?>
 								<p class="vsfya-src-note"><?php echo esc_html( $note ); ?></p>
 							<?php endif; ?>

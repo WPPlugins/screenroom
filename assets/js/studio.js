@@ -89,6 +89,9 @@
 			embedBtn.setAttribute( 'aria-expanded', on ? 'true' : 'false' );
 		};
 		embedBtn.addEventListener( 'click', function () {
+			if ( embedPop.hidden ) {
+				hush();
+			}
 			open( embedPop.hidden );
 		} );
 		document.addEventListener( 'click', function ( e ) {
@@ -103,6 +106,17 @@
 			}
 		} );
 	}
+	// A video started in "Try it" stops where it is when the view moves on: Escape, another device, "Add to a page".
+	function hush() {
+		if ( window.DevenziVideo && window.DevenziVideo.pause ) {
+			window.DevenziVideo.pause( document );
+		}
+	}
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key ) {
+			hush();
+		}
+	} );
 	var body = document.body;
 	var modeButtons = Array.prototype.slice.call( document.querySelectorAll( '[data-vsfs-mode]' ) );
 	function setMode( mode ) {
@@ -1366,10 +1380,14 @@
 			body.classList.toggle( 'vsfs-align-wide', 'wide' === v );
 			body.classList.toggle( 'vsfs-align-full', 'full' === v );
 		} );
+		if ( b.classList.contains( 'is-active' ) ) {
+			body.classList.toggle( 'vsfs-align-wide', 'wide' === b.getAttribute( 'data-vsfs-align' ) );
+		}
 	} );
 	var devices = Array.prototype.slice.call( document.querySelectorAll( '[data-vsfy-device]' ) );
 	devices.forEach( function ( b, i ) {
 		b.title += ' (' + ( i + 1 ) + ')';
+		b.addEventListener( 'click', hush );
 	} );
 	modeButtons.forEach( function ( b ) {
 		b.title = b.textContent.trim() + ' (P)';
@@ -1804,6 +1822,62 @@
 		paint();
 	}() );
 
+	// Videos or Shorts (2.10.11). The preview says what a channel has: its regular videos and its Shorts, each with
+	// a count and three thumbnails. The Shorts wall takes the Shorts when the channel has some, and a channel link
+	// ending in /shorts picks them too; both say so in a toast.
+	var channelKinds = null;
+	function contentRadio( v ) {
+		return form ? form.querySelector( '[name="' + N + '[content]"][value="' + v + '"]' ) : null;
+	}
+	function fromChannel() {
+		var src = form ? form.querySelector( '[data-vsfy-source]:checked' ) : null;
+		return !! src && 'channel' === src.value;
+	}
+	document.addEventListener( 'vsfy:source', function ( e ) {
+		channelKinds = ( e.detail && e.detail.kinds ) || null;
+	} );
+	if ( form ) {
+		var lastShortsLink = '';
+		var onShorts = function ( text, back ) {
+			var r = contentRadio( 'shorts' );
+			if ( r && ! r.checked ) {
+				r.click();
+				toast( text, back ? function () {
+					var b = contentRadio( back );
+					if ( b && ! b.checked ) {
+						b.click();
+					}
+				} : null );
+			}
+		};
+		var watchKind = function ( e ) {
+			var t = e.target;
+			if ( ! t || ! t.name ) {
+				return;
+			}
+			if ( 'change' === e.type && N + '[layout]' === t.name && 'shorts' === t.value && t.checked && fromChannel() ) {
+				var was = contentRadio( 'videos' );
+				if ( was && was.checked && channelKinds && channelKinds.shorts && channelKinds.shorts.count ) {
+					setTimeout( function () {
+						onShorts( L.shortsWall || '', 'videos' );
+					}, 0 );
+				}
+			} else if ( N + '[channel_input]' === t.name ) {
+				var v = t.value.trim();
+				var isShorts = /youtube\.com\/(?:channel\/UC[\w-]{22}|@[^\/?#\s]+|c\/[^\/?#\s]+|user\/[^\/?#\s]+)\/shorts\/?(?:[?#]\S*)?$/i.test( v );
+				// Once per link: choosing "Videos" afterwards stays chosen while the field is edited.
+				if ( isShorts && v !== lastShortsLink ) {
+					lastShortsLink = v;
+					setTimeout( function () {
+						onShorts( L.shortsLink || '', '' );
+					}, 0 );
+				}
+			}
+		};
+		form.addEventListener( 'change', watchKind );
+		form.addEventListener( 'input', watchKind );
+	}
+
 	// Step by step (2.7.0): a new gallery starts with a short guide instead of the full studio – videos, look, on a
 	// page. The panels stay out of sight until "Show all settings" or "Done". Every choice in the guide clicks the real
 	// field in the panels, so saving, the preview and undo work as everywhere else.
@@ -1899,6 +1973,41 @@
 			} );
 			return wrap;
 		}
+		// One color for the whole gallery: each swatch gives every part its color (play button, highlight, arrows, badge
+		// …), like "Use for all parts" in the color picker. It sets the real fields of the Design panel, so the preview,
+		// undo and saving work as there; one click is one undo step.
+		function colorChoice() {
+			var wrap = el( 'div', 'vsfs-guide-tiles vsfya-swatches' );
+			var names = ( ( window.devenziVideoAdmin || {} ).fills || {} ).swatches || {};
+			var parts = function () {
+				return Array.prototype.slice.call( form.querySelectorAll( '.vsfs-right [data-vsfy-fill]:not([data-vsfy-fill-solid]) [data-vsfy-fill-value]' ) );
+			};
+			var play = form.querySelector( '.vsfs-right [data-vsfy-fill-value][name$="[play_fill]"]' );
+			Object.keys( names ).forEach( function ( hex ) {
+				var b = el( 'button', 'vsfya-swatch' );
+				b.type = 'button';
+				b.style.setProperty( '--c', hex );
+				b.title = names[ hex ];
+				b.setAttribute( 'aria-label', names[ hex ] );
+				b.setAttribute( 'role', 'radio' );
+				var on = !! play && play.value.toLowerCase() === hex;
+				b.classList.toggle( 'is-active', on );
+				b.setAttribute( 'aria-checked', on ? 'true' : 'false' );
+				b.addEventListener( 'click', function () {
+					parts().forEach( function ( i ) {
+						if ( i.value !== hex ) {
+							i.value = hex;
+							i.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+							i.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+						}
+					} );
+					form.dispatchEvent( new Event( 'vsfy-change' ) );
+					setTimeout( draw, 60 );
+				} );
+				wrap.appendChild( b );
+			} );
+			return wrap;
+		}
 		function group( title, content, cls ) {
 			var g = el( 'div', 'vsfs-guide-group' + ( cls ? ' ' + cls : '' ) );
 			g.appendChild( el( 'h3', '', title ) );
@@ -1918,6 +2027,63 @@
 			return ready() ? { text: ( L.guideCount || '%d videos in the preview.' ).replace( '%d', n ), warn: false } : null;
 		}
 
+		// A channel with Shorts: which of its videos play – regular ones, Shorts or both, each with a small preview.
+		// A click picks the real "Show" field under "More: order, pinned videos, videos or Shorts".
+		function kindChoice() {
+			var k = channelKinds;
+			if ( ! fromChannel() || ! k || ! k.shorts || ! k.shorts.count || ! contentRadio( 'videos' ) ) {
+				return null;
+			}
+			var wrap = el( 'div', 'vsfs-guide-tiles vsfs-guide-kinds' );
+			wrap.setAttribute( 'role', 'radiogroup' );
+			wrap.setAttribute( 'aria-label', L.gKind || '' );
+			[ 'videos', 'shorts', 'all' ].forEach( function ( v ) {
+				var radio = contentRadio( v );
+				if ( ! radio ) {
+					return;
+				}
+				var tile = el( 'button', 'vsfs-guide-kind is-' + v );
+				tile.type = 'button';
+				tile.setAttribute( 'role', 'radio' );
+				tile.setAttribute( 'aria-checked', radio.checked ? 'true' : 'false' );
+				var pics = el( 'span', 'vsfs-guide-kind-pics' );
+				pics.setAttribute( 'aria-hidden', 'true' );
+				var v1 = ( k.videos && k.videos.thumbs ) || [];
+				var s1 = k.shorts.thumbs || [];
+				var list = 'videos' === v ? v1.map( function ( u ) {
+					return [ u, 'wide' ];
+				} ) : ( 'shorts' === v ? s1.map( function ( u ) {
+					return [ u, 'tall' ];
+				} ) : [ [ v1[ 0 ], 'wide' ], [ s1[ 0 ], 'tall' ] ].filter( function ( p ) {
+					return p[ 0 ];
+				} ) );
+				list.forEach( function ( p ) {
+					var img = el( 'img', 'is-' + p[ 1 ] );
+					img.src = p[ 0 ];
+					img.alt = '';
+					pics.appendChild( img );
+				} );
+				if ( ! list.length ) {
+					pics.appendChild( el( 'i', 'is-empty' ) );
+				}
+				tile.appendChild( pics );
+				var label = radio.closest( 'label' );
+				tile.appendChild( el( 'strong', '', label ? label.textContent.trim() : v ) );
+				if ( 'all' !== v ) {
+					var n = ( k[ v ] && k[ v ].count ) || 0;
+					tile.appendChild( el( 'small', '', n ? ( L.gKindCount || '%d newest' ).replace( '%d', n ) : ( L.gKindNone || '' ) ) );
+				}
+				tile.addEventListener( 'click', function () {
+					if ( ! radio.checked ) {
+						radio.click();
+					}
+					setTimeout( draw, 60 );
+				} );
+				wrap.appendChild( tile );
+			} );
+			return group( L.gKind || 'Videos, Shorts or both?', wrap, 'is-kinds' );
+		}
+
 		function draw() {
 			Array.prototype.forEach.call( card.querySelectorAll( '[data-guide-go]' ), function ( b, i ) {
 				b.parentNode.className = i === step ? 'is-on' : ( i < step ? 'is-done' : '' );
@@ -1932,6 +2098,8 @@
 			if ( embedBox && embedPop && bodyEl.contains( embedBox ) ) {
 				embedPop.appendChild( embedBox );
 			}
+			var act = document.activeElement;
+			var focusKind = act && bodyEl.contains( act ) && act.classList.contains( 'vsfs-guide-kind' ) ? ( /\bis-(videos|shorts|all)\b/.exec( act.className ) || [] )[ 1 ] : '';
 			bodyEl.innerHTML = '';
 			back.hidden = 0 === step;
 			if ( 0 === step ) {
@@ -1946,6 +2114,15 @@
 					help.addEventListener( 'click', leave );
 					bodyEl.appendChild( help );
 				}
+				var kinds = f && ! f.warn ? kindChoice() : null;
+				if ( kinds ) {
+					bodyEl.appendChild( kinds );
+					// The preview redraws this step after a pick: the focus stays on the tile picked.
+					var again = focusKind && kinds.querySelector( '.vsfs-guide-kind.is-' + focusKind );
+					if ( again ) {
+						again.focus( { preventScroll: true } );
+					}
+				}
 				next.textContent = L.guideNext || 'Next';
 				next.disabled = ! ready();
 			} else if ( 1 === step ) {
@@ -1958,7 +2135,7 @@
 					var i = o.querySelector( 'input' );
 					return ! i || i.disabled || o.classList.contains( 'is-locked' ) || !! o.querySelector( '.vsfya-pro-tag' );
 				}, 'vsfya-presets' ), 'is-styles' ) );
-				bodyEl.appendChild( group( L.gColor || 'Color', proxies( '.vsfs-right [data-vsfy-colorbox] .vsfya-swatches:not(.vsfya-swatches--mine) [data-vsfy-swatch]', null, 'vsfya-swatches' ), 'is-colors' ) );
+				bodyEl.appendChild( group( L.gColor || 'Color', colorChoice(), 'is-colors' ) );
 				next.textContent = L.guideNext || 'Next';
 				next.disabled = false;
 			} else {

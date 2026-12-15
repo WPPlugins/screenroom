@@ -74,6 +74,9 @@ trait Devenzi_Video_Admin_Ui {
 			'down'    => '<path d="m5 7.5 5 5 5-5"/>',
 			'refresh' => '<path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2"/>',
 			'chat'    => '<path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-4 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5z"/>',
+			'rank'    => '<path d="M4 16.5v-4M8.5 16.5v-7M13 16.5V8M17 16.5V3.5"/>',
+			'progress' => '<rect x="2.5" y="8" width="15" height="4" rx="2"/><path d="M4.5 10h6"/>',
+			'shadow'  => '<rect x="3" y="3" width="11" height="11" rx="2"/><path d="M17 7v8a2 2 0 0 1-2 2H7"/>',
 			'bolt'    => '<path d="M11 2.5 4.5 11H10l-1 6.5L15.5 9H10z"/>',
 			'edit'    => '<path d="M12.5 4.5l3 3L7 16H4v-3z"/><path d="m11 6 3 3"/>',
 			'slides'  => '<rect x="5.5" y="4.5" width="9" height="11" rx="1.5"/><path d="M2.5 6.5v7M17.5 6.5v7"/>',
@@ -105,6 +108,14 @@ trait Devenzi_Video_Admin_Ui {
 			'history' => '<path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3.3 3.5v2.8h2.8M10 6.5V10l2.5 1.6"/>',
 			'az'      => '<path d="m2.5 15.5 3.3-11 3.3 11M3.7 11.8h4.2M11.5 4.5h5.5l-5.5 11h5.5"/>',
 			'shuffle' => '<path d="M2.5 6H5c2 0 3 1 4.5 4s2.5 4 4.5 4h3M2.5 14H5c1.3 0 2.2-.5 3-1.6M11 7.6C11.8 6.5 12.7 6 14 6h3M15 4l2 2-2 2M15 12l2 2-2 2"/>',
+			// The library's filters: the "not" side of a pair is its icon struck through; views as rising bars.
+			'grid-off' => '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/><path d="m2 18 16-16"/>',
+			'doc-off'  => '<path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15"/><path d="m2.5 17.5 15-15"/>',
+			'eye-off'  => '<path d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.5"/><path d="m2.5 17.5 15-15"/>',
+			'bars1'    => '<path d="M4 16v-3"/><path d="M8 16V10M12 16V7M16 16V4" opacity=".25"/>',
+			'bars2'    => '<path d="M4 16v-3M8 16V10"/><path d="M12 16V7M16 16V4" opacity=".25"/>',
+			'bars3'    => '<path d="M4 16v-3M8 16V10M12 16V7"/><path d="M16 16V4" opacity=".25"/>',
+			'bars4'    => '<path d="M4 16v-3M8 16V10M12 16V7M16 16V4"/>',
 		);
 		return '<svg class="vsfya-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">' . ( isset( $paths[ $name ] ) ? $paths[ $name ] : '' ) . '</svg>';
 	}

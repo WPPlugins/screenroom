@@ -101,6 +101,10 @@ trait Devenzi_Video_Admin_Galleries {
 								</button>
 							<?php endforeach; ?>
 						</div>
+						<?php if ( count( $info['options'] ) > 6 ) : ?>
+							<?php /* translators: %d: number of entries. */ ?>
+							<button type="button" class="vsfya-fmore" data-vsfy-fmore aria-expanded="false" data-label="<?php echo esc_attr( sprintf( __( 'Show all %d', 'screenroom' ), count( $info['options'] ) ) ); ?>"><?php echo esc_html( sprintf( __( 'Show all %d', 'screenroom' ), count( $info['options'] ) ) ); ?></button>
+						<?php endif; ?>
 					</section>
 				<?php endforeach; ?>
 			</aside>
@@ -290,10 +294,11 @@ trait Devenzi_Video_Admin_Galleries {
 				<span class="vsfya-gal-badge"><?php self::the_icon( self::layout_icon( $g['layout'] ) ); ?><?php self::the_label( isset( $layouts[ $g['layout'] ] ) ? $layouts[ $g['layout'] ][0] : $g['layout'] ); ?></span>
 				<span class="vsfya-gal-state <?php echo esc_attr( $state[0] ); ?>"<?php echo $c['error'] ? ' title="' . esc_attr( $c['error'] ) . '"' : ''; ?>><?php echo 'onpage' === $c['state'] ? '<i></i>' : ''; ?><?php echo esc_html( $state[1] ); ?></span>
 				<a class="vsfya-gal-hit" href="<?php echo esc_url( $edit_url ); ?>" tabindex="-1" aria-hidden="true"></a>
+				<?php // The whole picture opens the gallery: on hover one big "Edit" in the middle says so, duplicate and delete sit small in the corner. ?>
+				<a class="vsfya-gal-edit" href="<?php echo esc_url( $edit_url ); ?>"><?php self::the_icon( 'edit' ); ?><?php esc_html_e( 'Edit', 'screenroom' ); ?></a>
 				<span class="vsfya-gal-tools">
-					<a class="vsfya-gal-tool" href="<?php echo esc_url( $edit_url ); ?>"><?php self::the_icon( 'edit' ); ?><?php esc_html_e( 'Edit', 'screenroom' ); ?></a>
-					<a class="vsfya-gal-tool" href="<?php echo esc_url( $copy_url ); ?>" title="<?php esc_attr_e( 'Duplicate', 'screenroom' ); ?>"><?php self::the_icon( 'duplicate' ); ?><span><?php esc_html_e( 'Duplicate', 'screenroom' ); ?></span></a>
-					<a class="vsfya-gal-tool is-danger" href="<?php echo esc_url( $delete_url ); ?>" data-vsfy-delete data-vsfy-name="<?php echo esc_attr( $name ); ?>" title="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>"><?php self::the_icon( 'trash' ); ?></a>
+					<a class="vsfya-gal-tool" href="<?php echo esc_url( $copy_url ); ?>" data-tip="<?php esc_attr_e( 'Duplicate', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Duplicate', 'screenroom' ); ?>"><?php self::the_icon( 'duplicate' ); ?></a>
+					<a class="vsfya-gal-tool is-danger" href="<?php echo esc_url( $delete_url ); ?>" data-vsfy-delete data-vsfy-name="<?php echo esc_attr( $name ); ?>" data-tip="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'screenroom' ); ?>"><?php self::the_icon( 'trash' ); ?></a>
 				</span>
 			</div>
 			<div class="vsfya-gal-body">
@@ -1017,7 +1022,7 @@ trait Devenzi_Video_Admin_Galleries {
 							?>
 						</div>
 						<div class="vsfya-row vsfya-row--tiles">
-							<span class="vsfya-row-label"><?php self::the_icon( 'list' ); ?><?php esc_html_e( 'Progress', 'screenroom' ); ?></span>
+							<span class="vsfya-row-label"><?php self::the_icon( 'progress' ); ?><?php esc_html_e( 'Progress', 'screenroom' ); ?></span>
 							<?php
 							self::pick_tiles(
 								$n . '[nav_progress]',
@@ -1042,7 +1047,7 @@ trait Devenzi_Video_Admin_Galleries {
 						<?php self::more_close(); ?>
 						<?php
 						if ( is_array( $look ) ) {
-							self::toggle( $n . '[look][autoplay]', $look['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ), 'next' );
+							self::toggle( $n . '[look][autoplay]', $look['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ), 'play' );
 						}
 						?>
 					</div>

@@ -205,7 +205,7 @@ trait Devenzi_Video_Admin_Review {
 	 * The video window with a face: once a gallery is on a published page it takes the place of the welcome. It looks, blinks
 	 * now and then (admin.js) and says one thing at a time, in this order: something that is broken, the review question
 	 * when it is due, something that could be better, otherwise what the galleries do. When it speaks about the list
-	 * below, "Show me" scrolls there and lights the entry up. Plain face – two oval eyes, a line for a mouth –, never cute.
+	 * below, "Show me" scrolls there and lights the entry up. Plain face – two short upright strokes close together for eyes, a flat line for a mouth –, never cute.
 	 *
 	 * @param bool  $review    Whether the review question is due.
 	 * @param int   $videos    Videos in all galleries.
@@ -376,9 +376,8 @@ trait Devenzi_Video_Admin_Review {
 			. '<path d="M58.6 49.4q.9 1.1 0 2.2" stroke="#fff" stroke-opacity=".9" stroke-width=".9" fill="none" stroke-linecap="round"/>'
 			. '<path d="M61.6 49.8v-.9h.9M64.1 48.9h.9v.9M65 51.2v.9h-.9M62.5 52.1h-.9v-.9" stroke="#fff" stroke-opacity=".9" stroke-width=".9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
 			. '<g class="vsfya-buddy-eyes">'
-			. '<ellipse cx="29" cy="21" rx="2.6" ry="3.4" fill="#1f1d1b"/>'
-			. '<ellipse cx="43" cy="21" rx="2.6" ry="3.4" fill="#1f1d1b"/></g>'
-			. '<path class="vsfya-buddy-mouth" d="M30 30q6 2 12 0" stroke="#1f1d1b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+			. '<path d="M31.63 15.5v4.5M40.37 15.5v4.5" stroke="#1f1d1b" stroke-width="2.2" stroke-linecap="round" fill="none"/></g>'
+			. '<path class="vsfya-buddy-mouth" d="M29.75 28.5q6.25 1.5 12.5 0" stroke="#1f1d1b" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>';
 	}
 
 	/**

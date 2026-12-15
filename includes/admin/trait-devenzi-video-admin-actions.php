@@ -263,6 +263,10 @@ trait Devenzi_Video_Admin_Actions {
 		 * @param array $source ok, label, count, items (id, title, thumb, dated, views).
 		 * @param array $g      Gallery.
 		 */
+		$kinds = self::channel_kinds( $g );
+		if ( $kinds ) {
+			$source['kinds'] = $kinds;
+		}
 		$source = (array) apply_filters( 'devenzi_video_studio_source', $source, $g );
 
 		$items = Devenzi_Video_Sources::items( $g );
@@ -291,6 +295,60 @@ trait Devenzi_Video_Admin_Actions {
 				'message' => '',
 				'source'  => $source,
 			)
+		);
+	}
+
+	/**
+	 * What a channel has besides the chosen kind (2.10.11): its regular videos and its Shorts, each with a count and
+	 * three thumbnails, so the step-by-step guide can ask which to show. A feed no gallery loads is read on its own
+	 * and remembered for an hour in a transient, never in the feed cache: that cache belongs to the galleries (the
+	 * background refresh rewrites and prunes it, and the studio lists its feeds as "your sources"). Empty for other
+	 * sources.
+	 *
+	 * @param array $g Resolved gallery.
+	 * @return array [ videos|shorts => [ count, thumbs ] ]
+	 */
+	public static function channel_kinds( array $g ) {
+		if ( 'channel' !== $g['source'] || empty( $g['channel_id'] ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( array( 'videos', 'shorts' ) as $kind ) {
+			$key   = Devenzi_Video_Feed::key( 'channel', $g['channel_id'], $kind );
+			$items = Devenzi_Video_Feed::cached( $key );
+			if ( null !== $items ) {
+				$out[ $kind ] = self::kind_summary( $items );
+				continue;
+			}
+			$mark = 'devenzi_video_kinds_' . md5( $key );
+			$seen = get_transient( $mark );
+			if ( ! is_array( $seen ) ) {
+				// A failed fetch counts as none and waits the hour too, so the preview stays quick.
+				$fetched = Devenzi_Video_Feed::fetch( Devenzi_Video_Feed::url_for_key( $key ), 'shorts' === $kind );
+				$seen    = self::kind_summary( is_wp_error( $fetched ) ? array() : $fetched );
+				set_transient( $mark, $seen, HOUR_IN_SECONDS );
+			}
+			$out[ $kind ] = $seen;
+		}
+		return $out;
+	}
+
+	/**
+	 * Count and the first three thumbnails of a list of videos.
+	 *
+	 * @param array $items Videos.
+	 * @return array [ count, thumbs ]
+	 */
+	private static function kind_summary( array $items ) {
+		$items = array_values( $items );
+		return array(
+			'count'  => count( $items ),
+			'thumbs' => array_map(
+				function ( $item ) {
+					return Devenzi_Video_Thumbs::url( $item['id'], 'small', true );
+				},
+				array_slice( $items, 0, 3 )
+			),
 		);
 	}
 
@@ -676,6 +734,23 @@ trait Devenzi_Video_Admin_Actions {
 	}
 
 	/**
+	 * The block of a gallery as Screenroom puts it on a page: wide, as the studio shows the gallery while it is
+	 * designed. As wide as the text, a grid of the studio's three columns came out as two large ones (Twenty
+	 * Twenty-Five: 645 px). Themes without a wide width show it as wide as the text.
+	 *
+	 * @param string $slug Gallery slug.
+	 * @return string
+	 */
+	public static function block_markup( $slug ) {
+		return '<!-- wp:screenroom/videos ' . wp_json_encode(
+			array(
+				'gallery' => $slug,
+				'align'   => 'wide',
+			)
+		) . ' /-->';
+	}
+
+	/**
 	 * Creates a draft page that shows the gallery: with the block, or the shortcode where pages use the classic editor.
 	 *
 	 * @param string $slug Gallery slug.
@@ -687,7 +762,7 @@ trait Devenzi_Video_Admin_Actions {
 			return new WP_Error( 'devenzi_video_page', __( 'This gallery cannot be put on a page: it does not exist, or you may not create pages.', 'screenroom' ), array( 'status' => 403 ) );
 		}
 		$content = use_block_editor_for_post_type( 'page' )
-			? '<!-- wp:screenroom/videos ' . wp_json_encode( array( 'gallery' => $slug ) ) . ' /-->'
+			? self::block_markup( $slug )
 			: self::shortcode( $slug );
 		// wp_insert_post() unslashes; the block comment holds JSON.
 		return wp_insert_post(
@@ -770,7 +845,7 @@ trait Devenzi_Video_Admin_Actions {
 		if ( ! self::page_shows( $content, $slug ) ) {
 			$blocks = has_blocks( $content ) || ( '' === trim( $content ) && use_block_editor_for_post( $post ) );
 			$add    = $blocks
-				? '<!-- wp:screenroom/videos ' . wp_json_encode( array( 'gallery' => $slug ) ) . ' /-->'
+				? self::block_markup( $slug )
 				: self::shortcode( $slug );
 			// wp_update_post() unslashes; the block comment holds JSON.
 			$done = wp_update_post(

@@ -2058,8 +2058,13 @@
 		Array.prototype.forEach.call( ( scope || document ).querySelectorAll( '[data-vsfy-player].is-playing' ), reset );
 	}
 
+	// Pauses every playing video in scope and keeps its place (the studio: Escape, another device, "Add to a page").
+	function pause( scope ) {
+		Array.prototype.forEach.call( ( scope || document ).querySelectorAll( 'iframe.vsfy-frame' ), pauseFrame );
+	}
+
 	// below( host, card, onGone ): shows a card under a playing video and returns a function that removes it.
-	window.DevenziVideo = { init: init, stop: stop, lightbox: openLightbox, below: placeBelow, drag: dragScroll, arrows: sideArrows };
+	window.DevenziVideo = { init: init, stop: stop, pause: pause, lightbox: openLightbox, below: placeBelow, drag: dragScroll, arrows: sideArrows };
 
 	// One video per page: a starting video pauses (rather than resets) the others, across galleries too.
 	document.addEventListener( 'vsfy:play', function ( e ) {

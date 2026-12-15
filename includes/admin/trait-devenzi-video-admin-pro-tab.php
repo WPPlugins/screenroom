@@ -37,22 +37,44 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	 */
 	public static function pro_features() {
 		return array(
+			'custom'    => array( 'plgrid', __( 'Own layout', 'screenroom' ), __( 'Place videos, search, buttons and text freely – and use one layout in several galleries.', 'screenroom' ), __( '“Layouts” tab', 'screenroom' ) ),
 			'coverflow' => array( 'coverflow', __( 'Coverflow', 'screenroom' ), __( 'A 3D carousel that puts the current video center stage.', 'screenroom' ), __( 'Gallery → Layout', 'screenroom' ) ),
 			'styles'    => array( 'palette', __( 'Style worlds', 'screenroom' ), __( 'Neon, Frosted, Editorial, Retro TV, Film reel and Polaroid: a complete look with one click.', 'screenroom' ), __( 'Design → Quick start', 'screenroom' ) ),
-			'aura'      => array( 'sparkle', __( 'Aura and room light', 'screenroom' ), __( 'Each video glows in its own colors or in yours when visitors point at it – or the room around the gallery lights up.', 'screenroom' ), __( 'Design → On hover', 'screenroom' ) ),
+			'aura'      => array( 'sun', __( 'Aura and room light', 'screenroom' ), __( 'Each video glows in its own colors or in yours when visitors point at it – or the room around the gallery lights up.', 'screenroom' ), __( 'Design → On hover', 'screenroom' ) ),
 			'pages'     => array( 'doc', __( 'Video pages', 'screenroom' ), __( 'Every video gets a page of its own that Google can find – made automatically.', 'screenroom' ), __( 'Pro → Video pages', 'screenroom' ) ),
 			'moments'   => array( 'clock', __( 'Moments', 'screenroom' ), __( 'At the right second, a note, a button, a coupon or your newsletter form appears below the video.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'tabs'      => array( 'tabs', __( 'Galleries as tabs', 'screenroom' ), __( 'Several galleries on one page, sorted by topic.', 'screenroom' ), __( 'Gallery → Source “Tabs”', 'screenroom' ) ),
-			'multi'     => array( 'grid', __( 'Several channels in one gallery', 'screenroom' ), __( 'Mixed by date – ideal for teams and networks.', 'screenroom' ), __( 'Gallery → Source “Several channels”', 'screenroom' ) ),
-			'smart'     => array( 'sparkle', __( 'Smart gallery', 'screenroom' ), __( 'Fills itself from your videos by rules – e.g. the newest of all channels, or everything about a topic.', 'screenroom' ), __( 'Gallery → Source “Smart gallery”', 'screenroom' ) ),
+			'multi'     => array( 'layers', __( 'Several channels in one gallery', 'screenroom' ), __( 'Mixed by date – ideal for teams and networks.', 'screenroom' ), __( 'Gallery → Source “Several channels”', 'screenroom' ) ),
+			'smart'     => array( 'bolt', __( 'Smart gallery', 'screenroom' ), __( 'Fills itself from your videos by rules – e.g. the newest of all channels, or everything about a topic.', 'screenroom' ), __( 'Gallery → Source “Smart gallery”', 'screenroom' ) ),
 			'api'       => array( 'server', __( 'Up to 200 videos', 'screenroom' ), __( 'Older videos too, with length and views – via your free YouTube key.', 'screenroom' ), __( 'Further down on this page', 'screenroom' ) ),
 			'pip'       => array( 'pip', __( 'Mini player', 'screenroom' ), __( 'The video keeps playing in a corner while visitors scroll.', 'screenroom' ), __( 'Gallery → Playback', 'screenroom' ) ),
-			'cta'       => array( 'link', __( 'Call-to-action button', 'screenroom' ), __( 'Turns viewers into inquiries, e.g. “Book an appointment”.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
+			'cta'       => array( 'cursor', __( 'Call-to-action button', 'screenroom' ), __( 'Turns viewers into inquiries, e.g. “Book an appointment”.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'links'     => array( 'link', __( 'Links below each video', 'screenroom' ), __( 'Links or buttons below each video – to the matching article, product or booking page. Screenroom finds the post that contains a video by itself, or you enter up to three links per video.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'seo'       => array( 'search', __( 'Video SEO for Google', 'screenroom' ), __( 'Structured data, so your videos can show up in Google.', 'screenroom' ), __( 'Gallery → Extras', 'screenroom' ) ),
 			'stats'     => array( 'eye', __( 'Click statistics', 'screenroom' ), __( 'See which videos get played – without cookies.', 'screenroom' ), __( '“Statistics” tab', 'screenroom' ) ),
 			'builders'  => array( 'block', __( 'Elementor and Divi', 'screenroom' ), __( 'Drag the gallery in as a widget or module.', 'screenroom' ), __( 'In your page builder', 'screenroom' ) ),
 		);
+	}
+
+	/**
+	 * Where a feature is found: a link when it is a tab of its own, else a hint.
+	 *
+	 * @param string $key   Feature.
+	 * @param string $where Location in the UI.
+	 * @return string
+	 */
+	private static function feature_where( $key, $where ) {
+		$tabs = array(
+			'custom' => 'layouts',
+			'styles' => 'appearance',
+			'aura'   => 'appearance',
+			'stats'  => 'stats',
+		);
+		$inner = self::icon( 'arrow' ) . esc_html( $where );
+		if ( isset( $tabs[ $key ] ) ) {
+			return '<a class="vsfya-feature-where" href="' . esc_url( self::url( $tabs[ $key ] ) ) . '">' . $inner . '</a>';
+		}
+		return '<small class="vsfya-feature-where">' . $inner . '</small>';
 	}
 
 	/**
@@ -69,7 +91,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 				self::icon( $f[0] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
 				esc_html( $f[1] ),
 				esc_html( $f[2] ),
-				$active ? '<small class="vsfya-feature-where">' . self::icon( 'arrow' ) . esc_html( $f[3] ) . '</small>' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+				$active ? self::feature_where( $key, $f[3] ) : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
 			);
 		}
 		echo '</div>';
@@ -190,6 +212,16 @@ trait Devenzi_Video_Admin_Pro_Tab {
 	 */
 	private static function showcase_scene( $key, $v ) {
 		switch ( $key ) {
+			case 'custom':
+				// A free layout: a large video, a search, two smaller ones and a button – one field is being moved.
+				echo '<div class="vsfya-sc-own">';
+				self::the_sc_video( $v, 0, 'vsfya-sc-own-big' );
+				echo '<span class="vsfya-sc-own-search">' . self::icon( 'search' ) . esc_html__( 'Search', 'screenroom' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+				self::the_sc_video( $v, 1, 'vsfya-sc-own-a' );
+				self::the_sc_video( $v, 2, 'vsfya-sc-own-b' );
+				echo '<span class="vsfya-sc-own-btn">' . esc_html__( 'Book now', 'screenroom' ) . '</span>' . self::icon( 'cursor' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+				break;
+
 			case 'coverflow':
 				echo '<div class="vsfya-sc-cf" data-vsfy-sc-cf>';
 				for ( $i = 0; $i < 7; $i++ ) {
@@ -359,6 +391,7 @@ trait Devenzi_Video_Admin_Pro_Tab {
 					array( 'slides', __( 'Slider, grid, player, Shorts wall, list and single video', 'screenroom' ), __( 'Six layouts that fit every page.', 'screenroom' ), true, true ),
 					array( 'layers', __( 'Spotlight, Bento, Stories and Testimonial wall', 'screenroom' ), __( 'Four more layouts for start pages, Shorts and reviews.', 'screenroom' ), false, true ),
 					array( 'layers', $pro['coverflow'][1], $pro['coverflow'][2], false, true ),
+					array( 'plgrid', $pro['custom'][1], $pro['custom'][2], false, true ),
 					array( 'tabs', $pro['tabs'][1], $pro['tabs'][2], false, true ),
 				),
 			),

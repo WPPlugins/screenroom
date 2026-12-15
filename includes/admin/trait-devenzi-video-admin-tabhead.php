@@ -202,7 +202,13 @@ trait Devenzi_Video_Admin_Tabhead {
 					),
 				);
 		}
-		return null;
+		/**
+		 * Header of a tab an extension adds: [ icon, title, line, state, jumps ] as for the built-in tabs, or null.
+		 *
+		 * @param array|null $head Header data.
+		 * @param string     $tab  Tab.
+		 */
+		return apply_filters( 'devenzi_video_tab_head', null, $tab );
 	}
 
 	/**

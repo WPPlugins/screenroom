@@ -384,7 +384,7 @@ trait Devenzi_Video_Admin_Design {
 						<label for="vsfy-gap"><i class="vsfya-rg vsfya-rg--gap" data-vsfy-glyph="vsfy-gap" style="--v:<?php echo esc_attr( $a['gap'] ); ?>;--max:40" aria-hidden="true"></i><?php esc_html_e( 'Space between videos', 'screenroom' ); ?> <output data-vsfy-output="vsfy-gap"><?php echo esc_html( $a['gap'] ); ?></output> px</label>
 						<input id="vsfy-gap" type="range" min="4" max="40" name="<?php echo esc_attr( $opt ); ?>[gap]" value="<?php echo esc_attr( $a['gap'] ); ?>">
 					</div>
-					<?php self::toggle( $opt . '[shadow]', $a['shadow'], __( 'Shadow and depth', 'screenroom' ), __( 'A light shadow and a gradient over the image.', 'screenroom' ) ); ?>
+					<?php self::toggle( $opt . '[shadow]', $a['shadow'], __( 'Shadow and depth', 'screenroom' ), __( 'A light shadow and a gradient over the image.', 'screenroom' ), 'shadow' ); ?>
 					<div class="vsfya-row"<?php echo $not_in( 'playlist|list|single' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $not_in. ?>>
 						<span class="vsfya-row-label"><?php self::the_icon( 'type' ); ?><?php esc_html_e( 'Title', 'screenroom' ); ?></span>
 						<?php
@@ -480,7 +480,7 @@ trait Devenzi_Video_Admin_Design {
 	 */
 	public static function motion_toggles( array $a, $opt ) {
 		self::toggle( $opt . '[ambient]', $a['ambient'], __( 'Glow behind the player', 'screenroom' ), __( 'While a video plays, its colors glow softly behind it – like the cinema mode on YouTube.', 'screenroom' ), 'sparkle' );
-		self::toggle( $opt . '[autoplay]', $a['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ), 'next' );
+		self::toggle( $opt . '[autoplay]', $a['autoplay'], __( 'Slider moves on by itself', 'screenroom' ), __( 'Every 4 seconds – pauses as soon as someone points at it.', 'screenroom' ), 'play' );
 	}
 
 	/**

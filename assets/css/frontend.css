@@ -184,7 +184,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	-webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 	font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; line-height: 1.5;
 }
-.vsfy-badge--new { background: var(--vsfy-fill, var(--vsfy-accent)); }
+.vsfy-badge--new { background: var(--vsfy-fill, var(--vsfy-accent)); color: var(--vsfy-on, #fff); box-shadow: var(--vsfy-edge, none); } /* --vsfy-on: dark on a light fill (Render::on_vars()) */
 .vsfy-duration {
 	position: absolute; right: 8px; bottom: 8px; z-index: 2;
 	padding: 2px 6px; border-radius: 5px;
@@ -244,12 +244,13 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy .vsfy-subscribe {
 	display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
 	padding: 9px 16px;
-	background: var(--vsfy-fill, var(--vsfy-accent)); color: #fff;
+	background: var(--vsfy-fill, var(--vsfy-accent)); color: var(--vsfy-on, #fff); box-shadow: var(--vsfy-edge, none);
 	border-radius: 999px;
 	font-size: 13px; font-weight: 700; line-height: 1.2; text-decoration: none;
 	transition: transform .2s, filter .2s;
 }
-.vsfy .vsfy-subscribe:hover { transform: translateY(-1px); filter: brightness(1.12); color: #fff; }
+.vsfy .vsfy-subscribe:hover { transform: translateY(-1px); filter: brightness(1.12); color: var(--vsfy-on, #fff); }
+.vsfy .vsfy-subscribe:is(.vsfy-subscribe--red, .vsfy-subscribe--dark), .vsfy .vsfy-subscribe:is(.vsfy-subscribe--red, .vsfy-subscribe--dark):hover { color: #fff; box-shadow: none; }
 .vsfy-subscribe svg { flex: 0 0 auto; }
 /* Own colours and shape. */
 .vsfy .vsfy-subscribe--red { background: #ff0033; }
@@ -257,7 +258,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy--dark .vsfy-subscribe--dark { background: #fff; color: #0f0f0f; }
 .vsfy--dark .vsfy-subscribe--dark:hover { color: #0f0f0f; }
 .vsfy .vsfy-subscribe--outline { background: transparent; color: var(--vsfy-accent); box-shadow: inset 0 0 0 2px var(--vsfy-accent); }
-.vsfy .vsfy-subscribe--outline:hover { background: var(--vsfy-fill, var(--vsfy-accent)); color: #fff; filter: none; }
+.vsfy .vsfy-subscribe--outline:hover { background: var(--vsfy-fill, var(--vsfy-accent)); color: var(--vsfy-on, #fff); filter: none; }
 .vsfy .vsfy-subscribe--rounded { border-radius: max(6px, calc(var(--vsfy-radius) * .6)); }
 
 /* Cards (slider + grid) */
@@ -366,6 +367,9 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy .vsfy-arrow[disabled] { opacity: .3; cursor: default; pointer-events: none; }
 .vsfy-dots { flex: 1 1 auto; display: flex; gap: 6px; min-width: 0; }
 .vsfy .vsfy-dots button { height: 4px; flex: 1 1 0; max-width: 46px; border-radius: 4px; background: var(--vsfy-line); transition: background .3s; }
+/* The bars are thin, the place to tap is not: 24px high, invisible. */
+.vsfy .vsfy-dots button { position: relative; }
+.vsfy .vsfy-dots button::after { content: ""; position: absolute; inset: -10px -3px; }
 .vsfy .vsfy-dots button.is-active { background: var(--vsfy-accent); background: color-mix(in srgb, var(--vsfy-accent) 72%, var(--vsfy-ink)); }
 .vsfy .vsfy-dots button:hover { background: color-mix(in srgb, var(--vsfy-ink) 30%, transparent); }
 .vsfy--slider.is-static .vsfy-arrow,
@@ -458,7 +462,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-sort { display: inline-flex; gap: 4px; margin: 0 0 12px; padding: 3px; border-radius: 999px; background: var(--vsfy-surface); }
 .vsfy .vsfy-sort button { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: .7; transition: background .2s, opacity .2s; }
 .vsfy .vsfy-sort button:hover { opacity: 1; }
-.vsfy .vsfy-sort button[aria-pressed="true"] { opacity: 1; background: var(--vsfy-fill, var(--vsfy-accent)); color: #fff; }
+.vsfy .vsfy-sort button[aria-pressed="true"] { opacity: 1; background: var(--vsfy-fill, var(--vsfy-accent)); color: var(--vsfy-on, #fff); box-shadow: var(--vsfy-edge, none); }
 
 .vsfy-shorts {
 	--vsfy-short-min: 150px;
@@ -474,12 +478,16 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 }
 .vsfy--size-s .vsfy-shorts { --vsfy-short-min: 120px; }
 .vsfy--size-l .vsfy-shorts { --vsfy-short-min: 200px; }
+/* The swipe row below: the card size sets the width of a card there too. Small shows three and a bit, medium two
+   and a bit, large one and a bit – the next Short always shows at the edge, so swiping is obvious. */
+.vsfy--size-s .vsfy-shorts { --vsfy-short-swipe: calc((100% - 3 * var(--vsfy-gap)) / 3.35); }
+.vsfy--size-l .vsfy-shorts { --vsfy-short-swipe: 58%; }
 .vsfy-shorts .vsfy-card-title { font-size: 14px; }
 .vsfy--cap-overlay .vsfy-shorts .vsfy-card-body { padding: 48px 12px 12px; }
 .vsfy--cap-overlay .vsfy-shorts .vsfy-card .vsfy-play { top: 42%; }
 @container vsfy (max-width: 559.98px) {
 	.vsfy-shorts {
-		grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 42%;
+		grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: var(--vsfy-short-swipe, 42%);
 		overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
 		scrollbar-width: none; padding: 4px 2px 10px; margin: -4px 0 0;
 	}
@@ -555,6 +563,10 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 .vsfy-item-date { display: block; margin-top: 4px; font-size: 12px; color: var(--vsfy-muted); }
 
 .vsfy-eq { display: none; gap: 2px; align-items: flex-end; height: 12px; margin-top: 6px; }
+/* Beside the date (2.11.1): on its own line it pushed the link below the playing entry out of line. */
+.vsfy-item-text { position: relative; }
+.vsfy-item-text:has(> .vsfy-item-date) > .vsfy-eq { position: absolute; right: 0; bottom: 3px; margin: 0; }
+.vsfy-item-text:has(> .vsfy-item-date) > .vsfy-item-date { padding-right: 20px; }
 .vsfy-item.is-active .vsfy-eq { display: flex; }
 .vsfy-eq i { width: 3px; height: 4px; border-radius: 2px; background: var(--vsfy-accent); background: color-mix(in srgb, var(--vsfy-accent) 72%, var(--vsfy-ink)); animation: vsfy-eq 1s ease-in-out infinite; }
 .vsfy-eq i:nth-child(2) { animation-delay: .2s; }
@@ -578,7 +590,7 @@ iframe.vsfy-frame.is-ready { opacity: 1; }
 	border: 1px solid var(--vsfy-line); transition: background .2s, border-color .2s, transform .2s;
 }
 .vsfy .vsfy-theater:hover { background: var(--vsfy-surface); border-color: color-mix(in srgb, var(--vsfy-ink) 35%, transparent); }
-.vsfy .vsfy-theater[aria-pressed="true"] { background: var(--vsfy-fill, var(--vsfy-accent)); border-color: transparent; color: #fff; }
+.vsfy .vsfy-theater[aria-pressed="true"] { background: var(--vsfy-fill, var(--vsfy-accent)); border-color: transparent; color: var(--vsfy-on, #fff); box-shadow: var(--vsfy-edge, none); }
 .vsfy.vsfy .vsfy-theater svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 @container vsfy (min-width: 720px) {
 	.vsfy .vsfy-theater { display: grid; }
@@ -787,7 +799,7 @@ html.vsfy-lb-open { overflow: hidden; }
 .vsfy--arrows-s .vsfy-arrow svg { width: 15px; height: 15px; }
 .vsfy--arrows-l .vsfy-arrow { width: 52px; height: 52px; }
 .vsfy--arrows-l .vsfy-arrow svg { width: 21px; height: 21px; }
-.vsfy--arrows-filled .vsfy-nav .vsfy-arrow { border-color: transparent; background: var(--vsfy-fill, var(--vsfy-accent)); color: #fff; box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--vsfy-accent) 70%, transparent); }
+.vsfy--arrows-filled .vsfy-nav .vsfy-arrow { border-color: transparent; background: var(--vsfy-fill, var(--vsfy-accent)); color: var(--vsfy-on, #fff); box-shadow: var(--vsfy-edge, 0 0 0 0 transparent), 0 6px 16px -8px color-mix(in srgb, var(--vsfy-accent) 70%, transparent); }
 .vsfy--arrows-filled .vsfy-nav .vsfy-arrow:hover { background: color-mix(in srgb, var(--vsfy-accent) 86%, #000); border-color: transparent; }
 .vsfy--arrows-glass .vsfy-nav .vsfy-arrow {
 	border-color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .72); color: #11131a;
@@ -821,8 +833,8 @@ html.vsfy-lb-open { overflow: hidden; }
 
 /* Parts in a color of their own: the brand color is swapped for that part only (classes and variables from the render). */
 .vsfy--pcolor-own .vsfy-play { --vsfy-accent: var(--vsfy-c-play); --vsfy-fill: var(--vsfy-f-play); }
-.vsfy--c-nav :is(.vsfy-nav, .vsfy-dots, .vsfy-bar, .vsfy-count, .vsfy-autoplay) { --vsfy-accent: var(--vsfy-c-nav); --vsfy-fill: var(--vsfy-f-nav); }
-.vsfy--c-badge .vsfy-badge--new { --vsfy-accent: var(--vsfy-c-badge); --vsfy-fill: var(--vsfy-f-badge); }
+.vsfy--c-nav :is(.vsfy-nav, .vsfy-dots, .vsfy-bar, .vsfy-count, .vsfy-autoplay) { --vsfy-accent: var(--vsfy-c-nav); --vsfy-fill: var(--vsfy-f-nav); --vsfy-on: var(--vsfy-on-nav); --vsfy-edge: var(--vsfy-edge-nav); }
+.vsfy--c-badge .vsfy-badge--new { --vsfy-accent: var(--vsfy-c-badge); --vsfy-fill: var(--vsfy-f-badge); --vsfy-on: var(--vsfy-on-badge); --vsfy-edge: var(--vsfy-edge-badge); }
 /* The play icon in a color of its own: it wins over what the button's color would pick. */
 .vsfy.vsfy--play-inked .vsfy-play svg, .vsfy.vsfy--play-inked .vsfy-facade:hover .vsfy-play svg { fill: var(--vsfy-i-play) !important; }
 .vsfy.vsfy--play-inked.vsfy--icon-outline .vsfy-play svg, .vsfy.vsfy--play-inked.vsfy--icon-outline .vsfy-facade:hover .vsfy-play svg { fill: none !important; stroke: var(--vsfy-i-play) !important; }

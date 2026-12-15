@@ -379,6 +379,12 @@ trait Devenzi_Video_Admin_Studio {
 					'g1Text'         => __( 'Paste a link from YouTube into the field in the preview: your channel, a playlist or a single video. Your videos appear right away.', 'screenroom' ),
 					'g1Wait'         => __( 'Waiting for a link …', 'screenroom' ),
 					'g1Help'         => __( 'Show me where to find the channel ID', 'screenroom' ),
+					'gKind'          => __( 'Videos, Shorts or both?', 'screenroom' ),
+					/* translators: %d: number of videos or Shorts the channel's feed lists. */
+					'gKindCount'     => __( '%d newest', 'screenroom' ),
+					'gKindNone'      => __( 'None yet', 'screenroom' ),
+					'shortsWall'     => __( 'The Shorts wall now shows the channel’s Shorts.', 'screenroom' ),
+					'shortsLink'     => __( 'A Shorts link: the gallery shows the channel’s Shorts.', 'screenroom' ),
 					/* translators: %d: number of videos. */
 					'guideCount'     => __( '%d videos in the preview.', 'screenroom' ),
 					'g2Title'        => __( 'How should it look?', 'screenroom' ),
@@ -571,10 +577,10 @@ trait Devenzi_Video_Admin_Studio {
 		<button type="button" class="is-active" data-vsfy-device="100%" aria-pressed="true" title="<?php esc_attr_e( 'Desktop', 'screenroom' ); ?>"><?php self::the_icon( 'desktop' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Desktop', 'screenroom' ); ?></span></button>
 		<button type="button" data-vsfy-device="768px" aria-pressed="false" title="<?php esc_attr_e( 'Tablet', 'screenroom' ); ?>"><?php self::the_icon( 'tablet' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Tablet', 'screenroom' ); ?></span></button>
 		<button type="button" data-vsfy-device="390px" aria-pressed="false" title="<?php esc_attr_e( 'Phone', 'screenroom' ); ?>"><?php self::the_icon( 'phone' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Phone', 'screenroom' ); ?></span></button>
-		<?php // "Try it": how wide the gallery sits on the page, as the block's alignment sets it there. ?>
+		<?php // "Try it": how wide the gallery sits on the page, as the block's alignment sets it there. Wide first: Screenroom puts the block on a page so (block_markup()). ?>
 		<span class="vsfs-dock-sep vsfs-dock-try" aria-hidden="true"></span>
-		<button type="button" class="vsfs-dock-try is-active" data-vsfs-align="content" aria-pressed="true" title="<?php esc_attr_e( 'Gallery as wide as the text', 'screenroom' ); ?>"><?php self::the_icon( 'w-content' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Gallery as wide as the text', 'screenroom' ); ?></span></button>
-		<button type="button" class="vsfs-dock-try" data-vsfs-align="wide" aria-pressed="false" title="<?php esc_attr_e( 'Wide gallery', 'screenroom' ); ?>"><?php self::the_icon( 'w-wide' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Wide gallery', 'screenroom' ); ?></span></button>
+		<button type="button" class="vsfs-dock-try" data-vsfs-align="content" aria-pressed="false" title="<?php esc_attr_e( 'Gallery as wide as the text', 'screenroom' ); ?>"><?php self::the_icon( 'w-content' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Gallery as wide as the text', 'screenroom' ); ?></span></button>
+		<button type="button" class="vsfs-dock-try is-active" data-vsfs-align="wide" aria-pressed="true" title="<?php esc_attr_e( 'Wide gallery', 'screenroom' ); ?>"><?php self::the_icon( 'w-wide' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Wide gallery', 'screenroom' ); ?></span></button>
 		<button type="button" class="vsfs-dock-try" data-vsfs-align="full" aria-pressed="false" title="<?php esc_attr_e( 'Gallery across the full width', 'screenroom' ); ?>"><?php self::the_icon( 'w-full' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Gallery across the full width', 'screenroom' ); ?></span></button>
 		<span class="vsfs-dock-sep" aria-hidden="true"></span>
 		<button type="button" class="is-active" data-vsfy-preview-bg="light" aria-pressed="true" title="<?php esc_attr_e( 'Light website', 'screenroom' ); ?>"><?php self::the_icon( 'sun' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Light website', 'screenroom' ); ?></span></button>

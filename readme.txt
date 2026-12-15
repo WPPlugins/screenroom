@@ -4,7 +4,7 @@ Tags: youtube gallery, youtube feed, youtube slider, youtube shorts, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.11.0
+Stable tag: 2.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,7 +88,7 @@ Video lists are loaded in the background about once an hour and cached, so pages
 
 Everything above is free, without limits on galleries. An optional Pro version adds:
 
-* **Layouts:** coverflow, stories, bento, spotlight and testimonials; galleries as tabs or as a shelf of tiles
+* **Layouts:** coverflow, stories, bento, spotlight and testimonials; galleries as tabs or as a shelf of tiles; your own layout with videos, search and buttons placed freely, reusable in several galleries
 * **More videos:** several channels in one gallery, up to 200 videos via your own YouTube API key, live streams and premieres first with a countdown, smart galleries that fill themselves by rules
 * **Engage:** moments that show a note, a button, a coupon or a form below the video at a set second, an end card with a call to action, a call-to-action button, a link to each video, a search field, “Show more” for long galleries, chapters and a course mode
 * **Grow:** a page of its own for every video that Google can find, video SEO, statistics without cookies on starts, how far each video is watched and what visitors click
@@ -240,7 +240,27 @@ Google Privacy Policy: https://policies.google.com/privacy
 7. Privacy: how the data flows, the privacy check and a ready-to-paste text for your privacy policy.
 8. The video library: every video of all your galleries in one place. Search and filter them, hide one everywhere or make a new gallery from a selection.
 
+== Security ==
+
+Found a security issue in this plugin? Please report it privately by email to hey@devenzi.com instead of the public support forum (see https://devenzi.com/.well-known/security.txt). We will get back to you as soon as possible and fix confirmed issues in a new release.
+
 == Changelog ==
+
+= 2.12.0 =
+* Pro: Own layout. Place videos, the search field, the subscribe button, your call-to-action button, text, a list or a slider freely on a grid: drag, resize, and let the search and the buttons fill the whole width, half or a third. Phones get their own order.
+* Pro: save a layout under a name and use it in several galleries – change it once, every gallery that uses it changes along. The new “Layouts” tab lists them.
+* Pro: in a tabs gallery the search field can sit above the tabs, one field for all of them. Tabs line up left, centered or right.
+* Pro: the links under the player and under each video each have their own look, color, size and alignment, with a new quiet look “Soft”. Links in the list beside the player are on from the start and wrap instead of being cut off.
+* Step by step asks for channels with Shorts what should run: videos, Shorts or both. A channel link ending in /shorts switches to Shorts.
+* Step by step: the color group is back and colors the play button, highlight, arrows, badge and subscribe button.
+* “New page with this gallery” and “Add to a page” place the gallery as wide as in the studio preview.
+* Text on light fills (subscribe button, badges, filled arrows) turns dark, so it stays readable.
+* The Shorts row follows the card size; vertical cards load a sharp thumbnail.
+* The admin is calmer: quieter main buttons, the same corners everywhere, wide screens used, and a header for Statistics and Layouts.
+* Fixed: the overview counted videos that are in several galleries more than once.
+* Fixed: the Galleries filter hid layouts after the sixth.
+* Fixed: “Update now” in the feedback window did not start the update.
+* Fixed: the progress bars under a slider are easier to tap on phones.
 
 = 2.11.0 =
 * A new overview: Screenroom's figure on a dark stage tells you what needs your attention, with one button to fix it, and shows your videos, galleries, pages and the last update at a glance.
@@ -360,6 +380,9 @@ Move in from another YouTube plugin, and a color for every part.
 The changes of 2.9.2 and before are in [changelog.txt](https://plugins.svn.wordpress.org/screenroom/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 2.12.0 =
+Pro: your own layout with videos, search and buttons placed freely, reusable in several galleries. Step by step asks for videos or Shorts.
 
 = 2.11.0 =
 A new overview and Galleries tab, galleries onto existing pages in one click, and videos pause when their tab is hidden.

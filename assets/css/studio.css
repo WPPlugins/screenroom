@@ -540,6 +540,20 @@ body.is-guided .vsfs-left, body.is-guided .vsfs-right, body.is-guided .vsfs-mode
 .vsfs-guide-group .vsfya-layouts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .vsfs-guide-group .vsfya-presets { gap: 8px; }
 .vsfs-guide-tiles > :focus-visible { outline: none; box-shadow: var(--dz-halo); border-radius: 12px; }
+/* 2.10.11: videos, Shorts or both – three tiles with the channel's own thumbnails. */
+.vsfs-guide-group.is-kinds { margin-top: 16px; }
+.vsfs-guide-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vsfs .vsfs-guide-kind { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 8px 8px 9px; border: 1.5px solid var(--a-line); border-radius: 12px; background: #fff; color: var(--dz-ink); font: 600 13px/1.3 var(--dz-font); text-align: left; cursor: pointer; }
+.vsfs .vsfs-guide-kind:hover { border-color: var(--dz-ink-3); }
+.vsfs .vsfs-guide-kind[aria-checked="true"] { border-color: var(--dz-fill); box-shadow: inset 0 0 0 1px var(--dz-fill); }
+.vsfs-guide-kind-pics { display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 54px; margin-bottom: 6px; overflow: hidden; border-radius: 8px; background: var(--dz-sunken); }
+.vsfs-guide-kind-pics img { display: block; flex: none; height: 100%; object-fit: cover; border-radius: 4px; }
+.vsfs-guide-kind-pics img.is-wide { width: auto; aspect-ratio: 16 / 9; height: 26px; }
+.vsfs-guide-kind-pics img.is-tall { width: auto; aspect-ratio: 9 / 16; height: 50px; }
+.vsfs-guide-kind.is-videos .vsfs-guide-kind-pics { flex-wrap: wrap; align-content: center; }
+.vsfs-guide-kind-pics .is-empty { width: 22px; height: 22px; border: 2px dashed var(--dz-ink-3); border-radius: 6px; opacity: .5; }
+.vsfs-guide-kind strong { font-weight: 700; }
+.vsfs-guide-kind small { color: var(--dz-ink-3); font-size: 11.5px; font-weight: 500; }
 .vsfs-guide-body [data-vsfy-embed] { margin-top: 4px; }
 .vsfs-guide-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; border-top: 1px solid var(--a-line); }
 .vsfs-guide-foot [data-guide-back][hidden] { display: none; }

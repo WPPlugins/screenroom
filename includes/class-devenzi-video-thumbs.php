@@ -98,6 +98,28 @@ final class Devenzi_Video_Thumbs {
 	}
 
 	/**
+	 * Real width of the large picture url() gives, for the srcset: the local copy is the best YouTube had
+	 * (maxres 1280, sd 640, hq 480), the picture from YouTube is hqdefault (480). hqdefault is the largest one every
+	 * video has; for a Short it holds the portrait frame at full height (360 px), twice that of mqdefault.
+	 *
+	 * @param string $id Video ID.
+	 * @return int
+	 */
+	public static function width( $id ) {
+		if ( ! Devenzi_Video_Settings::privacy()['local_thumbs'] || ! self::exists( $id, 'large' ) ) {
+			return 480;
+		}
+		$widths = array(
+			'maxresdefault' => 1280,
+			'sddefault'     => 640,
+			'hqdefault'     => 480,
+		);
+		$tags   = (array) get_option( self::OPT_TAGS, array() );
+		$name   = self::file( $id, 'large' );
+		return isset( $tags[ $name ][0], $widths[ $tags[ $name ][0] ] ) ? $widths[ $tags[ $name ][0] ] : 640;
+	}
+
+	/**
 	 * Videos lacking a local thumbnail or with one not checked within REFRESH, excluding recent failures.
 	 *
 	 * @param array $ids Video IDs.

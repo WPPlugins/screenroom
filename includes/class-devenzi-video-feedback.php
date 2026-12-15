@@ -270,7 +270,8 @@ class Devenzi_Video_Feedback {
 		$can  = current_user_can( 'update_plugins' );
 		return array(
 			'text'   => $lead . ' ' . __( 'Maybe what you are about to tell us is solved there already.', 'screenroom' ),
-			'url'    => $can ? wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $file ) ), 'upgrade-plugin_' . $file ) : '',
+			// A plain address: the script escapes it (wp_nonce_url() would give "&amp;", escaped twice, and the update would not start).
+			'url'    => $can ? add_query_arg( '_wpnonce', wp_create_nonce( 'upgrade-plugin_' . $file ), self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $file ) ) ) : '',
 			'button' => __( 'Update now', 'screenroom' ),
 		);
 	}

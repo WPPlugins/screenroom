@@ -358,7 +358,7 @@
 		var eyes = $( '.vsfya-buddy-eyes', card );
 		var bubble = $( '.vsfya-buddy-bubble', card );
 		var still = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-		var MOUTH = { calm: 'M30 30q6 2 12 0', smile: 'M29.5 30q6.5 4 13 0', big: 'M29 30q7 5 14 0', glad: 'M30 30q6 3 12 0' };
+		var MOUTH = { calm: 'M29.75 28.5q6.25 1.5 12.5 0', smile: 'M29.1 28.5q6.9 3.75 13.8 0', big: 'M28.5 28.5q7.5 5 15 0', glad: 'M29.75 28.5q6.25 2.5 12.5 0' };
 		function blink() {
 			eyes.classList.add( 'is-shut' );
 			setTimeout( function () {
@@ -1757,6 +1757,14 @@
 				var opened = ftoggle.getAttribute( 'aria-expanded' ) !== 'true';
 				ftoggle.setAttribute( 'aria-expanded', opened ? 'true' : 'false' );
 				ftoggle.closest( '.vsfya-lib-side' ).classList.toggle( 'is-open', opened );
+				return;
+			}
+			var fmore = e.target.closest( '[data-vsfy-fmore]' );
+			if ( fmore ) {
+				var all = fmore.getAttribute( 'aria-expanded' ) !== 'true';
+				fmore.setAttribute( 'aria-expanded', all ? 'true' : 'false' );
+				fmore.closest( '[data-vsfy-fgroup]' ).classList.toggle( 'is-open', all );
+				fmore.textContent = all ? ( i18n.libLess || '–' ) : fmore.getAttribute( 'data-label' );
 				return;
 			}
 			var view = e.target.closest( '[data-vsfy-view]' );
@@ -5379,4 +5387,21 @@ Array.prototype.forEach.call( document.querySelectorAll( '[data-vsfy-flow]' ), f
 		}
 	}, true );
 	place();
+} );
+
+// Sources: "+N more" shows the further galleries of a source and goes away; the focus moves to the first of them.
+document.addEventListener( 'click', function ( e ) {
+	var more = e.target.closest && e.target.closest( '[data-vsfy-src-more]' );
+	if ( ! more ) {
+		return;
+	}
+	var first = null;
+	Array.prototype.forEach.call( more.parentNode.querySelectorAll( '[hidden]' ), function ( c ) {
+		c.hidden = false;
+		first = first || c;
+	} );
+	more.remove();
+	if ( first ) {
+		first.focus();
+	}
 } );

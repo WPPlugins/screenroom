@@ -50,9 +50,13 @@ function devenzi_video_cleanup() {
 	// Pro: which post contains which video (rebuilt when needed).
 	delete_option( 'devenzi_video_pro_post_index' );
 	delete_transient( 'devenzi_video_pro_post_index_lock' );
-	// Hour-long marks of a playlist whose channel could not be read yet (one per playlist).
+	// Hour-long marks of a playlist whose channel could not be read yet (one per playlist), and what a channel has
+	// besides the chosen kind (videos or Shorts, for the step-by-step guide).
 	global $wpdb;
-	$marks = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_devenzi_video_channel_tried_' ) . '%', $wpdb->esc_like( '_transient_timeout_devenzi_video_channel_tried_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- this plugin's transients.
+	$marks = array();
+	foreach ( array( 'devenzi_video_channel_tried_', 'devenzi_video_kinds_' ) as $prefix ) {
+		$marks = array_merge( $marks, $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_' . $prefix ) . '%', $wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- this plugin's transients.
+	}
 	foreach ( $marks as $mark ) {
 		delete_option( $mark );
 	}
